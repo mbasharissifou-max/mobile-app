@@ -30,8 +30,12 @@ yarn-error.*
 .DS_Store
 *.pem
 
-# local env files
+# env files
 .env*.local
+.env*
+
+#AI Helper
+repomix-output*
 
 # typescript
 *.tsbuildinfo
