@@ -4,13 +4,10 @@
     "strict": true,
     "paths": {
       "@/*": ["./*"],
-      "@components/*": ["./components/*"],
-      "@assets/*": ["./assets/*"]
+      "@src/*": ["./src/*"],
+      "@components/*": ["./src/components/*"],
+      "@assets/*": ["./src/assets/*"]
     }
   },
-  "include": [
-    "**/*.ts",
-    "**/*.tsx",
-    "nativewind-env.d.ts"
-, "utils/toast.ts"  ]
+  "include": ["**/*.ts", "**/*.tsx", "nativewind-env.d.ts"]
 }

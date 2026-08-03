@@ -7,7 +7,7 @@ import Animated, {
   Easing,
 } from "react-native-reanimated";
 import { SymbolView } from "expo-symbols";
-import { toastEmitter, ToastData, ToastType } from "../../utils/toast";
+import { toastEmitter, ToastData, ToastType } from "../../../utils/toast";
 
 // Rich, deep background colors for each type + Vibrant Icon Colors
 const toastConfig: Record<
