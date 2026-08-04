@@ -6,7 +6,7 @@ import { Button } from "@components/ui/Button";
 import WelcomeIllustration from "@assets/illustrations/illustration_welcome.svg";
 // Import your logo component/asset here:
 import LogoIcon from "@assets/illustrations/houseops_logo.svg"; 
-
+import { router } from "expo-router";
 export default function WelcomeScreen() {
   return (
     <BackgroundContainer className="flex-1 px-8 mb-5">
@@ -40,10 +40,9 @@ export default function WelcomeScreen() {
       <View className="w-full pb-12">
         <Button 
           title="Continue to Sign Up/Sign In" 
-          onPress={() => {
-            // TODO: Navigate to Role Selection Screen later
-            // router.push("/role-selection");
-          }} 
+         onPress={() => {
+    router.push("/auth/login"); // <-- CHANGE THIS
+  }} 
           className="w-full"
         />
 

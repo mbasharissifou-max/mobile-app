@@ -1,4 +1,4 @@
-// components/ui/Toaster.tsx
+// src/components/ui/Toaster.tsx
 import React, { useEffect, useState } from "react";
 import { View, Text, StatusBar, Platform, Pressable } from "react-native";
 import Animated, {
@@ -7,13 +7,12 @@ import Animated, {
   Easing,
 } from "react-native-reanimated";
 import { SymbolView } from "expo-symbols";
-import { toastEmitter, ToastData, ToastType } from "../../../utils/toast";
+import { toastEmitter, ToastData, ToastType } from "@src/utils/toast";
 
 // Rich, deep background colors for each type + Vibrant Icon Colors
 const toastConfig: Record<
   ToastType,
   { 
-    // Cast the string to the exact type expo-symbols expects
     sfSymbol: React.ComponentProps<typeof SymbolView>["name"]; 
     fallback: string; 
     iconColor: string; 
@@ -64,9 +63,10 @@ export const Toaster = () => {
     return unsubscribe;
   }, []);
 
+  // Increased offsets to push the toast further down
   const topOffset = Platform.OS === "android" 
-    ? (StatusBar.currentHeight ?? 24) + 20 
-    : 70;
+    ? (StatusBar.currentHeight ?? 24) + 60 // Changed from + 20 to + 60
+    : 120; // Changed from 70 to 120
 
   return (
     <View className="absolute inset-0 z-[9999] pointer-events-none">
@@ -83,7 +83,6 @@ export const Toaster = () => {
               entering={SlideInDown.duration(450).withInitialValues({ originY: -50 }).easing(iosCurve)}
               exiting={SlideOutUp.duration(450).easing(iosCurve)}
               className={`w-[340px] rounded-[14px] overflow-hidden border border-white/10 ${config.bgClass}`}
-              // Shadow needs to be inline for consistent cross-platform elevation
               style={{
                 shadowColor: "#000",
                 shadowOffset: { width: 0, height: 8 },
