@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
-import { authService } from '@src/services/authService';
+import { authService } from '@/src/features/auth/services/authService';
 import { validateEmail } from '@src/utils/validation';
-import { useToast } from '../useToast';
+import { useToast } from '../../../hooks/useToast';
 
 export const useForgotPassword = () => {
   const [email, setEmail] = useState('');

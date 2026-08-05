@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
 import * as Location from 'expo-location';
-import { onboardingService } from '@src/services/onboardingService';
-import { useToast } from '../useToast';
+import { onboardingService } from '@/src/features/onboarding/services/onboardingService';
+import { useToast } from '../../../hooks/useToast';
 
 export const useLocationInfo = () => {
   const [currentLocation, setCurrentLocation] = useState('');

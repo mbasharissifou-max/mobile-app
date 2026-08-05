@@ -2,14 +2,14 @@ import React from "react";
 import { View, Pressable, Text } from "react-native";
 import { router } from "expo-router";
 import BackgroundContainer from "@components/ui/BackgroundContainer";
-import AuthWrapperContainer from "@components/ui/auth/AuthWrapperContainer";
-import { BrandHeader } from "@components/ui/auth/BrandHeader";
-import { AuthHeader } from "@components/ui/auth/AuthHeader";
-import { AvatarPicker } from "@components/ui/auth/AvatarPicker";
-import { Input } from "@components/ui/auth/Input";
-import { Checkbox } from "@components/ui/auth/Checkbox";
+import AuthWrapperContainer from "@/src/features/auth/components/AuthWrapperContainer";
+import { BrandHeader } from "@/src/features/auth/components/BrandHeader";
+import { AuthHeader } from "@/src/features/auth/components/AuthHeader";
+import { AvatarPicker } from "@/src/features/auth/components/AvatarPicker";
+import { Input } from "@/src/features/auth/components/Input";
+import { Checkbox } from "@/src/features/auth/components/Checkbox";
 import { Button } from "@components/ui/Button";
-import { useSignUp } from "@src/hooks/auth/useSignUp";
+import { useSignUp } from "@/src/features/auth/hooks/useSignUp";
 
 export default function SignUpScreen() {
   // Destructure all the state and functions from our custom hook

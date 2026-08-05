@@ -2,10 +2,10 @@ import React from "react";
 import { View, Text, TextInput, Pressable } from "react-native";
 import BackgroundContainer from "@components/ui/BackgroundContainer";
 import { Button } from "@components/ui/Button";
-import { AuthHeader } from "@components/ui/auth/AuthHeader";
+import { AuthHeader } from "@/src/features/auth/components/AuthHeader";
 import { Ionicons } from "@expo/vector-icons";
-import AuthWrapperContainer from "@components/ui/auth/AuthWrapperContainer";
-import { useVerifyOtp } from "@src/hooks/auth/useVerifyOtp";
+import AuthWrapperContainer from "@/src/features/auth/components/AuthWrapperContainer";
+import { useVerifyOtp } from "@/src/features/auth/hooks/useVerifyOtp";
 import { router } from "expo-router";
 export default function VerifyOtpScreen() {
   const { otp, inputRefs, isLoading, handleChangeText, handleKeyPress, handleVerifyOtp, handleResendOtp } = useVerifyOtp();

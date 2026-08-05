@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { router } from "expo-router";
-import { onboardingService } from "@src/services/onboardingService";
-import { useToast } from "../useToast";
+import { onboardingService } from "@/src/features/onboarding/services/onboardingService";
+import { useToast } from "../../../hooks/useToast";
 import { Ionicons } from "@expo/vector-icons";
 
 export interface Role {

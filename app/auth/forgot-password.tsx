@@ -2,11 +2,11 @@ import React from "react";
 import { View, Text } from "react-native";
 import BackgroundContainer from "@components/ui/BackgroundContainer";
 import { Button } from "@components/ui/Button";
-import { Input } from "@components/ui/auth/Input";
-import { AuthHeader } from "@components/ui/auth/AuthHeader";
+import { Input } from "@/src/features/auth/components/Input";
+import { AuthHeader } from "@/src/features/auth/components/AuthHeader";
 import { Ionicons } from "@expo/vector-icons";
-import AuthWrapperContainer from "@components/ui/auth/AuthWrapperContainer";
-import { useForgotPassword } from "@src/hooks/auth/useForgotPassword";
+import AuthWrapperContainer from "@/src/features/auth/components/AuthWrapperContainer";
+import { useForgotPassword } from "@/src/features/auth/hooks/useForgotPassword";
 
 export default function ForgotPasswordScreen() {
   const { email, setEmail, isLoading, handleSendOtp } = useForgotPassword();

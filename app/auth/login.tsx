@@ -2,13 +2,13 @@ import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { router } from "expo-router";
 import BackgroundContainer from "@components/ui/BackgroundContainer";
-import AuthWrapperContainer from "@components/ui/auth/AuthWrapperContainer";
+import AuthWrapperContainer from "@/src/features/auth/components/AuthWrapperContainer";
 import { Button } from "@components/ui/Button";
-import { Input } from "@components/ui/auth/Input";
-import { SocialButton } from "@components/ui/auth/SocialButton";
-import { AuthHeader } from "@components/ui/auth/AuthHeader";
-import { BrandHeader } from "@components/ui/auth/BrandHeader";
-import { useLogin } from "@src/hooks/auth/useLogin";
+import { Input } from "@/src/features/auth/components/Input";
+import { SocialButton } from "@/src/features/auth/components/SocialButton";
+import { AuthHeader } from "@/src/features/auth/components/AuthHeader";
+import { BrandHeader } from "@/src/features/auth/components/BrandHeader";
+import { useLogin } from "@/src/features/auth/hooks/useLogin";
 
 export default function LoginScreen() {
   const { email, setEmail, password, setPassword, isLoading, handleLogin } = useLogin();

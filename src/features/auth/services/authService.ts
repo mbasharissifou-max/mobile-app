@@ -4,12 +4,20 @@
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export const authService = {
-  login: async (email: string, password: string) => {
-    await delay(1500);
-    if (email === "test@houseops.com" && password === "password123") {
-      return { success: true, token: "mock-auth-token" };
-    }
-    throw new Error("Invalid email or password.");
+   login: async (email: string, password: string) => {
+    await delay(1500); // Simulate network request
+    
+    // Mocking a successful backend response
+    return {
+      success: true,
+      token: "mock-jwt-token-12345",
+      user: {
+        id: "usr_8x9a2b",
+        name: "Bashar",
+        email: email,
+        role: "military_family", // CHANGE THIS TO TEST: "landlord" or "base_partner"
+      }
+    };
   },
 
   signUp: async (userData: { email: string; password: string; fullName: string }) => {
