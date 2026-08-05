@@ -49,8 +49,9 @@ export const useSignUp = () => {
     setIsLoading(true);
     try {
       await authService.signUp({ email, password, fullName });
-      toast.success('Account Created!', 'Welcome to HouseOps. Please sign in.');
-      router.replace('/auth/login');
+      toast.success('Account Created!', "Let's personalize your experience.");
+      // CHANGE THIS: Redirect to the new Step 1 flow
+      router.replace('/auth/role-selection'); 
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Something went wrong.';
       toast.error('Sign Up Failed', message);

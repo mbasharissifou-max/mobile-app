@@ -9,7 +9,7 @@ export default function SplashScreen() {
   useEffect(() => {
     // Wait 2 seconds on the splash screen, then ALWAYS go to onboarding
     const timer = setTimeout(() => {
-      router.replace("/auth/login"); // <-- CHANGE THIS
+      router.replace("/auth/role-selection"); // <-- CHANGE THIS
     }, 2000);
 
     return () => clearTimeout(timer);
