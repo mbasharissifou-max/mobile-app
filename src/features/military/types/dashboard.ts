@@ -21,18 +21,21 @@ export interface Property {
   distance: string;
   verified?: boolean;
 }
+
 export interface Message {
   id: string;
   sender: string;
   message: string;
   time: string;
-  initials: string;
+  initials?: string;
+  avatar?: any;
+  unreadCount?: number;
 }
 
 export interface Reminder {
   id: string;
   title: string;
-  subtitle: string;
   date: string;
-  icon: keyof typeof Ionicons.glyphMap;
+  dotColor: string;
+  textColor: string;
 }

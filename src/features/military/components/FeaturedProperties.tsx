@@ -1,11 +1,11 @@
-import React from "react";
+import React, { useState } from "react";
 import { View, Text, ScrollView, Pressable, useWindowDimensions } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { FEATURED_PROPERTIES } from "../constants/dashboardData";
 import { Property, IoniconName } from "../types/dashboard";
 import { Button } from "@components/ui/Button";
-import Image from "@components/ui/Image"; // Default import for your custom component
+import Image from "@components/ui/Image";
 
 const StatItem = ({ icon, label, sc }: { icon: IoniconName; label: string; sc: number }) => (
   <View className="flex-row items-center" style={{ gap: 4 * sc }}>
@@ -16,6 +16,8 @@ const StatItem = ({ icon, label, sc }: { icon: IoniconName; label: string; sc: n
 
 const PropertyCard = ({ prop, sc }: { prop: Property; sc: number }) => {
   const s = (v: number) => v * sc;
+  const [isLiked, setIsLiked] = useState(false);
+  
   const glass = {
     borderWidth: 1.17, 
     borderColor: "rgba(255,255,255,0.8)",
@@ -30,7 +32,7 @@ const PropertyCard = ({ prop, sc }: { prop: Property; sc: number }) => {
         {prop.image ? (
           <Image 
             source={prop.image} 
-            className="absolute inset-0" // NativeWind handles the 100% fill safely
+            className="absolute inset-0" 
           />
         ) : (
           <View className="absolute inset-0" style={{ backgroundColor: prop.id === "1" ? "#1a2744" : prop.id === "2" ? "#8BAEC4" : "#2D4A6F" }} />
@@ -44,15 +46,46 @@ const PropertyCard = ({ prop, sc }: { prop: Property; sc: number }) => {
           className="absolute inset-0" 
         />
 
+        {/* Verified Badge */}
         {prop.verified && (
-          <View className="absolute flex-row items-center" style={{ left: s(11.99), top: s(11.99), height: s(23), paddingHorizontal: s(8), paddingVertical: s(4), gap: s(4), backgroundColor: "rgba(22,59,115,0.85)", borderRadius: 100 }}>
-            <Ionicons name="checkmark" size={s(13.98)} color="#FFF" />
+          <View 
+            className="absolute flex-row items-center" 
+            style={{ 
+              width: s(71.98), 
+              left: s(11.99), 
+              top: s(11.99), 
+              height: s(23), 
+              paddingHorizontal: s(8), 
+              paddingVertical: s(4), 
+              gap: s(4), 
+              backgroundColor: "rgba(22,59,115,0.85)", 
+              borderRadius: 100 
+            }}
+          >
+            {/* Changed from "checkmark" to "star" */}
+            <Ionicons name="star" size={s(13.98)} color="#FFFFFF" />
             <Text className="text-white font-semibold" style={{ fontSize: s(10), lineHeight: s(15) }}>Verified</Text>
           </View>
         )}
 
-        <Pressable className="absolute items-center justify-center" style={{ left: s(183.67), top: s(11.99), width: s(31.98), height: s(31.98), backgroundColor: "rgba(0,0,0,0.3)", borderRadius: 100 }}>
-          <Ionicons name="heart-outline" size={s(18)} color="#FFF" />
+        {/* Heart Button - Toggles on press */}
+        <Pressable 
+          className="absolute items-center justify-center" 
+          style={{ 
+            left: s(183.67), 
+            top: s(11.99), 
+            width: s(31.98), 
+            height: s(31.98), 
+            backgroundColor: "rgba(0,0,0,0.3)", 
+            borderRadius: 100 
+          }}
+          onPress={() => setIsLiked(!isLiked)}
+        >
+          <Ionicons 
+            name={isLiked ? "heart" : "heart-outline"} 
+            size={s(18)} 
+            color={isLiked ? "#EF4444" : "#FFFFFF"} 
+          />
         </Pressable>
 
         <Text className="absolute text-white font-bold" style={{ left: s(11.99), top: s(101.01), fontSize: s(18), lineHeight: s(27) }}>

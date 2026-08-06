@@ -51,25 +51,46 @@ export const CurrentMoveCard = () => {
                 color="#FFFFFF"
               />
             </View>
-            <View style={styles.titleContainer}>
-              <Text
-                style={[
-                  styles.subTitle,
-                  { fontSize: fontSize.subTitle, lineHeight: fontSize.subTitle * 1.4 },
-                ]}
-              >
-                CURRENT MOVE
-              </Text>
-              <Text
-                style={[
-                  styles.mainTitle,
-                  { fontSize: fontSize.mainTitle, lineHeight: fontSize.mainTitle * 1.3 },
-                ]}
-                numberOfLines={1}
-              >
-                Chicago → Texas
-              </Text>
-            </View>
+<View style={styles.titleContainer}>
+  <Text
+    style={[
+      styles.subTitle,
+      { fontSize: fontSize.subTitle, lineHeight: fontSize.subTitle * 1.4 },
+    ]}
+  >
+    CURRENT MOVE
+  </Text>
+
+  {/* FIXED: Wrap titles and arrow together in a horizontal row */}
+  <View style={styles.titleRow}>
+    <Text
+      style={[
+        styles.mainTitle,
+        { fontSize: fontSize.mainTitle, lineHeight: fontSize.mainTitle * 1.3 },
+      ]}
+      numberOfLines={1}
+    >
+      Chicago
+    </Text>
+
+    <Ionicons
+      name="arrow-forward"
+      size={fontSize.mainTitle * 0.85}
+      color="#FFFFFF"
+      style={styles.arrowIcon}
+    />
+
+    <Text
+      style={[
+        styles.mainTitle,
+        { fontSize: fontSize.mainTitle, lineHeight: fontSize.mainTitle * 1.3 },
+      ]}
+      numberOfLines={1}
+    >
+      Texas
+    </Text>
+  </View>
+</View>
           </View>
 
           <View style={styles.badge}>
@@ -156,20 +177,29 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginRight: "4%",
   },
-  titleContainer: {
-    flex: 1,
-  },
-  subTitle: {
-    fontWeight: "500",
-    color: "rgba(255, 255, 255, 0.6)",
-    letterSpacing: 0.55,
-    textTransform: "uppercase",
-  },
-  mainTitle: {
-    fontWeight: "700",
-    color: "#FFFFFF",
-    marginTop: 2,
-  },
+titleContainer: {
+  flex: 1,
+},
+// ADD THIS NEW STYLE:
+titleRow: {
+  flexDirection: "row",
+  alignItems: "center",
+  marginTop: 2,
+},
+subTitle: {
+  fontWeight: "500",
+  color: "rgba(255, 255, 255, 0.6)",
+  letterSpacing: 0.55,
+  textTransform: "uppercase",
+},
+mainTitle: {
+  fontWeight: "700",
+  color: "#FFFFFF",
+  // REMOVE 'marginTop: 2' here since titleRow handles it
+},
+arrowIcon: {
+  marginHorizontal: 6,
+},
   badge: {
     backgroundColor: "rgba(244, 197, 66, 0.25)",
     paddingHorizontal: "3.5%",

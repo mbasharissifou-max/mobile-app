@@ -1,25 +1,180 @@
 import React from "react";
-import { View, Text } from "react-native";
+import { View, Text, Image, useWindowDimensions, StyleSheet, Platform } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import { RECENT_MESSAGES } from "../constants/dashboardData";
 
-export const RecentMessages = () => (
-  <View className="mb-6">
-    <Text className="text-lg font-bold text-[#1E3A5F] mb-4">Recent Messages</Text>
-    <View className="gap-3">
-      {RECENT_MESSAGES.map((msg) => (
-        <View key={msg.id} className="flex-row items-center gap-3 bg-white p-3 rounded-2xl" style={{ elevation: 2, shadowColor: 'rgba(0,0,0,0.03)', shadowRadius: 8 }}>
-          <View className="w-10 h-10 rounded-full bg-[#275DAD]/10 items-center justify-center flex-shrink-0">
-            <Text className="text-[#275DAD] text-xs font-bold">{msg.initials}</Text>
-          </View>
-          <View className="flex-1 min-w-0">
-            <View className="flex-row justify-between items-center">
-              <Text className="font-semibold text-[#1E3A5F] text-sm">{msg.sender}</Text>
-              <Text className="text-gray-400 text-[10px] flex-shrink-0 ml-2">{msg.time}</Text>
+export const RecentMessages = () => {
+  const { width } = useWindowDimensions();
+  const sc = width / 393;
+
+  return (
+    <View style={[styles.outerContainer, { paddingHorizontal: 20 * sc }]}>
+      {/* Section Title */}
+      <Text style={[styles.sectionTitle, { fontSize: 17 * sc, lineHeight: 26 * sc }]}>
+        Recent Messages
+      </Text>
+
+      {/* Glass Card List */}
+      <View style={[styles.cardsList, { marginTop: 12 * sc, gap: 12 * sc }]}>
+        {RECENT_MESSAGES.map((msg) => (
+          <View
+            key={msg.id}
+            style={[
+              styles.glassCard,
+              {
+                borderRadius: 28 * sc,
+                padding: 16 * sc,
+                minHeight: 82.33 * sc,
+              },
+            ]}
+          >
+            <View style={[styles.innerRow, { gap: 12 * sc }]}>
+              {/* Profile Avatar Image / Fallback */}
+              {msg.avatar ? (
+                <Image
+                  source={typeof msg.avatar === "string" ? { uri: msg.avatar } : msg.avatar}
+                  style={{
+                    width: 47.98 * sc,
+                    height: 47.98 * sc,
+                    borderRadius: 16 * sc,
+                  }}
+                  resizeMode="cover"
+                />
+              ) : (
+                <View
+                  style={{
+                    width: 47.98 * sc,
+                    height: 47.98 * sc,
+                    borderRadius: 16 * sc,
+                    backgroundColor: "rgba(39, 93, 173, 0.1)",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Text style={{ color: "#275DAD", fontSize: 14 * sc, fontWeight: "700" }}>
+                    {msg.initials || msg.sender?.charAt(0)}
+                  </Text>
+                </View>
+              )}
+
+              {/* Message Details */}
+              <View style={styles.contentContainer}>
+                {/* Header: Name and Timestamp */}
+                <View style={styles.nameRow}>
+                  <Text style={[styles.senderName, { fontSize: 14 * sc, lineHeight: 21 * sc }]}>
+                    {msg.sender}
+                  </Text>
+                  <Text style={[styles.timeText, { fontSize: 11 * sc, lineHeight: 16 * sc }]}>
+                    {msg.time}
+                  </Text>
+                </View>
+
+                {/* Subtitle Message Body */}
+                <Text
+                  numberOfLines={1}
+                  style={[styles.messageText, { fontSize: 13 * sc, lineHeight: 20 * sc, marginTop: 2 * sc }]}
+                >
+                  {msg.message}
+                </Text>
+              </View>
+
+              {/* Unread Count Badge (Gradient Pill) */}
+              {msg.unreadCount ? (
+                <LinearGradient
+                  colors={["#163B73", "#275DAD"]}
+                  start={{ x: 0.0617, y: 0.5 }}
+                  end={{ x: 0.9383, y: 0.5 }}
+                  style={[
+                    styles.badgeContainer,
+                    {
+                      width: 20 * sc,
+                      height: 20 * sc,
+                      borderRadius: 100,
+                    },
+                  ]}
+                >
+                  <Text style={[styles.badgeText, { fontSize: 10 * sc, lineHeight: 15 * sc }]}>
+                    {msg.unreadCount}
+                  </Text>
+                </LinearGradient>
+              ) : null}
             </View>
-            <Text className="text-gray-500 text-xs mt-0.5" numberOfLines={1}>{msg.message}</Text>
           </View>
-        </View>
-      ))}
+        ))}
+      </View>
     </View>
-  </View>
-);
+  );
+};
+
+const styles = StyleSheet.create({
+  outerContainer: {
+    width: "100%",
+    paddingTop: 20,
+  },
+  sectionTitle: {
+    fontFamily: Platform.OS === "ios" ? "Inter" : "sans-serif",
+    fontWeight: "700",
+    color: "#0D1B2E",
+  },
+  cardsList: {
+    width: "100%",
+  },
+  glassCard: {
+    width: "100%",
+    backgroundColor: "#FBFCFE",
+    borderWidth: 1.17301,
+    borderColor: "rgba(255, 255, 255, 0.8)",
+    justifyContent: "center",
+    ...Platform.select({
+      ios: {
+        shadowColor: "rgba(22, 59, 115, 0.08)",
+        shadowOffset: { width: 0, height: 8 },
+        shadowRadius: 32,
+        shadowOpacity: 1,
+      },
+      android: {
+        elevation: 4,
+      },
+    }),
+  },
+  innerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    width: "100%",
+  },
+  contentContainer: {
+    flex: 1,
+    justifyContent: "center",
+  },
+  nameRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    width: "100%",
+  },
+  senderName: {
+    fontFamily: Platform.OS === "ios" ? "Inter" : "sans-serif",
+    fontWeight: "700",
+    color: "#0D1B2E",
+  },
+  timeText: {
+    fontFamily: Platform.OS === "ios" ? "Inter" : "sans-serif",
+    fontWeight: "400",
+    color: "#99A1AF",
+  },
+  messageText: {
+    fontFamily: Platform.OS === "ios" ? "Inter" : "sans-serif",
+    fontWeight: "400",
+    color: "#6A7282",
+  },
+  badgeContainer: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  badgeText: {
+    fontFamily: Platform.OS === "ios" ? "Inter" : "sans-serif",
+    fontWeight: "700",
+    color: "#FFFFFF",
+    textAlign: "center",
+  },
+});

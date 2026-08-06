@@ -47,6 +47,7 @@ function BackgroundContainerInner({
           style={{
             paddingTop: insets.top,
             padding: contentPadding,
+            paddingBottom: insets.bottom +10,
           }}
         >
           {children}

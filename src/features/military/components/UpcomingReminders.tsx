@@ -1,24 +1,156 @@
 import React from "react";
-import { View, Text } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { View, Text, useWindowDimensions, StyleSheet, Platform, TouchableOpacity } from "react-native";
+import Svg, { Path } from "react-native-svg";
 import { UPCOMING_REMINDERS } from "../constants/dashboardData";
 
-export const UpcomingReminders = () => (
-  <View className="mb-6">
-    <Text className="text-lg font-bold text-[#1E3A5F] mb-4">Upcoming Reminders</Text>
-    <View className="gap-3">
-      {UPCOMING_REMINDERS.map((rem) => (
-        <View key={rem.id} className="flex-row items-center gap-3">
-          <View className="w-10 h-10 rounded-xl bg-[#F4B400]/10 items-center justify-center flex-shrink-0">
-            <Ionicons name={rem.icon} size={18} color="#F4B400" />
-          </View>
-          <View className="flex-1">
-            <Text className="font-semibold text-[#1E3A5F] text-sm">{rem.title}</Text>
-            <Text className="text-gray-500 text-xs">{rem.subtitle}</Text>
-          </View>
-          <Text className="text-xs text-gray-500 font-semibold bg-gray-50 px-2.5 py-1 rounded-lg">{rem.date}</Text>
-        </View>
-      ))}
-    </View>
-  </View>
+// Chevron Right Icon vector from Figma
+const ChevronRightIcon = ({ size }: { size: number }) => (
+  <Svg width={size} height={size} viewBox="0 0 16 16" fill="none">
+    <Path
+      d="M6 12L10 8L6 4"
+      stroke="#0D1B2E"
+      strokeWidth={1.33185}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
 );
+
+export const UpcomingReminders = () => {
+  const { width } = useWindowDimensions();
+  const sc = width / 393;
+
+  return (
+    <View style={[styles.outerContainer, { paddingHorizontal: 20 * sc }]}>
+      {/* Section Heading */}
+      <Text style={[styles.sectionTitle, { fontSize: 17 * sc, lineHeight: 26 * sc }]}>
+        Upcoming Reminders
+      </Text>
+
+      {/* Glassmorphism Outer Card */}
+      <View
+        style={[
+          styles.glassCard,
+          {
+            width: 353 * sc,
+            borderRadius: 28 * sc,
+            padding: 16 * sc,
+            marginTop: 12 * sc,
+          },
+        ]}
+      >
+        <View style={styles.listContainer}>
+          {UPCOMING_REMINDERS.map((rem, index) => {
+            const isLast = index === UPCOMING_REMINDERS.length - 1;
+
+            return (
+              <TouchableOpacity
+                key={rem.id}
+                activeOpacity={0.7}
+                style={[
+                  styles.itemRow,
+                  {
+                    paddingVertical: 14 * sc,
+                    gap: 16 * sc,
+                  },
+                  !isLast && { borderBottomWidth: 1.17301, borderBottomColor: "#F3F4F6" },
+                ]}
+              >
+                {/* Dot Status Indicator */}
+                <View
+                  style={[
+                    styles.dot,
+                    {
+                      width: 11.99 * sc,
+                      height: 11.99 * sc,
+                      backgroundColor: rem.dotColor,
+                      borderRadius: 100,
+                    },
+                  ]}
+                />
+
+                {/* Reminder Title */}
+                <Text
+                  numberOfLines={1}
+                  style={[styles.reminderTitle, { fontSize: 14 * sc, lineHeight: 21 * sc }]}
+                >
+                  {rem.title}
+                </Text>
+
+                {/* Date Tag */}
+                <Text
+                  style={[
+                    styles.dateText,
+                    {
+                      color: rem.textColor,
+                      fontSize: 12 * sc,
+                      lineHeight: 18 * sc,
+                    },
+                  ]}
+                >
+                  {rem.date}
+                </Text>
+
+                {/* Chevron Arrow */}
+                <ChevronRightIcon size={15.98 * sc} />
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  outerContainer: {
+    width: "100%",
+    paddingTop: 20,
+    alignItems: "center",
+  },
+  sectionTitle: {
+    fontFamily: Platform.OS === "ios" ? "Inter" : "sans-serif",
+    fontWeight: "700",
+    color: "#0D1B2E",
+    alignSelf: "flex-start",
+  },
+  glassCard: {
+    backgroundColor: "#FBFCFE",
+    borderWidth: 1.17301,
+    borderColor: "rgba(255, 255, 255, 0.8)",
+    ...Platform.select({
+      ios: {
+        shadowColor: "rgba(22, 59, 115, 0.08)",
+        shadowOffset: { width: 0, height: 8 },
+        shadowRadius: 32,
+        shadowOpacity: 1,
+      },
+      android: {
+        elevation: 4,
+      },
+    }),
+  },
+  listContainer: {
+    width: "100%",
+    flexDirection: "column",
+  },
+  itemRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    width: "100%",
+  },
+  dot: {
+    flexShrink: 0,
+  },
+  reminderTitle: {
+    flex: 1,
+    fontFamily: Platform.OS === "ios" ? "Inter" : "sans-serif",
+    fontWeight: "600",
+    color: "#0D1B2E",
+  },
+  dateText: {
+    fontFamily: Platform.OS === "ios" ? "Inter" : "sans-serif",
+    fontWeight: "500",
+    textAlign: "right",
+  },
+});
