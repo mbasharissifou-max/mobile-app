@@ -7,6 +7,10 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "scheme": "houseops",
+    "androidStatusBar": {
+      "translucent": true,
+      "backgroundColor": "#00000000"
+    },
     "plugins": [
       "expo-router",
       [
@@ -16,9 +20,7 @@
         }
       ]
     ],
-    "ios": { 
-      "supportsTablet": true 
-    },
+    "ios": { "supportsTablet": true },
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
@@ -26,10 +28,9 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "package": "com.ayonghosh.HouseOPS"
+      "package": "com.ayonghosh.HouseOPS",
+      "backgroundColor": "#F2F4F8"
     },
-    "web": { 
-      "favicon": "./assets/favicon.png" 
-    }
+    "web": { "favicon": "./assets/favicon.png" }
   }
 }

@@ -9,7 +9,7 @@ export default function SplashScreen() {
   useEffect(() => {
     // Wait 2 seconds on the splash screen, then ALWAYS go to onboarding
     const timer = setTimeout(() => {
-      router.replace("/auth/role-selection"); // <-- CHANGE THIS
+      router.replace("/military"); // <-- CHANGE THIS
     }, 2000);
 
     return () => clearTimeout(timer);
@@ -19,7 +19,6 @@ export default function SplashScreen() {
     <BackgroundContainer className="items-center justify-center">
       <View className="flex-1 items-center justify-center">
         <Logo width={150} height={150} />
-
         <Text className="text-sm font-bold text-blue-600 tracking-[0.3em] mt-2">
           VERIFIED MILITARY RELOCATION
         </Text>

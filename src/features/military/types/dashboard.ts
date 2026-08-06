@@ -1,21 +1,26 @@
 import { Ionicons } from "@expo/vector-icons";
 
+export type IoniconName = keyof typeof Ionicons.glyphMap;
+
 export interface QuickAction {
   id: string;
   title: string;
-  icon: keyof typeof Ionicons.glyphMap;
-  color: string;
+  icon: IoniconName;
+  gradient: [string, string];
+  isYellow?: boolean;
 }
 
 export interface Property {
   id: string;
   name: string;
-  location: string;
+  image?: string;
   price: string;
-  beds: number;
-  baths: number;
+  location: string;
+  beds: string;
+  baths: string;
+  distance: string;
+  verified?: boolean;
 }
-
 export interface Message {
   id: string;
   sender: string;

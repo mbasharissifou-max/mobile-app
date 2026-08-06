@@ -1,5 +1,5 @@
 import React from "react";
-import { ImageBackground, StatusBar, View, ScrollView } from "react-native";
+import { ImageBackground, StatusBar, View, ScrollView } from "react-native"; // PUT StatusBar BACK
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Toaster } from "./Toaster";
 
@@ -18,11 +18,9 @@ function BackgroundContainerInner({
 
   return (
     <ImageBackground
-      // Change this to a relative path based on your actual file location
       source={require("../../../assets/bg.png")}
       resizeMode="cover"
       className={`flex-1 ${className}`}
-      style={{ backgroundColor: "#F2F4F8" }}
     >
       <StatusBar
         translucent
