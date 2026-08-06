@@ -1,8 +1,8 @@
 import React from "react";
 import { View, Text, Image } from "react-native";
 
-import BackgroundContainer from "@components/ui/BackgroundContainer";
-import { Button } from "@components/ui/Button";
+import BackgroundContainer from "@//shared/components/ui/BackgroundContainer";
+import { Button } from "@//shared/components/ui/Button";
 import WelcomeIllustration from "@assets/illustrations/illustration_welcome.svg";
 // Import your logo component/asset here:
 import LogoIcon from "@assets/illustrations/houseops_logo.svg"; 

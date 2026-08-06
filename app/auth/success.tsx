@@ -1,8 +1,8 @@
 import React from "react";
 import { View, Text } from "react-native";
 import { router } from "expo-router";
-import BackgroundContainer from "@components/ui/BackgroundContainer";
-import { Button } from "@components/ui/Button";
+import BackgroundContainer from "@//shared/components/ui/BackgroundContainer";
+import { Button } from "@//shared/components/ui/Button";
 import { Ionicons } from "@expo/vector-icons";
 
 export default function SuccessScreen() {

@@ -31,11 +31,12 @@
     "babel-preset-expo": "^57.0.5",
     "typescript": "~6.0.3"
   },
-  "scripts": {
-    "start": "expo start",
-    "android": "expo run:android",
-    "ios": "expo run:ios",
-    "web": "expo start --web"
-  },
+"scripts": {
+  "start": "expo start",
+  "android": "expo run:android",
+  "ios": "expo run:ios",
+  "web": "expo start --web",
+  "tailwind:watch": "tailwindcss -c ./src/shared/theme/tailwind.config.js -i ./global.css -o ./tailwind-output.css --watch"
+},
   "private": true
 }

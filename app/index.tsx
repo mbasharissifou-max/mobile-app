@@ -2,14 +2,14 @@
 import React, { useEffect } from "react";
 import { View, Text } from "react-native";
 import { router } from "expo-router";
-import BackgroundContainer from "@components/ui/BackgroundContainer";
+import BackgroundContainer from "@//shared/components/ui/BackgroundContainer";
 import Logo from "@assets/illustrations/houseops_logo.svg";
 
 export default function SplashScreen() {
   useEffect(() => {
     // Wait 2 seconds on the splash screen, then ALWAYS go to onboarding
     const timer = setTimeout(() => {
-      router.replace("/military"); // <-- CHANGE THIS
+      router.replace("/auth/login"); // <-- CHANGE THIS
     }, 2000);
 
     return () => clearTimeout(timer);

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { router } from "expo-router";
 import { authService } from "../services/authService";
-import {useToast } from "@/src/hooks/useToast";
+import {useToast } from "@//shared/hooks/useToast";
 
 export const useLogin = () => {
   const [email, setEmail] = useState("");

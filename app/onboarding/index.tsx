@@ -1,9 +1,9 @@
 import React, { useState, useRef } from "react";
 import { View, Text, ScrollView, Pressable, Dimensions } from "react-native";
 import { router } from "expo-router";
-import BackgroundContainer from "@components/ui/BackgroundContainer";
-import { Button } from "@components/ui/Button";
-import { ONBOARDING_DATA } from "@/src/features/onboarding/constants/onboarding";
+import BackgroundContainer from "@//shared/components/ui/BackgroundContainer";
+import { Button } from "@//shared/components/ui/Button";
+import { ONBOARDING_DATA } from "@//features/onboarding/constants/onboarding";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
 

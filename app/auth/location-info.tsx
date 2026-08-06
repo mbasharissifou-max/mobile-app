@@ -1,12 +1,12 @@
 import React from "react";
 import { View, Text, Pressable, ActivityIndicator } from "react-native";
-import BackgroundContainer from "@components/ui/BackgroundContainer";
-import AuthWrapperContainer from "@/src/features/auth/components/AuthWrapperContainer";
-import { Button } from "@components/ui/Button";
+import BackgroundContainer from "@//shared/components/ui/BackgroundContainer";
+import AuthWrapperContainer from "@//features/auth/components/AuthWrapperContainer";
+import { Button } from "@//shared/components/ui/Button";
 import { Ionicons } from "@expo/vector-icons";
-import { LocationInput } from "@/src/features/auth/components/LocationInput";
-import { DatePickerInput } from "@/src/features/auth/components/DatePickerInput";
-import { useLocationInfo } from "@/src/features/onboarding/hooks/useLocationInfo";
+import { LocationInput } from "@//features/auth/components/LocationInput";
+import { DatePickerInput } from "@//features/auth/components/DatePickerInput";
+import { useLocationInfo } from "@//features/onboarding/hooks/useLocationInfo";
 
 export default function LocationInfoScreen() {
   const {

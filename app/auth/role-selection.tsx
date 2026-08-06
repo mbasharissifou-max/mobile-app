@@ -1,11 +1,11 @@
 import React from "react";
 import { View, Text, ScrollView } from "react-native";
-import BackgroundContainer from "@components/ui/BackgroundContainer";
-import AuthWrapperContainer from "@/src/features/auth/components/AuthWrapperContainer";
-import { AuthHeader } from "@/src/features/auth/components/AuthHeader";
-import { OptionCard } from "@/src/features/auth/components/OptionCard";
-import { Button } from "@components/ui/Button";
-import { useRoleSelection } from "@/src/features/onboarding/hooks/useRoleSelection";
+import BackgroundContainer from "@//shared/components/ui/BackgroundContainer";
+import AuthWrapperContainer from "@//features/auth/components/AuthWrapperContainer";
+import { AuthHeader } from "@//features/auth/components/AuthHeader";
+import { OptionCard } from "@//features/auth/components/OptionCard";
+import { Button } from "@//shared/components/ui/Button";
+import { useRoleSelection } from "@//features/onboarding/hooks/useRoleSelection";
 
 export default function RoleSelectionScreen() {
   const { selectedRole, setSelectedRole, roles, isLoading, handleContinue } = useRoleSelection();

@@ -1,12 +1,12 @@
 import React from "react";
 import { View, Text } from "react-native";
-import BackgroundContainer from "@components/ui/BackgroundContainer";
-import { Button } from "@components/ui/Button";
-import { Input } from "@/src/features/auth/components/Input";
-import { AuthHeader } from "@/src/features/auth/components/AuthHeader";
+import BackgroundContainer from "@//shared/components/ui/BackgroundContainer";
+import { Button } from "@/shared/components/ui/Button";
+import { Input } from "@/features/auth/components/Input";
+import { AuthHeader } from "@//features/auth/components/AuthHeader";
 import { Ionicons } from "@expo/vector-icons";
-import AuthWrapperContainer from "@/src/features/auth/components/AuthWrapperContainer";
-import { useCreatePassword } from "@/src/features/auth/hooks/useCreatePassword";
+import AuthWrapperContainer from "@//features/auth/components/AuthWrapperContainer";
+import { useCreatePassword } from "@//features/auth/hooks/useCreatePassword";
 
 export default function CreatePasswordScreen() {
   const { password, setPassword, confirmPassword, setConfirmPassword, isLoading, handleUpdatePassword } = useCreatePassword();

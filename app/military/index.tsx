@@ -1,13 +1,13 @@
 import React from "react";
 import { ScrollView } from "react-native";
-import BackgroundContainer from "@components/ui/BackgroundContainer";
-import { GreetingHeader } from "@src/features/military/components/GreetingHeader";
-import { CurrentMoveCard } from "@src/features/military/components/MovePlanCard";
-import { QuickActions } from "@src/features/military/components/QuickActions";
-import { FeaturedProperties } from "@src/features/military/components/FeaturedProperties";
-import { MovingChecklist } from "@src/features/military/components/MovingChecklist";
-import { RecentMessages } from "@src/features/military/components/RecentMessages";
-import { UpcomingReminders } from "@src/features/military/components/UpcomingReminders";
+import BackgroundContainer from "@//shared/components/ui/BackgroundContainer";
+import { GreetingHeader } from "@//features/military/today/components/GreetingHeader";
+import { CurrentMoveCard } from "@//features/military/today/components/MovePlanCard";
+import { QuickActions } from "@//features/military/today/components/QuickActions";
+import { FeaturedProperties } from "@//features/military/today/components/FeaturedProperties";
+import { MovingChecklist } from "@//features/military/today/components/MovingChecklist";
+import { RecentMessages } from "@//features/military/today/components/RecentMessages";
+import { UpcomingReminders } from "@//features/military/today/components/UpcomingReminders";
 
 export default function MilitaryDashboard() {
   return (

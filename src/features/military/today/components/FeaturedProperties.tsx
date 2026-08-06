@@ -4,8 +4,8 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { FEATURED_PROPERTIES } from "../constants/dashboardData";
 import { Property, IoniconName } from "../types/dashboard";
-import { Button } from "@components/ui/Button";
-import Image from "@components/ui/Image";
+import { Button } from "@//shared/components/ui/Button";
+import Image from "@//shared/components/ui/Image";
 
 const StatItem = ({ icon, label, sc }: { icon: IoniconName; label: string; sc: number }) => (
   <View className="flex-row items-center" style={{ gap: 4 * sc }}>

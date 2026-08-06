@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react';
 import { router } from 'expo-router';
-import { authService } from '@/src/features/auth/services/authService';
-import { useToast } from '../../../hooks/useToast';
+import { authService } from '@//features/auth/services/authService';
+import { useToast } from '../../../shared/hooks/useToast';
 
 export const useVerifyOtp = () => {
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);

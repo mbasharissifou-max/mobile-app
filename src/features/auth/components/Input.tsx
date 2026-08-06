@@ -63,7 +63,7 @@ export const Input = ({
     <View className={`mb-4 w-full ${className}`}>
       {/* Label */}
       {label && (
-        <Text className="text-base font-semibold text-gray-700 mb-2">
+        <Text className="text-base font-semibold text-text-primary mb-2">
           {label}
         </Text>
       )}
@@ -71,14 +71,14 @@ export const Input = ({
       {/* Input Container */}
       <View
         className={`
-          flex-row items-center w-full bg-white px-4 h-[56px] gap-[12px]
+          flex-row items-center w-full bg-card px-4 h-[56px] gap-[12px]
           rounded-[16px] border-[1.18px]
           ${
             error
-              ? "border-red-500"
+              ? "border-error"
               : isFocused
-              ? "border-[#275DAD]"
-              : "border-[#E5E7EB]"
+              ? "border-primary-light"
+              : "border-border"
           }
         `}
         style={{
@@ -94,7 +94,7 @@ export const Input = ({
           <Ionicons
             name={leftIcon}
             size={18}
-            color={isFocused ? "#275DAD" : "#9CA3AF"}
+            color={isFocused ? "#275DAD" : "#9CA3AF"} // Icon colors can stay hex or move to theme later
           />
         )}
 
@@ -109,7 +109,7 @@ export const Input = ({
           secureTextEntry={isPassword && !showPassword}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
-          className="flex-1 text-[15px] leading-[18px] text-gray-900 font-normal p-0"
+          className="flex-1 text-[15px] leading-[18px] text-text-primary font-normal p-0"
         />
 
         {/* Password Eye Toggle */}
@@ -125,7 +125,7 @@ export const Input = ({
       </View>
 
       {/* Error Message */}
-      {error && <Text className="text-red-500 text-xs mt-1">{error}</Text>}
+      {error && <Text className="text-error text-xs mt-1">{error}</Text>}
     </View>
   );
 };

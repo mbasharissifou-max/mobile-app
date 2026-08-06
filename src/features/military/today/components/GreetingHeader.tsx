@@ -1,8 +1,13 @@
 import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+// 1. Import useRouter from expo-router
+import { useRouter } from "expo-router";
 
 export const GreetingHeader = () => {
+  // 2. Initialize the router
+  const router = useRouter();
+
   return (
     <View className="flex-row justify-between items-center pt-2 px-5 pb-4 w-full">
       
@@ -20,10 +25,14 @@ export const GreetingHeader = () => {
       <View className="flex-row items-center gap-3">
         
         {/* Notification Bell */}
-        <Pressable className="w-11 h-11 rounded-2xl bg-white/80 border-[1.17px] border-white/90 items-center justify-center relative shadow-sm">
+        {/* 3. Use router.push() to navigate to the file path */}
+        <Pressable 
+          className="w-11 h-11 rounded-2xl bg-white/80 border-[1.17px] border-white/90 items-center justify-center relative shadow-sm"
+          onPress={() => router.push("../notifications/index")} // Ensure you have app/notifications.tsx
+        >
           <Ionicons name="notifications-outline" size={22} color="#163B73" />
           
-          {/* Red Dot - using top-2 right-2 (8px) for perfect visual centering */}
+          {/* Red Dot */}
           <View className="absolute top-2 right-2 w-2 h-2 bg-[#FB2C36] rounded-full border border-white" />
         </Pressable>
 

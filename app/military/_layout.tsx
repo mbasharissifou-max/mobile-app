@@ -4,7 +4,7 @@ import { Tabs } from "expo-router";
 import Svg, { Path } from "react-native-svg";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { MovePlanProvider } from "@src/context/MovePlanContext";
+import { MovePlanProvider } from "@//shared/context/MovePlanContext";
 
 // --- SVG Icons copied directly from Figma Export ---
 

@@ -18,7 +18,7 @@ function BackgroundContainerInner({
 
   return (
     <ImageBackground
-      source={require("../../../assets/bg.png")}
+      source={require("@/assets/bg.png")}
       resizeMode="cover"
       className={`flex-1 ${className}`}
     >
