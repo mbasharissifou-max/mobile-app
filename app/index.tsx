@@ -4,8 +4,18 @@ import { View, Text } from 'react-native';
 import { router } from 'expo-router';
 import { ScreenWrapper } from '../src/shared/components/layout/ScreenWrapper';
 import Logo from "@assets/illustrations/houseops_logo.svg";
+
 export default function SplashScreen() {
-  useEffect(() => { const timer = setTimeout(() => { router.replace('/(auth)/login'); }, 3000); return () => clearTimeout(timer); }, []);
+  useEffect(() => { 
+    // 3000 = 3 seconds
+    const timer = setTimeout(() => { 
+      // GO TO ONBOARDING INSTEAD OF LOGIN
+      router.replace('/(onboarding)'); 
+    }, 3000); 
+    
+    return () => clearTimeout(timer); 
+  }, []);
+  
   return (
     <ScreenWrapper>
       <View className="flex-1 items-center justify-center">

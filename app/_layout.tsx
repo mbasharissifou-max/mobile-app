@@ -1,6 +1,6 @@
 // app/_layout.tsx
 import '../global.css';
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { AppProviders } from '../src/providers/AppProviders';
 import { useAuth } from '../src/shared/context/AuthContext';
@@ -11,12 +11,22 @@ function AuthGuard() {
   const router = useRouter();
 
   useEffect(() => {
-    if (!isReady) return;
+    if (!isReady) return; 
+
     const inAuthGroup = segments[0] === '(auth)';
     const inOnboarding = segments[0] === '(onboarding)';
-    if (!isAuthenticated && !inAuthGroup && !inOnboarding) { router.replace('/(onboarding)'); } 
-    else if (isAuthenticated && inAuthGroup) { router.replace('/(military)'); }
+    
+    // FIX: If segments[0] doesn't exist (undefined), we are on the root '/' splash screen.
+    const isSplashScreen = !segments[0] || segments[0] === 'index';
+
+    // If not logged in, and NOT on auth, onboarding, or splash -> go to login
+    if (!isAuthenticated && !inAuthGroup && !inOnboarding && !isSplashScreen) {
+      router.replace('/(auth)/login');
+    } else if (isAuthenticated && inAuthGroup) {
+      router.replace('/(military)');
+    }
   }, [isAuthenticated, isReady, segments]);
+
   return null;
 }
 
