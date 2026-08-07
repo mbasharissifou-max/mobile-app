@@ -1,5 +1,5 @@
-import React, { ReactNode } from "react";
-import { View, ViewStyle, StyleProp } from "react-native";
+import React, { ReactNode } from 'react';
+import { View, ViewStyle, StyleProp } from 'react-native';
 
 interface AuthWrapperContainerProps {
   children: ReactNode;
@@ -7,24 +7,29 @@ interface AuthWrapperContainerProps {
   className?: string;
 }
 
-export default function AuthWrapperContainer({
+export const AuthWrapperContainer = ({
   children,
   style,
-  className = "",
-}: AuthWrapperContainerProps) {
-  return (
-    <View
-      style={style}
-      className={`
-        w-full p-6 rounded-[28px]
-        bg-[#FFFFFFB8]
-        border-[1.18px] border-white/65
-        shadow-2xl shadow-slate-900/10
-        elevation-8
-        ${className}
-      `}
-    >
-      {children}
-    </View>
-  );
-}
+  className = '',
+}: AuthWrapperContainerProps) => (
+  <View
+    style={[
+      {
+        width: '100%',
+        padding: 24,
+        borderRadius: 28,
+        backgroundColor: 'rgba(255,255,255,0.72)',
+        borderWidth: 1.18,
+        borderColor: 'rgba(255,255,255,0.65)',
+        shadowColor: '#0D1B2E',
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.10,
+        shadowRadius: 24,
+        elevation: 8,
+      },
+      style,
+    ]}
+  >
+    {children}
+  </View>
+);

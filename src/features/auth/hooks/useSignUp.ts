@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
-import { authService } from '@//features/auth/services/authService';
-import { validateEmail, validatePassword, validatePhone } from '@//shared/utils/validation';
+import { authService } from '../services/authService';
 import { useToast } from '../../../shared/hooks/useToast';
+import { validateEmail, validatePassword, validatePhone } from '../../../shared/utils/validation';
+import { ROUTES } from '../../../constants/routes';
 
 export const useSignUp = () => {
   const [fullName, setFullName] = useState('');
@@ -11,7 +12,7 @@ export const useSignUp = () => {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [acceptedTerms, setAcceptedTerms] = useState(false);
-  const [optInUpdates, setOptInUpdates] = useState(false); // <-- Added this line
+  const [optInUpdates, setOptInUpdates] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const toast = useToast();
 
@@ -20,38 +21,17 @@ export const useSignUp = () => {
       toast.error('Missing Fields', 'Please fill out all required fields.');
       return;
     }
-
-    if (!validateEmail(email)) {
-      toast.error('Invalid Email', 'Please enter a valid email address.');
-      return;
-    }
-
-    if (!validatePhone(phone)) {
-      toast.error('Invalid Phone', 'Please enter a valid phone number.');
-      return;
-    }
-
-    if (!validatePassword(password)) {
-      toast.error('Weak Password', 'Password must be at least 8 characters.');
-      return;
-    }
-
-    if (password !== confirmPassword) {
-      toast.error('Mismatch', 'Passwords do not match.');
-      return;
-    }
-
-    if (!acceptedTerms) {
-      toast.warning('Terms & Conditions', 'You must accept the Privacy Policy to continue.');
-      return;
-    }
+    if (!validateEmail(email)) { toast.error('Invalid Email', 'Enter a valid email.'); return; }
+    if (!validatePhone(phone)) { toast.error('Invalid Phone', 'Enter a valid phone number.'); return; }
+    if (!validatePassword(password)) { toast.error('Weak Password', 'Min. 8 characters.'); return; }
+    if (password !== confirmPassword) { toast.error('Mismatch', 'Passwords do not match.'); return; }
+    if (!acceptedTerms) { toast.warning('Terms Required', 'Accept the Privacy Policy to continue.'); return; }
 
     setIsLoading(true);
     try {
-      await authService.signUp({ email, password, fullName });
+      await authService.signUp({ email, password, fullName, phone });
       toast.success('Account Created!', "Let's personalize your experience.");
-      // CHANGE THIS: Redirect to the new Step 1 flow
-      router.replace('/auth/role-selection'); 
+      router.replace(ROUTES.ONBOARDING.ROLE_SELECTION);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Something went wrong.';
       toast.error('Sign Up Failed', message);
@@ -67,7 +47,8 @@ export const useSignUp = () => {
     password, setPassword,
     confirmPassword, setConfirmPassword,
     acceptedTerms, setAcceptedTerms,
-    optInUpdates, setOptInUpdates, // <-- Added to return object
-    isLoading, handleSignUp
+    optInUpdates, setOptInUpdates,
+    isLoading,
+    handleSignUp,
   };
 };

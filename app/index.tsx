@@ -1,31 +1,17 @@
 // app/index.tsx
-import React, { useEffect } from "react";
-import { View, Text } from "react-native";
-import { router } from "expo-router";
-import BackgroundContainer from "@//shared/components/ui/BackgroundContainer";
-import Logo from "@assets/illustrations/houseops_logo.svg";
+import React, { useEffect } from 'react';
+import { View, Text } from 'react-native';
+import { router } from 'expo-router';
+import { ScreenWrapper } from '../src/shared/components/layout/ScreenWrapper';
 
 export default function SplashScreen() {
-  useEffect(() => {
-    // Wait 2 seconds on the splash screen, then ALWAYS go to onboarding
-    const timer = setTimeout(() => {
-      router.replace("/auth/login"); // <-- CHANGE THIS
-    }, 2000);
-
-    return () => clearTimeout(timer);
-  }, []);
-
+  useEffect(() => { const timer = setTimeout(() => { router.replace('/(auth)/login'); }, 2000); return () => clearTimeout(timer); }, []);
   return (
-    <BackgroundContainer className="items-center justify-center">
+    <ScreenWrapper>
       <View className="flex-1 items-center justify-center">
-        <Logo width={150} height={150} />
-        <Text className="text-sm font-bold text-blue-600 tracking-[0.3em] mt-2">
-          VERIFIED MILITARY RELOCATION
-        </Text>
-        <Text className="text-xl text-gray-500 mt-4 px-10 text-center">
-          Helping Military Families Move With Confidence
-        </Text>
+        <View className="w-24 h-24 bg-primary rounded-3xl items-center justify-center mb-4"><Text className="text-white font-bold text-4xl">H</Text></View>
+        <Text className="text-sm font-bold text-primary tracking-[0.3em] mt-2">VERIFIED MILITARY RELOCATION</Text>
       </View>
-    </BackgroundContainer>
+    </ScreenWrapper>
   );
 }

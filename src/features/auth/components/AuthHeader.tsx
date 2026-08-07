@@ -1,70 +1,34 @@
-import React from "react";
-import { View, Text, Pressable } from "react-native";
-import { router } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import React from 'react';
+import { View, Text, Pressable } from 'react-native';
+import { router } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 
 interface AuthHeaderProps {
   title: string;
   subtitle?: string;
   showBack?: boolean;
-  icon?: React.ReactNode;
   centered?: boolean;
-  className?: string;
 }
 
 export const AuthHeader = ({
   title,
   subtitle,
-  showBack = true,
-  icon,
-  centered = true,
-  className = "",
-}: AuthHeaderProps) => {
-  return (
-    <View className={`mb-8 ${className}`}>
-      {/* Styled Back Button Container */}
-      {showBack && (
-        <Pressable
-          onPress={() => router.back()}
-          className="mb-6 w-11 h-11 bg-card rounded-[14px] border border-border items-center justify-center active:opacity-70 self-start"
-          style={{
-            shadowColor: "#000000",
-            shadowOffset: { width: 0, height: 4 },
-            shadowOpacity: 0.06,
-            shadowRadius: 10,
-            elevation: 3,
-          }}
-        >
-          <Ionicons name="arrow-back" size={20} color="#0F172A" />
-        </Pressable>
-      )}
-
-      {/* Header Icon */}
-      {icon && (
-        <View className={`mb-6 ${centered ? "items-center" : ""}`}>
-          {icon}
-        </View>
-      )}
-
-      {/* Title */}
-      <Text
-        className={`text-3xl font-bold text-text-primary ${
-          centered ? "text-center" : ""
-        }`}
-      >
-        {title}
+  showBack = false,
+  centered = false,
+}: AuthHeaderProps) => (
+  <View className={`mb-6 ${centered ? 'items-center' : ''}`}>
+    {showBack && (
+      <Pressable onPress={() => router.back()} className="mb-4">
+        <Ionicons name="arrow-back" size={24} color="#163B73" />
+      </Pressable>
+    )}
+    <Text className={`text-2xl font-bold text-text-primary ${centered ? 'text-center' : ''}`}>
+      {title}
+    </Text>
+    {subtitle && (
+      <Text className={`text-sm text-text-secondary mt-1 ${centered ? 'text-center' : ''}`}>
+        {subtitle}
       </Text>
-
-      {/* Subtitle */}
-      {subtitle && (
-        <Text
-          className={`text-base text-text-secondary mt-2 ${
-            centered ? "text-center" : ""
-          }`}
-        >
-          {subtitle}
-        </Text>
-      )}
-    </View>
-  );
-};
+    )}
+  </View>
+);

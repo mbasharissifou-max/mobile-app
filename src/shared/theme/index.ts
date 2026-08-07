@@ -1,2 +1,3 @@
-// src/shared/theme/index.ts
-export * from './colors';
+export { colors } from './colors';
+export { typography } from './typography';
+export { spacing } from './spacing';

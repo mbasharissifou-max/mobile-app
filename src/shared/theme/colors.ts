@@ -1,28 +1,30 @@
 // src/shared/theme/colors.ts
-
-// Base palette extracted from your app
 export const colors = {
-  // Brand Colors
-  primary: "#163B73",       // Dark Blue
-  primaryLight: "#275DAD",  // Lighter Blue
-  
-  // Accent Colors
-  accent: "#F4C542",        // Gold/Yellow
-  
-  // Backgrounds
-  background: "#FAFBFC",
-  card: "#FFFFFF",
-  
-  // Text Colors
-  textPrimary: "#0D1B2E",   // Almost black
-  textSecondary: "#6A7282", // Gray
-  textMuted: "#99A1AF",     // Lighter Gray
-  
-  // Status Colors
-  error: "#EF4444",
-  success: "#10B981",
-  warning: "#F59E0B",
-  
-  // Borders
-  border: "#E5E7EB",
-};
+  primary: '#163B73',
+  primaryLight: '#275DAD',
+  primaryXLight: '#EEF4FF',
+  accent: '#F4C542',
+  accentLight: '#FEF3C7',
+  background: '#FAFBFC',
+  surface: '#FFFFFF',
+  surfaceAlt: '#F1F5F9',
+  textPrimary: '#0D1B2E',
+  textSecondary: '#6A7282',
+  textMuted: '#99A1AF',
+  textInverse: '#FFFFFF',
+  error: '#EF4444',
+  errorLight: '#FEE2E2',
+  success: '#10B981',
+  successLight: '#D1FAE5',
+  warning: '#F59E0B',
+  warningLight: '#FEF3C7',
+  info: '#3B82F6',
+  infoLight: '#DBEAFE',
+  border: '#E5E7EB',
+  borderStrong: '#CBD5E1',
+  glassWhite: 'rgba(255,255,255,0.72)',
+  glassBorder: 'rgba(255,255,255,0.65)',
+  glassCard: 'rgba(255,255,255,0.7)',
+  shadowColor: '#163B73',
+} as const;
+export type AppColors = typeof colors;

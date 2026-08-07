@@ -1,37 +1,32 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
-import { authService } from '@//features/auth/services/authService';
-import { validateEmail } from '@//shared/utils/validation';
+import { authService } from '../services/authService';
 import { useToast } from '../../../shared/hooks/useToast';
+import { validateEmail } from '../../../shared/utils/validation';
+import { ROUTES } from '../../../constants/routes';
 
 export const useForgotPassword = () => {
   const [email, setEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const toast = useToast();
 
-  const handleSendOtp = async () => {
-    if (!email) {
-      toast.error('Missing Email', 'Please enter your registered email.');
-      return;
-    }
-
+  const handleSendOTP = async () => {
     if (!validateEmail(email)) {
       toast.error('Invalid Email', 'Please enter a valid email address.');
       return;
     }
-
     setIsLoading(true);
     try {
       await authService.requestPasswordReset(email);
-      toast.success('OTP Sent', `A secure reset code has been sent to ${email}`);
-      router.push('/auth/verify-otp');
+      toast.success('OTP Sent', `Check your inbox at ${email}.`);
+      router.push(ROUTES.AUTH.VERIFY_OTP);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Failed to send OTP.';
-      toast.error('Request Failed', message);
+      toast.error('Error', message);
     } finally {
       setIsLoading(false);
     }
   };
 
-  return { email, setEmail, isLoading, handleSendOtp };
+  return { email, setEmail, isLoading, handleSendOTP };
 };

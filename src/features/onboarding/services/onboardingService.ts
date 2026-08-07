@@ -1,20 +1,12 @@
-// A mock service for the post-signup onboarding flow.
-
-const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export const onboardingService = {
-  saveRole: async (role: string) => {
-    await delay(1000);
-    // In a real app, you'd send this to your backend via an authorized request
-    return { success: true, role };
+  saveRole: async (role: string): Promise<{ success: boolean }> => {
+    await delay(800);
+    return { success: true };
   },
-
-  saveLocationInfo: async (locationData: {
-    currentLocation: string;
-    movingTo: string;
-    movingDate: string;
-  }) => {
-    await delay(1000);
-    return { success: true, ...locationData };
+  saveLocation: async (data: { currentCity: string; destinationCity: string; movingDate: string }): Promise<{ success: boolean }> => {
+    await delay(800);
+    return { success: true };
   },
 };

@@ -1,13 +1,5 @@
-export const validateEmail = (email: string): boolean => {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return emailRegex.test(email);
-};
-
-export const validatePassword = (password: string): boolean => {
-  return password.length >= 8;
-};
-
-export const validatePhone = (phone: string): boolean => {
-  const phoneRegex = /^\+?[1-9]\d{1,14}$/;
-  return phoneRegex.test(phone);
-};
+// src/shared/utils/validation.ts
+export const validateEmail = (email: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+export const validatePassword = (password: string): boolean => password.length >= 8;
+export const validatePhone = (phone: string): boolean => /^\+?[\d\s\-()]{7,15}$/.test(phone.trim());
+export const validateRequired = (value: string): boolean => value.trim().length > 0;
