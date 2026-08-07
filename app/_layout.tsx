@@ -14,7 +14,7 @@ function AuthGuard() {
     if (!isReady) return;
     const inAuthGroup = segments[0] === '(auth)';
     const inOnboarding = segments[0] === '(onboarding)';
-    if (!isAuthenticated && !inAuthGroup && !inOnboarding) { router.replace('/(auth)/login'); } 
+    if (!isAuthenticated && !inAuthGroup && !inOnboarding) { router.replace('/(onboarding)'); } 
     else if (isAuthenticated && inAuthGroup) { router.replace('/(military)'); }
   }, [isAuthenticated, isReady, segments]);
   return null;

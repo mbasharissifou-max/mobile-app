@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from "@expo/vector-icons";
 
 export type IoniconName = keyof typeof Ionicons.glyphMap;
 
@@ -8,7 +8,6 @@ export interface QuickAction {
   icon: IoniconName;
   gradient: [string, string];
   isYellow?: boolean;
-  route?: string;
 }
 
 export interface Property {
@@ -29,7 +28,7 @@ export interface Message {
   message: string;
   time: string;
   initials?: string;
-  avatar?: string;
+  avatar?: any;
   unreadCount?: number;
 }
 
@@ -39,11 +38,4 @@ export interface Reminder {
   date: string;
   dotColor: string;
   textColor: string;
-}
-
-export interface ChecklistItem {
-  id: string;
-  title: string;
-  completed: boolean;
-  category: string;
 }

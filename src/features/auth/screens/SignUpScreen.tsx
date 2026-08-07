@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Text, Pressable, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import { ScreenWrapper } from '../../../shared/components/layout/ScreenWrapper';
 import { Button } from '../../../shared/components/ui/Button';
@@ -7,14 +7,15 @@ import { Input } from '../../../shared/components/ui/Input';
 import { AuthWrapperContainer } from '../components/AuthWrapperContainer';
 import { AuthHeader } from '../components/AuthHeader';
 import { BrandHeader } from '../components/BrandHeader';
+import { Checkbox } from '../components/Checkbox'; // Restored your custom checkbox
 import { useSignUp } from '../hooks/useSignUp';
 import { ROUTES } from '../../../constants/routes';
 
 export default function SignUpScreen() {
-  const { fullName, setFullName, email, setEmail, phone, setPhone, password, setPassword, confirmPassword, setConfirmPassword, acceptedTerms, setAcceptedTerms, isLoading, handleSignUp } = useSignUp();
+  const { fullName, setFullName, email, setEmail, phone, setPhone, password, setPassword, confirmPassword, setConfirmPassword, acceptedTerms, setAcceptedTerms, optInUpdates, setOptInUpdates, isLoading, handleSignUp } = useSignUp();
 
   return (
-    <ScreenWrapper scrollable keyboardAware padding={24}>
+    <ScreenWrapper scrollable keyboardAware contentPadding={24}>
       <View className="flex-1 justify-center items-center py-10">
         <BrandHeader />
         <AuthWrapperContainer>
@@ -26,12 +27,21 @@ export default function SignUpScreen() {
           <Input label="Password" value={password} onChangeText={setPassword} placeholder="••••••••" secureTextEntry />
           <Input label="Confirm Password" value={confirmPassword} onChangeText={setConfirmPassword} placeholder="••••••••" secureTextEntry />
 
-          <Pressable onPress={() => setAcceptedTerms(!acceptedTerms)} className="flex-row items-center mb-6 mt-2">
-            <View className={`w-5 h-5 rounded-md border-2 mr-2 items-center justify-center ${acceptedTerms ? 'bg-primary border-primary' : 'border-border bg-white'}`}>
-              {acceptedTerms && <Text className="text-white text-xs font-bold">✓</Text>}
-            </View>
-            <Text className="text-text-secondary text-sm flex-1">I agree to the Terms of Service and Privacy Policy</Text>
-          </Pressable>
+          <View className="mt-4 mb-2">
+            <Checkbox
+              label="I agree to the Terms of Service and Privacy Policy"
+              checked={acceptedTerms}
+              onPress={() => setAcceptedTerms(!acceptedTerms)}
+            />
+          </View>
+
+          <View className="mb-6">
+            <Checkbox
+              label="Send me PCS updates and military housing news"
+              checked={optInUpdates}
+              onPress={() => setOptInUpdates(!optInUpdates)}
+            />
+          </View>
 
           <Button title="Create Account" onPress={handleSignUp} loading={isLoading} />
         </AuthWrapperContainer>
