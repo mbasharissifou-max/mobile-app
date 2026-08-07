@@ -17,10 +17,7 @@ export const useSignUp = () => {
   const toast = useToast();
 
   const handleSignUp = async () => {
-    if (!fullName || !email || !phone || !password) {
-      toast.error('Missing Fields', 'Please fill out all required fields.');
-      return;
-    }
+    if (!fullName || !email || !phone || !password) { toast.error('Missing Fields', 'Please fill out all required fields.'); return; }
     if (!validateEmail(email)) { toast.error('Invalid Email', 'Enter a valid email.'); return; }
     if (!validatePhone(phone)) { toast.error('Invalid Phone', 'Enter a valid phone number.'); return; }
     if (!validatePassword(password)) { toast.error('Weak Password', 'Min. 8 characters.'); return; }
@@ -30,8 +27,9 @@ export const useSignUp = () => {
     setIsLoading(true);
     try {
       await authService.signUp({ email, password, fullName, phone });
-      toast.success('Account Created!', "Let's personalize your experience.");
-      router.replace(ROUTES.ONBOARDING.ROLE_SELECTION);
+      toast.success('Account Created!', "Please verify your email to continue.");
+      // CHANGED: Route to OTP screen, and pass ?flow=signup so the OTP screen knows where to go next
+      router.replace(`${ROUTES.AUTH.VERIFY_OTP}?flow=signup`);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Something went wrong.';
       toast.error('Sign Up Failed', message);

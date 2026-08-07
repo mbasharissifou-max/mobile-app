@@ -1,32 +1,54 @@
 import React from 'react';
-import { View, Text, Pressable, ScrollView } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { ScreenWrapper } from '../../../shared/components/layout/ScreenWrapper';
 import { Button } from '../../../shared/components/ui/Button';
 import { Input } from '../../../shared/components/ui/Input';
 import { AuthWrapperContainer } from '../components/AuthWrapperContainer';
-import { AuthHeader } from '../components/AuthHeader';
-import { BrandHeader } from '../components/BrandHeader';
-import { Checkbox } from '../components/Checkbox'; // Restored your custom checkbox
+import { Checkbox } from '../components/Checkbox';
+import { AvatarPicker } from '../components/AvatarPicker'; // Imported your AvatarPicker
 import { useSignUp } from '../hooks/useSignUp';
 import { ROUTES } from '../../../constants/routes';
+import LogoIcon from '@assets/illustrations/houseops_logo.svg';
 
 export default function SignUpScreen() {
   const { fullName, setFullName, email, setEmail, phone, setPhone, password, setPassword, confirmPassword, setConfirmPassword, acceptedTerms, setAcceptedTerms, optInUpdates, setOptInUpdates, isLoading, handleSignUp } = useSignUp();
 
   return (
     <ScreenWrapper scrollable keyboardAware contentPadding={24}>
-      <View className="flex-1 justify-center items-center py-10">
-        <BrandHeader />
-        <AuthWrapperContainer>
-          <AuthHeader title="Create Account" subtitle="Join HouseOps to simplify your PCS move" showBack />
-          
-          <Input label="Full Name" value={fullName} onChangeText={setFullName} placeholder="John Doe" />
-          <Input label="Email Address" value={email} onChangeText={setEmail} placeholder="your@email.com" keyboardType="email-address" />
-          <Input label="Phone Number" value={phone} onChangeText={setPhone} placeholder="(555) 555-5555" keyboardType="phone-pad" />
-          <Input label="Password" value={password} onChangeText={setPassword} placeholder="••••••••" secureTextEntry />
-          <Input label="Confirm Password" value={confirmPassword} onChangeText={setConfirmPassword} placeholder="••••••••" secureTextEntry />
+      <View className="flex-1 justify-center items-center w-full py-10">
+        
+        {/* --- TOP HEADER (Left Aligned) --- */}
+        <View className="w-full flex-row items-center justify-start mb-8">
+          <LogoIcon width={30} height={30} />
+          <Text className="text-3xl font-bold text-[#163B73] ml-2.5 tracking-[-0.5px]">
+            HouseOps
+          </Text>
+        </View>
 
+        <AuthWrapperContainer style={{ paddingHorizontal: 24, paddingVertical: 24 }}>
+          
+          {/* --- AVATAR & HEADER SECTION (Centered) --- */}
+          <View className="w-full items-center mb-6">
+            <AvatarPicker />
+            <Text className="text-[26px] font-bold text-[#111827] tracking-[-0.5px] leading-[39px] mt-6">
+              Create Account
+            </Text>
+            <Text className="text-[14px] text-[#6B7280] mt-1 leading-[21px]">
+              Join the HouseOps military community
+            </Text>
+          </View>
+
+          {/* --- INPUTS --- */}
+          <View className="gap-[14px]">
+            <Input label="Full Name" value={fullName} onChangeText={setFullName} placeholder="John Doe" />
+            <Input label="Email Address" value={email} onChangeText={setEmail} placeholder="your@email.com" keyboardType="email-address" />
+            <Input label="Phone Number" value={phone} onChangeText={setPhone} placeholder="(555) 555-5555" keyboardType="phone-pad" />
+            <Input label="Password" value={password} onChangeText={setPassword} placeholder="••••••••" secureTextEntry />
+            <Input label="Confirm Password" value={confirmPassword} onChangeText={setConfirmPassword} placeholder="••••••••" secureTextEntry />
+          </View>
+
+          {/* --- CHECKBOXES --- */}
           <View className="mt-4 mb-2">
             <Checkbox
               label="I agree to the Terms of Service and Privacy Policy"
@@ -43,15 +65,15 @@ export default function SignUpScreen() {
             />
           </View>
 
+          {/* --- BUTTON --- */}
           <Button title="Create Account" onPress={handleSignUp} loading={isLoading} />
         </AuthWrapperContainer>
 
-        <View className="mt-6">
-          <Pressable onPress={() => router.push(ROUTES.AUTH.LOGIN)} className="items-center">
-            <Text className="text-text-secondary text-sm">
-              Already have an account?{' '}
-              <Text className="text-primary-light font-bold">Sign In</Text>
-            </Text>
+        {/* --- FOOTER --- */}
+        <View className="mt-6 flex-row justify-center items-center gap-1.5">
+          <Text className="text-[14px] text-[#6B7280]">Already have an account?</Text>
+          <Pressable onPress={() => router.push(ROUTES.AUTH.LOGIN)}>
+            <Text className="text-[14px] font-semibold text-[#275DAD]">Sign In</Text>
           </Pressable>
         </View>
       </View>

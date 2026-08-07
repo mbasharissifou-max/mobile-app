@@ -18,7 +18,7 @@ export const AuthWrapperContainer = ({
         width: '100%',
         padding: 24,
         borderRadius: 28,
-        backgroundColor: 'rgba(255,255,255,0.72)',
+        backgroundColor: '#F9FAFC',
         borderWidth: 1.18,
         borderColor: 'rgba(255,255,255,0.65)',
         shadowColor: '#0D1B2E',

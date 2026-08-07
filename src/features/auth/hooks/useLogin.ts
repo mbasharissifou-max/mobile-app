@@ -1,4 +1,3 @@
-// src/features/auth/hooks/useLogin.ts
 import { useState } from 'react';
 import { router } from 'expo-router';
 import { authService } from '../services/authService';
@@ -12,6 +11,7 @@ import { User } from '../../../types';
 export const useLogin = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(false); // <-- ADDED THIS STATE
   const [isLoading, setIsLoading] = useState(false);
   const toast = useToast();
   const { login } = useAuth();
@@ -36,5 +36,7 @@ export const useLogin = () => {
       toast.error('Login Failed', message);
     } finally { setIsLoading(false); }
   };
-  return { email, setEmail, password, setPassword, isLoading, handleLogin };
+  
+  // Return rememberMe and setRememberMe
+  return { email, setEmail, password, setPassword, rememberMe, setRememberMe, isLoading, handleLogin };
 };

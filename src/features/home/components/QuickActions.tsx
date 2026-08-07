@@ -1,91 +1,79 @@
-import React from "react";
-import { View, Text, useWindowDimensions } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
-import { Ionicons } from "@expo/vector-icons";
-import { QUICK_ACTIONS } from "../constants/dashboardData";
+import React from 'react';
+import { View, Text, Pressable } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import { QUICK_ACTIONS } from '../constants/dashboardData';
+import { IoniconName } from '../types/home.types';
 
-export const QuickActions = () => {
-  const { width } = useWindowDimensions();
-  const scale = width / 393; // Base design width
+const ActionButton = ({
+  title,
+  icon,
+  gradient,
+  route,
+}: {
+  title: string;
+  icon: IoniconName;
+  gradient: [string, string];
+  route?: string;
+}) => (
+  <Pressable
+    onPress={() => route && router.push(route as any)}
+    // Exact Figma Card Styling
+    style={{
+      width: '31%', // Fits 3 columns perfectly with space between
+      backgroundColor: '#FCFDFE',
+      borderWidth: 1.17,
+      borderColor: 'rgba(255, 255, 255, 0.8)',
+      borderRadius: 20,
+      padding: 16,
+      alignItems: 'center',
+      gap: 10,
+      marginBottom: 12, // Gap between rows
+      shadowColor: '#163B73',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.008,
+      shadowRadius: 8,
+      elevation: 2,
+    }}
+  >
+    {/* Exact Figma Icon Container (44x44) */}
+    <LinearGradient
+      colors={gradient}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={{
+        width: 44,
+        height: 44,
+        borderRadius: 14,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <Ionicons name={icon} size={22} color="#FFFFFF" />
+    </LinearGradient>
 
-  // 1. Math Engine (Calculates exact grid positions from CSS)
-  const cardW = 109.66 * scale;
-  const gap = 12 * scale;
-  const iconBox = 43.99 * scale;
-  const iconSize = 21.99 * scale;
-  const gridHeight = 243.56 * scale; // Total height of the 2 rows + gap
+    {/* Exact Figma Text Styling */}
+    <Text 
+      style={{ fontSize: 11, fontWeight: '600', color: '#0D1B2E', textAlign: 'center', lineHeight: 14 }} 
+      numberOfLines={2}
+    >
+      {title}
+    </Text>
+  </Pressable>
+);
 
-  const getPosition = (index: number) => {
-    const col = index % 3;
-    const row = Math.floor(index / 3);
-    return {
-      left: col * (cardW + gap),
-      top: row * (cardW + gap),
-    };
-  };
-
-  return (
-    <View className="w-full items-start pt-5 px-5">
-      {/* Title */}
-      <Text 
-        className="text-[#0D1B2E] font-bold mb-3" 
-        style={{ fontSize: 17 * scale, lineHeight: 26 * scale }}
-      >
-        Quick Actions
-      </Text>
-
-      {/* Grid Container */}
-      <View className="relative w-full" style={{ height: gridHeight }}>
-        {QUICK_ACTIONS.map((action, index) => {
-          const pos = getPosition(index);
-          return (
-            <View
-              key={action.id}
-              // 2. Tailwind handles static flexbox & text alignment
-              className="absolute items-center justify-center"
-              // 3. Style handles exact math, glassmorphism, and absolute coords
-              style={{
-                width: cardW,
-                height: cardW,
-                left: pos.left,
-                top: pos.top,
-                borderRadius: 20 * scale,
-                borderWidth: 1.17,
-                borderColor: "rgba(255, 255, 255, 0.8)",
-                backgroundColor: "rgba(255, 255, 255, 0.7)",
-                boxShadow: "0px 8px 32px rgba(22, 59, 115, 0.08)",
-                padding: 16 * scale,
-                gap: 10 * scale,
-              }}
-            >
-              {/* Gradient Icon Box */}
-              <LinearGradient
-                colors={action.gradient as [string, string]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                className="items-center justify-center"
-                style={{ width: iconBox, height: iconBox, borderRadius: 14 * scale }}
-              >
-                <View className="items-center justify-center" style={{ width: iconBox, height: iconBox }}>
-                <Ionicons 
-                  name={action.icon as React.ComponentProps<typeof Ionicons>["name"]}
-                  size={iconSize} 
-                  color={action.isYellow ? "#0D1B2E" : "#FFFFFF"} 
-                />
-                </View>
-              </LinearGradient>
-
-              {/* Label Text */}
-              <Text 
-                className="text-[#0D1B2E] font-semibold text-center"
-                style={{ fontSize: 11 * scale, lineHeight: 14 * scale }}
-              >
-                {action.title}
-              </Text>
-            </View>
-          );
-        })}
-      </View>
+export const QuickActions = () => (
+  <View style={{ paddingHorizontal: 20, paddingTop: 20 }}>
+    {/* Exact Figma Header Styling */}
+    <Text style={{ fontSize: 17, fontWeight: '700', color: '#0D1B2E', marginBottom: 12 }}>
+      Quick Actions
+    </Text>
+    
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
+      {QUICK_ACTIONS.map((action) => (
+        <ActionButton key={action.id} {...action} />
+      ))}
     </View>
-  );
-};
+  </View>
+);

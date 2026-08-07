@@ -1,1 +1,1 @@
-export { default } from '../../src/features/onboarding/screens/WelcomeScreen';
+export { default } from '../../src/features/onboarding/screens/OnboardingCarouselScreen';

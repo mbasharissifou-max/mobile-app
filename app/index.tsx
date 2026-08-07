@@ -10,7 +10,7 @@ export default function SplashScreen() {
     // 3000 = 3 seconds
     const timer = setTimeout(() => { 
       // GO TO ONBOARDING INSTEAD OF LOGIN
-      router.replace('/(onboarding)'); 
+      router.replace('/(auth)/login'); 
     }, 3000); 
     
     return () => clearTimeout(timer); 

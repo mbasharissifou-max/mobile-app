@@ -41,7 +41,12 @@ export const ScreenWrapper = ({ children, scrollable = false, keyboardAware = fa
   ) : content;
 
   return (
-    <ImageBackground source={require('@/assets/images/bg.png')} resizeMode="cover" className="flex-1">
+    // Reverted back to ImageBackground to perfectly match your Figma design
+    <ImageBackground 
+      source={require('@/assets/images/bg.png')} 
+      resizeMode="cover" 
+      className="flex-1"
+    >
       <StatusBar translucent backgroundColor="transparent" barStyle={statusBarStyle} />
       {wrappedContent}
       <Toaster />

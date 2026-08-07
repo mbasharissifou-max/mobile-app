@@ -32,7 +32,7 @@ export const Checkbox = ({
 
       {/* Label & Optional Subtitle */}
       <View className="flex-1">
-        <Text className="text-gray-600 font-medium text-sm">{label}</Text>
+        <Text className="text-gray-600 font-medium text-base">{label}</Text>
         {subtitle && (
           <Text className="text-xs text-gray-400 mt-0.5">{subtitle}</Text>
         )}

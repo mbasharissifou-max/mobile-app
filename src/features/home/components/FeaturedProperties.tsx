@@ -1,65 +1,119 @@
 import React from 'react';
-import { View, Text, Pressable, Image, FlatList, Dimensions } from 'react-native';
+import { View, Text, Pressable, FlatList, Dimensions, Image, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Property, IoniconName } from '../types/home.types';
 import { FEATURED_PROPERTIES } from '../constants/dashboardData';
-import { SectionHeader } from '../../../shared/components/layout/SectionHeader';
 
 const { width } = Dimensions.get('window');
-const CARD_WIDTH = width * 0.75;
+const CARD_WIDTH = 230;
 
-const StatItem = ({ icon, label, sc }: { icon: IoniconName; label: string; sc: number }) => (
-  <View className="flex-row items-center" style={{ gap: 4 * sc }}>
-    <Ionicons name={icon} size={14 * sc} color="#6A7282" />
-    <Text className="text-text-secondary text-xs font-medium">{label}</Text>
+const StatItem = ({ icon, label }: { icon: IoniconName; label: string }) => (
+  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+    <Ionicons name={icon} size={12} color="#6A7282" />
+    <Text style={{ fontSize: 11, color: '#6A7282', fontWeight: '400' }}>{label}</Text>
   </View>
 );
 
-const PropertyCard = ({ item }: { item: Property }) => (
-  <Pressable 
-    className="bg-surface rounded-3xl overflow-hidden mr-4 border border-border"
-    style={{ width: CARD_WIDTH }}
-  >
-    <Image 
-      source={{ uri: item.image }} 
-      className="w-full h-40" 
-      resizeMode="cover"
-    />
-    {item.verified && (
-      <View className="absolute top-3 right-3 bg-success/90 px-2 py-1 rounded-full flex-row items-center" style={{ gap: 4 }}>
-        <Ionicons name="shield-checkmark" size={12} color="white" />
-        <Text className="text-white text-[10px] font-bold uppercase">Verified</Text>
-      </View>
-    )}
-    <View className="p-4">
-      <Text className="text-lg font-bold text-text-primary">{item.name}</Text>
-      <Text className="text-sm text-text-secondary mb-3">{item.location}</Text>
-      
-      <View className="flex-row justify-between items-center mb-3">
-        <Text className="text-primary font-bold text-lg">{item.price}<Text className="text-text-muted text-xs font-normal">/mo</Text></Text>
-        <Text className="text-text-muted text-xs">{item.distance}</Text>
+const PropertyCard = ({ item }: { item: Property }) => {
+  const cardStyle: ViewStyle = {
+    width: CARD_WIDTH,
+    backgroundColor: '#FCFDFE',
+    borderWidth: 1.17,
+    borderColor: 'rgba(255, 255, 255, 0.8)',
+    borderRadius: 24,
+    overflow: 'hidden',
+    marginRight: 16,
+    shadowColor: '#163B73',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 32,
+    elevation: 8,
+  };
+
+  return (
+    <Pressable style={cardStyle}>
+      {/* --- IMAGE SECTION --- */}
+      <View style={{ width: '100%', height: 140, position: 'relative' }}>
+        <Image source={{ uri: item.image }} className="w-full h-full" resizeMode="cover" />
+        
+        {/* Image Overlay Gradient */}
+        <LinearGradient
+          colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0) 50%', 'rgba(0,0,0,0.3)']}
+          style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+        />
+
+        {/* Verified Badge */}
+        {item.verified && (
+          <View style={{ position: 'absolute', top: 12, left: 12, flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(22, 59, 115, 0.85)', borderRadius: 100, paddingVertical: 4, paddingHorizontal: 8, gap: 4 }}>
+            <Ionicons name="shield-checkmark" size={14} color="#FFFFFF" />
+            <Text style={{ color: '#FFFFFF', fontSize: 10, fontWeight: '600' }}>Verified</Text>
+          </View>
+        )}
+
+        {/* Save Button */}
+        <Pressable style={{ position: 'absolute', top: 12, right: 12, width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(0,0,0,0.3)', justifyContent: 'center', alignItems: 'center' }}>
+          <Ionicons name="bookmark-outline" size={18} color="#FFFFFF" />
+        </Pressable>
+
+        {/* Price Tag */}
+        <Text style={{ position: 'absolute', bottom: 12, left: 12, color: '#FFFFFF', fontSize: 18, fontWeight: '700' }}>
+          {item.price}
+        </Text>
       </View>
 
-      <View className="flex-row justify-between border-t border-border pt-3">
-        <StatItem icon="bed-outline" label={item.beds} sc={1} />
-        <StatItem icon="water-outline" label={item.baths} sc={1} />
-        <StatItem icon="resize-outline" label="1,200 sqft" sc={1} />
+      {/* --- DETAILS SECTION --- */}
+      <View style={{ padding: 16 }}>
+        <Text style={{ fontSize: 14, fontWeight: '700', color: '#0D1B2E', lineHeight: 21 }}>
+          {item.name}
+        </Text>
+
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 }}>
+          <Ionicons name="location-outline" size={12} color="#6A7282" />
+          <Text style={{ fontSize: 11, color: '#6A7282' }}>{item.location}</Text>
+        </View>
+
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12 }}>
+          <StatItem icon="bed-outline" label={item.beds} />
+          <StatItem icon="water-outline" label={item.baths} />
+          <StatItem icon="navigate-outline" label={item.distance} />
+        </View>
+
+        {/* View Details Button */}
+        <LinearGradient
+          colors={['#163B73', '#275DAD']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{ marginTop: 12, height: 36, borderRadius: 12, justifyContent: 'center', alignItems: 'center' }}
+        >
+          <Text style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '600' }}>View Details</Text>
+        </LinearGradient>
       </View>
-    </View>
-  </Pressable>
-);
+    </Pressable>
+  );
+};
 
 export const FeaturedProperties = () => {
   return (
-    <View className="mb-6">
-      <SectionHeader title="Featured Properties" actionLabel="See All" onAction={() => {}} />
+    <View style={{ marginTop: 20 }}>
+      {/* --- HEADER --- */}
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, marginBottom: 12 }}>
+        <Text style={{ fontSize: 17, fontWeight: '700', color: '#0D1B2E' }}>
+          Featured Properties
+        </Text>
+        <Pressable>
+          <Text style={{ fontSize: 13, fontWeight: '600', color: '#275DAD' }}>See All</Text>
+        </Pressable>
+      </View>
+
+      {/* --- HORIZONTAL CAROUSEL --- */}
       <FlatList
         data={FEATURED_PROPERTIES}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <PropertyCard item={item} />}
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 20 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 8 }}
         decelerationRate="fast"
         snapToInterval={CARD_WIDTH + 16}
       />

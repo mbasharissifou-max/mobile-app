@@ -1,35 +1,28 @@
 import AllInOneIllustration from '../../../assets/illustrations/illustration_all_in_one.svg';
 import LandlordIllustration from '../../../assets/illustrations/illustration_landlord.svg';
 import TrustedIllustration from '../../../assets/illustrations/illustration_trusted.svg';
-import WelcomeIllustration from '../../../assets/illustrations/illustration_welcome.svg';
-
 export const ONBOARDING_DATA = [
-  {
+    {
     id: '1',
-    title: 'Welcome to HouseOps',
-    subtitle: 'Verified Military Relocation',
-    description: 'Helping Military Families Move With Confidence',
-    Illustration: WelcomeIllustration,
+    title: 'Move With Confidence',
+    subtitle: 'Safe & Trusted Housing',
+    description: 'Find Trusted Homes Near Your Next Assignment Without Worrying About Scams Or Unsafe Listings.',
+    Illustration: LandlordIllustration,
   },
+
   {
     id: '2',
-    title: 'All-in-One Platform',
-    subtitle: 'PCS Made Simple',
-    description: 'Find housing, connect utilities, and manage your move in one place.',
-    Illustration: AllInOneIllustration,
-  },
-  {
-    id: '3',
-    title: 'Trusted Landlords',
-    subtitle: 'Verified Properties',
-    description: 'Connect with landlords who understand military family needs.',
+    title: 'Verified Housing',
+    subtitle: 'Background Checked Landlords',
+    description: 'Browse Verified Landlords And Trusted Homes Designed Specifically For Military Families Nationwide.',
     Illustration: TrustedIllustration,
   },
   {
-    id: '4',
-    title: 'For Landlords Too',
-    subtitle: 'List Your Property',
-    description: 'Reach verified military families looking for their next home.',
-    Illustration: LandlordIllustration,
+    id: '3',
+    title: 'Everything You Need',
+    subtitle: 'All-In-One Platform',
+    description: 'Housing, Utilities, Daycare, Hospital, Schools, Spouse Jobs, Storage, Emergency Support And Relocation Resources-All In One App.',
+    Illustration: AllInOneIllustration,
   },
+
 ];
