@@ -37,7 +37,7 @@ export default function MilitaryLayout() {
         }} 
       />
       <Tabs.Screen 
-        name="search" 
+        name="properties"
         options={{ 
           title: 'Search', 
           tabBarIcon: ({ color, size }) => <Ionicons name="search-outline" size={size} color={color} /> 
@@ -58,9 +58,15 @@ export default function MilitaryLayout() {
         }} 
       />
       
-      {/* HIDES THESE ROUTES FROM THE TAB BAR BUT KEEPS THEM ACCESSIBLE VIA NAVIGATION */}
-      <Tabs.Screen name="ai" options={{ href: null }} />
-      <Tabs.Screen name="notifications" options={{ href: null }} />
+{/* HIDES THESE ROUTES FROM THE TAB BAR BUT KEEPS THEM ACCESSIBLE VIA NAVIGATION */}
+<Tabs.Screen name="ai" options={{ href: null }} />
+<Tabs.Screen name="notifications" options={{ href: null }} />
+<Tabs.Screen name="utilities" options={{ href: null }} />
+<Tabs.Screen name="jobs" options={{ href: null }} />
+<Tabs.Screen name="bah" options={{ href: null }} />
+<Tabs.Screen name="resources" options={{ href: null }} />
+<Tabs.Screen name="settings" options={{ href: null }} />
+<Tabs.Screen name="saved" options={{ href: null }} />
     </Tabs>
   );
 }

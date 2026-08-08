@@ -5,7 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Property, IoniconName } from '../types/home.types';
 import { FEATURED_PROPERTIES } from '../constants/dashboardData';
 import { colors } from '../../../shared/theme';
-
+import { useRouter } from 'expo-router';
 const { width } = Dimensions.get('window');
 const CARD_WIDTH = 230;
 
@@ -17,6 +17,8 @@ const StatItem = ({ icon, label }: { icon: IoniconName; label: string }) => (
 );
 
 const PropertyCard = ({ item }: { item: Property }) => {
+  const router = useRouter();
+
   const cardStyle: ViewStyle = {
     width: CARD_WIDTH,
     backgroundColor: colors.surfaceWarm,
@@ -32,8 +34,12 @@ const PropertyCard = ({ item }: { item: Property }) => {
     elevation: 8,
   };
 
+  const handlePress = () => {
+    router.push(`/(military)/properties/${item.id}` as any);
+  };
+
   return (
-    <Pressable style={cardStyle}>
+    <Pressable style={cardStyle} onPress={handlePress}>
       {/* --- IMAGE SECTION --- */}
       <View style={{ width: '100%', height: 140, position: 'relative' }}>
         <Image source={{ uri: item.image }} className="w-full h-full" resizeMode="cover" />
@@ -81,20 +87,24 @@ const PropertyCard = ({ item }: { item: Property }) => {
         </View>
 
         {/* View Details Button */}
-        <LinearGradient
-          colors={[colors.primary, colors.primaryLight]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={{ marginTop: 12, height: 36, borderRadius: 12, justifyContent: 'center', alignItems: 'center' }}
-        >
-          <Text style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '600' }}>View Details</Text>
-        </LinearGradient>
+        <Pressable onPress={handlePress}>
+          <LinearGradient
+            colors={[colors.primary, colors.primaryLight]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{ marginTop: 12, height: 36, borderRadius: 12, justifyContent: 'center', alignItems: 'center' }}
+          >
+            <Text style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '600' }}>View Details</Text>
+          </LinearGradient>
+        </Pressable>
       </View>
     </Pressable>
   );
 };
 
 export const FeaturedProperties = () => {
+  const router = useRouter();
+
   return (
     <View style={{ marginTop: 20 }}>
       {/* --- HEADER --- */}
@@ -102,7 +112,7 @@ export const FeaturedProperties = () => {
         <Text style={{ fontSize: 17, fontWeight: '700', color: colors.textPrimary }}>
           Featured Properties
         </Text>
-        <Pressable>
+        <Pressable onPress={() => router.push('/(military)/properties' as any)}>
           <Text style={{ fontSize: 13, fontWeight: '600', color: colors.primaryLight }}>See All</Text>
         </Pressable>
       </View>

@@ -1,25 +1,33 @@
 ﻿import React from "react";
-import { View, Text, Image, useWindowDimensions, StyleSheet, Platform } from "react-native";
+import { View, Text, Image, Pressable, useWindowDimensions, StyleSheet, Platform } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { RECENT_MESSAGES } from "../constants/dashboardData";
 import { colors } from '../../../shared/theme';
+import { useRouter } from 'expo-router';
 
 export const RecentMessages = () => {
   const { width } = useWindowDimensions();
+  const router = useRouter();
   const sc = width / 393;
 
   return (
     <View style={[styles.outerContainer, { paddingHorizontal: 20 * sc }]}>
-      {/* Section Title */}
-      <Text style={[styles.sectionTitle, { fontSize: 17 * sc, lineHeight: 26 * sc }]}>
-        Recent Messages
-      </Text>
+      {/* Section Title + See All */}
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={[styles.sectionTitle, { fontSize: 17 * sc, lineHeight: 26 * sc }]}>
+          Recent Messages
+        </Text>
+        <Pressable onPress={() => router.push('/(military)/messages' as any)}>
+          <Text style={{ fontSize: 13, fontWeight: '600', color: colors.primaryLight }}>See All</Text>
+        </Pressable>
+      </View>
 
       {/* Glass Card List */}
       <View style={[styles.cardsList, { marginTop: 12 * sc, gap: 12 * sc }]}>
         {RECENT_MESSAGES.map((msg) => (
-          <View
+          <Pressable
             key={msg.id}
+            onPress={() => router.push(`/(military)/messages/${msg.id}` as any)}
             style={[
               styles.glassCard,
               {
@@ -100,7 +108,7 @@ export const RecentMessages = () => {
                 </LinearGradient>
               ) : null}
             </View>
-          </View>
+          </Pressable>
         ))}
       </View>
     </View>
