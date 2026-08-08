@@ -8,11 +8,13 @@ export const ROUTES = {
     VERIFY_OTP: '/(auth)/verify-otp' as const,
     CREATE_PASSWORD: '/(auth)/create-password' as const,
     SUCCESS: '/(auth)/success' as const,
+    LOCATION_INFO: '/(auth)/location-info' as const,    // ← MOVED here
+    ROLE_SELECTION: '/(auth)/role-selection' as const,   // ← MOVED here
   },
   ONBOARDING: {
     WELCOME: '/(onboarding)/welcome' as const,
-    ROLE_SELECTION: '/(onboarding)/role-selection' as const,
-    LOCATION_INFO: '/(onboarding)/location-info' as const,
+    // LOCATION_INFO removed — it's auth now
+    // ROLE_SELECTION removed — it's auth now
   },
   MILITARY: {
     HOME: '/(military)' as const,

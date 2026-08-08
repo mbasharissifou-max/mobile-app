@@ -1,11 +1,11 @@
 import React from "react";
 import { View, Text, Pressable, ActivityIndicator } from "react-native";
 import { ScreenWrapper } from "../../../shared/components/layout/ScreenWrapper";
-import { AuthWrapperContainer } from "../../../features/auth/components/AuthWrapperContainer";
+import { AuthWrapperContainer } from "../components/AuthWrapperContainer";
 import { Button } from "../../../shared/components/ui/Button";
 import { Ionicons } from "@expo/vector-icons";
-import { LocationInput } from "../../../features/auth/components/LocationInput";
-import { DatePickerInput } from "../../../features/auth/components/DatePickerInput";
+import { LocationInput } from "../components/LocationInput";
+import { DatePickerInput } from "../components/DatePickerInput";
 import { useLocationInfo } from "../hooks/useLocationInfo";
 
 export default function LocationInfoScreen() {

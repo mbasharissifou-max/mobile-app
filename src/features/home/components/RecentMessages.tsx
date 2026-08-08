@@ -1,7 +1,8 @@
-import React from "react";
+﻿import React from "react";
 import { View, Text, Image, useWindowDimensions, StyleSheet, Platform } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { RECENT_MESSAGES } from "../constants/dashboardData";
+import { colors } from '../../../shared/theme';
 
 export const RecentMessages = () => {
   const { width } = useWindowDimensions();
@@ -51,7 +52,7 @@ export const RecentMessages = () => {
                     justifyContent: "center",
                   }}
                 >
-                  <Text style={{ color: "#275DAD", fontSize: 14 * sc, fontWeight: "700" }}>
+                  <Text style={{ color: colors.primaryLight, fontSize: 14 * sc, fontWeight: "700" }}>
                     {msg.initials || msg.sender?.charAt(0)}
                   </Text>
                 </View>
@@ -81,7 +82,7 @@ export const RecentMessages = () => {
               {/* Unread Count Badge (Gradient Pill) */}
               {msg.unreadCount ? (
                 <LinearGradient
-                  colors={["#163B73", "#275DAD"]}
+                  colors={[colors.primary, colors.primaryLight]}
                   start={{ x: 0.0617, y: 0.5 }}
                   end={{ x: 0.9383, y: 0.5 }}
                   style={[
@@ -114,14 +115,14 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontFamily: Platform.OS === "ios" ? "Inter" : "sans-serif",
     fontWeight: "700",
-    color: "#0D1B2E",
+    color: colors.textPrimary,
   },
   cardsList: {
     width: "100%",
   },
   glassCard: {
     width: "100%",
-    backgroundColor: "#FBFCFE",
+    backgroundColor: colors.surfaceCool,
     borderWidth: 1.17301,
     borderColor: "rgba(255, 255, 255, 0.8)",
     justifyContent: "center",
@@ -155,17 +156,17 @@ const styles = StyleSheet.create({
   senderName: {
     fontFamily: Platform.OS === "ios" ? "Inter" : "sans-serif",
     fontWeight: "700",
-    color: "#0D1B2E",
+    color: colors.textPrimary,
   },
   timeText: {
     fontFamily: Platform.OS === "ios" ? "Inter" : "sans-serif",
     fontWeight: "400",
-    color: "#99A1AF",
+    color: colors.textMuted,
   },
   messageText: {
     fontFamily: Platform.OS === "ios" ? "Inter" : "sans-serif",
     fontWeight: "400",
-    color: "#6A7282",
+    color: colors.textSecondary,
   },
   badgeContainer: {
     alignItems: "center",

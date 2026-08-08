@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+﻿import React, { useState, useRef } from "react";
 import { View, Text, ScrollView, Pressable, Dimensions } from "react-native";
 import { router } from "expo-router";
 import { ScreenWrapper } from "../../../shared/components/layout/ScreenWrapper";
@@ -6,6 +6,7 @@ import { Button } from "../../../shared/components/ui/Button";
 import { ONBOARDING_DATA } from "../constants/onboarding";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
+import { colors } from '../../../shared/theme';
 
 const { width } = Dimensions.get("window");
 
@@ -90,8 +91,8 @@ export default function OnboardingCarouselScreen() {
                       height: 32.36,
                     }}
                   >
-                    <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: "#F4C542" }} />
-                    <Text style={{ fontSize: 14, lineHeight: 18, fontWeight: "600", color: "#163B73" }}>
+                    <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: colors.accent }} />
+                    <Text style={{ fontSize: 14, lineHeight: 18, fontWeight: "600", color: colors.primary }}>
                       {slide.subtitle}
                     </Text>
                   </View>

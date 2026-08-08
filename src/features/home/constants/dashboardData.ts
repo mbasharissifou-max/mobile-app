@@ -1,12 +1,13 @@
-import { QuickAction, Property, Message, Reminder } from "../types/home.types";
+﻿import { QuickAction, Property, Message, Reminder } from "../types/home.types";
+import { colors } from '../../../shared/theme';
 
 export const QUICK_ACTIONS: QuickAction[] = [
-  { id: "1", title: "Find Housing", icon: "home-outline", gradient: ["#163B73", "#275DAD"] },
-  { id: "2", title: "BAH Calculator", icon: "calculator-outline", gradient: ["#275DAD", "#275DAD"] },
-  { id: "3", title: "Utilities", icon: "flash-outline", gradient: ["#1E4D8C", "#275DAD"] },
-  { id: "4", title: "Spouse Jobs", icon: "briefcase-outline", gradient: ["#0F2D5A", "#275DAD"] },
-  { id: "5", title: "Nearby Resources", icon: "map-outline", gradient: ["#1A4480", "#275DAD"] },
-  { id: "6", title: "AI Assistant", icon: "sparkles-outline", gradient: ["#F4C542", "#F8D97A"], isYellow: true },
+  { id: "1", title: "Find Housing", icon: "home-outline", gradient: [colors.primary, colors.primaryLight] },
+  { id: "2", title: "BAH Calculator", icon: "calculator-outline", gradient: [colors.primaryLight, colors.primaryLight] },
+  { id: "3", title: "Utilities", icon: "flash-outline", gradient: [colors.primaryDark, colors.primaryLight] },
+  { id: "4", title: "Spouse Jobs", icon: "briefcase-outline", gradient: [colors.primaryDarker, colors.primaryLight] },
+  { id: "5", title: "Nearby Resources", icon: "map-outline", gradient: [colors.primaryMedium, colors.primaryLight] },
+  { id: "6", title: "AI Assistant", icon: "sparkles-outline", gradient: [colors.accent, colors.accentXLight], isYellow: true },
 ];
 
 export const FEATURED_PROPERTIES: Property[] = [
@@ -71,28 +72,28 @@ export const UPCOMING_REMINDERS: Reminder[] = [
     id: "1",
     title: "Electricity Setup",
     date: "Tomorrow",
-    dotColor: "#EF4444",
-    textColor: "#EF4444",
+    dotColor: colors.error,
+    textColor: colors.error,
   },
   {
     id: "2",
     title: "School Registration",
     date: "Friday",
-    dotColor: "#F59E0B",
-    textColor: "#F59E0B",
+    dotColor: colors.warning,
+    textColor: colors.warning,
   },
   {
     id: "3",
     title: "Storage Reservation",
     date: "Next Week",
-    dotColor: "#163B73",
-    textColor: "#163B73",
+    dotColor: colors.primary,
+    textColor: colors.primary,
   },
    {
     id: "4",
     title: "Storage Reservation",
     date: "Next Week",
-    dotColor: "#163B73",
-    textColor: "#163B73",
+    dotColor: colors.primary,
+    textColor: colors.primary,
   },
 ];

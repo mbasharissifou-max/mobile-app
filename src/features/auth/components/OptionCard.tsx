@@ -1,7 +1,8 @@
-import React from 'react';
+﻿import React from 'react';
 import { Pressable, View, Text, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
+import { colors } from '../../../shared/theme';
 
 interface OptionCardProps {
   title: string;
@@ -15,16 +16,16 @@ export const OptionCard = ({ title, subtitle, iconName, selected, onPress }: Opt
   const cardStyle: ViewStyle = selected
     ? {
         backgroundColor: '#E6EAF5',
-        borderColor: '#163B73',
+        borderColor: colors.primary,
         borderWidth: 1.2,
-        shadowColor: '#163B73',
+        shadowColor: colors.primary,
         shadowOffset: { width: 0, height: 8 },
         shadowOpacity: 0.1,
         shadowRadius: 24,
         elevation: 8,
       }
     : {
-        backgroundColor: '#FBFCFE',
+        backgroundColor: colors.surfaceCool,
         borderColor: 'rgba(255, 255, 255, 0.65)',
         borderWidth: 1.2,
         shadowColor: '#0F172A',
@@ -38,12 +39,12 @@ export const OptionCard = ({ title, subtitle, iconName, selected, onPress }: Opt
     <Pressable onPress={onPress} style={[{ borderRadius: 20, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 10 }, cardStyle]}>
       {/* Icon Container */}
       {selected ? (
-        <LinearGradient colors={['#163B73', '#275DAD']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 46, height: 46, borderRadius: 14, justifyContent: 'center', alignItems: 'center' }}>
+        <LinearGradient colors={[colors.primary, colors.primaryLight]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 46, height: 46, borderRadius: 14, justifyContent: 'center', alignItems: 'center' }}>
           <Ionicons name={iconName} size={22} color="#FFFFFF" />
         </LinearGradient>
       ) : (
         <View style={{ width: 46, height: 46, borderRadius: 14, backgroundColor: 'rgba(22, 59, 115, 0.06)', justifyContent: 'center', alignItems: 'center' }}>
-          <Ionicons name={iconName} size={22} color="#163B73" />
+          <Ionicons name={iconName} size={22} color={colors.primary} />
         </View>
       )}
 
@@ -55,7 +56,7 @@ export const OptionCard = ({ title, subtitle, iconName, selected, onPress }: Opt
 
       {/* Radio Button */}
       {selected ? (
-        <LinearGradient colors={['#163B73', '#275DAD']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 24, height: 24, borderRadius: 12, justifyContent: 'center', alignItems: 'center' }}>
+        <LinearGradient colors={[colors.primary, colors.primaryLight]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 24, height: 24, borderRadius: 12, justifyContent: 'center', alignItems: 'center' }}>
           <Ionicons name="checkmark-sharp" size={13} color="#FFFFFF" />
         </LinearGradient>
       ) : (

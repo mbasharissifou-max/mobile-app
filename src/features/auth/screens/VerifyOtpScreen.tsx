@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+﻿import React, { useRef } from 'react';
 import { View, Text, Pressable, TextInput } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ScreenWrapper } from '../../../shared/components/layout/ScreenWrapper';
@@ -7,6 +7,8 @@ import { useVerifyOtp } from '../hooks/useVerifyOtp';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ROUTES } from '../../../constants/routes';
+import { colors } from '../../../shared/theme';
+import { BackButton } from '@/shared/components/ui/BackButton/BackButton';
 
 export default function VerifyOtpScreen() {
   // 1. Get the flow parameter from the URL (?flow=signup or ?flow=reset)
@@ -40,13 +42,7 @@ export default function VerifyOtpScreen() {
         
         {/* --- EXACT FIGMA HEADER --- */}
         <View className="flex-row items-center pt-10 pb-5 px-5 gap-3">
-          <Pressable 
-            onPress={() => router.back()} 
-            className="w-10 h-10 rounded-2xl bg-white items-center justify-center"
-            style={{ shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 12, elevation: 2 }}
-          >
-            <Ionicons name="arrow-back" size={18} color="#1A1A2E" />
-          </Pressable>
+       <BackButton />
           <Text className="text-[17px] font-semibold text-[#101828]">OTP Verification</Text>
         </View>
 
@@ -57,7 +53,7 @@ export default function VerifyOtpScreen() {
             style={{ backgroundColor: 'rgba(36, 87, 162, 0.13)', borderWidth: 2, borderColor: 'rgba(35, 84, 157, 0.05)' }}
           >
             <LinearGradient
-              colors={['#163B73', '#275DAD']}
+              colors={[colors.primary, colors.primaryLight]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={{ width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' }}

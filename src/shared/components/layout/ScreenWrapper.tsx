@@ -10,17 +10,28 @@ interface ScreenWrapperProps {
   padding?: number; 
   contentPadding?: number; 
   paddingHorizontal?: number; 
+  safeTop?: boolean;
   className?: string; 
   statusBarStyle?: 'dark-content' | 'light-content'; 
 }
 
-export const ScreenWrapper = ({ children, scrollable = false, keyboardAware = false, padding, contentPadding, paddingHorizontal = 20, className = '', statusBarStyle = 'dark-content' }: ScreenWrapperProps) => {
+export const ScreenWrapper = ({ 
+  children, 
+  scrollable = false, 
+  keyboardAware = false, 
+  padding, 
+  contentPadding, 
+  paddingHorizontal = 20, 
+  safeTop = true,
+  className = '', 
+  statusBarStyle = 'dark-content' 
+}: ScreenWrapperProps) => {
   const insets = useSafeAreaInsets();
   const effectivePadding = contentPadding ?? padding;
 
   const content = scrollable ? (
     <ScrollView 
-      className="flex-1" 
+      style={{ flex: 1 }}
       contentContainerStyle={{ 
         paddingTop: insets.top + (effectivePadding ?? 0), 
         paddingBottom: insets.bottom + 24, 
@@ -33,21 +44,38 @@ export const ScreenWrapper = ({ children, scrollable = false, keyboardAware = fa
       {children}
     </ScrollView>
   ) : (
-    <View className={`flex-1 ${className}`} style={{ paddingTop: insets.top, paddingBottom: insets.bottom, padding, paddingHorizontal }}>{children}</View>
+    <View 
+      style={{ 
+        flex: 1,
+        paddingTop: safeTop ? insets.top : 0,
+        paddingBottom: insets.bottom,
+        paddingHorizontal: paddingHorizontal,
+      }}
+    >
+      {children}
+    </View>
   );
 
   const wrappedContent = keyboardAware ? (
-    <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>{content}</KeyboardAvoidingView>
+    <KeyboardAvoidingView 
+      style={{ flex: 1 }}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
+      {content}
+    </KeyboardAvoidingView>
   ) : content;
 
   return (
-    // Reverted back to ImageBackground to perfectly match your Figma design
     <ImageBackground 
       source={require('@/assets/images/bg.png')} 
       resizeMode="cover" 
-      className="flex-1"
+      style={{ flex: 1 }}
     >
-      <StatusBar translucent backgroundColor="transparent" barStyle={statusBarStyle} />
+      <StatusBar 
+        translucent
+        backgroundColor="transparent"
+        barStyle={statusBarStyle} 
+      />
       {wrappedContent}
       <Toaster />
     </ImageBackground>

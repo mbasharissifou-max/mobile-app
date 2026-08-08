@@ -1,32 +1,46 @@
 import React from 'react';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenWrapper } from '../../../shared/components/layout/ScreenWrapper';
-
-// Import your components
+import { useDashboard } from '../hooks/useDashboard';
 import { GreetingHeader } from '../components/GreetingHeader';
-import { MovePlanCard } from '../components/MovePlanCard';
+import { GreetingHeaderSkeleton } from '../components/GreetingHeader.skeleton';
 import { QuickActions } from '../components/QuickActions';
+import { QuickActionsSkeleton } from '../components/QuickActions.skeleton';
+import { MovePlanCard } from '../components/MovePlanCard';
+import { MovePlanCardSkeleton } from '../components/MovePlanCard.skeleton';
 import { FeaturedProperties } from '../components/FeaturedProperties';
+import { FeaturedPropertiesSkeleton } from '../components/FeaturedProperties.skeleton';
 import { MovingChecklist } from '../components/MovingChecklist';
+import { MovingChecklistSkeleton } from '../components/MovingChecklist.skeleton';
 import { RecentMessages } from '../components/RecentMessages';
+import { RecentMessagesSkeleton } from '../components/RecentMessages.skeleton';
 import { UpcomingReminders } from '../components/UpcomingReminders';
+import { UpcomingRemindersSkeleton } from '../components/UpcomingReminders.skeleton';
 
 export default function HomeScreen() {
+  const { loading } = useDashboard();
+  const insets = useSafeAreaInsets();
+
   return (
-    // CRITICAL FIX: Use scrollable and contentPadding={0}
-    // This makes the background image visible behind the status bar while scrolling,
-    // and removes the double horizontal padding (components now handle their own 20px padding).
-    <ScreenWrapper scrollable contentPadding={0}>
-      <GreetingHeader />
-      <MovePlanCard />
-      <QuickActions />
-      <FeaturedProperties />
-      <MovingChecklist />
-      <RecentMessages />
-      <UpcomingReminders />
-      
-      {/* Bottom spacing so tab bar doesn't cover content */}
-      <View className="h-24" />
+    <ScreenWrapper paddingHorizontal={0} safeTop={false}>
+      <ScrollView 
+        showsVerticalScrollIndicator={false} 
+        style={{ flex: 1 }}
+        contentContainerStyle={{ 
+          paddingTop: insets.top,
+          paddingBottom: insets.bottom,
+        }}
+      >
+        {loading ? <GreetingHeaderSkeleton /> : <GreetingHeader />}
+        {loading ? <MovePlanCardSkeleton /> : <MovePlanCard />}
+        {loading ? <QuickActionsSkeleton /> : <QuickActions />}
+        {loading ? <FeaturedPropertiesSkeleton /> : <FeaturedProperties />}
+        {loading ? <MovingChecklistSkeleton /> : <MovingChecklist />}
+        {loading ? <RecentMessagesSkeleton /> : <RecentMessages />}
+        {loading ? <UpcomingRemindersSkeleton /> : <UpcomingReminders />}
+        <View className="h-24" />
+      </ScrollView>
     </ScreenWrapper>
   );
 }

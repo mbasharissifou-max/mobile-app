@@ -1,1 +1,1 @@
-export { default } from '../../src/features/onboarding/screens/RoleSelectionScreen';
+export { default } from '../../src/features/auth/screens/RoleSelectionScreen';

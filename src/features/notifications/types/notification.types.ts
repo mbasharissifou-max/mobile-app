@@ -1,13 +1,14 @@
 export interface NotificationItem {
   id: string;
-  icon: string; // Emoji
+  icon: string;
   title: string;
   description: string;
   time: string;
-  isNew: boolean; // Determines if it has the thick left border and blue dot
+  isNew: boolean;
+  type?: string;
 }
 
-export interface NotificationSection {
+export interface NotificationSectionData {
   title: string;
-  data: NotificationItem[];
+  data: NotificationItem[];     // ← Use the actual type name
 }

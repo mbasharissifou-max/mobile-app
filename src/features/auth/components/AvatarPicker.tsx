@@ -1,6 +1,7 @@
-import React from "react";
+﻿import React from "react";
 import { View, Pressable } from "react-native";
 import { Svg, Rect, Path, Mask, Defs, LinearGradient, Stop, G, ClipPath } from "react-native-svg";
+import { colors } from '../../../shared/theme';
 
 interface AvatarPickerProps {
   onPress?: () => void;
@@ -30,7 +31,7 @@ export const AvatarPicker = ({ onPress, className = "" }: AvatarPickerProps) => 
             width="70.785"
             height="70.785"
             rx="23.4"
-            stroke="#163B73"
+            stroke={colors.primary}
             strokeOpacity="0.35"
             strokeWidth="1.2"
             strokeDasharray="4 3"
@@ -41,14 +42,14 @@ export const AvatarPicker = ({ onPress, className = "" }: AvatarPickerProps) => 
           <G opacity="0.45">
             <Path
               d="M44.1553 46.4877V44.1554C44.1553 42.9183 43.6639 41.7319 42.7891 40.8571C41.9144 39.9823 40.7279 39.4909 39.4908 39.4909H32.4941C31.257 39.4909 30.0706 39.9823 29.1958 40.8571C28.321 41.7319 27.8296 42.9183 27.8296 44.1554V46.4877"
-              stroke="#163B73"
+              stroke={colors.primary}
               strokeWidth="2.33225"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
             <Path
               d="M35.9926 34.8264C38.5688 34.8264 40.6571 32.738 40.6571 30.1619C40.6571 27.5858 38.5688 25.4974 35.9926 25.4974C33.4165 25.4974 31.3281 27.5858 31.3281 30.1619C31.3281 32.738 33.4165 34.8264 35.9926 34.8264Z"
-              stroke="#163B73"
+              stroke={colors.primary}
               strokeWidth="2.33225"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -86,12 +87,12 @@ export const AvatarPicker = ({ onPress, className = "" }: AvatarPickerProps) => 
           {/* Gradients and Clips */}
           <Defs>
             <LinearGradient id="paint0_linear" x1="0" y1="0" x2="71.9851" y2="71.9851" gradientUnits="userSpaceOnUse">
-              <Stop stopColor="#163B73" stopOpacity="0.08" />
-              <Stop offset="1" stopColor="#275DAD" stopOpacity="0.08" />
+              <Stop stopColor={colors.primary} stopOpacity="0.08" />
+              <Stop offset="1" stopColor={colors.primaryLight} stopOpacity="0.08" />
             </LinearGradient>
             <LinearGradient id="paint1_linear" x1="50.9949" y1="50.9948" x2="74.9837" y2="74.9837" gradientUnits="userSpaceOnUse">
-              <Stop stopColor="#163B73" />
-              <Stop offset="1" stopColor="#275DAD" />
+              <Stop stopColor={colors.primary} />
+              <Stop offset="1" stopColor={colors.primaryLight} />
             </LinearGradient>
             <ClipPath id="clip0">
               <Rect width="9.99535" height="9.99535" fill="white" x="57.9917" y="57.9916" />

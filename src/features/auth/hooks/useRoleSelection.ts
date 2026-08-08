@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
-import { onboardingService } from '../services/onboardingService';
+import { onboardingService } from '../../onboarding/services/onboardingService';
 import { useToast } from '../../../shared/hooks/useToast';
 import { ROUTES } from '../../../constants/routes';
-import { Role, UserRole } from '../types/onboarding.types';
+import { Role, UserRole } from '../../onboarding/types/onboarding.types';
 
 const ROLES: Role[] = [
   { id: 'military_family', title: 'Military Family', subtitle: 'Active duty, veterans & military spouses seeking verified relocation support.', iconName: 'shield' },
@@ -20,7 +20,7 @@ export const useRoleSelection = () => {
     setIsLoading(true);
     try {
       await onboardingService.saveRole(selectedRole);
-      router.push(ROUTES.ONBOARDING.LOCATION_INFO);
+     router.push(ROUTES.AUTH.LOCATION_INFO);
     } catch {
       toast.error('Error', 'Could not save your selection. Try again.');
     } finally {

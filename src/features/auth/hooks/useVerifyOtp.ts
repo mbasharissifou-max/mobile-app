@@ -34,7 +34,7 @@ export const useVerifyOtp = (flow: 'signup' | 'reset' = 'reset') => {
       
       // Read the flow from the ref
       if (flowRef.current === 'signup') {
-        router.replace(ROUTES.ONBOARDING.ROLE_SELECTION);
+      router.replace(ROUTES.AUTH.ROLE_SELECTION);
       } else {
         router.push(ROUTES.AUTH.CREATE_PASSWORD);
       }

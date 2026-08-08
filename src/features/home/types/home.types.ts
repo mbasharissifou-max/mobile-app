@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-
+import { Href } from "expo-router";  
 export type IoniconName = keyof typeof Ionicons.glyphMap;
 
 export interface QuickAction {
@@ -8,6 +8,7 @@ export interface QuickAction {
   icon: IoniconName;
   gradient: [string, string];
   isYellow?: boolean;
+  route?: Href;    
 }
 
 export interface Property {

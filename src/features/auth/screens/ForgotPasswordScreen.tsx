@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { ScreenWrapper } from '../../../shared/components/layout/ScreenWrapper';
@@ -8,6 +8,8 @@ import { AuthWrapperContainer } from '../components/AuthWrapperContainer';
 import { useForgotPassword } from '../hooks/useForgotPassword';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
+import { colors } from '../../../shared/theme';
+import { BackButton } from '@/shared/components/ui/BackButton/BackButton';
 
 export default function ForgotPasswordScreen() {
   const { email, setEmail, isLoading, handleSendOTP } = useForgotPassword();
@@ -15,14 +17,7 @@ export default function ForgotPasswordScreen() {
   return (
     <ScreenWrapper scrollable keyboardAware contentPadding={20}>
       <View className="w-full pt-3">
-        {/* --- EXACT FIGMA BACK BUTTON --- */}
-        <Pressable 
-          onPress={() => router.back()} 
-          className="w-10 h-10 rounded-xl border-[1.2px] border-[#E5E7EB] bg-white items-center justify-center"
-          style={{ shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 8, elevation: 2 }}
-        >
-          <Ionicons name="arrow-back" size={18} color="#111827" />
-        </Pressable>
+       <BackButton />
 
         {/* --- EXACT FIGMA 80x80 ICON CONTAINER --- */}
         <View className="w-full items-center mt-10 mb-8">
@@ -31,7 +26,7 @@ export default function ForgotPasswordScreen() {
             style={{ backgroundColor: 'rgba(36, 87, 162, 0.13)', borderWidth: 2, borderColor: 'rgba(35, 84, 157, 0.05)' }}
           >
             <LinearGradient
-              colors={['#163B73', '#275DAD']}
+              colors={[colors.primary, colors.primaryLight]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={{ width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' }}
@@ -71,7 +66,7 @@ export default function ForgotPasswordScreen() {
 
           {/* --- SECURITY MESSAGE BOX --- */}
           <View className="flex-row items-center mt-5 p-2.5 rounded-2xl gap-2" style={{ backgroundColor: 'rgba(22, 59, 115, 0.03)' }}>
-            <Ionicons name="shield-checkmark-outline" size={14} color="#163B73" />
+            <Ionicons name="shield-checkmark-outline" size={14} color={colors.primary} />
             <Text className="text-[12px] text-[#163B73] leading-[18px] flex-1">
               Reset links expire after 30 minutes for your security.
             </Text>

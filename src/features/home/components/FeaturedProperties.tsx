@@ -1,30 +1,31 @@
-import React from 'react';
+﻿import React from 'react';
 import { View, Text, Pressable, FlatList, Dimensions, Image, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Property, IoniconName } from '../types/home.types';
 import { FEATURED_PROPERTIES } from '../constants/dashboardData';
+import { colors } from '../../../shared/theme';
 
 const { width } = Dimensions.get('window');
 const CARD_WIDTH = 230;
 
 const StatItem = ({ icon, label }: { icon: IoniconName; label: string }) => (
   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-    <Ionicons name={icon} size={12} color="#6A7282" />
-    <Text style={{ fontSize: 11, color: '#6A7282', fontWeight: '400' }}>{label}</Text>
+    <Ionicons name={icon} size={12} color={colors.textSecondary} />
+    <Text style={{ fontSize: 11, color: colors.textSecondary, fontWeight: '400' }}>{label}</Text>
   </View>
 );
 
 const PropertyCard = ({ item }: { item: Property }) => {
   const cardStyle: ViewStyle = {
     width: CARD_WIDTH,
-    backgroundColor: '#FCFDFE',
+    backgroundColor: colors.surfaceWarm,
     borderWidth: 1.17,
     borderColor: 'rgba(255, 255, 255, 0.8)',
     borderRadius: 24,
     overflow: 'hidden',
     marginRight: 16,
-    shadowColor: '#163B73',
+    shadowColor: colors.primary,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
     shadowRadius: 32,
@@ -64,13 +65,13 @@ const PropertyCard = ({ item }: { item: Property }) => {
 
       {/* --- DETAILS SECTION --- */}
       <View style={{ padding: 16 }}>
-        <Text style={{ fontSize: 14, fontWeight: '700', color: '#0D1B2E', lineHeight: 21 }}>
+        <Text style={{ fontSize: 14, fontWeight: '700', color: colors.textPrimary, lineHeight: 21 }}>
           {item.name}
         </Text>
 
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 }}>
-          <Ionicons name="location-outline" size={12} color="#6A7282" />
-          <Text style={{ fontSize: 11, color: '#6A7282' }}>{item.location}</Text>
+          <Ionicons name="location-outline" size={12} color={colors.textSecondary} />
+          <Text style={{ fontSize: 11, color: colors.textSecondary }}>{item.location}</Text>
         </View>
 
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12 }}>
@@ -81,7 +82,7 @@ const PropertyCard = ({ item }: { item: Property }) => {
 
         {/* View Details Button */}
         <LinearGradient
-          colors={['#163B73', '#275DAD']}
+          colors={[colors.primary, colors.primaryLight]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={{ marginTop: 12, height: 36, borderRadius: 12, justifyContent: 'center', alignItems: 'center' }}
@@ -98,11 +99,11 @@ export const FeaturedProperties = () => {
     <View style={{ marginTop: 20 }}>
       {/* --- HEADER --- */}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, marginBottom: 12 }}>
-        <Text style={{ fontSize: 17, fontWeight: '700', color: '#0D1B2E' }}>
+        <Text style={{ fontSize: 17, fontWeight: '700', color: colors.textPrimary }}>
           Featured Properties
         </Text>
         <Pressable>
-          <Text style={{ fontSize: 13, fontWeight: '600', color: '#275DAD' }}>See All</Text>
+          <Text style={{ fontSize: 13, fontWeight: '600', color: colors.primaryLight }}>See All</Text>
         </Pressable>
       </View>
 

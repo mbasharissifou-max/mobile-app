@@ -1,14 +1,15 @@
-import React from "react";
+﻿import React from "react";
 import { View, Text, useWindowDimensions, StyleSheet, Platform, TouchableOpacity } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { UPCOMING_REMINDERS } from "../constants/dashboardData";
+import { colors } from '../../../shared/theme';
 
 // Chevron Right Icon vector from Figma
 const ChevronRightIcon = ({ size }: { size: number }) => (
   <Svg width={size} height={size} viewBox="0 0 16 16" fill="none">
     <Path
       d="M6 12L10 8L6 4"
-      stroke="#0D1B2E"
+      stroke={colors.textPrimary}
       strokeWidth={1.33185}
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -53,7 +54,7 @@ export const UpcomingReminders = () => {
                     paddingVertical: 14 * sc,
                     gap: 16 * sc,
                   },
-                  !isLast && { borderBottomWidth: 1.17301, borderBottomColor: "#F3F4F6" },
+                  !isLast && { borderBottomWidth: 1.17301, borderBottomColor: colors.mutedBg },
                 ]}
               >
                 {/* Dot Status Indicator */}
@@ -111,11 +112,11 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontFamily: Platform.OS === "ios" ? "Inter" : "sans-serif",
     fontWeight: "700",
-    color: "#0D1B2E",
+    color: colors.textPrimary,
     alignSelf: "flex-start",
   },
   glassCard: {
-    backgroundColor: "#FBFCFE",
+    backgroundColor: colors.surfaceCool,
     borderWidth: 1.17301,
     borderColor: "rgba(255, 255, 255, 0.8)",
     ...Platform.select({
@@ -146,7 +147,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: Platform.OS === "ios" ? "Inter" : "sans-serif",
     fontWeight: "600",
-    color: "#0D1B2E",
+    color: colors.textPrimary,
   },
   dateText: {
     fontFamily: Platform.OS === "ios" ? "Inter" : "sans-serif",

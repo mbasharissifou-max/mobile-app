@@ -1,7 +1,8 @@
-import React from "react";
+﻿import React from "react";
 import { View, Text, StyleSheet, useWindowDimensions } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
+import { colors } from '../../../shared/theme';
 
 export const MovePlanCard = () => {
   const { width } = useWindowDimensions();
@@ -134,7 +135,7 @@ export const MovePlanCard = () => {
             ]}
           >
             <LinearGradient
-              colors={["#F4C542", "#F8D97A"]}
+              colors={[colors.accent, colors.accentXLight]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
               style={styles.progressFill}
@@ -208,7 +209,7 @@ arrowIcon: {
   },
   badgeText: {
     fontWeight: "600",
-    color: "#F4C542",
+    color: colors.accent,
   },
   bottomSection: {
     marginTop: "5%",

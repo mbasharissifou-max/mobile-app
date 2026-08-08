@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
-import { onboardingService } from '../services/onboardingService';
+import { onboardingService } from '../../onboarding/services/onboardingService';
 import { useToast } from '../../../shared/hooks/useToast';
 import { ROUTES } from '../../../constants/routes';
 

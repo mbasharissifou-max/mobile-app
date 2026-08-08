@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text, useWindowDimensions, StyleSheet, Platform } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Path } from "react-native-svg";
-
+import { colors } from "@/shared/theme/colors";
 // --- Checkmark Icon inside the step circles ---
 const CheckIcon = () => (
   <Svg width={14} height={14} viewBox="0 0 14 14" fill="none">
@@ -51,7 +51,7 @@ export const MovingChecklist = () => {
         {/* Progress Bar Track */}
         <View style={[styles.progressTrack, { marginTop: 12 * sc }]}>
           <LinearGradient
-            colors={["#163B73", "#275DAD"]}
+            colors={[colors.primary, colors.primaryLight]}
             start={{ x: 0.0617, y: 0.5 }}
             end={{ x: 0.9383, y: 0.5 }}
             style={[styles.progressFill, { width: `${progressPercent}%` }]}
@@ -64,7 +64,7 @@ export const MovingChecklist = () => {
             badge.completed ? (
               <LinearGradient
                 key={index}
-                colors={["#163B73", "#275DAD"]}
+                colors={[colors.primary, colors.primaryLight]}
                 start={{ x: 0.0617, y: 0.5 }}
                 end={{ x: 0.9383, y: 0.5 }}
                 style={[
@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255, 255, 255, 0.8)",
     ...Platform.select({
       ios: {
-        shadowColor: "#163B73",
+        shadowColor: colors.primary,
         shadowOffset: { width: 0, height: 8 },
         shadowOpacity: 0.08,
         shadowRadius: 32,
@@ -124,14 +124,14 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     fontSize: 15,
     lineHeight: 22,
-    color: "#0D1B2E",
+    color: colors.textPrimary,
   },
   subtitle: {
     fontFamily: Platform.OS === "ios" ? "System" : "sans-serif",
     fontWeight: "400",
     fontSize: 12,
     lineHeight: 18,
-    color: "#6A7282",
+    color: colors.textSecondary,
     marginTop: 2,
   },
   counterText: {
@@ -140,12 +140,12 @@ const styles = StyleSheet.create({
     fontSize: 22,
     lineHeight: 33,
     textAlign: "right",
-    color: "#163B73",
+    color: colors.primary,
   },
   progressTrack: {
     width: "100%",
     height: 10,
-    backgroundColor: "#F3F4F6",
+    backgroundColor: colors.mutedBg,
     borderRadius: 100,
     overflow: "hidden",
   },

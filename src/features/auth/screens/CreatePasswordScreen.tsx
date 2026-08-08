@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { ScreenWrapper } from '../../../shared/components/layout/ScreenWrapper';
@@ -8,6 +8,8 @@ import { AuthWrapperContainer } from '../components/AuthWrapperContainer';
 import { useCreatePassword } from '../hooks/useCreatePassword';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
+import { colors } from '../../../shared/theme';
+import { BackButton } from '@/shared/components/ui/BackButton/BackButton';
 
 export default function CreatePasswordScreen() {
   const { password, setPassword, confirmPassword, setConfirmPassword, isLoading, getStrength, handleReset } = useCreatePassword();
@@ -15,7 +17,7 @@ export default function CreatePasswordScreen() {
   
   // Calculate how many bars to fill (0 to 4)
   const strengthBars = strength === 'weak' ? 1 : strength === 'medium' ? 2 : 4;
-  const strengthColor = strength === 'weak' ? '#EF4444' : strength === 'medium' ? '#F59E0B' : '#22C55E';
+  const strengthColor = strength === 'weak' ? colors.error : strength === 'medium' ? colors.warning : '#22C55E';
   
   // Check if passwords match to turn the second input green
   const passwordsMatch = password.length > 0 && confirmPassword === password;
@@ -24,14 +26,7 @@ export default function CreatePasswordScreen() {
     <ScreenWrapper scrollable keyboardAware contentPadding={20}>
       <View className="w-full pt-3">
         
-        {/* --- EXACT FIGMA BACK BUTTON --- */}
-        <Pressable 
-          onPress={() => router.back()} 
-          className="w-10 h-10 rounded-xl border-[1.2px] border-[#E5E7EB] bg-white items-center justify-center"
-          style={{ shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 8, elevation: 2 }}
-        >
-          <Ionicons name="arrow-back" size={18} color="#111827" />
-        </Pressable>
+       <BackButton />
 
         {/* --- EXACT FIGMA 80x80 ICON CONTAINER --- */}
         <View className="w-full items-center mt-10 mb-8">
@@ -40,7 +35,7 @@ export default function CreatePasswordScreen() {
             style={{ backgroundColor: 'rgba(36, 87, 162, 0.13)', borderWidth: 2, borderColor: 'rgba(35, 84, 157, 0.05)' }}
           >
             <LinearGradient
-              colors={['#163B73', '#275DAD']}
+              colors={[colors.primary, colors.primaryLight]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={{ width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' }}

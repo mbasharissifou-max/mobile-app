@@ -16,10 +16,9 @@ function AuthGuard() {
     const inAuthGroup = segments[0] === '(auth)';
     const inOnboarding = segments[0] === '(onboarding)';
     
-    // FIX: If segments[0] doesn't exist (undefined), we are on the root '/' splash screen.
+    // Tell the Guard to recognize the Splash Screen so it doesn't interrupt the timer
     const isSplashScreen = !segments[0] || segments[0] === 'index';
 
-    // If not logged in, and NOT on auth, onboarding, or splash -> go to login
     if (!isAuthenticated && !inAuthGroup && !inOnboarding && !isSplashScreen) {
       router.replace('/(auth)/login');
     } else if (isAuthenticated && inAuthGroup) {

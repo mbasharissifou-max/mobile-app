@@ -1,7 +1,8 @@
-import React, { useState, useMemo } from "react";
+﻿import React, { useState, useMemo } from "react";
 import { Modal, Pressable, View, Text, TouchableOpacity, Dimensions } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { colors } from '../../../shared/theme';
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const DAY_CELL_SIZE = Math.floor((SCREEN_WIDTH - 80) / 7);
@@ -97,17 +98,17 @@ export const CustomCalendar = ({
         >
           {selected ? (
             <LinearGradient
-              colors={["#163B73", "#275DAD"]}
+              colors={[colors.primary, colors.primaryLight]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               className="w-10 h-10 rounded-full items-center justify-center"
-              style={{ shadowColor: "#163B73", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 4 }}
+              style={{ shadowColor: colors.primary, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 4 }}
             >
               <Text className="text-white text-sm font-bold">{day}</Text>
             </LinearGradient>
           ) : (
             <View className="w-10 h-10 rounded-full items-center justify-center border-2 border-transparent"
-              style={today && { borderColor: "#F4C542" }}
+              style={today && { borderColor: colors.accent }}
             >
               <Text className={`text-sm font-medium ${disabled ? "text-[#D1D5DB]" : "text-[#1E3A5F]"}`}>
                 {day}

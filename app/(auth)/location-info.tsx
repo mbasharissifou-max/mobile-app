@@ -1,1 +1,1 @@
-export { default } from '../../src/features/onboarding/screens/LocationInfoScreen';
+export { default } from '../../src/features/auth/screens/LocationInfoScreen';

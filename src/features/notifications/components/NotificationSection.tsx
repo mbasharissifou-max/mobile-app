@@ -1,37 +1,15 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import { NotificationSection as SectionType } from '../types/notification.types';
+import { View, Text } from 'react-native';
 import { NotificationCard } from './NotificationCard';
-
-interface Props {
-  section: SectionType;
-}
-
-export const NotificationSection: React.FC<Props> = ({ section }) => {
-  return (
-    <View style={styles.container}>
-      <Text style={styles.sectionTitle}>{section.title}</Text>
-      
-      {section.data.map((item) => (
-        <NotificationCard key={item.id} item={item} />
-      ))}
-    </View>
-  );
-};
-
-const styles = StyleSheet.create({
-  container: {
-    paddingHorizontal: 20,
-    paddingBottom: 12,
-    width: '100%',
-  },
-  sectionTitle: {
-    fontSize: 12,
-    fontWeight: '700',
-    lineHeight: 18,
-    letterSpacing: 0.6,
-    textTransform: 'uppercase',
-    color: '#99A1AF',
-    marginTop: 16, // Space before section header
-  },
-});
+import { NotificationSectionData } from '../types/notification.types';
+import { colors } from '@/shared/theme/colors';
+export const NotificationSection = ({ section }: { section: NotificationSectionData }) => (
+  <View style={{ marginBottom: 16 }}>
+    <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 12 }}>
+      {section.title}
+    </Text>
+    {section.data.map((notification) => (
+      <NotificationCard key={notification.id} notification={notification} />
+    ))}
+  </View>
+);

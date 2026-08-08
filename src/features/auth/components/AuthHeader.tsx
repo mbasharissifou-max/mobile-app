@@ -1,7 +1,6 @@
-import React from 'react';
-import { View, Text, Pressable } from 'react-native';
-import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+﻿import React from 'react';
+import { View, Text } from 'react-native';
+import { BackButton } from '../../../shared/components/ui/BackButton';
 
 interface AuthHeaderProps {
   title: string;
@@ -18,9 +17,9 @@ export const AuthHeader = ({
 }: AuthHeaderProps) => (
   <View className={`mb-6 ${centered ? 'items-center' : ''}`}>
     {showBack && (
-      <Pressable onPress={() => router.back()} className="mb-4">
-        <Ionicons name="arrow-back" size={24} color="#163B73" />
-      </Pressable>
+      <View className="mb-4">
+        <BackButton />
+      </View>
     )}
     <Text className={`text-2xl font-bold text-text-primary ${centered ? 'text-center' : ''}`}>
       {title}

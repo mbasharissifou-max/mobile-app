@@ -1,7 +1,7 @@
 import React from "react";
 import { View, Text, ScrollView } from "react-native";
 import { ScreenWrapper } from "../../../shared/components/layout/ScreenWrapper";
-import { OptionCard } from "../../../features/auth/components/OptionCard";
+import { OptionCard } from "../components/OptionCard";
 import { Button } from "../../../shared/components/ui/Button";
 import { useRoleSelection } from "../hooks/useRoleSelection";
 
