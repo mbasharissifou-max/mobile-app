@@ -1,1 +1,1 @@
-export { default } from '../../../src/features/profile/screens/EditProfileScreen';
+export { default } from '../../../src/features/military/profile/screens/EditProfileScreen';

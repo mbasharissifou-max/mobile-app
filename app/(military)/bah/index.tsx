@@ -1,1 +1,1 @@
-export { default } from '../../../src/features/bah/screens/BAHCalculatorScreen';
+export { default } from '../../../src/features/military/bah/screens/BAHCalculatorScreen';

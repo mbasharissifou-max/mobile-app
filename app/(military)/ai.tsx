@@ -1,1 +1,1 @@
-export { default } from '../../src/features/ai/screens/AIScreen';
+export { default } from '../../src/features/military/ai/screens/AIScreen';

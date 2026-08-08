@@ -26,8 +26,8 @@ export const useLogin = () => {
         await login(response.user as User, response.token);
         switch (response.user.role) {
           case UserRole.MILITARY_FAMILY: router.replace(ROUTES.MILITARY.HOME); break;
-          case UserRole.LANDLORD: toast.info('Coming Soon', 'Landlord dashboard is under development.'); break;
-          case UserRole.BASE_PARTNER: toast.info('Coming Soon', 'Base Partner dashboard is under development.'); break;
+          case UserRole.LANDLORD: router.replace('/(landlord)'); break;
+          case UserRole.BASE_PARTNER: router.replace('/(partner)'); break;
           default: toast.error('Error', 'Unknown user role. Please contact support.');
         }
       }

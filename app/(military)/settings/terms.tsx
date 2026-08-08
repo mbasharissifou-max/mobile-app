@@ -1,1 +1,1 @@
-export { default } from '../../../src/features/settings/screens/TermsScreen';
+export { default } from '../../../src/features/military/settings/screens/TermsScreen';

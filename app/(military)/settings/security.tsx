@@ -1,1 +1,1 @@
-export { default } from '../../../src/features/settings/screens/SecurityScreen';
+export { default } from '../../../src/features/military/settings/screens/SecurityScreen';

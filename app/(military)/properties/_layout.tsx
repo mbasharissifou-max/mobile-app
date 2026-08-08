@@ -1,3 +1,4 @@
+// app/(military)/properties/_layout.tsx (current — already correct)
 import { Stack } from 'expo-router';
 
 export default function PropertiesLayout() {

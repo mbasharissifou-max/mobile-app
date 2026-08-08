@@ -1,1 +1,1 @@
-export { default } from '../../../src/features/utilities/screens/ProvidersScreen';
+export { default } from '../../../src/features/military/utilities/screens/ProvidersScreen';

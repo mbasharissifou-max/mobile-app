@@ -1,1 +1,1 @@
-export { default } from '../../../src/features/messaging/screens/MessagesListScreen';
+export { default } from '../../../src/features/military/messaging/screens/MessagesListScreen';

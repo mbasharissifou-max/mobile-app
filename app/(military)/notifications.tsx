@@ -1,1 +1,1 @@
-export { default } from '../../src/features/notifications/screens/NotificationsScreen';
+export { default } from '../../src/features/military/notifications/screens/NotificationsScreen';

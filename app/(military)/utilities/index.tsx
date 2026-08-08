@@ -1,1 +1,1 @@
-export { default } from '../../../src/features/utilities/screens/UtilitiesScreen';
+export { default } from '../../../src/features/military/utilities/screens/UtilitiesScreen';

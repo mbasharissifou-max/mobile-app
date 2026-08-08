@@ -1,1 +1,1 @@
-export { default } from '../../../src/features/settings/screens/PrivacyScreen';
+export { default } from '../../../src/features/military/settings/screens/PrivacyScreen';

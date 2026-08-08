@@ -1,1 +1,1 @@
-export { default } from '../../../src/features/jobs/screens/JobsScreen';
+export { default } from '../../../src/features/military/jobs/screens/JobsScreen';

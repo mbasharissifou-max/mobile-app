@@ -1,1 +1,1 @@
-export { default } from '../../../src/features/resources/screens/NearbyResourcesScreen';
+export { default } from '../../../src/features/military/resources/screens/NearbyResourcesScreen';

@@ -1,1 +1,1 @@
-export { default } from '../../../src/features/messaging/screens/ChatScreen';
+export { default } from '../../../src/features/military/messaging/screens/ChatScreen';
