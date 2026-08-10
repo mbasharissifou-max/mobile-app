@@ -5,7 +5,7 @@ const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export const authService = {
   login: async (email: string, password: string): Promise<AuthServiceResponse> => {
     await delay(1200);
-    return { success: true, token: 'mock-jwt-token-12345', user: { id: 'usr_8x9a2b', name: 'Bashar', email, role: 'military_family' } };
+    return { success: true, token: 'mock-jwt-token-12345', user: { id: 'usr_8x9a2b', name: 'Bashar', email, role: 'military' } };
   },
   signUp: async (data: { fullName: string; email: string; password: string; phone: string; }): Promise<AuthServiceResponse> => {
     await delay(1500);

@@ -1,0 +1,1 @@
+export { default } from '../../../src/features/partner/events/screens/EventDetailScreen';

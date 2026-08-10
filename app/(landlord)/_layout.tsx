@@ -1,7 +1,7 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '../../src/shared/theme/colors';
+import { colors } from '../../src/shared/theme';
 
 export default function LandlordLayout() {
   return (
@@ -22,7 +22,7 @@ export default function LandlordLayout() {
           borderRadius: 24,
           marginHorizontal: 16,
           marginBottom: 16,
-          position: 'absolute',
+          position: 'absolute' as const,
         },
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
@@ -81,7 +81,6 @@ export default function LandlordLayout() {
       <Tabs.Screen name="add-property" options={{ href: null }} />
       <Tabs.Screen name="notifications" options={{ href: null }} />
       <Tabs.Screen name="settings" options={{ href: null }} />
-      <Tabs.Screen name="chat" options={{ href: null }} />
     </Tabs>
   );
 }

@@ -1,0 +1,1 @@
+export { default } from '../../src/features/landlord/analytics/screens/AnalyticsScreen';

@@ -1,1 +1,1 @@
-export { default } from '../../src/features/landlord/screens/LandlordDashboardScreen';
+export { default } from '../../src/features/landlord/home/screens/LandlordDashboardScreen';

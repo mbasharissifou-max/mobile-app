@@ -1,0 +1,1 @@
+export { default } from '../../src/features/landlord/properties/screens/AddPropertyScreen';

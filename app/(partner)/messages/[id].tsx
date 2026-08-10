@@ -1,0 +1,1 @@
+export { default } from '../../../src/features/partner/messaging/screens/PartnerChatScreen';

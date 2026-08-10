@@ -25,9 +25,9 @@ export const useLogin = () => {
       if (response.success && response.user && response.token) {
         await login(response.user as User, response.token);
         switch (response.user.role) {
-          case UserRole.MILITARY_FAMILY: router.replace(ROUTES.MILITARY.HOME); break;
-          case UserRole.LANDLORD: router.replace('/(landlord)'); break;
-          case UserRole.BASE_PARTNER: router.replace('/(partner)'); break;
+          case UserRole.MILITARY: router.replace(ROUTES.MILITARY.HOME); break;
+          case UserRole.LANDLORD: router.replace(ROUTES.LANDLORD.HOME); break;
+          case UserRole.PARTNER: router.replace(ROUTES.PARTNER.HOME); break;
           default: toast.error('Error', 'Unknown user role. Please contact support.');
         }
       }

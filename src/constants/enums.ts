@@ -1,8 +1,8 @@
 // src/constants/enums.ts
 export enum UserRole {
-  MILITARY_FAMILY = 'military_family',
-  LANDLORD = 'landlord',
-  BASE_PARTNER = 'base_partner',
+  MILITARY = "military",
+  LANDLORD = "landlord",
+  PARTNER = "base_partner", // Match the exact string expected by your routes/types
 }
 
 export enum ToastType {

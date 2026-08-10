@@ -1,0 +1,1 @@
+export { default } from '../../src/features/landlord/verification/screens/VerificationScreen';
