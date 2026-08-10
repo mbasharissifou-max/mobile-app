@@ -1,3 +1,4 @@
+// src/features/landlord/properties/components/LandlordPropertyCard.tsx
 import React from 'react';
 import { View, Text, Image, Pressable, useWindowDimensions, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -10,9 +11,10 @@ interface Props {
   onView: () => void;
   onEdit: () => void;
   onDelete: () => void;
+  onCopy?: () => void; // FIX: Added onCopy prop
 }
 
-export default function LandlordPropertyCard({ property, onView, onEdit, onDelete }: Props) {
+export default function LandlordPropertyCard({ property, onView, onEdit, onDelete, onCopy }: Props) {
   const { width } = useWindowDimensions();
   const scale = width / 393;
 
@@ -51,7 +53,8 @@ export default function LandlordPropertyCard({ property, onView, onEdit, onDelet
       <View style={[styles.actionRow, { marginTop: 10 * scale }]}>
         <Pressable onPress={onView} style={styles.actionBtn}><Ionicons name="eye-outline" size={18} color={colors.primary} /></Pressable>
         <Pressable onPress={onEdit} style={styles.actionBtn}><Ionicons name="pencil-outline" size={18} color={colors.primary} /></Pressable>
-        <Pressable style={styles.actionBtn}><Ionicons name="copy-outline" size={18} color={colors.primary} /></Pressable>
+        {/* FIX: Wired up onPress */}
+        <Pressable onPress={onCopy} style={styles.actionBtn}><Ionicons name="copy-outline" size={18} color={colors.primary} /></Pressable>
         <Pressable onPress={onDelete} style={styles.actionBtn}><Ionicons name="trash-outline" size={18} color={colors.error} /></Pressable>
       </View>
     </View>

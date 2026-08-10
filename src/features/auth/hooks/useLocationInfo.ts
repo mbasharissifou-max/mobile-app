@@ -1,3 +1,4 @@
+// src/features/auth/hooks/useLocationInfo.ts
 import { useState } from 'react';
 import { router } from 'expo-router';
 import { onboardingService } from '../../onboarding/services/onboardingService';
@@ -8,9 +9,10 @@ export const useLocationInfo = () => {
   const [currentCity, setCurrentCity] = useState('');
   const [destinationCity, setDestinationCity] = useState('');
   const [movingDate, setMovingDate] = useState('');
-  const [rawMovingDate, setRawMovingDate] = useState(new Date());
   
-  // FIX 1: Ensure the picker is strictly false on load
+  // FIX: Use null instead of new Date() so the calendar doesn't lie about today being selected
+  const [rawMovingDate, setRawMovingDate] = useState<Date | null>(null); 
+  
   const [showDatePicker, setShowDatePicker] = useState(false); 
   
   const [isLocating, setIsLocating] = useState(false);
@@ -19,7 +21,6 @@ export const useLocationInfo = () => {
 
   const handleUseCurrentLocation = () => {
     setIsLocating(true);
-    // Simulate getting location
     setTimeout(() => {
       setCurrentCity('San Antonio, TX');
       setIsLocating(false);
@@ -27,14 +28,12 @@ export const useLocationInfo = () => {
     }, 1500);
   };
 
-  // FIX 2: Prevent crashes if the date is null/undefined
   const handleSelectDate = (date: Date | undefined) => {
     if (!date) {
       setShowDatePicker(false);
       return;
     }
     setRawMovingDate(date);
-    // Format date safely
     const formattedDate = date.toLocaleDateString('en-US', { 
       month: 'short', 
       day: 'numeric', 

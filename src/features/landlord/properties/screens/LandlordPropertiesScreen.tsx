@@ -1,5 +1,6 @@
+// src/features/landlord/properties/screens/LandlordPropertiesScreen.tsx
 import React from 'react';
-import { ScrollView, View, Text, Pressable, FlatList } from 'react-native';
+import { ScrollView, View, Text, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { ScreenWrapper } from '../../../../shared/components/layout/ScreenWrapper';
@@ -9,6 +10,7 @@ import { STATUS_TABS } from '../constants/propertyData';
 import LandlordPropertyCard from '../components/LandlordPropertyCard';
 import LandlordPropertyCardSkeleton from '../components/LandlordPropertyCard.skeleton';
 import StatusTabRow from '../components/StatusTabRow';
+import { useToast } from '../../../../shared/hooks/useToast'; // FIX: Added toast import
 
 const EMPTY_MESSAGES: Record<string, string> = {
   active: 'No active listings yet',
@@ -19,6 +21,7 @@ const EMPTY_MESSAGES: Record<string, string> = {
 export default function LandlordPropertiesScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const toast = useToast(); // FIX: Initialize toast
   const { loading, activeTab, filteredProperties, handleTabChange, handleDelete } = useMyProperties();
 
   return (
@@ -57,6 +60,7 @@ export default function LandlordPropertiesScreen() {
                 onView={() => router.push(`/(landlord)/properties/${prop.id}` as any)}
                 onEdit={() => router.push(`/(landlord)/properties/${prop.id}` as any)}
                 onDelete={() => handleDelete(prop.id)}
+                onCopy={() => toast.info('Property duplicated (demo)')}
               />
             ))
           )}

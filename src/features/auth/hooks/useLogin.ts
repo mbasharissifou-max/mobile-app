@@ -23,7 +23,7 @@ export const useLogin = () => {
     try {
       const response = await authService.login(email, password);
       if (response.success && response.user && response.token) {
-        await login(response.user as User, response.token);
+    await login(response.user as User, response.token);
         switch (response.user.role) {
           case UserRole.MILITARY: router.replace(ROUTES.MILITARY.HOME); break;
           case UserRole.LANDLORD: router.replace(ROUTES.LANDLORD.HOME); break;

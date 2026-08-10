@@ -1,18 +1,26 @@
+// src/features/auth/hooks/useRoleSelection.ts
 import { useState } from 'react';
 import { router } from 'expo-router';
 import { onboardingService } from '../../onboarding/services/onboardingService';
 import { useToast } from '../../../shared/hooks/useToast';
 import { ROUTES } from '../../../constants/routes';
-import { Role, UserRole } from '../../onboarding/types/onboarding.types';
+import { UserRole } from '../../../constants/enums';
+
+export interface Role {
+  id: UserRole;
+  title: string;
+  subtitle: string;
+  iconName: 'shield' | 'business' | 'briefcase';
+}
 
 const ROLES: Role[] = [
-  { id: 'military_family', title: 'Military Family', subtitle: 'Active duty, veterans & military spouses seeking verified relocation support.', iconName: 'shield' },
-  { id: 'landlord', title: 'Landlord / Property Manager', subtitle: 'List and manage properties for verified military tenants.', iconName: 'business' },
-  { id: 'base_partner', title: 'Base Partner', subtitle: 'Provide housing, services, schools, and support to military families.', iconName: 'briefcase' },
+  { id: UserRole.MILITARY, title: 'Military Family', subtitle: 'Active duty, veterans & military spouses seeking verified relocation support.', iconName: 'shield' },
+  { id: UserRole.LANDLORD, title: 'Landlord / Property Manager', subtitle: 'List and manage properties for verified military tenants.', iconName: 'business' },
+  { id: UserRole.PARTNER, title: 'Base Partner', subtitle: 'Provide housing, services, schools, and support to military families.', iconName: 'briefcase' },
 ];
 
 export const useRoleSelection = () => {
-  const [selectedRole, setSelectedRole] = useState<UserRole>('military_family');
+  const [selectedRole, setSelectedRole] = useState<UserRole>(UserRole.MILITARY);
   const [isLoading, setIsLoading] = useState(false);
   const toast = useToast();
 
@@ -20,7 +28,7 @@ export const useRoleSelection = () => {
     setIsLoading(true);
     try {
       await onboardingService.saveRole(selectedRole);
-     router.push(ROUTES.AUTH.LOCATION_INFO);
+      router.push(ROUTES.AUTH.LOCATION_INFO);
     } catch {
       toast.error('Error', 'Could not save your selection. Try again.');
     } finally {

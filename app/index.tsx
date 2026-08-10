@@ -3,19 +3,39 @@ import React, { useEffect } from 'react';
 import { View, Text } from 'react-native';
 import { router } from 'expo-router';
 import { ScreenWrapper } from '../src/shared/components/layout/ScreenWrapper';
-import Logo from "@assets/illustrations/houseops_logo.svg";
+import Logo from '@assets/illustrations/houseops_logo.svg';
+import { useAuth } from '../src/shared/context/AuthContext';
+import { ROUTES } from '../src/constants/routes';
+import { UserRole } from '../src/constants/enums';
 
 export default function SplashScreen() {
-  useEffect(() => { 
-    // 3000 = 3 seconds
-    const timer = setTimeout(() => { 
-      // GO TO ONBOARDING INSTEAD OF LOGIN
-      router.replace('/(auth)/login'); 
-    }, 3000); 
+  const { isAuthenticated, user } = useAuth();
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (!isAuthenticated) {
+        router.replace(ROUTES.AUTH.LOGIN);
+        return;
+      }
+      
+      // Redirect to correct dashboard based on role
+      switch (user?.role) {
+        case UserRole.LANDLORD:
+          router.replace(ROUTES.LANDLORD.HOME);
+          break;
+        case UserRole.PARTNER:
+          router.replace(ROUTES.PARTNER.HOME);
+          break;
+        case UserRole.MILITARY:
+        default:
+          router.replace(ROUTES.MILITARY.HOME);
+          break;
+      }
+    }, 3000);
     
-    return () => clearTimeout(timer); 
-  }, []);
-  
+    return () => clearTimeout(timer);
+  }, [isAuthenticated, user]);
+
   return (
     <ScreenWrapper>
       <View className="flex-1 items-center justify-center">

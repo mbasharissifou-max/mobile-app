@@ -1,10 +1,9 @@
 // src/constants/enums.ts
 export enum UserRole {
-  MILITARY = "military",
+  MILITARY = "military_family",   // was "military"
   LANDLORD = "landlord",
-  PARTNER = "base_partner", // Match the exact string expected by your routes/types
+  PARTNER = "base_partner",
 }
-
 export enum ToastType {
   SUCCESS = 'success',
   ERROR = 'error',

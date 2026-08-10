@@ -4,27 +4,39 @@ import { useEffect } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { AppProviders } from '../src/providers/AppProviders';
 import { useAuth } from '../src/shared/context/AuthContext';
+import { UserRole } from '../src/constants/enums';
+import { ROUTES } from '../src/constants/routes';
 
 function AuthGuard() {
-  const { isAuthenticated, isReady } = useAuth();
+  const { isAuthenticated, isReady, user } = useAuth();
   const segments = useSegments();
   const router = useRouter();
 
   useEffect(() => {
-    if (!isReady) return; 
+    if (!isReady) return;
 
     const inAuthGroup = segments[0] === '(auth)';
     const inOnboarding = segments[0] === '(onboarding)';
-    
-    // Tell the Guard to recognize the Splash Screen so it doesn't interrupt the timer
     const isSplashScreen = !segments[0] || segments[0] === 'index';
 
     if (!isAuthenticated && !inAuthGroup && !inOnboarding && !isSplashScreen) {
-      router.replace('/(auth)/login');
+      router.replace(ROUTES.AUTH.LOGIN);
     } else if (isAuthenticated && inAuthGroup) {
-      router.replace('/(military)');
+      // Role-aware redirect
+      switch (user?.role) {
+        case UserRole.LANDLORD:
+          router.replace(ROUTES.LANDLORD.HOME);
+          break;
+        case UserRole.PARTNER:
+          router.replace(ROUTES.PARTNER.HOME);
+          break;
+        case UserRole.MILITARY:
+        default:
+          router.replace(ROUTES.MILITARY.HOME);
+          break;
+      }
     }
-  }, [isAuthenticated, isReady, segments]);
+  }, [isAuthenticated, isReady, user, segments]);
 
   return null;
 }
@@ -38,6 +50,8 @@ export default function RootLayout() {
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="(onboarding)" />
         <Stack.Screen name="(military)" />
+        <Stack.Screen name="(landlord)" />
+        <Stack.Screen name="(partner)" />
       </Stack>
     </AppProviders>
   );

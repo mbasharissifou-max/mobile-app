@@ -1,3 +1,4 @@
+// src/features/military/messaging/screens/MessagesListScreen.tsx
 import React from 'react';
 import { View, Text, FlatList, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -7,6 +8,7 @@ import { useConversations } from '../hooks/useConversations';
 import { ChatRow } from '../components/ChatRow';
 import { MessageFilterChips } from '../components/MessageFilterChips';
 import { colors } from '@/shared/theme/colors';
+import { ROUTES } from '@/constants/routes';
 import type { Conversation } from '../types/messaging.types';
 
 export default function MessagesListScreen() {
@@ -16,7 +18,8 @@ export default function MessagesListScreen() {
 
   const handleConversationPress = (conversationId: string) => {
     markAsRead(conversationId);
-    router.push(`/(military)/message/${conversationId}` as any);
+    // FIX: Used ROUTES helper and plural 'messages'
+    router.push(ROUTES.MILITARY.CHAT(conversationId));
   };
 
   const renderItem = ({ item }: { item: Conversation }) => (

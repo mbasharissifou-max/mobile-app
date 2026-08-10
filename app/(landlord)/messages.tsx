@@ -1,1 +1,0 @@
-export { default } from '../../src/features/landlord/messaging/screens/LandlordMessagesScreen';

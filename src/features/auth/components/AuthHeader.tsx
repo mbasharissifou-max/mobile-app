@@ -1,6 +1,8 @@
-﻿import React from 'react';
+﻿// src/features/auth/components/AuthHeader.tsx
+import React from 'react';
 import { View, Text } from 'react-native';
-import { BackButton } from '../../../shared/components/ui/BackButton';
+// FIX: Standardized import path
+import { BackButton } from '@/shared/components/ui/BackButton/BackButton';
 
 interface AuthHeaderProps {
   title: string;

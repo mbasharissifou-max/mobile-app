@@ -1,3 +1,4 @@
+// src/features/military/messaging/screens/ChatScreen.tsx
 import React, { useRef } from 'react';
 import {
   View,
@@ -87,7 +88,7 @@ export default function ChatScreen() {
       {/* Messages List */}
       <FlatList
         ref={flatListRef}
-        data={[...messages].reverse()}
+        data={messages} // FIX: Removed manual .reverse()
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
         ListFooterComponent={renderFooter}

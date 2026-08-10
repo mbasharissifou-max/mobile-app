@@ -1,7 +1,8 @@
+// src/features/military/notifications/screens/NotificationsScreen.tsx
 import React from 'react';
-import { ScrollView, View, Text } from 'react-native';
+import { View, Text } from 'react-native';
 import { ScreenWrapper } from '../../../../shared/components/layout/ScreenWrapper';
-import { BackButton } from '../../../../shared/components/ui/BackButton';
+import { BackButton } from '@/shared/components/ui/BackButton/BackButton';
 import { NotificationSection } from '../components/NotificationSection';
 import { NotificationCardSkeleton } from '../components/NotificationCard.skeleton';
 import { useNotifications } from '../hooks/useNotifications';
@@ -11,8 +12,9 @@ export default function NotificationsScreen() {
   const { data, loading } = useNotifications();
 
   return (
-    <ScreenWrapper scrollable>
-      <ScrollView showsVerticalScrollIndicator={false} className="px-5 pt-4">
+    // FIX: Removed nested <ScrollView> since ScreenWrapper scrollable wraps it already
+    <ScreenWrapper scrollable contentPadding={0}>
+      <View className="px-5 pt-4">
         <View className="flex-row items-center mb-4">
           <BackButton />
           <Text className="text-xl font-bold ml-3" style={{ color: colors.textPrimary }}>
@@ -32,7 +34,7 @@ export default function NotificationsScreen() {
             <NotificationSection key={section.title} section={section} />
           ))
         )}
-      </ScrollView>
+      </View>
     </ScreenWrapper>
   );
 }

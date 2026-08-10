@@ -5,9 +5,20 @@ import { useRouter } from 'expo-router';
 import { ScreenWrapper } from '../../../../shared/components/layout/ScreenWrapper';
 import { colors } from '../../../../shared/theme';
 import { useReports } from '../hooks/useReports';
+import { ReportPriority, ReportStatus } from '../types/report.types';
 
-const PRIORITY_COLORS = { high: colors.error, medium: colors.warning, low: colors.success };
-const STATUS_COLORS = { open: colors.info, in_progress: colors.warning, resolved: colors.success };
+const PRIORITY_COLORS: Record<ReportPriority, string> = {
+  high: colors.error,
+  medium: colors.warning,
+  low: colors.success,
+};
+
+const STATUS_COLORS: Record<ReportStatus, string> = {
+  open: colors.info,
+  in_progress: colors.warning,
+  resolved: colors.success,
+  rejected: colors.error,
+};
 
 export default function ReportsScreen() {
   const insets = useSafeAreaInsets();
@@ -22,8 +33,8 @@ export default function ReportsScreen() {
         </View>
         <View style={{ paddingHorizontal: 20 }}>
           {reports.map((rpt) => (
-            <Pressable 
-              key={rpt.id} 
+            <Pressable
+              key={rpt.id}
               style={{ backgroundColor: colors.surfaceWarm, borderWidth: 1.17, borderColor: 'rgba(255,255,255,0.8)', borderRadius: 24, padding: 16, marginBottom: 10 }}
               onPress={() => router.push(`/(partner)/reports/${rpt.id}` as any)}
             >

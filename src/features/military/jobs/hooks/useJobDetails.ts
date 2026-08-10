@@ -1,3 +1,4 @@
+// src/features/military/jobs/hooks/useJobDetails.ts
 import { useState, useMemo, useCallback } from 'react';
 import type { Job } from '../types/job.types';
 import { MOCK_JOBS } from '../constants/jobsData';
@@ -12,10 +13,14 @@ export function useJobDetails(id: string) {
     return MOCK_JOBS.find((j) => j.id === id) || null;
   }, [id]);
 
+  // FIX: Resolve stale closure by calculating next state before showing toast
   const toggleSave = useCallback(() => {
-    setIsSaved((prev) => !prev);
-    toast.success(isSaved ? 'Job unsaved' : 'Job saved!');
-  }, [isSaved, toast]);
+    setIsSaved((prev) => {
+      const next = !prev;
+      toast.success(next ? 'Job saved!' : 'Job unsaved');
+      return next;
+    });
+  }, [toast]);
 
   const toggleExpanded = useCallback(() => {
     setIsExpanded((prev) => !prev);

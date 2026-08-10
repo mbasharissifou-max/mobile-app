@@ -23,7 +23,8 @@ export const MOCK_CHAT_MESSAGES: Record<string, ChatMessage[]> = {
   ],
 };
 
-export const FILTER_TABS: { id: import('./types/messaging.types').MessageFilter; label: string }[] = [
+// line 82 — change ./types to ../types
+export const FILTER_TABS: { id: import('../types/messaging.types').MessageFilter; label: string }[] = [
   { id: 'all', label: 'All' },
   { id: 'unread', label: 'Unread' },
   { id: 'tenants', label: 'Tenants' },

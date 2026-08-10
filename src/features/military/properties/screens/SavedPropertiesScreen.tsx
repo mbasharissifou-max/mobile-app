@@ -1,3 +1,4 @@
+// src/features/military/properties/screens/SavedPropertiesScreen.tsx
 import React from 'react';
 import { View, Text, FlatList, Pressable, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -6,13 +7,15 @@ import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { MOCK_PROPERTIES } from '../constants/propertyData';
 import { PropertyCard } from '../components/PropertyCard';
+import { usePropertyList } from '../hooks/usePropertyList'; // FIX: Imported hook
 import { colors } from '@/shared/theme/colors';
 import type { Property } from '../types/property.types';
 
 export default function SavedPropertiesScreen() {
   const router = useRouter();
-
-  // TODO: connect to savedIds from usePropertyList
+  const { handleToggleSave } = usePropertyList(); // FIX: Extracted toggle save function
+  
+  // Note: In a full implementation, this would come from a global state/store
   const savedProperties = MOCK_PROPERTIES.filter((p) => p.isSaved);
 
   const handlePropertyPress = (property: Property) => {
@@ -22,7 +25,8 @@ export default function SavedPropertiesScreen() {
   const renderItem = ({ item }: { item: Property }) => (
     <PropertyCard
       property={item}
-      onSave={() => {}}
+      // FIX: Replaced empty callback with actual hook function
+      onSave={() => handleToggleSave(item.id)}
       onPress={() => handlePropertyPress(item)}
     />
   );

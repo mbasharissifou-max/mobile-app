@@ -1,3 +1,4 @@
+// src/features/military/ai/screens/AIScreen.tsx
 import React, { useRef } from 'react';
 import { View, Text, FlatList, Pressable, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -62,7 +63,7 @@ export default function AIScreen() {
       ) : (
         <FlatList
           ref={flatListRef}
-          data={[...messages].reverse()}
+          data={messages} // FIX: Removed manual .reverse()
           keyExtractor={(item) => item.id}
           renderItem={renderItem}
           ListFooterComponent={renderFooter}
