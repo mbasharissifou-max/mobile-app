@@ -1,7 +1,5 @@
 import { useState, useMemo } from 'react';
 import { MOCK_PROPERTIES } from '../constants/propertyData';
-import type { Property } from '../types/property.types';
-
 export function usePropertyDetails(id: string) {
   const [savedIds, setSavedIds] = useState<Set<string>>(
     () => new Set(MOCK_PROPERTIES.filter((p) => p.isSaved).map((p) => p.id))

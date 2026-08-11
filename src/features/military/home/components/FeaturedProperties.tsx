@@ -1,4 +1,4 @@
-﻿import React from 'react';
+﻿import React, { useState } from 'react';
 import { View, Text, Pressable, FlatList, Dimensions, Image, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -6,6 +6,7 @@ import { Property, IoniconName } from '../types/home.types';
 import { FEATURED_PROPERTIES } from '../constants/dashboardData';
 import { colors } from '../../../../shared/theme';
 import { useRouter } from 'expo-router';
+
 const { width } = Dimensions.get('window');
 const CARD_WIDTH = 230;
 
@@ -16,7 +17,15 @@ const StatItem = ({ icon, label }: { icon: IoniconName; label: string }) => (
   </View>
 );
 
-const PropertyCard = ({ item }: { item: Property }) => {
+const PropertyCard = ({
+  item,
+  isFavorited,
+  onToggleFavorite,
+}: {
+  item: Property;
+  isFavorited: boolean;
+  onToggleFavorite: (id: string) => void;
+}) => {
   const router = useRouter();
 
   const cardStyle: ViewStyle = {
@@ -35,15 +44,15 @@ const PropertyCard = ({ item }: { item: Property }) => {
   };
 
   const handlePress = () => {
-    router.push(`/(military)/properties/${item.id}` as any);
+    router.push(`/(military)/(home)/property-detail/${item.id}` as any);
   };
 
   return (
-    <Pressable style={cardStyle} onPress={handlePress}>
+    <View style={cardStyle}>
       {/* --- IMAGE SECTION --- */}
       <View style={{ width: '100%', height: 140, position: 'relative' }}>
         <Image source={{ uri: item.image }} className="w-full h-full" resizeMode="cover" />
-        
+
         {/* Image Overlay Gradient */}
         <LinearGradient
           colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0) 50%', 'rgba(0,0,0,0.3)']}
@@ -58,9 +67,26 @@ const PropertyCard = ({ item }: { item: Property }) => {
           </View>
         )}
 
-        {/* Save Button */}
-        <Pressable style={{ position: 'absolute', top: 12, right: 12, width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(0,0,0,0.3)', justifyContent: 'center', alignItems: 'center' }}>
-          <Ionicons name="bookmark-outline" size={18} color="#FFFFFF" />
+        {/* Favorite / Heart Button - Toggleable */}
+        <Pressable
+          onPress={() => onToggleFavorite(item.id)}
+          style={{
+            position: 'absolute',
+            top: 12,
+            right: 12,
+            width: 32,
+            height: 32,
+            borderRadius: 16,
+            backgroundColor: isFavorited ? 'rgba(255, 77, 109, 0.25)' : 'rgba(0,0,0,0.3)',
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+        >
+          <Ionicons
+            name={isFavorited ? 'heart' : 'heart-outline'}
+            size={18}
+            color={isFavorited ? '#FF4D6D' : '#FFFFFF'}
+          />
         </Pressable>
 
         {/* Price Tag */}
@@ -98,12 +124,26 @@ const PropertyCard = ({ item }: { item: Property }) => {
           </LinearGradient>
         </Pressable>
       </View>
-    </Pressable>
+    </View>
   );
 };
 
 export const FeaturedProperties = () => {
   const router = useRouter();
+
+  const [favorites, setFavorites] = useState<Set<string>>(new Set());
+
+  const toggleFavorite = (id: string) => {
+    setFavorites((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+  };
 
   return (
     <View style={{ marginTop: 20 }}>
@@ -112,7 +152,7 @@ export const FeaturedProperties = () => {
         <Text style={{ fontSize: 17, fontWeight: '700', color: colors.textPrimary }}>
           Featured Properties
         </Text>
-        <Pressable onPress={() => router.push('/(military)/properties' as any)}>
+       <Pressable onPress={() => router.push('/(military)/(home)/featured-properties' as any)}>
           <Text style={{ fontSize: 13, fontWeight: '600', color: colors.primaryLight }}>See All</Text>
         </Pressable>
       </View>
@@ -121,7 +161,13 @@ export const FeaturedProperties = () => {
       <FlatList
         data={FEATURED_PROPERTIES}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <PropertyCard item={item} />}
+        renderItem={({ item }) => (
+          <PropertyCard
+            item={item}
+            isFavorited={favorites.has(item.id)}
+            onToggleFavorite={toggleFavorite}
+          />
+        )}
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 8 }}

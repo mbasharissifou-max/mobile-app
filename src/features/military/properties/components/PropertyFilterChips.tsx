@@ -49,7 +49,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1.5,
     borderColor: colors.border || 'rgba(255,255,255,0.6)',
-    backgroundColor: 'transparent',
+    backgroundColor: "#FFFFFF",
   },
   chipActive: {
     backgroundColor: colors.primary,

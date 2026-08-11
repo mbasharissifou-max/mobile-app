@@ -30,7 +30,7 @@ export default function MilitaryLayout() {
       }}
     >
       <Tabs.Screen 
-        name="index" 
+        name="(home)" 
         options={{ 
           title: 'Home', 
           tabBarIcon: ({ color, size }) => <Ionicons name="home-outline" size={size} color={color} /> 
