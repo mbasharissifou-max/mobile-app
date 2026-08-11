@@ -1,98 +1,182 @@
 import React from 'react';
-import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  Pressable,
+  StyleSheet,
+  Alert,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
 import { useProfile } from '../hooks/useProfile';
-import { ProfileHeader } from '../components/ProfileHeader';
+import { ProfileCard } from '../components/ProfileCard';
 import { ProfileStats } from '../components/ProfileStats';
 import { MenuSection } from '../components/MenuSection';
-import { MENU_SECTIONS } from '../constants/profileData';
-import { colors } from '@/shared/theme/colors';
+import {
+  ACCOUNT_SECTIONS,
+  GENERAL_SECTIONS,
+  SECURITY_SECTIONS,
+} from '../constants/profileData';
 
 export default function ProfileScreen() {
-  const { userName, userEmail, userInitials, stats, handleSignOut } = useProfile();
+  const {
+    userName,
+    userEmail,
+    userPhone,
+    userLocation,
+    userInitials,
+    pcsStatus,
+    reportDate,
+    stats,
+    handleSignOut,
+  } = useProfile();
+
+  const confirmSignOut = () => {
+    Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Sign Out', style: 'destructive', onPress: handleSignOut },
+    ]);
+  };
 
   return (
     <ScreenWrapper paddingHorizontal={0} safeTop={false}>
+      {/* Top nav bar */}
+      <View style={styles.navbar}>
+        <View style={styles.navbarPlaceholder} />
+        <Text style={styles.navbarTitle}>Profile</Text>
+        <View style={styles.navbarPlaceholder} />
+      </View>
+
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}
       >
-        {/* Header */}
-        <View style={styles.headerArea}>
-          <Text style={styles.screenTitle}>Profile</Text>
-        </View>
-
-        {/* Profile Header */}
-        <View style={styles.profileHeaderContainer}>
-          <ProfileHeader
+        {/* Profile glass card */}
+        <View style={styles.sectionSpacing}>
+          <ProfileCard
             initials={userInitials}
             name={userName}
             email={userEmail}
+            phone={userPhone}
+            location={userLocation}
+            pcsStatus={pcsStatus}
+            reportDate={reportDate}
           />
         </View>
 
-        {/* Stats */}
+        {/* Stats row */}
         <ProfileStats stats={stats} />
 
-        {/* Menu Sections */}
-        <View style={styles.menuContainer}>
-          {MENU_SECTIONS.map((section) => (
-            <MenuSection key={section.title} section={section} />
-          ))}
+        {/* Account menu group */}
+        {ACCOUNT_SECTIONS.map((section) => (
+          <MenuSection key={section.title} section={section} />
+        ))}
+
+        {/* General menu group */}
+        {GENERAL_SECTIONS.map((section) => (
+          <MenuSection key={section.title} section={section} />
+        ))}
+
+        {/* Security menu group */}
+        {SECURITY_SECTIONS.map((section) => (
+          <MenuSection key={section.title} section={section} />
+        ))}
+
+       {/* Action buttons */}
+        <View style={styles.actionsContainer}>
+          <Pressable
+            onPress={confirmSignOut}
+            style={({ pressed }) => [
+              { width: '100%', opacity: pressed ? 0.7 : 1 }
+            ]}
+          >
+            <View style={styles.logoutButton}>
+              <Ionicons name="log-out-outline" size={18} color="#EF4444" />
+              <Text style={styles.logoutText}>Logout</Text>
+            </View>
+          </Pressable>
         </View>
 
-        {/* Sign Out */}
-        <Pressable style={styles.signOutButton} onPress={handleSignOut}>
-          <Text style={styles.signOutText}>Sign Out</Text>
-        </Pressable>
-
-        {/* Version */}
-        <Text style={styles.version}>Version 1.0.0</Text>
+        <View style={styles.bottomSpacer} />
       </ScrollView>
     </ScreenWrapper>
   );
 }
 
 const styles = StyleSheet.create({
-  content: {
-    paddingBottom: 120,
-  },
-  headerArea: {
-    paddingTop: 60,
-    paddingHorizontal: 20,
-    marginBottom: 8,
-  },
-  screenTitle: {
-    fontSize: 26,
-    fontFamily: 'Inter_700Bold',
-    color: colors.textPrimary,
-  },
-  profileHeaderContainer: {
-    paddingHorizontal: 20,
-  },
-  menuContainer: {
-    paddingHorizontal: 20,
-    gap: 16,
-  },
-  signOutButton: {
-    marginHorizontal: 20,
-    marginTop: 24,
-    borderWidth: 1.5,
-    borderColor: '#EF4444',
-    borderRadius: 14,
-    paddingVertical: 14,
+  navbar: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    height: 61,
+    backgroundColor: 'rgba(255,255,255,0.7)',
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255,255,255,0.6)',
   },
-  signOutText: {
-    fontSize: 15,
+  navbarTitle: {
+    fontSize: 17,
     fontFamily: 'Inter_600SemiBold',
+    color: '#0D1B2E',
+  },
+  navbarPlaceholder: {
+    width: 36,
+  },
+  content: {
+    paddingBottom: 40,
+  },
+  sectionSpacing: {
+    paddingTop: 16,
+  },
+actionsContainer: {
+    // Replaced paddingHorizontal with alignItems to perfectly center the hardcoded 355px button
+    alignItems: 'center', 
+    paddingTop: 20,
+    paddingBottom: 40,
+    gap: 12,
+  },
+  logoutButton: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: 355, // Literal Figma width
+    height: 48, // Literal Figma height
+    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+    borderWidth: 1,
+    borderColor: 'rgba(239, 68, 68, 0.2)',
+    borderRadius: 16,
+    padding: 0,
+    gap: 8,
+  },
+  logoutText: {
+    width: 51, // Literal Figma width
+    height: 23, // Literal Figma height
+    fontFamily: 'Inter_600SemiBold', // Ensure this font is loaded correctly
+    fontWeight: '600',
+    fontSize: 15,
+    lineHeight: 22,
+    textAlign: 'center',
     color: '#EF4444',
   },
-  version: {
-    fontSize: 12,
-    fontFamily: 'Inter_400Regular',
-    color: colors.textSecondary,
-    textAlign: 'center',
-    marginTop: 16,
+  deleteButton: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 6,
+    height: 48,
+    borderRadius: 16,
+  },
+  deleteText: {
+    fontSize: 13,
+    fontFamily: 'Inter_500Medium',
+    color: '#A0AABE',
+  },
+  buttonPressed: {
+    opacity: 0.7,
+  },
+  bottomSpacer: {
+    height: 16,
   },
 });

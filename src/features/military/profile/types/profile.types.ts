@@ -1,7 +1,7 @@
 export interface ProfileStats {
   propertiesSaved: number;
-  messages: number;
-  pcsCount: number;
+  completedMoves: number;
+  activeChecklist: number;
 }
 
 export interface MenuItem {
@@ -9,7 +9,9 @@ export interface MenuItem {
   icon: string;
   label: string;
   iconBg: string;
+  iconColor: string;
   route?: string;
+  badge?: number;
   onPress?: () => void;
 }
 

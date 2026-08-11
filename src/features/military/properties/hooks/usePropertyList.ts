@@ -1,26 +1,24 @@
+// src/features/military/properties/hooks/usePropertyList.ts
 import { useState, useMemo, useCallback } from 'react';
-import type { Property, PropertyFilter } from '../types/property.types';
+import type { PropertyFilter } from '../types/property.types';
 import { MOCK_PROPERTIES } from '../constants/propertyData';
 import { useDebounce } from '@/shared/hooks/useDebounce';
-
+import { useSavedIds } from './useSaveIds';
 export function usePropertyList() {
-  const [properties, setProperties] = useState<Property[]>(MOCK_PROPERTIES);
+  const { savedIds, toggleSave } = useSavedIds(); // ← shared across all screens
   const [activeFilter, setActiveFilter] = useState<PropertyFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [savedIds, setSavedIds] = useState<Set<string>>(
-    () => new Set(MOCK_PROPERTIES.filter((p) => p.isSaved).map((p) => p.id))
-  );
-  const [loading, setLoading] = useState(false);
+  const [loading] = useState(false);
 
   const debouncedSearch = useDebounce(searchQuery, 300);
 
   const filteredProperties = useMemo(() => {
-    let result = properties.map((p) => ({
+    let result = MOCK_PROPERTIES.map((p) => ({
       ...p,
       isSaved: savedIds.has(p.id),
     }));
 
-    // Apply search filter
+    // Search filter
     if (debouncedSearch.trim()) {
       const query = debouncedSearch.toLowerCase();
       result = result.filter(
@@ -30,7 +28,7 @@ export function usePropertyList() {
       );
     }
 
-    // Apply category filter
+    // Category filter
     switch (activeFilter) {
       case 'verified':
         result = result.filter((p) => p.verified);
@@ -49,19 +47,12 @@ export function usePropertyList() {
     }
 
     return result;
-  }, [properties, activeFilter, debouncedSearch, savedIds]);
+  }, [savedIds, activeFilter, debouncedSearch]);
 
-  const handleToggleSave = useCallback((id: string) => {
-    setSavedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) {
-        next.delete(id);
-      } else {
-        next.add(id);
-      }
-      return next;
-    });
-  }, []);
+  const handleToggleSave = useCallback(
+    (id: string) => toggleSave(id),
+    [toggleSave]
+  );
 
   const handleFilterChange = useCallback((filter: PropertyFilter) => {
     setActiveFilter(filter);

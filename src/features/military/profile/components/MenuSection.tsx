@@ -3,7 +3,6 @@ import { View, Text, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MenuRow } from './MenuRow';
 import { useToast } from '@/shared/hooks/useToast';
-import { colors } from '@/shared/theme/colors';
 import type { MenuSectionData, MenuItem } from '../types/profile.types';
 
 interface MenuSectionProps {
@@ -25,38 +24,57 @@ export function MenuSection({ section }: MenuSectionProps) {
   };
 
   return (
-    <View style={styles.section}>
-      <Text style={styles.title}>{section.title}</Text>
-      {section.items.map((item, index) => (
-        <View key={item.id}>
-          <MenuRow item={item} onPress={() => handlePress(item)} />
-          {index < section.items.length - 1 && <View style={styles.divider} />}
-        </View>
-      ))}
+    <View style={styles.wrapper}>
+      <Text style={styles.sectionHeader}>{section.title}</Text>
+      <View style={styles.card}>
+        {section.items.map((item, index) => (
+          <View key={item.id} style={styles.rowWrapper}>
+            <MenuRow item={item} onPress={() => handlePress(item)} />
+            {index < section.items.length - 1 && (
+              <View style={styles.divider} />
+            )}
+          </View>
+        ))}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  section: {
-    backgroundColor: colors.surfaceWarm,
-    borderWidth: 1.17,
-    borderColor: 'rgba(255,255,255,0.8)',
-    borderRadius: 20,
-    padding: 16,
-    gap: 0,
+  wrapper: {
+    marginBottom: 0,
   },
-  title: {
-    fontSize: 13,
+  sectionHeader: {
+    fontSize: 11,
     fontFamily: 'Inter_600SemiBold',
-    color: colors.textSecondary,
-    marginBottom: 8,
+    color: '#6B7A99',
+    letterSpacing: 1.1,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    paddingBottom: 8,
+  },
+  card: {
+    marginHorizontal: 16,
+    backgroundColor: '#ffffff',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.6)',
+    borderRadius: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+    elevation: 2,
+  },
+  rowWrapper: {
+    flexDirection: 'column',
+    alignSelf: 'stretch',
   },
   divider: {
     height: 1,
-    backgroundColor: 'rgba(0,0,0,0.06)',
-    marginLeft: 48,
+    backgroundColor: 'rgba(22,59,115,0.06)',
+    // Matches the left alignment of the text: 16 (padding) + 36 (icon) + 12 (gap)
+    marginLeft: 64, 
+    marginRight: 16,
   },
 });

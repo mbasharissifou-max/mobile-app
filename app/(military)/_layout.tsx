@@ -39,7 +39,7 @@ export default function MilitaryLayout() {
       <Tabs.Screen 
         name="properties"
         options={{ 
-          title: 'Search', 
+          title: 'PCS', 
           tabBarIcon: ({ color, size }) => <Ionicons name="search-outline" size={size} color={color} /> 
         }} 
       />
@@ -66,7 +66,6 @@ export default function MilitaryLayout() {
 <Tabs.Screen name="bah" options={{ href: null }} />
 <Tabs.Screen name="resources" options={{ href: null }} />
 <Tabs.Screen name="settings" options={{ href: null }} />
-<Tabs.Screen name="saved" options={{ href: null }} />
     </Tabs>
   );
 }

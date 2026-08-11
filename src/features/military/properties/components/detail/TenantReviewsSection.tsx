@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   card: {
-    backgroundColor: 'rgba(255, 255, 255, 0.7)',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.6)',
     borderRadius: 16,
@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   name: {
-    fontFamily: 'Inter_700Bold',
+    fontFamily: 'Inter_900Bold',
     fontSize: 12,
     lineHeight: 16,
     color: '#101828',

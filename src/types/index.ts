@@ -26,6 +26,9 @@ export interface User {
   phone?: string;
   role: 'military_family' | 'landlord' | 'base_partner';
   avatarUrl?: string;
+  dutyStation?: string;
+  pcsStatus?: string;
+  reportDate?: string;
 }
 
 export interface AuthState {

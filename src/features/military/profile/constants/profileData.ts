@@ -1,73 +1,105 @@
 import type { MenuSectionData } from '../types/profile.types';
 
-export const MENU_SECTIONS: MenuSectionData[] = [
+export const ACCOUNT_SECTIONS: MenuSectionData[] = [
   {
     title: 'Account',
     items: [
       {
         id: 'edit-profile',
-        icon: 'person-outline',
+        icon: 'create-outline',
         label: 'Edit Profile',
-        iconBg: '#3B82F6',
+        iconBg: '#EFF6FF',
+        iconColor: '#155DFC',
         route: '/(military)/profile/edit',
+      },
+      {
+        id: 'saved-properties',
+        icon: 'bookmark-outline',
+        label: 'Saved Properties',
+        iconBg: '#FFFBEB',
+        iconColor: '#FE9A00',
+        route: '/(military)/profile/saved-properties',
+      },
+      {
+        id: 'moving-checklist',
+        icon: 'checkmark-circle-outline',
+        label: 'Moving Checklist',
+        iconBg: '#F0FDFA',
+        iconColor: '#009689',
+        route: '/(military)/profile/checklist',
+        badge: 24,
       },
       {
         id: 'membership',
         icon: 'card-outline',
         label: 'Membership',
-        iconBg: '#8B5CF6',
-      },
-      {
-        id: 'security',
-        icon: 'shield-checkmark-outline',
-        label: 'Security',
-        iconBg: '#22C55E',
-        route: '/(military)/settings/security',
+        iconBg: '#FDFAF0',
+        iconColor: '#BFA92A',
+        route: '/(military)/profile/membership',
       },
     ],
   },
+];
+
+export const GENERAL_SECTIONS: MenuSectionData[] = [
   {
-    title: 'Support',
+    title: 'General',
     items: [
       {
         id: 'help-center',
         icon: 'help-circle-outline',
         label: 'Help Center',
-        iconBg: '#F59E0B',
+        iconBg: '#FAF5FF',
+        iconColor: '#9810FA',
         route: '/(military)/settings/help-center',
       },
       {
         id: 'faq',
-        icon: 'chatbubble-ellipses-outline',
+        icon: 'book-outline',
         label: 'FAQ',
-        iconBg: '#06B6D4',
+        iconBg: '#F0F9FF',
+        iconColor: '#0084D1',
         route: '/(military)/settings/faq',
       },
       {
         id: 'about',
         icon: 'information-circle-outline',
         label: 'About HouseOps',
-        iconBg: '#6366F1',
+        iconBg: '#F1F5F9',
+        iconColor: '#45556C',
         route: '/(military)/settings/about',
       },
-    ],
-  },
-  {
-    title: 'Legal',
-    items: [
       {
         id: 'terms',
-        icon: 'document-text-outline',
-        label: 'Terms of Service',
-        iconBg: '#64748B',
+        icon: 'list-outline',
+        label: 'Terms & Conditions',
+        iconBg: '#F1F5F9',
+        iconColor: '#45556C',
         route: '/(military)/settings/terms',
       },
       {
         id: 'privacy',
-        icon: 'lock-closed-outline',
+        icon: 'shield-outline',
         label: 'Privacy Policy',
-        iconBg: '#64748B',
+        iconBg: '#F1F5F9',
+        iconColor: '#45556C',
         route: '/(military)/settings/privacy',
+      },
+    ],
+  },
+];
+
+export const SECURITY_SECTIONS: MenuSectionData[] = [
+  {
+    title: 'Security',
+    items: [
+      {
+        id: 'change-password',
+        icon: 'lock-closed-outline',
+        label: 'Change Password',
+        iconBg: '#F1F5F9',
+        iconColor: '#45556C',
+        route: '/(military)/settings/security',
       },
     ],
   },

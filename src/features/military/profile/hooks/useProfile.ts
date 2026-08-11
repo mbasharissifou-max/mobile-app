@@ -11,16 +11,23 @@ export function useProfile() {
 
   const stats: ProfileStats = {
     propertiesSaved: 12,
-    messages: 4,
-    pcsCount: 3,
+    completedMoves: 3,
+    activeChecklist: 24,
   };
 
-  const userName = user?.name || 'Bashar Al-Rashidi';
-  const userEmail = user?.email || 'bashar@example.com';
+  const userName = user?.name || 'MSgt. James Rivera';
+  const userEmail = user?.email || 'james.rivera@army.mil';
+  const userPhone = user?.phone || '(910) 555-0184';
+  const userLocation = user?.dutyStation || 'Fort Campbell, KY';
+  const pcsStatus = user?.pcsStatus || 'Orders Received';
+  const reportDate = user?.reportDate || 'Aug 15, 2024';
+
   const userInitials = userName
+    .replace(/^[A-Za-z]+\.\s*/, '')
     .split(' ')
-    .map((n) => n[0])
+    .map((n: string) => n[0])
     .join('')
+    .slice(0, 2)
     .toUpperCase();
 
   const handleSignOut = useCallback(async () => {
@@ -35,7 +42,11 @@ export function useProfile() {
   return {
     userName,
     userEmail,
+    userPhone,
+    userLocation,
     userInitials,
+    pcsStatus,
+    reportDate,
     stats,
     handleSignOut,
   };

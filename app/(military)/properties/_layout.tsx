@@ -1,8 +1,6 @@
-// app/(military)/properties/_layout.tsx (current — already correct)
+// app/(military)/properties/_layout.tsx
 import { Stack } from 'expo-router';
 
-export default function PropertiesLayout() {
-  return (
-    <Stack screenOptions={{ headerShown: false }} />
-  );
+export default function PCSLayout() {
+  return <Stack screenOptions={{ headerShown: false }} />;
 }

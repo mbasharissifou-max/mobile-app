@@ -76,7 +76,7 @@ export function PropertyLocationSection({ property }: PropertyLocationSectionPro
 
 const styles = StyleSheet.create({
   glassCard: {
-    backgroundColor: 'rgba(255, 255, 255, 0.7)',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.6)',
     borderRadius: 16,

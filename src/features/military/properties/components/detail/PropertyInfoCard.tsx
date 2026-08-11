@@ -81,7 +81,7 @@ export function PropertyInfoCard({ property }: PropertyInfoCardProps) {
 
 const styles = StyleSheet.create({
   glassCard: {
-    backgroundColor: 'rgba(255, 255, 255, 0.7)',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.6)',
     borderRadius: 16,
@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
   name: {
     flex: 1,
     paddingRight: 8,
-    fontFamily: 'Inter_700Bold',
+    fontFamily: 'Inter_900Bold',
     fontSize: 16,
     lineHeight: 20,
     color: '#1A2332',

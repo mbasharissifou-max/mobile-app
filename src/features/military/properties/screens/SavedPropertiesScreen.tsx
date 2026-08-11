@@ -1,108 +1,238 @@
 // src/features/military/properties/screens/SavedPropertiesScreen.tsx
-import React from 'react';
-import { View, Text, FlatList, Pressable, StyleSheet } from 'react-native';
+import React, { useState, useMemo, useCallback } from 'react';
+import {
+  View,
+  Text,
+  FlatList,
+  StyleSheet,
+  Pressable,
+} from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
-import { MOCK_PROPERTIES } from '../constants/propertyData';
 import { PropertyCard } from '../components/PropertyCard';
-import { usePropertyList } from '../hooks/usePropertyList'; // FIX: Imported hook
-import { colors } from '@/shared/theme/colors';
+import { PropertyCardSkeleton } from '../components/PropertyCard.skeleton';
+import { PropertySearchBar } from '../components/PropertySearchBar';
+import { useSavedIds } from '../hooks/useSaveIds';
+import { MOCK_PROPERTIES } from '../constants/propertyData';
 import type { Property } from '../types/property.types';
 
 export default function SavedPropertiesScreen() {
   const router = useRouter();
-  const { handleToggleSave } = usePropertyList(); // FIX: Extracted toggle save function
-  
-  // Note: In a full implementation, this would come from a global state/store
-  const savedProperties = MOCK_PROPERTIES.filter((p) => p.isSaved);
+  const insets = useSafeAreaInsets();
+  const { savedIds, toggleSave } = useSavedIds();
+  const [searchQuery, setSearchQuery] = useState('');
 
-  const handlePropertyPress = (property: Property) => {
-    router.push(`/(military)/properties/${property.id}` as any);
-  };
+  // Derive saved properties from the shared store — live, no stale data
+  const savedProperties = useMemo(() => {
+    const query = searchQuery.toLowerCase().trim();
+    return MOCK_PROPERTIES.filter((p) => savedIds.has(p.id))
+      .map((p) => ({ ...p, isSaved: true }))
+      .filter((p) =>
+        query
+          ? p.name.toLowerCase().includes(query) ||
+            p.location.toLowerCase().includes(query)
+          : true
+      );
+  }, [savedIds, searchQuery]);
+
+  const handleSearch = useCallback((text: string) => setSearchQuery(text), []);
+
+  const handlePropertyPress = useCallback(
+    (property: Property) => {
+      router.push(`/(military)/properties/${property.id}` as any);
+    },
+    [router]
+  );
 
   const renderItem = ({ item }: { item: Property }) => (
     <PropertyCard
       property={item}
-      // FIX: Replaced empty callback with actual hook function
-      onSave={() => handleToggleSave(item.id)}
+      onSave={() => toggleSave(item.id)}
       onPress={() => handlePropertyPress(item)}
     />
   );
 
-  return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Pressable onPress={() => router.back()} hitSlop={8}>
-          <Ionicons name="arrow-back" size={24} color={colors.textPrimary} />
+  // ── header (identical pattern to FeaturedPropertiesScreen / PropertyListScreen) ──
+  const ListHeader = (
+    <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
+      <View style={styles.topBar}>
+        <Pressable style={styles.backButton} onPress={() => router.back()}>
+          <Ionicons name="arrow-back" size={18} color="#364153" />
         </Pressable>
         <Text style={styles.title}>Saved Properties</Text>
-        <View style={{ width: 24 }} />
+        {/* Invisible spacer keeps title centred */}
+        <View style={{ width: 36 }} />
       </View>
 
-      {savedProperties.length === 0 ? (
+      {/* Only show search bar when there are saved items */}
+      {savedIds.size > 0 && (
+        <View style={styles.searchWrapper}>
+          <PropertySearchBar value={searchQuery} onChangeText={handleSearch} />
+        </View>
+      )}
+
+      {/* Live count pill */}
+      {savedIds.size > 0 && (
+        <View style={styles.countPill}>
+          <Ionicons name="heart" size={12} color="#163B73" />
+          <Text style={styles.countText}>
+            {savedProperties.length}{' '}
+            {savedProperties.length === 1 ? 'property' : 'properties'} saved
+          </Text>
+        </View>
+      )}
+    </View>
+  );
+
+  // ── empty state when nothing has been saved yet ──────────────────────────
+  if (savedIds.size === 0) {
+    return (
+      <ScreenWrapper paddingHorizontal={0} safeTop={false}>
+        <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
+          <View style={styles.topBar}>
+            <Pressable style={styles.backButton} onPress={() => router.back()}>
+              <Ionicons name="arrow-back" size={18} color="#364153" />
+            </Pressable>
+            <Text style={styles.title}>Saved Properties</Text>
+            <View style={{ width: 36 }} />
+          </View>
+        </View>
+
         <View style={styles.emptyContainer}>
           <EmptyState
             icon="heart-outline"
-            title="No saved properties yet"
-            subtitle="Browse properties and tap the heart icon to save"
+            title="Nothing saved yet"
+            subtitle="Tap the heart on any property to save it here for later"
           />
           <Pressable
             style={styles.browseButton}
             onPress={() => router.push('/(military)/properties' as any)}
           >
+            <Ionicons name="search-outline" size={16} color="#FFFFFF" />
             <Text style={styles.browseButtonText}>Browse Properties</Text>
           </Pressable>
         </View>
-      ) : (
-        <FlatList
-          data={savedProperties}
-          keyExtractor={(item) => item.id}
-          renderItem={renderItem}
-          contentContainerStyle={styles.listContent}
-          showsVerticalScrollIndicator={false}
-        />
-      )}
+      </ScreenWrapper>
+    );
+  }
+
+  // ── search returned no results ────────────────────────────────────────────
+  const SearchEmpty = (
+    <View style={styles.emptyContainer}>
+      <EmptyState
+        icon="search-outline"
+        title="No matches"
+        subtitle={`Nothing saved matches "${searchQuery}"`}
+      />
+    </View>
+  );
+
+  return (
+    <ScreenWrapper paddingHorizontal={0} safeTop={false}>
+      <FlatList
+        data={savedProperties}
+        keyExtractor={(item) => item.id}
+        renderItem={renderItem}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[
+          styles.listContent,
+          { paddingBottom: insets.bottom + 120 },
+        ]}
+        ListHeaderComponent={ListHeader}
+        ListEmptyComponent={SearchEmpty}
+      />
     </ScreenWrapper>
   );
 }
 
 const styles = StyleSheet.create({
   header: {
+    shadowRadius: 4,
+  },
+  topBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingTop: 56,
     paddingHorizontal: 20,
-    paddingBottom: 16,
+    paddingBottom: 12,
+  },
+  backButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 20,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#F3F4F6',
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    elevation: 2,
   },
   title: {
     fontSize: 18,
-    fontFamily: 'Inter_600SemiBold',
-    color: colors.textPrimary,
+    fontFamily: 'Inter_700Bold',
+    color: '#1A2332',
+    lineHeight: 26,
   },
+  searchWrapper: {
+    // PropertySearchBar already adds paddingHorizontal: 20 internally
+    marginBottom: 4,
+  },
+  countPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    alignSelf: 'flex-start',
+    marginHorizontal: 20,
+    marginBottom: 12,
+    backgroundColor: 'rgba(22, 59, 115, 0.08)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  countText: {
+    fontFamily: 'Inter_500Medium',
+    fontSize: 12,
+    color: '#163B73',
+  },
+
+  /* List */
   listContent: {
     paddingHorizontal: 20,
-    paddingBottom: 120,
+    paddingTop: 4,
   },
+
+  /* Empty / browse CTA */
   emptyContainer: {
     flex: 1,
-    paddingHorizontal: 20,
-    justifyContent: 'center',
+    paddingTop: 60,
     alignItems: 'center',
+    paddingHorizontal: 20,
   },
   browseButton: {
-    backgroundColor: colors.primary,
-    borderRadius: 12,
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    marginTop: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 20,
+    backgroundColor: '#163B73',
+    borderRadius: 14,
+    paddingHorizontal: 24,
+    paddingVertical: 13,
+    shadowColor: '#163B73',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
+    elevation: 5,
   },
   browseButtonText: {
+    fontFamily: 'Inter_700Bold',
     fontSize: 14,
-    fontFamily: 'Inter_600SemiBold',
     color: '#FFFFFF',
   },
 });
