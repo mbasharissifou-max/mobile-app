@@ -1,8 +1,8 @@
+// src/features/military/bah/components/BudgetProperties.tsx
 import React from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { colors } from '@/shared/theme/colors';
 
 interface MiniProperty {
   id: string;
@@ -11,7 +11,6 @@ interface MiniProperty {
   location: string;
 }
 
-// Mock properties filtered by budget
 const MOCK_MINI_PROPERTIES: MiniProperty[] = [
   { id: 'prop-1', name: 'Sunset Ridge Apts', price: 2450, location: 'Fort Sam Houston, TX' },
   { id: 'prop-2', name: 'Lakewood Family Home', price: 1850, location: 'Fort Bragg, NC' },
@@ -25,9 +24,7 @@ interface BudgetPropertiesProps {
 export function BudgetProperties({ bahRate }: BudgetPropertiesProps) {
   const router = useRouter();
 
-  const affordable = MOCK_MINI_PROPERTIES.filter(
-    (p) => p.price <= bahRate
-  );
+  const affordable = MOCK_MINI_PROPERTIES.filter((p) => p.price <= bahRate);
 
   if (affordable.length === 0) return null;
 
@@ -43,7 +40,7 @@ export function BudgetProperties({ bahRate }: BudgetPropertiesProps) {
             onPress={() => router.push(`/(military)/properties/${prop.id}` as any)}
           >
             <View style={styles.cardIcon}>
-              <Ionicons name="home-outline" size={18} color={colors.primary} />
+              <Ionicons name="home-outline" size={18} color="#163B73" />
             </View>
             <View style={styles.cardInfo}>
               <Text style={styles.cardName} numberOfLines={1}>{prop.name}</Text>
@@ -59,31 +56,37 @@ export function BudgetProperties({ bahRate }: BudgetPropertiesProps) {
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: 20,
+    marginTop: 8,
   },
   title: {
-    fontSize: 16,
-    fontFamily: 'Inter_600SemiBold',
-    color: colors.textPrimary,
+    fontSize: 14,
+    fontFamily: 'Inter_700Bold',
+    color: '#163B73',
     marginBottom: 12,
   },
   scroll: {
     gap: 10,
+    paddingRight: 16, // Ensures last card shadow isn't clipped
   },
   card: {
     width: 220,
-    backgroundColor: colors.surfaceWarm,
-    borderWidth: 1.17,
-    borderColor: 'rgba(255,255,255,0.8)',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.6)',
     borderRadius: 16,
     padding: 12,
     gap: 6,
+    shadowColor: '#163B73',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
   },
   cardIcon: {
     width: 32,
     height: 32,
-    borderRadius: 8,
-    backgroundColor: 'rgba(59,130,246,0.1)',
+    borderRadius: 16,
+    backgroundColor: 'rgba(22, 59, 115, 0.1)',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -93,16 +96,16 @@ const styles = StyleSheet.create({
   cardName: {
     fontSize: 14,
     fontFamily: 'Inter_600SemiBold',
-    color: colors.textPrimary,
+    color: '#163B73',
   },
   cardLocation: {
     fontSize: 11,
     fontFamily: 'Inter_400Regular',
-    color: colors.textSecondary,
+    color: '#6B7A99',
   },
   cardPrice: {
     fontSize: 14,
     fontFamily: 'Inter_700Bold',
-    color: colors.accent,
+    color: '#163B73',
   },
 });

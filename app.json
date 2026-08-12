@@ -18,9 +18,13 @@
         {
           "locationAlwaysAndWhenInUsePermission": "Allow HouseOps to use your location to help you find properties nearby."
         }
-      ]
+      ],
+      "expo-font",
+      "expo-splash-screen"
     ],
-    "ios": { "supportsTablet": true },
+    "ios": {
+      "supportsTablet": true
+    },
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
@@ -31,6 +35,8 @@
       "package": "com.ayonghosh.HouseOPS",
       "backgroundColor": "#F2F4F8"
     },
-    "web": { "favicon": "./assets/favicon.png" }
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
   }
 }

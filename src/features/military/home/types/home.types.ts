@@ -39,4 +39,5 @@ export interface Reminder {
   date: string;
   dotColor: string;
   textColor: string;
+  taskId?: string;
 }

@@ -18,16 +18,14 @@ export default function FAQScreen() {
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
-        {/* Header */}
         <View style={styles.header}>
-          <Pressable onPress={() => router.back()} hitSlop={8}>
+          <Pressable onPress={() => router.navigate('/(military)/profile' as any)} hitSlop={8}>
             <Ionicons name="arrow-back" size={24} color={colors.textPrimary} />
           </Pressable>
           <Text style={styles.headerTitle}>FAQ</Text>
           <View style={{ width: 24 }} />
         </View>
 
-        {/* Search */}
         <View style={styles.searchContainer}>
           <View style={styles.searchBar}>
             <Ionicons name="search" size={18} color={colors.textSecondary} />
@@ -41,7 +39,6 @@ export default function FAQScreen() {
           </View>
         </View>
 
-        {/* FAQ Items */}
         <View style={styles.faqContainer}>
           {faqs.map((item) => (
             <FAQItem
@@ -58,45 +55,11 @@ export default function FAQScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: {
-    paddingBottom: 40,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingTop: 56,
-    paddingHorizontal: 20,
-    paddingBottom: 16,
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontFamily: 'Inter_600SemiBold',
-    color: colors.textPrimary,
-  },
-  searchContainer: {
-    paddingHorizontal: 20,
-    marginBottom: 16,
-  },
-  searchBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.surfaceWarm,
-    borderWidth: 1.17,
-    borderColor: 'rgba(255,255,255,0.8)',
-    borderRadius: 14,
-    paddingHorizontal: 12,
-    height: 44,
-    gap: 8,
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: 14,
-    fontFamily: 'Inter_400Regular',
-    color: colors.textPrimary,
-  },
-  faqContainer: {
-    paddingHorizontal: 20,
-    gap: 10,
-  },
+  content: { paddingBottom: 40 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 56, paddingHorizontal: 20, paddingBottom: 16 },
+  headerTitle: { fontSize: 18, fontFamily: 'Inter_600SemiBold', color: colors.textPrimary },
+  searchContainer: { paddingHorizontal: 20, marginBottom: 16 },
+  searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surfaceWarm, borderWidth: 1.17, borderColor: 'rgba(255,255,255,0.8)', borderRadius: 14, paddingHorizontal: 12, height: 44, gap: 8 },
+  searchInput: { flex: 1, fontSize: 14, fontFamily: 'Inter_400Regular', color: colors.textPrimary },
+  faqContainer: { paddingHorizontal: 20, gap: 10 },
 });

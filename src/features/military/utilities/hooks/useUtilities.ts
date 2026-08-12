@@ -1,36 +1,89 @@
-import { useState, useMemo, useCallback } from 'react';
-import { useRouter } from 'expo-router';
-import type { CategoryInfo, UtilityCategory } from '../types/utility.types';
-import { UTILITY_CATEGORIES, MOCK_PROVIDERS } from '../constants/utilitiesData';
+import {
+  useCallback,
+} from 'react';
+
+import {
+  useRouter,
+} from 'expo-router';
+
+import type {
+  UtilityCategory,
+} from '../types/utility.types';
+
+import {
+  CURRENT_UTILITY_PROPERTY,
+  HELPFUL_UTILITY_INFORMATION,
+  RECENT_UTILITY_CONNECTIONS,
+  UTILITY_HOME_CATEGORIES,
+} from '../constants/utilitiesHomeData';
 
 export function useUtilities() {
-  const router = useRouter();
-  const [categories, setCategories] = useState<CategoryInfo[]>(UTILITY_CATEGORIES);
+  const router =
+    useRouter();
 
-  const connectedCount = useMemo(
-    () => categories.filter((c) => c.status === 'connected').length,
-    [categories]
-  );
+  const openUtilityCategory =
+    useCallback(
+      (
+        category:
+          UtilityCategory
+      ) => {
+        router.push(
+          `/(military)/utilities/${category}` as any
+        );
+      },
+      [router]
+    );
 
-  const totalCount = categories.length;
+  /*
+   * Quick Categories
+   */
+  const handleCategoryPress =
+    useCallback(
+      (
+        category:
+          UtilityCategory
+      ) => {
+        openUtilityCategory(
+          category
+        );
+      },
+      [openUtilityCategory]
+    );
 
-  const connectedProviders = useMemo(
-    () => MOCK_PROVIDERS.filter((p) => p.isConnected),
-    []
-  );
-
-  const handleCategoryPress = useCallback(
-    (category: UtilityCategory) => {
-      router.push(`/(military)/utilities/${category}` as any);
-    },
-    [router]
-  );
+  /*
+   * Recently Connected
+   *
+   * Uses the same existing
+   * category provider route.
+   */
+  const handleRecentConnectionPress =
+    useCallback(
+      (
+        category:
+          UtilityCategory
+      ) => {
+        openUtilityCategory(
+          category
+        );
+      },
+      [openUtilityCategory]
+    );
 
   return {
-    categories,
-    connectedCount,
-    totalCount,
-    connectedProviders,
+    currentProperty:
+      CURRENT_UTILITY_PROPERTY,
+
+    categories:
+      UTILITY_HOME_CATEGORIES,
+
+    helpfulInformation:
+      HELPFUL_UTILITY_INFORMATION,
+
+    recentConnections:
+      RECENT_UTILITY_CONNECTIONS,
+
     handleCategoryPress,
+
+    handleRecentConnectionPress,
   };
 }

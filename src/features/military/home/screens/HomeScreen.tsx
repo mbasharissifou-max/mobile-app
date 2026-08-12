@@ -11,12 +11,12 @@ import { MovePlanCard } from '../components/MovePlanCard';
 import { MovePlanCardSkeleton } from '../components/MovePlanCard.skeleton';
 import { FeaturedProperties } from '../components/FeaturedProperties';
 import { FeaturedPropertiesSkeleton } from '../components/FeaturedProperties.skeleton';
-import { MovingChecklist } from '../components/MovingChecklist';
-import { MovingChecklistSkeleton } from '../components/MovingChecklist.skeleton';
 import { RecentMessages } from '../components/RecentMessages';
 import { RecentMessagesSkeleton } from '../components/RecentMessages.skeleton';
 import { UpcomingReminders } from '../components/UpcomingReminders';
 import { UpcomingRemindersSkeleton } from '../components/UpcomingReminders.skeleton';
+import {MovingChecklist} from '../components/MovingChecklist';
+import {MovingChecklistSkeleton} from '../components/MovingChecklist.skeleton';
 
 export default function HomeScreen() {
   const { loading } = useDashboard();

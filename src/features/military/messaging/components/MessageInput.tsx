@@ -62,19 +62,18 @@ export function MessageInput({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#FFFFFF',
+   
     paddingHorizontal: 16,
     paddingTop: 10,
     paddingBottom: 36,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(0,0,0,0.06)',
+
   },
   inputBar: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     backgroundColor: colors.surfaceWarm,
-    borderWidth: 1.17,
-    borderColor: 'rgba(255,255,255,0.8)',
+    borderWidth: 0.5,
+    borderColor: 'black',
     borderRadius: 24,
     paddingHorizontal: 6,
     paddingVertical: 4,

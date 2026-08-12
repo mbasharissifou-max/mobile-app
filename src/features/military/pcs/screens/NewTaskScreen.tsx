@@ -17,6 +17,7 @@ import { colors } from '@/shared/theme/colors';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
 import { useNewTask } from '../hooks/useNewTask';
 import { usePCSDashboard } from '../hooks/usePCSDashboard';
+import { useToast } from '@/shared/hooks/useToast';
 import CategoryChipGrid from '../components/CategoryChipGrid';
 import PrioritySelector from '../components/PrioritySelector';
 import { REMINDER_OPTIONS } from '../constants/pcsData';
@@ -27,6 +28,7 @@ export default function NewTaskScreen() {
   const insets = useSafeAreaInsets();
   const { addTask } = usePCSDashboard();
   const { form, setField, toggleCategory, selectPriority, reset, isValid } = useNewTask();
+  const toast = useToast();
   const [reminderOpen, setReminderOpen] = useState(false);
 
   const handleSave = () => {
@@ -42,6 +44,7 @@ export default function NewTaskScreen() {
       notes: form.notes.trim(),
     });
     reset();
+    toast.success('Task Added!', 'Your new task has been saved.');
     router.back();
   };
 

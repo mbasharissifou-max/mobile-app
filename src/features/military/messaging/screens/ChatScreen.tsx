@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
+import { useSafeAreaInsets } from 'react-native-safe-area-context'; // <-- Added import
 import { useChat } from '../hooks/useChat';
 import { useConversations } from '../hooks/useConversations';
 import { MessageBubble } from '../components/MessageBubble';
@@ -24,6 +24,7 @@ export default function ChatScreen() {
   const router = useRouter();
   const toast = useToast();
   const flatListRef = useRef<FlatList>(null);
+  const insets = useSafeAreaInsets(); // <-- Get safe area insets
 
   // Get conversation info for the header
   const { conversations } = useConversations();
@@ -63,7 +64,7 @@ export default function ChatScreen() {
   return (
     <View style={styles.container}>
       {/* Custom Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
         <Pressable onPress={() => router.back()} hitSlop={8} style={styles.headerBtn}>
           <Ionicons name="arrow-back" size={24} color={colors.textPrimary} />
         </Pressable>
@@ -100,13 +101,15 @@ export default function ChatScreen() {
         }}
       />
 
-      {/* Message Input */}
-      <MessageInput
-        value={newMessage}
-        onChangeText={setNewMessage}
-        onSend={handleSend}
-        onAttach={() => toast.info('Attachments coming soon')}
-      />
+      {/* Message Input wrapped with SafeArea padding */}
+      <View style={{ paddingBottom: insets.bottom+50, backgroundColor: colors.background || '#F5F5F0' }}>
+        <MessageInput
+          value={newMessage}
+          onChangeText={setNewMessage}
+          onSend={handleSend}
+          onAttach={() => toast.info('Attachments coming soon')}
+        />
+      </View>
     </View>
   );
 }
@@ -119,7 +122,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingTop: 56,
+    // paddingTop: 56, // Removed hard-coded padding, using insets.top instead
     paddingHorizontal: 12,
     paddingBottom: 12,
     backgroundColor: '#FFFFFF',

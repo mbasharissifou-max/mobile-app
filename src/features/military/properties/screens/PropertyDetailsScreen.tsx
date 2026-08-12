@@ -14,6 +14,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 
 import { ScreenWrapper } from '../../../../shared/components/layout/ScreenWrapper';
 import { usePropertyDetails } from '../hooks/usePropertyDetails';
+import { useToast } from '@/shared/hooks/useToast';
 
 // ── Detail sub-components ──────────────────────────────────────────────────
 import { PropertyImageCarousel } from '../components/detail/PropertyImageCarousel';
@@ -25,12 +26,13 @@ import { PropertyLocationSection } from '../components/detail/PropertyLocationSe
 import { NearbyResourcesSection } from '../components/detail/NearbyResourcesSection';
 import { MonthlyCostSection } from '../components/detail/MonthlyCostSection';
 import { TenantReviewsSection } from '../components/detail/TenantReviewsSection';
-import { PropertyDetailCTA } from '../components/detail/PropertyDetailCTA';
+// Removed PropertyDetailCTA import to fix overlap and white background issues
 
 export default function PropertyDetailsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const toast = useToast();
 
   const {
     property,
@@ -55,6 +57,24 @@ export default function PropertyDetailsScreen() {
     );
   }
 
+  const handleApply = () => {
+    toast.success('Application Submitted!', 'The landlord will be in touch soon.');
+    router.back();
+  };
+
+  const handleReport = () => {
+    router.push({
+      pathname: '/(military)/(home)/property-detail/report-listing',
+      params: {
+        propertyId: id,
+        propertyName: property.name,
+        propertyAddress: property.location,
+        landlordName: property.landlord?.name ?? '',
+        propertyImage: property.images?.[0] ?? '',
+      },
+    } as any);
+  };
+
   return (
     <ScreenWrapper paddingHorizontal={0} safeTop={false}>
       <ScrollView
@@ -68,6 +88,7 @@ export default function PropertyDetailsScreen() {
           isSaved={isSaved}
           onBack={() => router.back()}
           onToggleSave={toggleSave}
+          onReport={handleReport}
         />
 
         {/* ── Scrollable content on gradient background ── */}
@@ -133,17 +154,16 @@ export default function PropertyDetailsScreen() {
               <TenantReviewsSection reviews={property.tenantReviews} />
             )}
 
-            {/* Bottom spacer so content clears the sticky CTA */}
-            <View style={{ height: insets.bottom + 100 }} />
+            {/* ── Apply Now Button Section ── */}
+            <View style={[styles.applyContainer, { paddingBottom: insets.bottom + 20 }]}>
+              <Pressable style={styles.applyBtn} onPress={handleApply}>
+                <Text style={styles.applyBtnText}>Apply Now</Text>
+              </Pressable>
+            </View>
+            
           </View>
         </LinearGradient>
       </ScrollView>
-
-      {/* ── Sticky bottom CTA ── */}
-      <PropertyDetailCTA
-        onApply={() => {}}
-        paddingBottom={insets.bottom}
-      />
     </ScreenWrapper>
   );
 }
@@ -184,6 +204,26 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   content: {
-    paddingBottom: 128,
+    paddingBottom: 0, // Removed extra padding so the button sits flush at the bottom
+  },
+
+  /* Apply Button */
+  applyContainer: {
+    marginTop: 24, // Creates a separate section spacing below the reviews
+    marginBottom: 40, // Ensures the button isn't flush with the bottom of the screen
+    alignItems: 'center',
+  },
+  applyBtn: {
+    width: '100%',
+    backgroundColor: '#163B73', // Standard HouseOps blue, no white background wrapper
+    paddingVertical: 16,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  applyBtnText: {
+    fontFamily: 'Inter_700Bold',
+    fontSize: 16,
+    color: '#FFFFFF',
   },
 });

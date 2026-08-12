@@ -1,100 +1,162 @@
 // src/features/military/messaging/screens/MessagesListScreen.tsx
 import React from 'react';
-import { View, Text, FlatList, StyleSheet } from 'react-native';
+import { View, Text, FlatList, StyleSheet, TextInput } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
+import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { useConversations } from '../hooks/useConversations';
 import { ChatRow } from '../components/ChatRow';
 import { MessageFilterChips } from '../components/MessageFilterChips';
-import { colors } from '@/shared/theme/colors';
 import { ROUTES } from '@/constants/routes';
 import type { Conversation } from '../types/messaging.types';
 
 export default function MessagesListScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { conversations, activeFilter, totalUnread, handleFilterChange, markAsRead } =
     useConversations();
 
   const handleConversationPress = (conversationId: string) => {
     markAsRead(conversationId);
-    // FIX: Used ROUTES helper and plural 'messages'
     router.push(ROUTES.MILITARY.CHAT(conversationId));
   };
 
   const renderItem = ({ item }: { item: Conversation }) => (
-    <ChatRow
-      conversation={item}
-      onPress={() => handleConversationPress(item.id)}
-    />
+    <ChatRow conversation={item} onPress={() => handleConversationPress(item.id)} />
   );
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Text style={styles.title}>Messages</Text>
-        <Text style={styles.subtitle}>
-          {totalUnread > 0
-            ? `${totalUnread} unread conversation${totalUnread !== 1 ? 's' : ''}`
-            : 'All caught up!'}
-        </Text>
-      </View>
-
-      {/* Filter Chips */}
-      <MessageFilterChips
-        activeFilter={activeFilter}
-        onFilterChange={handleFilterChange}
+    <View style={styles.container}>
+      {/* Background Gradient */}
+      <LinearGradient
+        colors={['#FAFBFC', '#F8FAFC', '#F5F8FC', '#F3F7FC', '#F0F5FC', '#EEF4FC']}
+        style={StyleSheet.absoluteFill}
       />
+      
+      <View style={styles.content}>
+        {/* Header */}
+        <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
+          <Text style={styles.title}>Messages</Text>
+        </View>
 
-      {/* Conversation List */}
-      {conversations.length === 0 ? (
-        <View style={styles.emptyContainer}>
-          <EmptyState
-            icon="chatbubbles-outline"
-            title="No messages yet"
-            subtitle="Start a conversation from a property listing"
+        {/* Search Bar */}
+        <View style={styles.searchContainer}>
+          <Ionicons name="search-outline" size={15} color="#6B7A99" style={{ marginRight: 8 }} />
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search people or conversations..."
+            placeholderTextColor="#A0AABE"
           />
         </View>
-      ) : (
-        <FlatList
-          data={conversations}
-          keyExtractor={(item) => item.id}
-          renderItem={renderItem}
-          contentContainerStyle={styles.listContent}
-          showsVerticalScrollIndicator={false}
-          ItemSeparatorComponent={() => <View style={styles.separator} />}
-        />
-      )}
-    </ScreenWrapper>
+
+        {/* Filter Chips Wrapper - Fixed height to prevent stretching */}
+        <View style={styles.chipsWrapper}>
+          <MessageFilterChips
+            activeFilter={activeFilter}
+            onFilterChange={handleFilterChange}
+          />
+        </View>
+
+        {/* All Messages Label */}
+        <View style={styles.allMessagesLabelContainer}>
+          <Text style={styles.allMessagesLabel}>All Messages</Text>
+        </View>
+
+        {/* Conversation List */}
+        {conversations.length === 0 ? (
+          <View style={styles.emptyContainer}>
+            <EmptyState
+              icon="chatbubbles-outline"
+              title="No messages yet"
+              subtitle="Start a conversation from a property listing"
+            />
+          </View>
+        ) : (
+          <FlatList
+            data={conversations}
+            keyExtractor={(item) => item.id}
+            renderItem={renderItem}
+            contentContainerStyle={styles.listContent}
+            showsVerticalScrollIndicator={false}
+            ItemSeparatorComponent={() => <View style={styles.separator} />}
+          />
+        )}
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: 'transparent', 
+  },
+  content: {
+    flex: 1,
+  },
   header: {
-    paddingTop: 60,
     paddingHorizontal: 20,
-    marginBottom: 12,
+    paddingBottom: 12,
+    backgroundColor: 'rgba(255, 255, 255, 0.7)',
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255, 255, 255, 0.6)',
   },
   title: {
-    fontSize: 26,
-    fontFamily: 'Inter_700Bold',
-    color: colors.textPrimary,
+    fontSize: 17,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#0D1B2E',
   },
-  subtitle: {
-    fontSize: 14,
+  searchContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginHorizontal: 16,
+    marginTop: 12,
+    paddingHorizontal: 12,
+    height: 40,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.6)',
+    borderRadius: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+    elevation: 2,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 13,
     fontFamily: 'Inter_400Regular',
-    color: colors.textSecondary,
-    marginTop: 4,
+    color: '#0D1B2E',
+    padding: 0,
+  },
+  chipsWrapper: {
+    height: 44, // Constrained height so it doesn't push other elements down
+    marginTop: 12,
+    justifyContent: 'center',
+  },
+  allMessagesLabelContainer: {
+    paddingHorizontal: 20,
+    marginTop: 4, // Tight margin to close the gap
+    marginBottom: 8,
+  },
+  allMessagesLabel: {
+    fontSize: 11,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#6B7A99',
+    letterSpacing: 1.1,
+    textTransform: 'uppercase',
   },
   listContent: {
-    paddingHorizontal: 20,
     paddingBottom: 120,
   },
   separator: {
     height: 1,
-    backgroundColor: 'rgba(0,0,0,0.06)',
-    marginLeft: 60,
+    backgroundColor: 'rgba(22, 59, 115, 0.06)',
+    marginHorizontal: 16,
   },
   emptyContainer: {
     flex: 1,

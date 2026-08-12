@@ -21,6 +21,7 @@ interface PropertyImageCarouselProps {
   isSaved: boolean;
   onBack: () => void;
   onToggleSave: () => void;
+  onReport?: () => void;
 }
 
 export function PropertyImageCarousel({
@@ -28,6 +29,7 @@ export function PropertyImageCarousel({
   isSaved,
   onBack,
   onToggleSave,
+  onReport,
 }: PropertyImageCarouselProps) {
   const insets = useSafeAreaInsets();
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -89,8 +91,8 @@ export function PropertyImageCarousel({
           <Pressable style={styles.navBtn}>
             <Ionicons name="share-outline" size={16} color="#1E2939" />
           </Pressable>
-          <Pressable style={styles.navBtn}>
-            <Ionicons name="ellipsis-vertical" size={16} color="#1E2939" />
+          <Pressable style={styles.navBtn} onPress={onReport}>
+            <Ionicons name="flag-outline" size={16} color="#1E2939" />
           </Pressable>
         </View>
       </View>

@@ -1,12 +1,20 @@
 // app/_layout.tsx
 import '../global.css';
 import { useEffect } from 'react';
-import { Stack, useRouter, useSegments } from 'expo-router';
+import { SplashScreen, Stack, useRouter, useSegments } from 'expo-router';
 import { AppProviders } from '../src/providers/AppProviders';
 import { useAuth } from '../src/shared/context/AuthContext';
 import { UserRole } from '../src/constants/enums';
 import { ROUTES } from '../src/constants/routes';
+import {
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+  useFonts,
+} from '@expo-google-fonts/inter';
 
+SplashScreen.preventAutoHideAsync();
 function AuthGuard() {
   const { isAuthenticated, isReady, user } = useAuth();
   const segments = useSegments();
@@ -42,9 +50,27 @@ function AuthGuard() {
 }
 
 export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+  });
+
+  useEffect(() => {
+    if (fontsLoaded || fontError) {
+      SplashScreen.hideAsync();
+    }
+  }, [fontsLoaded, fontError]);
+
+  if (!fontsLoaded && !fontError) {
+    return null;
+  }
+
   return (
     <AppProviders>
       <AuthGuard />
+
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="index" />
         <Stack.Screen name="(auth)" />

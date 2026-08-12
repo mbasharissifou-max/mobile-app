@@ -1,6 +1,7 @@
 ﻿import React from "react";
 import { View, Text, useWindowDimensions, StyleSheet, Platform, TouchableOpacity } from "react-native";
 import Svg, { Path } from "react-native-svg";
+import { useRouter } from "expo-router";
 import { UPCOMING_REMINDERS } from "../constants/dashboardData";
 import { colors } from '../../../../shared/theme';
 
@@ -20,6 +21,16 @@ const ChevronRightIcon = ({ size }: { size: number }) => (
 export const UpcomingReminders = () => {
   const { width } = useWindowDimensions();
   const sc = width / 393;
+  const router = useRouter();
+
+  const handleReminderPress = (taskId?: string) => {
+    if (taskId) {
+      router.push({
+        pathname: '/(military)/properties/[id]',
+        params: { id: taskId },
+      } as any);
+    }
+  };
 
   return (
     <View style={[styles.outerContainer, { paddingHorizontal: 20 * sc }]}>
@@ -48,6 +59,7 @@ export const UpcomingReminders = () => {
               <TouchableOpacity
                 key={rem.id}
                 activeOpacity={0.7}
+                onPress={() => handleReminderPress(rem.taskId)}
                 style={[
                   styles.itemRow,
                   {

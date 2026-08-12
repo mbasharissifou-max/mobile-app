@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '@/shared/theme/colors';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
 import { usePCSDashboard } from '../hooks/usePCSDashboard';
+import { useToast } from '@/shared/hooks/useToast';
 import TaskInfoRow from '../components/TaskInfoRow';
 import TaskBadges from '../components/TaskBadges';
 
@@ -22,6 +23,7 @@ export default function TaskDetailsScreen() {
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { allTasks, markCompleted, deleteTask } = usePCSDashboard();
+  const toast = useToast();
 
   const task = allTasks.find((t) => t.id === id);
   const [descExpanded, setDescExpanded] = useState(false);
@@ -43,6 +45,7 @@ export default function TaskDetailsScreen() {
 
   const handleMarkComplete = () => {
     markCompleted(task.id);
+    toast.success('Task Completed!', 'Great job staying on top of your PCS.');
     router.back();
   };
 
@@ -233,49 +236,48 @@ const styles = StyleSheet.create({
   taskHeaderLeft: { flex: 1 },
   taskNameLabel: {
     fontSize: 10,
-    fontWeight: '700',
-    color: '#6B7A99',
-    letterSpacing: 1,
-    textTransform: 'uppercase',
+    fontWeight: '600',
+    color: '#99A1AF',
+    letterSpacing: 0.5,
     marginBottom: 4,
   },
   taskName: {
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: '700',
     color: '#1A1A2E',
     lineHeight: 22,
   },
   taskIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 16,
+    width: 44,
+    height: 44,
+    borderRadius: 12,
     backgroundColor: 'rgba(244,180,0,0.1)',
     alignItems: 'center',
     justifyContent: 'center',
-    flexShrink: 0,
   },
   badgesWrapper: {
     paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(30,58,95,0.07)',
   },
   sectionTitle: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 6,
     paddingTop: 16,
-    paddingBottom: 4,
+    paddingBottom: 8,
   },
   sectionTitleText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#1E3A5F',
-    letterSpacing: 0.7,
-    textTransform: 'uppercase',
+    fontSize: 10,
+    fontWeight: '600',
+    color: '#99A1AF',
+    letterSpacing: 0.5,
   },
   descText: {
     fontSize: 14,
-    color: '#3D4A5C',
-    lineHeight: 23,
-    paddingVertical: 8,
+    color: '#364153',
+    lineHeight: 22,
+    paddingBottom: 16,
   },
   readMoreBtn: {
     flexDirection: 'row',
@@ -289,26 +291,26 @@ const styles = StyleSheet.create({
     color: '#1E3A5F',
   },
   notesBox: {
-    backgroundColor: '#F5F6FA',
-    borderWidth: 1,
-    borderColor: 'rgba(30,58,95,0.07)',
-    borderRadius: 14,
+    backgroundColor: 'rgba(30,58,95,0.04)',
+    borderRadius: 12,
     padding: 12,
     marginBottom: 16,
-    marginTop: 8,
   },
   notesText: {
-    fontSize: 14,
-    color: '#3D4A5C',
-    lineHeight: 23,
+    fontSize: 13,
+    color: '#364153',
+    lineHeight: 20,
   },
   dividerAccent: {
-    height: 1,
-    backgroundColor: 'rgba(244,180,0,0.4)',
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: 'rgba(30,58,95,0.06)',
+    marginHorizontal: 32,
   },
   footer: {
     paddingHorizontal: 16,
     paddingTop: 12,
+    marginBottom: 50,
     gap: 8,
   },
   primaryBtn: {
@@ -318,22 +320,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     shadowColor: '#1E3A5F',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    elevation: 4,
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
   },
   primaryBtnText: {
-    fontSize: 14,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '700',
     color: '#FFFFFF',
-    letterSpacing: 0.35,
   },
   deleteBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    paddingVertical: 8,
+    gap: 6,
+    paddingVertical: 12,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(251,44,54,0.2)',
+    backgroundColor: 'rgba(251,44,54,0.05)',
   },
   deleteBtnText: {
     fontSize: 14,

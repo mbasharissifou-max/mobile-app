@@ -74,6 +74,7 @@ export const UPCOMING_REMINDERS: Reminder[] = [
     date: "Tomorrow",
     dotColor: colors.error,
     textColor: colors.error,
+    taskId: "1",
   },
   {
     id: "2",
@@ -81,6 +82,7 @@ export const UPCOMING_REMINDERS: Reminder[] = [
     date: "Friday",
     dotColor: colors.warning,
     textColor: colors.warning,
+    taskId: "2",
   },
   {
     id: "3",
@@ -88,12 +90,14 @@ export const UPCOMING_REMINDERS: Reminder[] = [
     date: "Next Week",
     dotColor: colors.primary,
     textColor: colors.primary,
+    taskId: "3",
   },
-   {
+  {
     id: "4",
     title: "Storage Reservation",
     date: "Next Week",
     dotColor: colors.primary,
     textColor: colors.primary,
+    taskId: "4",
   },
 ];

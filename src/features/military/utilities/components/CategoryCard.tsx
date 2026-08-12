@@ -1,89 +1,148 @@
 import React from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '@/shared/theme/colors';
-import type { CategoryInfo } from '../types/utility.types';
+
+import type {
+  UtilityHomeCategory,
+} from '../types/utility.types';
+
+import { GlassCard } from './GlassCard';
+
+import {
+  UtilityStatusPill,
+} from './UtilityStatusPill';
 
 interface CategoryCardProps {
-  category: CategoryInfo;
+  category: UtilityHomeCategory;
+
   onPress: () => void;
 }
 
-const STATUS_CONFIG = {
-  connected: { label: 'Connected', color: '#22C55E' },
-  not_connected: { label: 'Not Connected', color: colors.textSecondary },
-  pending: { label: 'Pending', color: '#F59E0B' },
-};
-
-export function CategoryCard({ category, onPress }: CategoryCardProps) {
-  const statusConfig = STATUS_CONFIG[category.status];
-
+export function CategoryCard({
+  category,
+  onPress,
+}: CategoryCardProps) {
   return (
-    <Pressable style={styles.card} onPress={onPress}>
-      {/* Icon */}
-      <View style={[styles.iconBox, { backgroundColor: category.gradient }]}>
-        <Ionicons name={category.icon as any} size={24} color="#FFFFFF" />
-      </View>
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.pressable,
 
-      {/* Info */}
-      <View style={styles.info}>
-        <Text style={styles.name}>{category.name}</Text>
-        <Text style={styles.providerCount}>
-          {category.providerCount} providers available
+        pressed && styles.pressed,
+      ]}
+    >
+      <GlassCard style={styles.card}>
+        <View style={styles.topRow}>
+          <Text style={styles.emoji}>
+            {category.emoji}
+          </Text>
+
+          {category.status &&
+          category.statusLabel ? (
+            <UtilityStatusPill
+              label={
+                category.statusLabel
+              }
+              variant={
+                category.status ===
+                'connected'
+                  ? 'success'
+                  : 'pending'
+              }
+            />
+          ) : null}
+        </View>
+
+        <Text style={styles.name}>
+          {category.name}
         </Text>
-      </View>
 
-      {/* Status */}
-      <View style={[styles.statusBadge, { backgroundColor: statusConfig.color }]}>
-        <Text style={styles.statusText}>{statusConfig.label}</Text>
-      </View>
+        <Text
+          style={styles.description}
+          numberOfLines={1}
+        >
+          {category.description}
+        </Text>
 
-      {/* Chevron */}
-      <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
+        <View style={styles.footer}>
+          <Text style={styles.price}>
+            {category.priceRange}
+          </Text>
+
+          <Ionicons
+            name="chevron-forward"
+            size={14}
+            color="#275DAD"
+          />
+        </View>
+      </GlassCard>
     </Pressable>
   );
 }
-
 const styles = StyleSheet.create({
+  pressable: {
+    width: 170.5, // Match Figma card width precisely
+    minWidth: 0,
+  },
+
+  pressed: {
+    opacity: 0.78,
+  },
+
   card: {
+    width: '100%',
+    height: 146, // Match Figma card height
+    padding: 16,
+  },
+
+  topRow: {
+    height: 36,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    alignSelf: 'stretch',
+  },
+
+  emoji: {
+    fontSize: 30,
+    lineHeight: 36,
+  },
+
+  name: {
+    marginTop: 8,
+    fontFamily: 'Inter_700Bold',
+    fontSize: 14,
+    lineHeight: 21,
+    color: '#163B73',
+  },
+
+  description: {
+    marginTop: 2,
+    fontFamily: 'Inter_400Regular',
+    fontSize: 11,
+    lineHeight: 16,
+    color: '#99A1AF',
+  },
+
+  footer: {
+    marginTop: 12,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surfaceWarm,
-    borderWidth: 1.17,
-    borderColor: 'rgba(255,255,255,0.8)',
-    borderRadius: 20,
-    padding: 16,
-    gap: 12,
+    justifyContent: 'space-between',
+    alignSelf: 'stretch',
   },
-  iconBox: {
-    width: 48,
-    height: 48,
-    borderRadius: 14,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  info: {
-    flex: 1,
-    gap: 4,
-  },
-  name: {
-    fontSize: 16,
+
+  price: {
     fontFamily: 'Inter_600SemiBold',
-    color: colors.textPrimary,
-  },
-  providerCount: {
-    fontSize: 12,
-    fontFamily: 'Inter_400Regular',
-    color: colors.textSecondary,
-  },
-  statusBadge: {
-    borderRadius: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-  },
-  statusText: {
     fontSize: 11,
-    fontFamily: 'Inter_600SemiBold',
-    color: '#FFFFFF',
+    lineHeight: 16,
+    color: '#275DAD',
   },
 });
