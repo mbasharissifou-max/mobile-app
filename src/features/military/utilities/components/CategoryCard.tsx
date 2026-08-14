@@ -1,95 +1,51 @@
 import React from 'react';
-
-import {
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
-
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-
-import type {
-  UtilityHomeCategory,
-} from '../types/utility.types';
-
+import type { UtilityHomeCategory } from '../types/utility.types';
 import { GlassCard } from './GlassCard';
-
-import {
-  UtilityStatusPill,
-} from './UtilityStatusPill';
+import { UtilityStatusPill } from './UtilityStatusPill';
 
 interface CategoryCardProps {
   category: UtilityHomeCategory;
-
   onPress: () => void;
 }
 
-export function CategoryCard({
-  category,
-  onPress,
-}: CategoryCardProps) {
+export function CategoryCard({ category, onPress }: CategoryCardProps) {
   return (
     <Pressable
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.pressable,
-
-        pressed && styles.pressed,
-      ]}
+      style={({ pressed }) => [styles.pressable, pressed && styles.pressed]}
     >
       <GlassCard style={styles.card}>
         <View style={styles.topRow}>
-          <Text style={styles.emoji}>
-            {category.emoji}
-          </Text>
-
-          {category.status &&
-          category.statusLabel ? (
+          <Text style={styles.emoji}>{category.emoji}</Text>
+          {category.status && category.statusLabel ? (
             <UtilityStatusPill
-              label={
-                category.statusLabel
-              }
-              variant={
-                category.status ===
-                'connected'
-                  ? 'success'
-                  : 'pending'
-              }
+              label={category.statusLabel}
+              variant={category.status === 'connected' ? 'success' : 'pending'}
             />
           ) : null}
         </View>
 
-        <Text style={styles.name}>
-          {category.name}
-        </Text>
+        <Text style={styles.name}>{category.name}</Text>
 
-        <Text
-          style={styles.description}
-          numberOfLines={1}
-        >
+        <Text style={styles.description} numberOfLines={1}>
           {category.description}
         </Text>
 
         <View style={styles.footer}>
-          <Text style={styles.price}>
-            {category.priceRange}
-          </Text>
-
-          <Ionicons
-            name="chevron-forward"
-            size={14}
-            color="#275DAD"
-          />
+          <Text style={styles.price}>{category.priceRange}</Text>
+          <Ionicons name="chevron-forward" size={14} color="#275DAD" />
         </View>
       </GlassCard>
     </Pressable>
   );
 }
+
 const styles = StyleSheet.create({
   pressable: {
-    width: 170.5, // Match Figma card width precisely
-    minWidth: 0,
+    flex: 1,
+    height: '100%',   // fills the cardWrapper which fills the row height
   },
 
   pressed: {
@@ -97,8 +53,7 @@ const styles = StyleSheet.create({
   },
 
   card: {
-    width: '100%',
-    height: 146, // Match Figma card height
+    flex: 1,
     padding: 16,
   },
 
@@ -107,7 +62,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    alignSelf: 'stretch',
   },
 
   emoji: {
@@ -132,11 +86,13 @@ const styles = StyleSheet.create({
   },
 
   footer: {
-    marginTop: 12,
+    position: 'absolute',
+    bottom: 16,
+    left: 16,
+    right: 16,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    alignSelf: 'stretch',
   },
 
   price: {

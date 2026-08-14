@@ -1,50 +1,39 @@
 import React from 'react';
-
-import {
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
-
-import type {
-  UtilityCategory,
-  UtilityHomeCategory,
-} from '../types/utility.types';
-
+import { StyleSheet, Text, View } from 'react-native';
+import type { UtilityCategory, UtilityHomeCategory } from '../types/utility.types';
 import { CategoryCard } from './CategoryCard';
 
 interface QuickCategoriesSectionProps {
   categories: UtilityHomeCategory[];
-
-  onCategoryPress: (
-    category: UtilityCategory
-  ) => void;
+  onCategoryPress: (category: UtilityCategory) => void;
 }
 
 export function QuickCategoriesSection({
   categories,
   onCategoryPress,
 }: QuickCategoriesSectionProps) {
+  // Split into rows of 2
+  const rows: UtilityHomeCategory[][] = [];
+  for (let i = 0; i < categories.length; i += 2) {
+    rows.push(categories.slice(i, i + 2));
+  }
+
   return (
     <View style={styles.section}>
-      <Text style={styles.title}>
-        Quick Categories
-      </Text>
-
+      <Text style={styles.title}>Quick Categories</Text>
       <View style={styles.grid}>
-        {categories.map(
-          (category) => (
-            <CategoryCard
-              key={category.id}
-              category={category}
-              onPress={() =>
-                onCategoryPress(
-                  category.id
-                )
-              }
-            />
-          )
-        )}
+        {rows.map((row, rowIndex) => (
+          <View key={rowIndex} style={styles.row}>
+            {row.map((category) => (
+              <View key={category.id} style={styles.cardWrapper}>
+                <CategoryCard
+                  category={category}
+                  onPress={() => onCategoryPress(category.id)}
+                />
+              </View>
+            ))}
+          </View>
+        ))}
       </View>
     </View>
   );
@@ -53,7 +42,7 @@ export function QuickCategoriesSection({
 const styles = StyleSheet.create({
   section: {
     marginTop: 16,
-    width: 353, // Match Figma container width
+    width: '100%',
   },
 
   title: {
@@ -65,10 +54,16 @@ const styles = StyleSheet.create({
 
   grid: {
     marginTop: 12,
+    gap: 12,
+  },
+
+  row: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    // 353px total width minus 12px gap = 341px / 2 = ~170.5px per card
-    columnGap: 12, 
-    rowGap: 12,
+    gap: 12,
+    height: 146,        // ← height enforced at ROW level
+  },
+
+  cardWrapper: {
+    flex: 1,            // ← each card takes exactly half the row
   },
 });
