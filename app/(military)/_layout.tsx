@@ -37,7 +37,7 @@ export default function MilitaryLayout() {
         }} 
       />
      <Tabs.Screen
-  name="properties"
+  name="pcs"
   options={{
     title: 'PCS',
     tabBarIcon: ({ color, size }) => (
@@ -84,6 +84,7 @@ export default function MilitaryLayout() {
 />
 <Tabs.Screen name="resources" options={{ href: null }} />
 <Tabs.Screen name="settings" options={{ href: null }} />
+<Tabs.Screen name="properties" options={{ href: null }} />
     </Tabs>
   );
 }

@@ -5,227 +5,537 @@ import {
   ScrollView,
   Pressable,
   StyleSheet,
+  Linking,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useJobDetails } from '../hooks/useJobDetails';
-import { WorkModeBadge } from '../components/WorkModeBadge';
-import { BenefitChip } from '../components/BenefitChip';
 import { colors } from '@/shared/theme/colors';
 
-export default function JobDetailsScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const router = useRouter();
-  const { job, isSaved, toggleSave, isExpanded, toggleExpanded, handleApply } =
-    useJobDetails(id);
+const JOB_TYPE_LABELS: Record<string, string> = {
+  full_time: 'Full-time',
+  part_time: 'Part-time',
+  contract: 'Contract',
+};
 
-  if (!job) {
-    return (
-      <ScreenWrapper safeTop={false}>
-        <View style={styles.notFound}>
-          <Text style={styles.notFoundText}>Job not found</Text>
-          <Pressable onPress={() => router.back()}>
-            <Text style={styles.goBack}>Go Back</Text>
-          </Pressable>
-        </View>
-      </ScreenWrapper>
-    );
-  }
+const WORK_MODE_LABELS: Record<string, string> = {
+  remote: 'Remote',
+  hybrid: 'Hybrid',
+  onsite: 'On-Site',
+};
 
+// ── Small reusable pieces ───────────────────────────────────────────────────
+
+function GlassCard({ children, style }: { children: React.ReactNode; style?: object }) {
+  return <View style={[styles.glassCard, style]}>{children}</View>;
+}
+
+function IconCircle({ name }: { name: React.ComponentProps<typeof Ionicons>['name'] }) {
   return (
-    <View style={styles.container}>
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.content}
-      >
-        {/* Header */}
-        <View style={styles.header}>
-          <Pressable onPress={() => router.back()} hitSlop={8}>
-            <Ionicons name="arrow-back" size={24} color={colors.textPrimary} />
-          </Pressable>
-          <Text style={styles.headerTitle}>Job Details</Text>
-          <View style={{ width: 24 }} />
-        </View>
+    <View style={styles.iconCircle}>
+      <Ionicons name={name} size={14} color={colors.primary} />
+    </View>
+  );
+}
 
-        {/* Company Section */}
-        <View style={styles.companySection}>
-          <View style={styles.companyAvatar}>
-            <Text style={styles.companyInitials}>
-              {job.company.split(' ').map(w => w[0]).join('').slice(0, 2)}
-            </Text>
-          </View>
-          <View style={styles.companyInfo}>
-            <Text style={styles.companyName}>{job.company}</Text>
-            <Text style={styles.industry}>{job.industry}</Text>
-          </View>
-        </View>
-
-        {/* Job Title */}
-        <Text style={styles.jobTitle}>{job.title}</Text>
-
-        {/* Work Mode + Location */}
-        <View style={styles.modeRow}>
-          <WorkModeBadge mode={job.workMode} />
-          <Text style={styles.salary}>{job.salaryDisplay}</Text>
-        </View>
-
-        {/* About Section */}
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>About This Role</Text>
-          <Text
-            style={styles.description}
-            numberOfLines={isExpanded ? undefined : 4}
-          >
-            {job.description}
-          </Text>
-          <Pressable onPress={toggleExpanded}>
-            <Text style={styles.readMore}>
-              {isExpanded ? 'Read Less' : 'Read More'}
-            </Text>
-          </Pressable>
-        </View>
-
-        {/* Benefits Section */}
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Benefits</Text>
-          <View style={styles.benefitsGrid}>
-            {job.benefits.map((benefit, index) => (
-              <BenefitChip key={index} label={benefit} />
-            ))}
-          </View>
-        </View>
-
-        {/* Spacer for sticky footer */}
-        <View style={{ height: 100 }} />
-      </ScrollView>
-
-      {/* Sticky Footer */}
-      <View style={styles.stickyFooter}>
-        <Pressable style={styles.applyButton} onPress={handleApply}>
-          <Text style={styles.applyButtonText}>Apply Now</Text>
-        </Pressable>
-        <Pressable style={styles.saveButton} onPress={toggleSave}>
-          <Ionicons
-            name={isSaved ? 'bookmark' : 'bookmark-outline'}
-            size={20}
-            color={colors.primary}
-          />
-          <Text style={styles.saveButtonText}>
-            {isSaved ? 'Saved' : 'Save Job'}
-          </Text>
-        </Pressable>
+function InfoRow({
+  icon,
+  label,
+  value,
+  last = false,
+}: {
+  icon: React.ComponentProps<typeof Ionicons>['name'];
+  label: string;
+  value: string;
+  last?: boolean;
+}) {
+  return (
+    <View style={[styles.infoRow, last && styles.infoRowLast]}>
+      <View style={styles.iconCircleWrap}>
+        <IconCircle name={icon} />
+      </View>
+      <View style={styles.infoTextCol}>
+        <Text style={styles.infoLabel}>{label}</Text>
+        <Text style={styles.infoValue}>{value}</Text>
       </View>
     </View>
   );
 }
 
+function BenefitChip({ label }: { label: string }) {
+  return (
+    <View style={styles.benefitChip}>
+      <Ionicons name="checkmark-circle" size={12} color="#00C950" />
+      <Text style={styles.benefitText}>{label}</Text>
+    </View>
+  );
+}
+
+// ── Main screen ─────────────────────────────────────────────────────────────
+
+export default function JobDetailsScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
+  const { job, isSaved, toggleSave, handleApply } = useJobDetails(id);
+
+  if (!job) {
+    return (
+      <View style={styles.notFoundContainer}>
+        <Text style={styles.notFoundText}>Job not found</Text>
+        <Pressable onPress={() => router.back()}>
+          <Text style={styles.goBack}>Go Back</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  const initials = job.company
+    .split(' ')
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+  const applyUrl = `https://careers.${job.company.toLowerCase().replace(/\s+/g, '')}.com`;
+
+  return (
+    <LinearGradient
+      colors={['#FAFBFC', '#EEF4FF', '#F5F7FA']}
+      locations={[0.085, 0.54, 0.915]}
+      start={{ x: 0.15, y: 0 }}
+      end={{ x: 0.85, y: 1 }}
+      style={styles.root}
+    >
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scroll}
+      >
+        {/* ── Header ── */}
+        <View style={styles.header}>
+          <Pressable style={styles.iconBtn} onPress={() => router.back()} hitSlop={8}>
+            <Ionicons name="arrow-back" size={17} color={colors.primary} />
+          </Pressable>
+          <Text style={styles.headerTitle}>Job Details</Text>
+          <Pressable style={styles.iconBtn} hitSlop={8}>
+            <Ionicons
+              name={isSaved ? 'bookmark' : 'bookmark-outline'}
+              size={17}
+              color={colors.primary}
+            />
+          </Pressable>
+        </View>
+
+        {/* ── Company Card ── */}
+        <GlassCard>
+          <View style={styles.companyRow}>
+            {/* Gradient avatar */}
+            <LinearGradient
+              colors={['#163B73', '#275DAD']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.companyAvatar}
+            >
+              <Text style={styles.companyInitials}>{initials}</Text>
+            </LinearGradient>
+
+            {/* Name + title + badges */}
+            <View style={styles.companyInfoCol}>
+              {/* Company name + Verified badge */}
+              <View style={styles.companyNameRow}>
+                <Text style={styles.companyName} numberOfLines={1}>
+                  {job.company}
+                </Text>
+                <View style={styles.verifiedBadge}>
+                  <Ionicons name="shield-checkmark" size={8} color={colors.primary} />
+                  <Text style={styles.verifiedText}>Verified</Text>
+                </View>
+              </View>
+
+              {/* Job title */}
+              <Text style={styles.companyJobTitle} numberOfLines={2}>
+                {job.title}
+              </Text>
+
+              {/* Badges row */}
+              <View style={styles.badgesRow}>
+                {/* Work mode */}
+                <View style={styles.remoteBadge}>
+                  <Text style={styles.remoteBadgeText}>
+                    {WORK_MODE_LABELS[job.workMode] ?? job.workMode}
+                  </Text>
+                </View>
+                {/* Military Friendly */}
+                {job.isMilitaryFriendly && (
+                  <View style={styles.milBadge}>
+                    <Ionicons name="star" size={8} color="#8B6914" />
+                    <Text style={styles.milBadgeText}>Military Friendly</Text>
+                  </View>
+                )}
+              </View>
+            </View>
+          </View>
+        </GlassCard>
+
+        {/* ── Job Information Card ── */}
+        <GlassCard style={styles.cardMargin}>
+          <Text style={styles.cardTitle}>Job Information</Text>
+          <InfoRow icon="briefcase-outline" label="Position" value={job.title} />
+          <InfoRow icon="document-text-outline" label="Employment Type" value={JOB_TYPE_LABELS[job.jobType] ?? job.jobType} />
+          <InfoRow icon="laptop-outline" label="Work Mode" value={WORK_MODE_LABELS[job.workMode] ?? job.workMode} />
+          <InfoRow icon="business-outline" label="Industry" value={job.industry} />
+          <InfoRow icon="location-outline" label="Location" value={job.workMode === 'remote' ? 'Remote (Anywhere)' : `${job.industry} (${WORK_MODE_LABELS[job.workMode]})`} />
+          <InfoRow icon="cash-outline" label="Salary" value={job.salaryDisplay} />
+          <InfoRow icon="ribbon-outline" label="Experience" value="2+ years relevant experience" last />
+        </GlassCard>
+
+        {/* ── Job Description Card ── */}
+        <GlassCard style={styles.cardMargin}>
+          <Text style={styles.cardTitle}>Job Description</Text>
+          <Text style={styles.description}>{job.description}</Text>
+        </GlassCard>
+
+        {/* ── Benefits Card ── */}
+        <GlassCard style={styles.cardMargin}>
+          <Text style={styles.cardTitle}>Benefits &amp; Perks</Text>
+          <View style={styles.benefitsGrid}>
+            {job.benefits.map((b, i) => (
+              <BenefitChip key={i} label={b} />
+            ))}
+          </View>
+        </GlassCard>
+
+        <View style={{ marginBottom: 50 }} >
+        <GlassCard style={styles.cardMargin}>
+          <Text style={styles.cardTitle}>Application</Text>
+
+          {/* Deadline row */}
+          <View style={styles.deadlineRow}>
+            <View style={styles.deadlineLeft}>
+              <Ionicons name="calendar-outline" size={13} color="#EF4444" />
+              <Text style={styles.deadlineText}>Deadline: {job.postedDate ? 'Open — Apply Soon' : 'See listing'}</Text>
+            </View>
+          </View>
+
+          {/* Apply link pill */}
+          <Pressable
+            style={styles.linkPill}
+            onPress={() => Linking.openURL(applyUrl).catch(() => {})}
+          >
+            <Ionicons name="link-outline" size={13} color={colors.primaryLight} />
+            <Text style={styles.linkText} numberOfLines={1}>
+              {applyUrl.replace('https://', '')}
+            </Text>
+          </Pressable>
+
+          {/* Apply Now gradient button */}
+          <Pressable onPress={handleApply} style={styles.applyBtnWrap}>
+            <LinearGradient
+              colors={['#163B73', '#275DAD']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.applyBtn}
+            >
+              <Text style={styles.applyBtnText}>Apply Now →</Text>
+            </LinearGradient>
+          </Pressable>
+        </GlassCard>
+        </View>
+
+        <View style={{ height: 40 }} />
+      </ScrollView>
+    </LinearGradient>
+  );
+}
+
+// ── Styles ───────────────────────────────────────────────────────────────────
+
 const styles = StyleSheet.create({
-  container: {
+  root: {
     flex: 1,
-    backgroundColor: colors.background || '#F5F5F0',
   },
-  content: {
+  scroll: {
     paddingHorizontal: 20,
-    paddingBottom: 16,
+    paddingBottom: 20,
   },
+
+  // Header
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingTop: 56,
-    paddingBottom: 20,
+    paddingBottom: 12,
   },
   headerTitle: {
-    fontSize: 18,
+    fontSize: 17,
     fontFamily: 'Inter_600SemiBold',
-    color: colors.textPrimary,
+    letterSpacing: -0.425,
+    color: colors.primary,
   },
-  companySection: {
+  iconBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 999,
+    backgroundColor: 'rgba(255,255,255,0.8)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.6)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+    elevation: 2,
+  },
+
+  // Glass card
+  glassCard: {
+    backgroundColor: '#ffffff',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.6)',
+    borderRadius: 16,
+    padding: 16,
+    shadowColor: colors.primary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 24,
+    elevation: 3,
+  },
+  cardMargin: {
+    marginTop: 16,
+  },
+  cardTitle: {
+    fontSize: 14,
+    fontFamily: 'Inter_700Bold',
+    color: colors.primary,
+    marginBottom: 4,
+  },
+
+  // Company card
+  companyRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    marginBottom: 12,
+    gap: 16,
   },
   companyAvatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: colors.primary,
+    width: 62,
+    height: 64,
+    borderRadius: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.1,
+    shadowRadius: 15,
+    elevation: 4,
+  },
+  companyInitials: {
+    fontSize: 20,
+    fontFamily: 'Inter_700Bold',
+    color: '#FFFFFF',
+  },
+  companyInfoCol: {
+    flex: 1,
+    gap: 4,
+  },
+  companyNameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  companyName: {
+    fontSize: 17,
+    fontFamily: 'Inter_900Black',
+    color: colors.primary,
+  },
+  verifiedBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: 'rgba(22,59,115,0.1)',
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  verifiedText: {
+    fontSize: 10,
+    fontFamily: 'Inter_600SemiBold',
+    color: colors.primary,
+  },
+  companyJobTitle: {
+    fontSize: 14,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#4A5565',
+    lineHeight: 21,
+  },
+  badgesRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingTop: 6,
+  },
+  remoteBadge: {
+    backgroundColor: '#DCFCE7',
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  remoteBadgeText: {
+    fontSize: 10,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#008236',
+  },
+  milBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: 'rgba(244,197,66,0.2)',
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  milBadgeText: {
+    fontSize: 10,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#8B6914',
+  },
+
+  // Info rows
+  infoRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 12,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(22,59,115,0.06)',
+  },
+  infoRowLast: {
+    borderBottomWidth: 0,
+  },
+  iconCircleWrap: {
+    paddingTop: 2,
+  },
+  iconCircle: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: 'rgba(22,59,115,0.08)',
     justifyContent: 'center',
     alignItems: 'center',
   },
-  companyInitials: {
-    fontSize: 16,
-    fontFamily: 'Inter_600SemiBold',
-    color: '#FFFFFF',
-  },
-  companyInfo: {
+  infoTextCol: {
+    flex: 1,
     gap: 2,
   },
-  companyName: {
-    fontSize: 16,
-    fontFamily: 'Inter_600SemiBold',
-    color: colors.textPrimary,
+  infoLabel: {
+    fontSize: 11,
+    fontFamily: 'Inter_500Medium',
+    color: colors.textMuted,
+    lineHeight: 16,
   },
-  industry: {
+  infoValue: {
     fontSize: 13,
-    fontFamily: 'Inter_400Regular',
-    color: colors.textSecondary,
-  },
-  jobTitle: {
-    fontSize: 24,
-    fontFamily: 'Inter_700Bold',
-    color: colors.textPrimary,
-    marginBottom: 8,
-  },
-  modeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    marginBottom: 20,
-  },
-  salary: {
-    fontSize: 16,
-    fontFamily: 'Inter_600SemiBold',
-    color: colors.textPrimary,
-  },
-  card: {
-    backgroundColor: colors.surfaceWarm,
-    borderWidth: 1.17,
-    borderColor: 'rgba(255,255,255,0.8)',
-    borderRadius: 20,
-    padding: 16,
-    gap: 10,
-    marginBottom: 16,
-  },
-  cardTitle: {
-    fontSize: 16,
-    fontFamily: 'Inter_600SemiBold',
-    color: colors.textPrimary,
-  },
-  description: {
-    fontSize: 14,
-    fontFamily: 'Inter_400Regular',
-    color: colors.textSecondary,
-    lineHeight: 22,
-  },
-  readMore: {
-    fontSize: 14,
     fontFamily: 'Inter_600SemiBold',
     color: colors.primary,
-    marginTop: 4,
+    lineHeight: 16,
   },
+
+  // Description
+  description: {
+    fontSize: 13,
+    fontFamily: 'Inter_400Regular',
+    color: '#4A5565',
+    lineHeight: 21,
+    paddingTop: 8,
+  },
+
+  // Benefits
   benefitsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
+    paddingTop: 12,
   },
-  notFound: {
+  benefitChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: 'rgba(22,59,115,0.06)',
+    borderRadius: 20,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  benefitText: {
+    fontSize: 11,
+    fontFamily: 'Inter_600SemiBold',
+    color: colors.primary,
+    lineHeight: 16,
+  },
+
+  // Application card
+  deadlineRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingTop: 12,
+    paddingBottom: 12,
+  },
+  deadlineLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  deadlineText: {
+    fontSize: 12,
+    fontFamily: 'Inter_400Regular',
+    color: colors.textSecondary,
+    lineHeight: 18,
+  },
+  linkPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: 'rgba(22,59,115,0.06)',
+    borderRadius: 20,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    marginBottom: 12,
+  },
+  linkText: {
+    fontSize: 12,
+    fontFamily: 'Inter_500Medium',
+    color: colors.primaryLight,
+    lineHeight: 18,
+  },
+  applyBtnWrap: {
+    borderRadius: 16,
+    overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.1,
+    shadowRadius: 15,
+    elevation: 4,
+  },
+  applyBtn: {
+    paddingVertical: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  applyBtnText: {
+    fontSize: 15,
+    fontFamily: 'Inter_700Bold',
+    color: '#FFFFFF',
+    textAlign: 'center',
+  },
+
+  // Not found
+  notFoundContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     gap: 12,
+    backgroundColor: colors.background,
   },
   notFoundText: {
     fontSize: 18,
@@ -235,48 +545,6 @@ const styles = StyleSheet.create({
   goBack: {
     fontSize: 15,
     fontFamily: 'Inter_500Medium',
-    color: colors.primary,
-  },
-  stickyFooter: {
-    position: 'absolute' as const,
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    paddingBottom: 36,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(0,0,0,0.06)',
-    flexDirection: 'row',
-    gap: 10,
-  },
-  applyButton: {
-    flex: 1,
-    backgroundColor: colors.primary,
-    borderRadius: 14,
-    paddingVertical: 14,
-    alignItems: 'center',
-  },
-  applyButtonText: {
-    fontSize: 15,
-    fontFamily: 'Inter_700Bold',
-    color: '#FFFFFF',
-  },
-  saveButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: colors.primary,
-    borderRadius: 14,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    gap: 6,
-  },
-  saveButtonText: {
-    fontSize: 14,
-    fontFamily: 'Inter_600SemiBold',
     color: colors.primary,
   },
 });

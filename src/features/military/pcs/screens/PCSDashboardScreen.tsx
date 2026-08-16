@@ -34,7 +34,7 @@ export default function PCSDashboardScreen() {
               task={task}
               onPress={() =>
                 router.push({
-                  pathname: '/(military)/properties/[id]',
+                  pathname: '/(military)/pcs/[id]',
                   params: { id: task.id },
                 })
               }
@@ -43,7 +43,7 @@ export default function PCSDashboardScreen() {
         </View>
 
         <AddNewTaskButton
-          onPress={() => router.push('/(military)/properties/new-task')}
+          onPress={() => router.push('/(military)/pcs/new-task')}
         />
       </View>
     </ScreenWrapper>

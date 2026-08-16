@@ -14,7 +14,13 @@ import {
   colors,
 } from '@/shared/theme';
 
-export function UtilitiesHeader() {
+interface UtilitiesHeaderProps {
+  title?: string;
+}
+
+export function UtilitiesHeader({
+  title = 'Utilities',
+}: UtilitiesHeaderProps) {
   return (
     <View style={styles.header}>
       <BackButton />
@@ -30,8 +36,9 @@ export function UtilitiesHeader() {
               color: colors.textPrimary,
             },
           ]}
+          numberOfLines={1}
         >
-          Utilities
+          {title}
         </Text>
       </View>
     </View>
@@ -41,31 +48,24 @@ export function UtilitiesHeader() {
 const styles = StyleSheet.create({
   header: {
     position: 'relative',
-
     height: 40,
-
     flexDirection: 'row',
     alignItems: 'center',
-
     marginBottom: 16,
   },
 
   titleContainer: {
     position: 'absolute',
-
-    left: 0,
-    right: 0,
-
+    left: 48,
+    right: 48,
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   title: {
     fontFamily: 'Inter_700Bold',
-
     fontSize: 20,
     lineHeight: 24,
-
     textAlign: 'center',
   },
 });

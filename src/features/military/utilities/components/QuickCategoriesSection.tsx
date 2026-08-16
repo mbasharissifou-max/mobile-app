@@ -54,16 +54,16 @@ const styles = StyleSheet.create({
 
   grid: {
     marginTop: 12,
-    gap: 12,
+    gap: 12, // Handles vertical spacing between rows cleanly
   },
 
   row: {
     flexDirection: 'row',
-    gap: 12,
-    height: 146,        // ← height enforced at ROW level
+    gap: 12, // Handles horizontal spacing between cards cleanly
+    // REMOVED fixed height: 146 that was squishing the cards
   },
 
   cardWrapper: {
-    flex: 1,            // ← each card takes exactly half the row
+    flex: 1,
   },
 });

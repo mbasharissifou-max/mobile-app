@@ -370,7 +370,7 @@ export default function BAHCalculatorScreen() {
                   result={result}
                   onFindProperties={() => {
                     router.push(
-                      '/(military)/properties' as any,
+                      '/(military)/pcs' as any,
                     );
                   }}
                 />

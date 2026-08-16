@@ -26,7 +26,7 @@ export const UpcomingReminders = () => {
   const handleReminderPress = (taskId?: string) => {
     if (taskId) {
       router.push({
-        pathname: '/(military)/properties/[id]',
+        pathname: '/(military)/pcs/[id]',
         params: { id: taskId },
       } as any);
     }

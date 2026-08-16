@@ -37,7 +37,7 @@ export function BudgetProperties({ bahRate }: BudgetPropertiesProps) {
           <Pressable
             key={prop.id}
             style={styles.card}
-            onPress={() => router.push(`/(military)/properties/${prop.id}` as any)}
+            onPress={() => router.push(`/(military)/pcs/${prop.id}` as any)}
           >
             <View style={styles.cardIcon}>
               <Ionicons name="home-outline" size={18} color="#163B73" />

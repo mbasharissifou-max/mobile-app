@@ -44,7 +44,7 @@ const PropertyCard = ({
   };
 
   const handlePress = () => {
-    router.push(`/(military)/(home)/property-detail/${item.id}` as any);
+    router.push(`/(military)/properties/property-detail/${item.id}` as any);
   };
 
   return (
@@ -152,7 +152,7 @@ export const FeaturedProperties = () => {
         <Text style={{ fontSize: 17, fontWeight: '700', color: colors.textPrimary }}>
           Featured Properties
         </Text>
-       <Pressable onPress={() => router.push('/(military)/(home)/featured-properties' as any)}>
+       <Pressable onPress={() => router.push('/(military)/properties/featured-properties' as any)}>
           <Text style={{ fontSize: 13, fontWeight: '600', color: colors.primaryLight }}>See All</Text>
         </Pressable>
       </View>

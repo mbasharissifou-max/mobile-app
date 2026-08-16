@@ -42,7 +42,7 @@ export default function SavedPropertiesScreen() {
 
   const handlePropertyPress = useCallback(
     (property: Property) => {
-      router.push(`/(military)/properties/${property.id}` as any);
+      router.push(`/(military)/properties/property-detail/${property.id}` as any);
     },
     [router]
   );

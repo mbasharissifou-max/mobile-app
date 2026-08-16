@@ -1,64 +1,236 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  FlatList,
-  TextInput,
-  StyleSheet,
-} from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
-import { EmptyState } from '@/shared/components/ui/EmptyState';
-import { useProviders } from '../hooks/useProviders';
-import { ProviderCard } from '../components/ProviderCard';
-import { colors } from '@/shared/theme/colors';
-import type { UtilityCategory } from '../types/utility.types';
 
-const CATEGORY_NAMES: Record<string, string> = {
+import {
+  FlatList,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+
+import {
+  Ionicons,
+} from '@expo/vector-icons';
+
+import {
+  useLocalSearchParams,
+  useRouter,
+} from 'expo-router';
+
+import {
+  ScreenWrapper,
+} from '@/shared/components/layout/ScreenWrapper';
+
+import {
+  EmptyState,
+} from '@/shared/components/ui/EmptyState';
+
+import {
+  colors,
+} from '@/shared/theme/colors';
+
+import {
+  ProviderCard,
+} from '../components/ProviderCard';
+
+import {
+  UtilitiesHeader,
+} from '../components/UtilitiesHeader';
+
+import {
+  UtilityCategorySummaryCard,
+} from '../components/UtilityCategorySummaryCard';
+
+import {
+  useProviders,
+} from '../hooks/useProviders';
+
+import type {
+  Provider,
+  UtilityCategory,
+} from '../types/utility.types';
+
+const CATEGORY_NAMES: Record<
+  UtilityCategory,
+  string
+> = {
   electricity: 'Electricity Providers',
-  water: 'Water Providers',
   gas: 'Gas Providers',
+  water: 'Water Providers',
   internet: 'Internet Providers',
 };
 
-export default function ProvidersScreen() {
-  const { category } = useLocalSearchParams<{ category: string }>();
-  const { providers, searchQuery, setSearchQuery, handleConnect } = useProviders(
-    category as UtilityCategory
+function isUtilityCategory(
+  value: string | undefined
+): value is UtilityCategory {
+  return (
+    value === 'electricity' ||
+    value === 'gas' ||
+    value === 'water' ||
+    value === 'internet'
   );
+}
 
-  const title = CATEGORY_NAMES[category] || 'Providers';
+export default function ProvidersScreen() {
+  const router = useRouter();
 
-  const renderItem = ({ item }: { item: any }) => (
+  const params =
+    useLocalSearchParams<{
+      category?: string | string[];
+    }>();
+
+  /*
+   * Expo Router can occasionally provide arrays.
+   * Normalize it first.
+   */
+  const routeCategory =
+    Array.isArray(params.category)
+      ? params.category[0]
+      : params.category;
+
+  /*
+   * Validate BEFORE using it in CATEGORY_SUMMARIES.
+   */
+  const validCategory =
+    isUtilityCategory(routeCategory)
+      ? routeCategory
+      : null;
+
+  /*
+   * Hooks cannot be called conditionally,
+   * so use a safe category for the hook.
+   */
+  const safeCategory: UtilityCategory =
+    validCategory ?? 'electricity';
+
+  const {
+    providers,
+    searchQuery,
+    setSearchQuery,
+    handleConnect,
+  } = useProviders(safeCategory);
+
+  /*
+   * If a wrong route ever reaches this screen,
+   * show a safe screen instead of crashing.
+   */
+  if (!validCategory) {
+    return (
+      <ScreenWrapper
+        paddingHorizontal={0}
+        safeTop={false}
+      >
+        <View style={styles.headerContainer}>
+          <UtilitiesHeader title="Utilities" />
+        </View>
+
+        <View style={styles.invalidContainer}>
+          <Ionicons
+            name="warning-outline"
+            size={38}
+            color={colors.textSecondary}
+          />
+
+          <Text style={styles.invalidTitle}>
+            Utility category not found
+          </Text>
+
+          <Text style={styles.invalidText}>
+            Please go back and select Electricity,
+            Gas, Water or Internet.
+          </Text>
+        </View>
+      </ScreenWrapper>
+    );
+  }
+
+  const title =
+    CATEGORY_NAMES[validCategory];
+
+  /*
+   * Tap provider ROW → details.
+   */
+  const handleProviderPress = (
+    provider: Provider
+  ) => {
+    router.push({
+      pathname:
+        '/(military)/utilities/provider-details/[id]',
+
+      params: {
+        id: provider.id,
+
+        /*
+         * Carry current connection state
+         * into details.
+         */
+        connected:
+          provider.isConnected
+            ? '1'
+            : '0',
+      },
+    } as any);
+  };
+
+  const renderItem = ({
+    item,
+  }: {
+    item: Provider;
+  }) => (
     <ProviderCard
       provider={item}
-      onConnect={() => handleConnect(item.id)}
+
+      onPress={() =>
+        handleProviderPress(item)
+      }
+
+      onConnect={() =>
+        handleConnect(item.id)
+      }
     />
   );
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false}>
+    <ScreenWrapper
+      paddingHorizontal={0}
+      safeTop={false}
+    >
       {/* Header */}
-      <View style={styles.header}>
-        <Text style={styles.title}>{title}</Text>
+      <View style={styles.headerContainer}>
+        <UtilitiesHeader
+          title={title}
+        />
+      </View>
+
+      {/* Category Summary */}
+      <View style={styles.summaryContainer}>
+        <UtilityCategorySummaryCard
+          category={validCategory}
+        />
       </View>
 
       {/* Search */}
       <View style={styles.searchContainer}>
         <View style={styles.searchBar}>
-          <Ionicons name="search" size={18} color={colors.textSecondary} />
+          <Ionicons
+            name="search"
+            size={18}
+            color={colors.textSecondary}
+          />
+
           <TextInput
             style={styles.searchInput}
             placeholder="Search providers..."
-            placeholderTextColor={colors.textSecondary}
+            placeholderTextColor={
+              colors.textSecondary
+            }
             value={searchQuery}
             onChangeText={setSearchQuery}
           />
         </View>
       </View>
 
-      {/* Provider List */}
+      {/* Providers */}
       {providers.length === 0 ? (
         <View style={styles.emptyContainer}>
           <EmptyState
@@ -70,11 +242,28 @@ export default function ProvidersScreen() {
       ) : (
         <FlatList
           data={providers}
-          keyExtractor={(item) => item.id}
+
+          keyExtractor={(item) =>
+            item.id
+          }
+
           renderItem={renderItem}
-          contentContainerStyle={styles.listContent}
-          showsVerticalScrollIndicator={false}
-          ItemSeparatorComponent={() => <View style={styles.separator} />}
+
+          contentContainerStyle={
+            styles.listContent
+          }
+
+          showsVerticalScrollIndicator={
+            false
+          }
+
+          keyboardShouldPersistTaps="handled"
+
+          ItemSeparatorComponent={() => (
+            <View
+              style={styles.separator}
+            />
+          )}
         />
       )}
     </ScreenWrapper>
@@ -82,47 +271,85 @@ export default function ProvidersScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: {
+  headerContainer: {
     paddingTop: 60,
     paddingHorizontal: 20,
-    marginBottom: 12,
   },
-  title: {
-    fontSize: 22,
-    fontFamily: 'Inter_700Bold',
-    color: colors.textPrimary,
+
+  summaryContainer: {
+    paddingHorizontal: 20,
+    marginBottom: 16,
   },
+
   searchContainer: {
     paddingHorizontal: 20,
     marginBottom: 16,
   },
+
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
+
     backgroundColor: colors.surfaceWarm,
+
     borderWidth: 1.17,
     borderColor: 'rgba(255,255,255,0.8)',
+
     borderRadius: 14,
+
     paddingHorizontal: 12,
+
     height: 44,
+
     gap: 8,
   },
+
   searchInput: {
     flex: 1,
+
     fontSize: 14,
     fontFamily: 'Inter_400Regular',
+
     color: colors.textPrimary,
   },
+
   listContent: {
     paddingHorizontal: 20,
     paddingBottom: 120,
   },
+
   separator: {
     height: 10,
   },
+
   emptyContainer: {
     flex: 1,
     paddingHorizontal: 20,
     justifyContent: 'center',
+  },
+
+  invalidContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+
+    paddingHorizontal: 30,
+
+    gap: 8,
+  },
+
+  invalidTitle: {
+    fontFamily: 'Inter_700Bold',
+    fontSize: 17,
+    color: colors.textPrimary,
+    textAlign: 'center',
+  },
+
+  invalidText: {
+    fontFamily: 'Inter_400Regular',
+    fontSize: 13,
+    lineHeight: 20,
+    color: colors.textSecondary,
+    textAlign: 'center',
   },
 });

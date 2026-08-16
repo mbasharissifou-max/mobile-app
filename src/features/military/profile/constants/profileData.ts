@@ -21,15 +21,6 @@ export const ACCOUNT_SECTIONS: MenuSectionData[] = [
         route: '/(military)/profile/saved-properties',
       },
       {
-        id: 'moving-checklist',
-        icon: 'checkmark-circle-outline',
-        label: 'Moving Checklist',
-        iconBg: '#F0FDFA',
-        iconColor: '#009689',
-        route: '/(military)/profile/checklist',
-        badge: 24,
-      },
-      {
         id: 'membership',
         icon: 'card-outline',
         label: 'Membership',

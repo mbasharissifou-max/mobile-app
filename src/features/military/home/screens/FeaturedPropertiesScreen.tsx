@@ -32,7 +32,7 @@ export default function FeaturedPropertiesScreen() {
   } = usePropertyList();
 
   const handlePropertyPress = (property: Property) => {
-    router.push(`/(military)/(home)/property-detail/${property.id}` as any);
+    router.push(`/(military)/properties/property-detail/${property.id}` as any);
   };
 
   const renderItem = ({ item }: { item: Property }) => (

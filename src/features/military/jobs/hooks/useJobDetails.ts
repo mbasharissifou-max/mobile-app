@@ -1,5 +1,5 @@
-// src/features/military/jobs/hooks/useJobDetails.ts
 import { useState, useMemo, useCallback } from 'react';
+import { router } from 'expo-router';
 import type { Job } from '../types/job.types';
 import { MOCK_JOBS } from '../constants/jobsData';
 import { useToast } from '@/shared/hooks/useToast';
@@ -13,7 +13,6 @@ export function useJobDetails(id: string) {
     return MOCK_JOBS.find((j) => j.id === id) || null;
   }, [id]);
 
-  // FIX: Resolve stale closure by calculating next state before showing toast
   const toggleSave = useCallback(() => {
     setIsSaved((prev) => {
       const next = !prev;
@@ -27,7 +26,8 @@ export function useJobDetails(id: string) {
   }, []);
 
   const handleApply = useCallback(() => {
-    toast.info('Redirecting to company website...');
+    toast.success('Application submitted! Good luck 🎉');
+    setTimeout(() => router.back(), 1500);
   }, [toast]);
 
   return {

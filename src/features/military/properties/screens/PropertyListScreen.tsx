@@ -32,7 +32,7 @@ export default function PropertyListScreen() {
   } = usePropertyList();
 
   const handlePropertyPress = (property: Property) => {
-    router.push(`/(military)/properties/${property.id}` as any);
+    router.push(`/(military)/properties/property-detail/${property.id}` as any);
   };
 
   const renderItem = ({ item }: { item: Property }) => (

@@ -19,7 +19,7 @@ const JOB_TYPE_LABELS: Record<string, string> = {
 
 export function JobCard({ job, onSave, onPress }: JobCardProps) {
   return (
-    <Pressable style={styles.card} onPress={onPress}>
+    <View style={styles.card}>
       {/* Top Row: Company + Badge */}
       <View style={styles.topRow}>
         <Text style={styles.company} numberOfLines={1}>
@@ -34,7 +34,7 @@ export function JobCard({ job, onSave, onPress }: JobCardProps) {
       </View>
 
       {/* Job Title */}
-      <Text style={styles.title} numberOfLines={1}>
+      <Text style={styles.title} numberOfLines={2}>
         {job.title}
       </Text>
 
@@ -59,30 +59,42 @@ export function JobCard({ job, onSave, onPress }: JobCardProps) {
       {/* Footer */}
       <View style={styles.footer}>
         <Text style={styles.posted}>{job.postedDate}</Text>
-        <Pressable onPress={onSave} hitSlop={8}>
-          <Ionicons
-            name={job.isSaved ? 'bookmark' : 'bookmark-outline'}
-            size={20}
-            color={job.isSaved ? colors.primary : colors.textSecondary}
-          />
-        </Pressable>
+        <View style={styles.footerActions}>
+          <Pressable onPress={onSave} hitSlop={8}>
+            <Ionicons
+              name={job.isSaved ? 'bookmark' : 'bookmark-outline'}
+              size={20}
+              color={job.isSaved ? colors.primary : colors.textSecondary}
+            />
+          </Pressable>
+          <Pressable style={styles.applyButton} onPress={onPress}>
+            <Text style={styles.applyText}>Apply</Text>
+          </Pressable>
+        </View>
       </View>
-    </Pressable>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.surfaceWarm,
-    borderWidth: 1.17,
-    borderColor: 'rgba(255,255,255,0.8)',
-    borderRadius: 20,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#F3F4F6',
+    borderRadius: 16,
     padding: 16,
-    gap: 8,
+    gap: 10,
+    marginBottom: 16,
+    shadowColor: '#163B73',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 24,
+    elevation: 6,
   },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     gap: 8,
   },
   company: {
@@ -95,19 +107,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#22C55E',
-    borderRadius: 8,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    gap: 3,
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    gap: 4,
   },
   milBadgeText: {
     fontSize: 10,
-    fontFamily: 'Inter_600SemiBold',
+    fontFamily: 'Inter_700Bold',
     color: '#FFFFFF',
   },
   title: {
-    fontSize: 17,
-    fontFamily: 'Inter_600SemiBold',
+    fontSize: 16,
+    fontFamily: 'Inter_700Bold',
     color: colors.textPrimary,
   },
   modeRow: {
@@ -123,7 +135,7 @@ const styles = StyleSheet.create({
   salary: {
     fontSize: 14,
     fontFamily: 'Inter_600SemiBold',
-    color: colors.textPrimary,
+    color: '#163B73',
   },
   tagsRow: {
     flexDirection: 'row',
@@ -131,25 +143,44 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   tag: {
-    backgroundColor: 'rgba(0,0,0,0.05)',
-    borderRadius: 6,
+    backgroundColor: '#F0FDF4',
+    borderRadius: 999,
     paddingHorizontal: 8,
-    paddingVertical: 3,
+    paddingVertical: 4,
   },
   tagText: {
     fontSize: 11,
-    fontFamily: 'Inter_400Regular',
-    color: colors.textSecondary,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#008236',
   },
   footer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginTop: 4,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#F3F4F6',
   },
   posted: {
     fontSize: 12,
     fontFamily: 'Inter_400Regular',
     color: colors.textSecondary,
+  },
+  footerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  applyButton: {
+    backgroundColor: colors.primary,
+    borderRadius: 20,
+    paddingHorizontal: 20,
+    paddingVertical: 7,
+  },
+  applyText: {
+    fontSize: 13,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#FFFFFF',
   },
 });

@@ -59,12 +59,12 @@ export default function PropertyDetailsScreen() {
 
   const handleApply = () => {
     toast.success('Application Submitted!', 'The landlord will be in touch soon.');
-    router.back();
+    router.push('/(military)/profile' as any);
   };
 
   const handleReport = () => {
     router.push({
-      pathname: '/(military)/(home)/property-detail/report-listing',
+      pathname: '/(military)/properties/property-detail/report-listing',
       params: {
         propertyId: id,
         propertyName: property.name,
