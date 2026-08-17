@@ -6,10 +6,12 @@ import {
   FlatList,
   Pressable,
   StyleSheet,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { useSafeAreaInsets } from 'react-native-safe-area-context'; // <-- Added import
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useChat } from '../hooks/useChat';
 import { useConversations } from '../hooks/useConversations';
 import { MessageBubble } from '../components/MessageBubble';
@@ -24,20 +26,13 @@ export default function ChatScreen() {
   const router = useRouter();
   const toast = useToast();
   const flatListRef = useRef<FlatList>(null);
-  const insets = useSafeAreaInsets(); // <-- Get safe area insets
+  const insets = useSafeAreaInsets();
 
-  // Get conversation info for the header
   const { conversations } = useConversations();
   const conversation = conversations.find((c) => c.id === conversationId);
 
-  const {
-    messages,
-    newMessage,
-    isTyping,
-    setNewMessage,
-    handleSend,
-    handleAttach,
-  } = useChat(conversationId);
+  const { messages, newMessage, isTyping, setNewMessage, handleSend, handleAttach } =
+    useChat(conversationId);
 
   const participantName = conversation?.participant.name || 'Chat';
   const isOnline = conversation?.participant.isOnline || false;
@@ -56,19 +51,17 @@ export default function ChatScreen() {
     />
   );
 
-  const renderFooter = () => {
-    if (!isTyping) return null;
-    return <TypingIndicator />;
-  };
-
   return (
-    <View style={styles.container}>
-      {/* Custom Header */}
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={0}
+    >
+      {/* Header */}
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
         <Pressable onPress={() => router.back()} hitSlop={8} style={styles.headerBtn}>
           <Ionicons name="arrow-back" size={24} color={colors.textPrimary} />
         </Pressable>
-
         <View style={styles.headerCenter}>
           <View style={styles.avatarRow}>
             <View style={styles.avatar}>
@@ -76,33 +69,31 @@ export default function ChatScreen() {
             </View>
             {isOnline && <View style={styles.onlineDot} />}
           </View>
-          <Text style={styles.headerName} numberOfLines={1}>
-            {participantName}
-          </Text>
+          <Text style={styles.headerName} numberOfLines={1}>{participantName}</Text>
         </View>
-
         <Pressable hitSlop={8} style={styles.headerBtn}>
           <Ionicons name="call-outline" size={22} color={colors.textPrimary} />
         </Pressable>
       </View>
 
-      {/* Messages List */}
+      {/* Messages — inverted FlatList */}
       <FlatList
         ref={flatListRef}
-        data={messages} // FIX: Removed manual .reverse()
+        data={messages}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
-        ListFooterComponent={renderFooter}
+        ListFooterComponent={isTyping ? <TypingIndicator /> : null}
         contentContainerStyle={styles.messagesContent}
         showsVerticalScrollIndicator={false}
         inverted
-        onContentSizeChange={() => {
-          flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
-        }}
+        keyboardShouldPersistTaps="handled"
+        onContentSizeChange={() =>
+          flatListRef.current?.scrollToOffset({ offset: 0, animated: false })
+        }
       />
 
-      {/* Message Input wrapped with SafeArea padding */}
-      <View style={{ paddingBottom: insets.bottom+50, backgroundColor: colors.background || '#F5F5F0' }}>
+      {/* Input bar — sits above keyboard via KeyboardAvoidingView */}
+      <View style={[styles.inputWrapper, { paddingBottom: insets.bottom + 8 }]}>
         <MessageInput
           value={newMessage}
           onChangeText={setNewMessage}
@@ -110,7 +101,7 @@ export default function ChatScreen() {
           onAttach={() => toast.info('Attachments coming soon')}
         />
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -122,7 +113,6 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    // paddingTop: 56, // Removed hard-coded padding, using insets.top instead
     paddingHorizontal: 12,
     paddingBottom: 12,
     backgroundColor: '#FFFFFF',
@@ -140,9 +130,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
   },
-  avatarRow: {
-    position: 'relative',
-  },
+  avatarRow: { position: 'relative' },
   avatar: {
     width: 32,
     height: 32,
@@ -176,5 +164,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 16,
     paddingBottom: 8,
+  },
+  // Input wrapper — no extra paddingBottom offset needed,
+  // KeyboardAvoidingView handles the lift
+  inputWrapper: {
+    backgroundColor: colors.background || '#F5F5F0',
   },
 });

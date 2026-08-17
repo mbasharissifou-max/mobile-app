@@ -1,27 +1,56 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { colors } from '../../../../shared/theme';
 
-interface Props { occupied: number; total: number; }
+interface Props {
+  occupied: number;
+  total: number;
+}
 
 export default function OccupancyBar({ occupied, total }: Props) {
   const percent = Math.round((occupied / total) * 100);
+
   return (
-    <View>
-      <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginBottom: 4 }}>
+    <View style={styles.container}>
+      <View style={styles.header}>
         <Text style={styles.percentText}>{percent}% Occupied</Text>
       </View>
       <View style={styles.track}>
-        <View style={[styles.filled, { width: `${percent}%` as any, backgroundColor: colors.primary }]} />
-        <View style={[styles.vacant, { width: `${100 - percent}%` as any }]} />
+        <View style={[styles.filled, { width: `${percent}%` }]} />
+        <View style={[styles.vacant, { width: `${100 - percent}%` }]} />
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  percentText: { color: colors.textSecondary, fontSize: 12, fontWeight: '600' },
-  track: { height: 16, borderRadius: 8, flexDirection: 'row', overflow: 'hidden' },
-  filled: { height: 16 },
-  vacant: { height: 16, backgroundColor: colors.mutedBg },
+  container: {
+    width: '100%',
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    marginBottom: 6,
+  },
+  percentText: {
+    fontFamily: 'Inter',
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#6B7FA3',
+  },
+  track: {
+    height: 14,
+    borderRadius: 7,
+    flexDirection: 'row',
+    overflow: 'hidden',
+    backgroundColor: 'rgba(22, 59, 115, 0.082)',
+  },
+  filled: {
+    height: '100%',
+    backgroundColor: '#163B73',
+    borderRadius: 7,
+  },
+  vacant: {
+    height: '100%',
+    backgroundColor: 'transparent',
+  },
 });

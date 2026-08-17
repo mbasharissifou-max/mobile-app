@@ -1,3 +1,5 @@
+// src/features/landlord/analytics/types/analytics.types.ts
+
 export interface MonthlyDataPoint {
   month: string;
   views: number;
@@ -17,5 +19,9 @@ export interface PropertyPerformance {
 export interface AnalyticsStat {
   label: string;
   value: string;
-  change: number;
+  changeLabel: string;
+  changePositive: boolean;
+  iconName: string;
+  iconBg: string;
+  iconColor: string;
 }

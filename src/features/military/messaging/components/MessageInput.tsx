@@ -64,9 +64,6 @@ const styles = StyleSheet.create({
   container: {
    
     paddingHorizontal: 16,
-    paddingTop: 10,
-    paddingBottom: 36,
-
   },
   inputBar: {
     flexDirection: 'row',

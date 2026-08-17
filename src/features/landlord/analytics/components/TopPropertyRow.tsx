@@ -1,30 +1,85 @@
+// src/features/landlord/analytics/components/TopPropertyRow.tsx
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { colors } from '../../../../shared/theme';
+import { LinearGradient } from 'expo-linear-gradient';
 import { PropertyPerformance } from '../types/analytics.types';
 
-interface Props { property: PropertyPerformance; }
+interface Props { property: PropertyPerformance; isLast?: boolean; }
 
-export default function TopPropertyRow({ property }: Props) {
+export default function TopPropertyRow({ property, isLast = false }: Props) {
   return (
-    <View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 10, gap: 10 }}>
-        <Text style={styles.rank}>{property.rank}</Text>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.name}>{property.name}</Text>
-          <Text style={styles.stats}>{property.views} views · {property.inquiries} inquiries</Text>
-        </View>
-        <Text style={styles.price}>${property.revenue.toLocaleString()}</Text>
+    <View style={[styles.row, isLast ? null : styles.rowGap]}>
+      {/* Gradient rank badge */}
+      <LinearGradient
+        colors={['#163B73', '#275DAD']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.rankBadge}
+      >
+        <Text style={styles.rankText}>{property.rank}</Text>
+      </LinearGradient>
+
+      {/* Name + meta */}
+      <View style={styles.info}>
+        <Text style={styles.name} numberOfLines={1}>{property.name}</Text>
+        <Text style={styles.meta}>
+          {property.views} views • {property.inquiries} inquiries
+        </Text>
       </View>
-      <View style={styles.divider} />
+
+      {/* Revenue */}
+      <Text style={styles.price}>${property.revenue.toLocaleString()}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  rank: { color: colors.primary, fontSize: 18, fontWeight: '700', width: 24 },
-  name: { color: colors.textPrimary, fontSize: 14, fontWeight: '600', marginBottom: 2 },
-  stats: { color: colors.textSecondary, fontSize: 12 },
-  price: { color: colors.primary, fontSize: 14, fontWeight: '600' },
-  divider: { height: 1, backgroundColor: colors.mutedBg },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: '#F8FAFD',
+    borderRadius: 20,
+    padding: 12,
+  },
+  rowGap: {
+    marginBottom: 12,
+  },
+  rankBadge: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+    flexShrink: 0,
+  },
+  rankText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '700',
+    lineHeight: 20,
+  },
+  info: {
+    flex: 1,
+  },
+  name: {
+    color: '#1A2A3A',
+    fontSize: 12,
+    fontWeight: '700',
+    lineHeight: 16,
+    marginBottom: 2,
+  },
+  meta: {
+    color: '#6B7FA3',
+    fontSize: 10,
+    fontWeight: '400',
+    lineHeight: 15,
+  },
+  price: {
+    color: '#163B73',
+    fontSize: 14,
+    fontWeight: '700',
+    lineHeight: 20,
+    flexShrink: 0,
+  },
 });

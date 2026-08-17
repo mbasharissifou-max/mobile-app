@@ -1,15 +1,23 @@
+// src/features/landlord/analytics/screens/AnalyticsScreen.tsx
 import React from 'react';
-import { ScrollView, View, Text, Pressable } from 'react-native';
+import {
+  ScrollView,
+  View,
+  Text,
+  Pressable,
+  StyleSheet,
+} from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { ScreenWrapper } from '../../../../shared/components/layout/ScreenWrapper';
-import { colors } from '../../../../shared/theme';
+
 import { useAnalytics } from '../hooks/useAnalytics';
-import AnalyticsStatCard from '../components/AnalyticsStatCard';
-import SimpleBarChart from '../components/SimpleBarChart';
-import OccupancyBar from '../components/OccupancyBar';
-import TopPropertyRow from '../components/TopPropertyRow';
+import AnalyticsStatCard  from '../components/AnalyticsStatCard';
+import AreaRevenueChart   from '../components/AreaRevenueChart';
+import InquiryBarChart    from '../components/InquiryBarChart';
+import OccupancyDonut     from '../components/OccupancyDonut';
+import TopPropertyRow     from '../components/TopPropertyRow';
 
 export default function AnalyticsScreen() {
   const router = useRouter();
@@ -17,41 +25,168 @@ export default function AnalyticsScreen() {
   const { monthlyData, stats, topProperties } = useAnalytics();
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false}>
-      <ScrollView showsVerticalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top, paddingBottom: insets.bottom }}>
-        <View style={{ paddingHorizontal: 20, paddingTop: 16, flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 16 }}>
-          <Pressable onPress={() => router.back()} style={{ width: 40, height: 40, borderRadius: 14, backgroundColor: colors.mutedBg, justifyContent: 'center', alignItems: 'center' }}>
-            <Ionicons name="arrow-back" size={20} color={colors.textPrimary} />
+    // Figma bg: linear-gradient(160deg, #FAFBFC 8.49%, #F0F6FF 50%, #F5F8FC 91.51%)
+    <LinearGradient
+      colors={['#FAFBFC', '#F0F6FF', '#F5F8FC']}
+      locations={[0.085, 0.5, 0.915]}
+      start={{ x: 0.16, y: 0 }}
+      end={{ x: 0.84, y: 1 }}
+      style={styles.root}
+    >
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[
+          styles.scroll,
+          { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 112 },
+        ]}
+      >
+        {/* ── Header ─────────────────────────────────────────── */}
+        {/* Figma: padding 48px 20px 16px (48 = status bar + 16, we use insets) */}
+        <View style={styles.header}>
+          <Pressable
+            onPress={() => router.back()}
+            style={styles.backBtn}
+            hitSlop={8}
+          >
+            <Ionicons name="chevron-back" size={18} color="#163B73" />
           </Pressable>
-          <Text style={{ fontSize: 22, color: colors.textPrimary, fontWeight: '700' }}>Analytics</Text>
+
+          <Text style={styles.headerTitle}>Analytics</Text>
         </View>
-        <View style={{ paddingHorizontal: 20, marginBottom: 16 }}>
-          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-            {stats.map((stat, i) => (
-              <View key={i} style={{ width: '48%' }}>
-                <AnalyticsStatCard stat={stat} />
-              </View>
-            ))}
+
+        {/* ── Content (20px horizontal padding from Figma) ──── */}
+        <View style={styles.content}>
+
+          {/* ── 2×2 Stat Cards ─────────────────────────────── */}
+          <View style={styles.statsGrid}>
+            <View style={styles.statsRow}>
+              {stats.slice(0, 2).map((stat, i) => (
+                <AnalyticsStatCard key={i} stat={stat} />
+              ))}
+            </View>
+            <View style={[styles.statsRow, styles.statsRowGap]}>
+              {stats.slice(2, 4).map((stat, i) => (
+                <AnalyticsStatCard key={i} stat={stat} />
+              ))}
+            </View>
           </View>
+
+          {/* ── Area Chart: Monthly Views & Revenue ─────────── */}
+          <View style={styles.sectionGap}>
+            <AreaRevenueChart data={monthlyData} />
+          </View>
+
+          {/* ── Bottom Row: Inquiry Trend + Occupancy ───────── */}
+          <View style={[styles.sectionGap, styles.bottomRow]}>
+            <InquiryBarChart data={monthlyData} />
+            <OccupancyDonut />
+          </View>
+
+          {/* ── Top Performing Properties ────────────────────── */}
+          <View style={styles.sectionGap}>
+            <View style={styles.card}>
+              <Text style={styles.cardTitle}>Top Performing Properties</Text>
+              <View style={styles.propertiesList}>
+                {topProperties.map((prop, i) => (
+                  <TopPropertyRow
+                    key={prop.id}
+                    property={prop}
+                    isLast={i === topProperties.length - 1}
+                  />
+                ))}
+              </View>
+            </View>
+          </View>
+
         </View>
-        <View style={{ paddingHorizontal: 20, marginBottom: 20 }}>
-          <Text style={{ fontSize: 16, color: colors.textPrimary, fontWeight: '700', marginBottom: 12 }}>Monthly Views</Text>
-          <SimpleBarChart data={monthlyData} metric="views" color={colors.primaryLight} />
-        </View>
-        <View style={{ paddingHorizontal: 20, marginBottom: 20 }}>
-          <Text style={{ fontSize: 16, color: colors.textPrimary, fontWeight: '700', marginBottom: 12 }}>Inquiry Trend</Text>
-          <SimpleBarChart data={monthlyData} metric="inquiries" color={colors.accent} />
-        </View>
-        <View style={{ paddingHorizontal: 20, marginBottom: 20 }}>
-          <Text style={{ fontSize: 16, color: colors.textPrimary, fontWeight: '700', marginBottom: 12 }}>Occupancy</Text>
-          <OccupancyBar occupied={2} total={3} />
-        </View>
-        <View style={{ paddingHorizontal: 20, marginBottom: 20 }}>
-          <Text style={{ fontSize: 16, color: colors.textPrimary, fontWeight: '700', marginBottom: 8 }}>Top Properties</Text>
-          {topProperties.map((prop) => <TopPropertyRow key={prop.id} property={prop} />)}
-        </View>
-        <View className="h-24" />
       </ScrollView>
-    </ScreenWrapper>
+    </LinearGradient>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+  scroll: {
+    flexGrow: 1,
+  },
+
+  // ── Header ──────────────────────────────────────────────────────
+  // Figma: padding 48px 20px 16px — top is handled via insets in contentContainerStyle
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingBottom: 16,
+    gap: 12,
+  },
+  backBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255, 255, 255, 0.65)',
+    borderWidth: 1.17,
+    borderColor: 'rgba(22, 59, 115, 0.1)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  headerTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#1A2A3A',
+    lineHeight: 28,
+  },
+
+  // ── Content ─────────────────────────────────────────────────────
+  content: {
+    paddingHorizontal: 20,
+  },
+
+  // ── 2×2 stat grid ───────────────────────────────────────────────
+  statsGrid: {},
+  statsRow: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  statsRowGap: {
+    marginTop: 12,
+  },
+
+  // ── Section spacing (20px between sections, from Figma :margin containers) ──
+  sectionGap: {
+    marginTop: 20,
+  },
+
+  // ── Bottom row (Inquiry + Occupancy side-by-side) ───────────────
+  // Figma: inquiry card 207px, gap 12px, occupancy card 134px
+  bottomRow: {
+    flexDirection: 'row',
+    gap: 12,
+    alignItems: 'flex-start',
+  },
+
+  // ── Top properties card ──────────────────────────────────────────
+  card: {
+    backgroundColor: 'rgba(255, 255, 255, 0.85)',
+    borderWidth: 1.17,
+    borderColor: 'rgba(255, 255, 255, 0.6)',
+    borderRadius: 16,
+    padding: 16,
+    shadowColor: '#163B73',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.12,
+    shadowRadius: 32,
+    elevation: 4,
+  },
+  cardTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#1A2A3A',
+    lineHeight: 20,
+    marginBottom: 12,
+  },
+  propertiesList: {
+    gap: 0,
+  },
+});
