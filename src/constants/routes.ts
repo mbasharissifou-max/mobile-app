@@ -102,46 +102,49 @@ export const ROUTES = {
         `/(military)/utilities/${category}` as const,
   },
 
-  LANDLORD: {
-    HOME:
-      '/(landlord)' as const,
+LANDLORD: {
+  HOME:
+    '/(landlord)' as const,
 
-    PROPERTIES:
-      '/(landlord)/properties' as const,
+  PROPERTIES:
+    '/(landlord)/properties' as const,
 
-    PROPERTY_DETAILS:
-      (id: string) =>
-        `/(landlord)/properties/${id}` as const,
+  PROPERTY_DETAILS:
+    (id: string) =>
+      `/(landlord)/properties/${id}` as const,
 
-    ADD_PROPERTY:
-      '/(landlord)/add-property' as const,
+  ADD_PROPERTY:
+    '/(landlord)/add-property' as const,
 
-    INQUIRIES:
-      '/(landlord)/inquiries' as const,
+  INQUIRIES:
+    '/(landlord)/inquiries' as const,
 
-    INQUIRY_CHAT:
-      (id: string) =>
-        `/(landlord)/inquiries/chat/${id}` as const,
+  INQUIRY_CHAT:
+    (id: string) =>
+      `/(landlord)/inquiries/chat/${id}` as const,
 
-    ANALYTICS:
-      '/(landlord)/analytics' as const,
+  ANALYTICS:
+    '/(landlord)/analytics' as const,
 
-    VERIFICATION:
-      '/(landlord)/verification' as const,
+  VERIFICATION:
+    '/(landlord)/verification' as const,
 
-    MESSAGES:
-      '/(landlord)/messages' as const,
+  MESSAGES:
+    '/(landlord)/messages' as const,
 
-    CHAT:
-      (id: string) =>
-        `/(landlord)/messages/${id}` as const,
+  CHAT:
+    (id: string) =>
+      `/(landlord)/messages/${id}` as const,
 
-    NOTIFICATIONS:
-      '/(landlord)/notifications' as const,
+  NOTIFICATIONS:
+    '/(landlord)/notifications' as const,
 
-    PROFILE:
-      '/(landlord)/profile' as const,
-  },
+  PROFILE:
+    '/(landlord)/profile' as const,
+
+  BUSINESS_PROFILE:
+    '/(landlord)/business-profile' as const,
+},
 
   PARTNER: {
     HOME:

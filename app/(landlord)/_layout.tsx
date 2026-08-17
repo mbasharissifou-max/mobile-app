@@ -70,6 +70,15 @@ export default function LandlordLayout() {
           tabBarIcon: ({ color, size }) => <Ionicons name="person-outline" size={size} color={color} />,
         }}
       />
+      <Tabs.Screen
+  name="business-profile"
+  options={{
+    href: null,
+    tabBarStyle: {
+      display: 'none',
+    },
+  }}
+/>
       <Tabs.Screen name="inquiries" options={{ href: null }} />
       <Tabs.Screen name="analytics" options={{ href: null }} />
       <Tabs.Screen name="verification" options={{ href: null, tabBarStyle: { display: 'none' } }} />

@@ -1,5 +1,6 @@
-import { LandlordProfileStats, LandlordMenuItem } from '../types/profile.types';
-import { colors } from '../../../../shared/theme';
+// src/features/landlord/profile/constants/profileData.ts
+
+import type { LandlordProfileStats, SettingsSectionData } from '../types/profile.types';
 
 export const PROFILE_STATS: LandlordProfileStats = {
   totalListings: 3,
@@ -8,20 +9,40 @@ export const PROFILE_STATS: LandlordProfileStats = {
   reviews: 38,
 };
 
-export const MENU_ITEMS: LandlordMenuItem[][] = [
-  [
-    { id: 'verification', icon: 'shield-checkmark-outline', label: 'Verification', iconBg: colors.primaryLight, route: '/(landlord)/verification' },
-    { id: 'business', icon: 'business-outline', label: 'Business Profile', iconBg: colors.primaryMedium },
-    { id: 'analytics', icon: 'analytics-outline', label: 'Analytics', iconBg: colors.primaryDark, route: '/(landlord)/analytics' },
+export const SECURITY_SECTION: SettingsSectionData = {
+  title: 'Security',
+  items: [
+    {
+      id: 'change-password',
+      icon: 'lock-closed-outline',
+      label: 'Change Password',
+      subtitle: 'Update your password',
+    },
   ],
-  [
-    { id: 'help', icon: 'help-circle-outline', label: 'Help Center', iconBg: colors.info },
-    { id: 'faq', icon: 'chatbubble-outline', label: 'FAQ', iconBg: colors.accent },
+};
+
+export const SUPPORT_SECTION: SettingsSectionData = {
+  title: 'Support',
+  items: [
+    {
+      id: 'help-center',
+      icon: 'help-circle-outline',
+      label: 'Help Center',
+    },
+    {
+      id: 'terms',
+      icon: 'document-text-outline',
+      label: 'Terms & Conditions',
+    },
+    {
+      id: 'privacy',
+      icon: 'shield-outline',
+      label: 'Privacy Policy',
+    },
+    {
+      id: 'about',
+      icon: 'information-circle-outline',
+      label: 'About HouseOps',
+    },
   ],
-  [
-    { id: 'terms', icon: 'document-text-outline', label: 'Terms', iconBg: colors.textMuted },
-  ],
-  [
-    { id: 'signout', icon: 'log-out-outline', label: 'Sign Out', iconBg: colors.error },
-  ],
-];
+};

@@ -1,3 +1,5 @@
+// src/features/landlord/profile/types/profile.types.ts
+
 export interface LandlordProfileStats {
   totalListings: number;
   completedRentals: number;
@@ -5,6 +7,21 @@ export interface LandlordProfileStats {
   reviews: number;
 }
 
+export interface SettingsItem {
+  id: string;
+  icon: string;
+  label: string;
+  subtitle?: string;
+  route?: string;
+  onPress?: () => void;
+}
+
+export interface SettingsSectionData {
+  title: string;
+  items: SettingsItem[];
+}
+
+// kept for backward compat
 export interface LandlordMenuItem {
   id: string;
   icon: string;
