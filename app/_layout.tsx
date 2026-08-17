@@ -13,7 +13,7 @@ import {
   Inter_700Bold,
   useFonts,
 } from '@expo-google-fonts/inter';
-
+import { Toaster } from '../src/shared/components/ui/Toast/Toaster';
 SplashScreen.preventAutoHideAsync();
 function AuthGuard() {
   const { isAuthenticated, isReady, user } = useAuth();
@@ -67,18 +67,20 @@ export default function RootLayout() {
     return null;
   }
 
-  return (
-    <AppProviders>
-      <AuthGuard />
+return (
+  <AppProviders>
+    <AuthGuard />
 
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="index" />
-        <Stack.Screen name="(auth)" />
-        <Stack.Screen name="(onboarding)" />
-        <Stack.Screen name="(military)" />
-        <Stack.Screen name="(landlord)" />
-        <Stack.Screen name="(partner)" />
-      </Stack>
-    </AppProviders>
-  );
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="index" />
+      <Stack.Screen name="(auth)" />
+      <Stack.Screen name="(onboarding)" />
+      <Stack.Screen name="(military)" />
+      <Stack.Screen name="(landlord)" />
+      <Stack.Screen name="(partner)" />
+    </Stack>
+
+    <Toaster />
+  </AppProviders>
+);
 }

@@ -1,129 +1,252 @@
 // src/features/landlord/properties/components/LandlordPropertyCard.tsx
+//
+// Matches the Figma GlassCard layout:
+//
+//  ┌──────────────────────────────────────┐
+//  │  [Property image — 160px tall]       │
+//  │  ● Verified badge (top-left)         │
+//  │  ● Status badge  (top-right)         │
+//  │  📍 342 views  👁 18 inquiries (btm) │
+//  ├──────────────────────────────────────┤
+//  │  Title              $1,850/mo        │
+//  │  📍 1247 Elmwood Ave, San Antonio    │
+//  │  [3 Beds] [2 Baths] [1,420 sqft]    │
+//  │  ─────────────────────────────────  │
+//  │  [View] [Edit] [Duplicate] [Share] [Delete] │
+//  └──────────────────────────────────────┘
+
 import React from 'react';
-import { View, Text, Image, Pressable, useWindowDimensions, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  Image,
+  StyleSheet,
+  Pressable,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '../../../../shared/theme';
-import { LandlordProperty } from '../types/property.types';
-import PropertyStatusBadge from './PropertyStatusBadge';
+import { LinearGradient } from 'expo-linear-gradient';
+
+import type { LandlordProperty } from '../types/property.types';
+import PropertyStatusBadge  from './PropertyStatusBadge';
+import PropertyFeatureChips from './PropertyFeatureChips';
+import PropertyCardActions  from './PropertyCardActions';
 
 interface Props {
-  property: LandlordProperty;
-  onView: () => void;
-  onEdit: () => void;
-  onDelete: () => void;
-  onCopy?: () => void; // FIX: Added onCopy prop
+  property:    LandlordProperty;
+  onView:      () => void;
+  onEdit:      () => void;
+  onDelete:    () => void;
+  onDuplicate: () => void;
+  onShare:     () => void;
 }
 
-export default function LandlordPropertyCard({ property, onView, onEdit, onDelete, onCopy }: Props) {
-  const { width } = useWindowDimensions();
-  const scale = width / 393;
+export default function LandlordPropertyCard({
+  property,
+  onView,
+  onEdit,
+  onDelete,
+  onDuplicate,
+  onShare,
+}: Props) {
+  const fullAddress = `${property.address}, ${property.city}, ${property.state} ${property.zip}`;
 
   return (
     <View style={styles.card}>
-      {property.status === 'rejected' && property.rejectionReason && (
-        <View style={styles.rejectionBanner}>
-          <Ionicons name="alert-circle" size={16} color={colors.error} />
-          <Text style={styles.rejectionText}>{property.rejectionReason}</Text>
+      {/* ── Image section ─────────────────────────────────── */}
+      <View style={styles.imageContainer}>
+        <Image
+          source={{ uri: property.images[0] }}
+          style={styles.image}
+          resizeMode="cover"
+        />
+
+        {/* Dark gradient overlay — fades in from bottom */}
+        <LinearGradient
+          colors={['transparent', 'rgba(0,0,0,0.4)']}
+          style={styles.gradient}
+          pointerEvents="none"
+        />
+
+        {/* Verified badge — top-left, only if verified */}
+        {property.isVerified && (
+          <View style={styles.verifiedBadge}>
+            <Ionicons name="shield-checkmark" size={11} color="#FFFFFF" />
+            <Text style={styles.verifiedText}>Verified</Text>
+          </View>
+        )}
+
+        {/* Status badge — top-right */}
+        <View style={styles.statusBadgeWrap}>
+          <PropertyStatusBadge status={property.status} />
         </View>
-      )}
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Image source={{ uri: property.images[0] }} style={[styles.thumb, { width: 80 * scale, height: 80 * scale }]} />
-        <View style={{ flex: 1, marginLeft: 12 * scale }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
-            <Text style={[styles.title, { fontSize: 15 * scale }]} numberOfLines={1}>{property.title}</Text>
-            <PropertyStatusBadge status={property.status} />
+
+        {/* View / inquiry counts — bottom-right overlay */}
+        <View style={styles.statsOverlay}>
+          <View style={styles.statItem}>
+            <Ionicons name="eye-outline" size={12} color="rgba(255,255,255,0.9)" />
+            <Text style={styles.statOverlayText}>{property.viewCount}</Text>
           </View>
-          <Text style={[styles.address, { fontSize: 12 * scale }]}>{property.address}, {property.city}</Text>
-          <View style={{ flexDirection: 'row', gap: 8, marginTop: 4, flexWrap: 'wrap' }}>
-            <View style={styles.chip}><Text style={styles.chipText}>{property.priceDisplay}</Text></View>
-            <View style={styles.chip}><Text style={styles.chipText}>{property.sqft} sqft</Text></View>
-          </View>
-          <View style={{ flexDirection: 'row', gap: 12, marginTop: 6 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-              <Ionicons name="eye-outline" size={14} color={colors.textMuted} />
-              <Text style={styles.statText}>{property.viewCount}</Text>
-            </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-              <Ionicons name="chatbubble-outline" size={14} color={colors.textMuted} />
-              <Text style={styles.statText}>{property.inquiryCount}</Text>
-            </View>
+          <View style={styles.statItem}>
+            <Ionicons name="chatbubble-outline" size={12} color="rgba(255,255,255,0.9)" />
+            <Text style={styles.statOverlayText}>{property.inquiryCount}</Text>
           </View>
         </View>
       </View>
-      <View style={[styles.actionRow, { marginTop: 10 * scale }]}>
-        <Pressable onPress={onView} style={styles.actionBtn}><Ionicons name="eye-outline" size={18} color={colors.primary} /></Pressable>
-        <Pressable onPress={onEdit} style={styles.actionBtn}><Ionicons name="pencil-outline" size={18} color={colors.primary} /></Pressable>
-        {/* FIX: Wired up onPress */}
-        <Pressable onPress={onCopy} style={styles.actionBtn}><Ionicons name="copy-outline" size={18} color={colors.primary} /></Pressable>
-        <Pressable onPress={onDelete} style={styles.actionBtn}><Ionicons name="trash-outline" size={18} color={colors.error} /></Pressable>
+
+      {/* ── Card body ─────────────────────────────────────── */}
+      <View style={styles.body}>
+        {/* Title + price row */}
+        <View style={styles.titleRow}>
+          <Text style={styles.title} numberOfLines={1}>
+            {property.title}
+          </Text>
+          <Text style={styles.price}>{property.priceDisplay}</Text>
+        </View>
+
+        {/* Address */}
+        <View style={styles.addressRow}>
+          <Ionicons name="location-outline" size={12} color="#6B7FA3" />
+          <Text style={styles.addressText} numberOfLines={1}>
+            {fullAddress}
+          </Text>
+        </View>
+
+        {/* Beds / Baths / Sqft */}
+        <PropertyFeatureChips
+          beds={property.beds}
+          baths={property.baths}
+          sqft={property.sqft}
+        />
+
+        {/* Action buttons */}
+        <PropertyCardActions
+          onView={onView}
+          onEdit={onEdit}
+          onDuplicate={onDuplicate}
+          onShare={onShare}
+          onDelete={onDelete}
+        />
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  gradient: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+  },
+  // GlassCard container
   card: {
-    backgroundColor: colors.surfaceWarm,
-    borderWidth: 1.17,
-    borderColor: 'rgba(255, 255, 255, 0.8)',
-    borderRadius: 24,
-    padding: 16,
-    marginBottom: 12,
+    backgroundColor: '#ffffff',
+    borderWidth:     1,
+    borderColor:     '#ffffff',
+    borderRadius:    16,
+    overflow:        'hidden',
+    shadowOffset:    { width: 0, height: 8 },
+    shadowOpacity:   0.12,
+    shadowRadius:    32,
+    elevation:       6,
   },
-  rejectionBanner: {
+
+  // ── Image ────────────────────────────────────────────────
+  imageContainer: {
+    width:    '100%',
+    height:   160,
+    position: 'relative',
+  },
+  image: {
+    width:  '100%',
+    height: '100%',
+  },
+
+  // Verified badge — top-left
+  verifiedBadge: {
+    position:        'absolute',
+    top:             12,
+    left:            12,
+    flexDirection:   'row',
+    alignItems:      'center',
+    gap:             4,
+    backgroundColor: 'rgba(34,197,94,0.9)',
+    paddingHorizontal: 8,
+    paddingVertical:   4,
+    borderRadius:    999,
+  },
+  verifiedText: {
+    color:      '#FFFFFF',
+    fontSize:   10,
+    fontWeight: '700',
+    lineHeight: 15,
+  },
+
+  // Status badge wrapper — top-right
+  statusBadgeWrap: {
+    position: 'absolute',
+    top:      12,
+    right:    12,
+  },
+
+  // Stats overlay — bottom-right
+  statsOverlay: {
+    position:      'absolute',
+    bottom:        12,
+    right:         12,
     flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.errorLight,
-    padding: 8,
-    borderRadius: 12,
-    marginBottom: 10,
-    gap: 6,
+    alignItems:    'center',
+    gap:           8,
   },
-  rejectionText: {
-    color: colors.error,
-    fontSize: 12,
+  statItem: {
+    flexDirection: 'row',
+    alignItems:    'center',
+    gap:           4,
+  },
+  statOverlayText: {
+    color:      'rgba(255,255,255,0.9)',
+    fontSize:   12,
     fontWeight: '500',
-    flex: 1,
+    lineHeight: 16,
   },
-  thumb: {
-    borderRadius: 16,
+
+  // ── Body ─────────────────────────────────────────────────
+  body: {
+    padding: 16,
+  },
+
+  titleRow: {
+    flexDirection:  'row',
+    alignItems:     'flex-start',
+    justifyContent: 'space-between',
   },
   title: {
-    color: colors.textPrimary,
+    flex:       1,
+    color:      '#1A2A3A',
+    fontSize:   16,
     fontWeight: '700',
+    lineHeight: 24,
+    paddingRight: 8,
   },
-  address: {
-    color: colors.textSecondary,
+  price: {
+    color:      '#163B73',
+    fontSize:   16,
+    fontWeight: '700',
+    lineHeight: 24,
   },
-  chip: {
-    backgroundColor: colors.mutedBg,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
-  },
-  chipText: {
-    color: colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '500',
-  },
-  statText: {
-    color: colors.textMuted,
-    fontSize: 12,
-  },
-  actionRow: {
+
+  addressRow: {
     flexDirection: 'row',
-    justifyContent: 'flex-end',
-    gap: 8,
-    borderTopWidth: 1,
-    borderTopColor: colors.mutedBg,
-    paddingTop: 10,
+    alignItems:    'center',
+    gap:           4,
+    paddingTop:    4,
   },
-  actionBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 12,
-    backgroundColor: colors.mutedBg,
-    justifyContent: 'center',
-    alignItems: 'center',
+  addressText: {
+    flex:       1,
+    color:      '#6B7FA3',
+    fontSize:   12,
+    fontWeight: '400',
+    lineHeight: 16,
   },
 });

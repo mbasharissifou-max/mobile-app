@@ -1,70 +1,89 @@
 import React from 'react';
-import { View, Text, Pressable, useWindowDimensions, StyleSheet } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { colors } from '../../../../shared/theme';
 import { QUICK_ACTIONS } from '../constants/landlordData';
+
+const ACTION_STYLES: Record<string, { iconColor: string; iconBackground: string }> = {
+  '1': { iconColor: '#163B73', iconBackground: 'rgba(22, 59, 115, 0.094)' },
+  '2': { iconColor: '#22C55E', iconBackground: 'rgba(34, 197, 94, 0.094)' },
+  '3': { iconColor: '#0891B2', iconBackground: 'rgba(8, 145, 178, 0.094)' },
+};
 
 export default function LandlordQuickActions() {
   const router = useRouter();
-  const { width } = useWindowDimensions();
-  const scale = width / 393;
-
-  const cardWidth = (width - 40 - 24) / 4; // 20 padding, 8*3 gaps
 
   return (
-    <View style={{ paddingHorizontal: 20, marginBottom: 12 }}>
-      <View style={{ flexDirection: 'row', gap: 8 }}>
-        {QUICK_ACTIONS.map((action) => (
-          <Pressable
-            key={action.id}
-            onPress={() => router.push(action.route as any)}
-            style={[
-              styles.card,
-              {
-                width: cardWidth,
-                paddingVertical: 14 * scale,
-                paddingHorizontal: 8 * scale,
-                alignItems: 'center',
-              },
-            ]}
-          >
-            <LinearGradient
-              colors={action.gradient}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={[styles.iconBox, { width: 44 * scale, height: 44 * scale, borderRadius: 14 * scale }]}
+    <View style={styles.section}>
+      <View style={styles.row}>
+        {QUICK_ACTIONS.map((action) => {
+          const actionStyle = ACTION_STYLES[action.id];
+          return (
+            <Pressable
+              key={action.id}
+              onPress={() => router.push(action.route as any)}
+              style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
             >
-              <Ionicons name={action.icon} size={20 * scale} color="#FFFFFF" />
-            </LinearGradient>
-            <Text
-              style={[styles.title, { fontSize: 10 * scale, marginTop: 8 * scale }]}
-              numberOfLines={1}
-            >
-              {action.title}
-            </Text>
-          </Pressable>
-        ))}
+              <View style={[styles.iconContainer, { backgroundColor: actionStyle.iconBackground }]}>
+                <Ionicons name={action.icon as any} size={20} color={actionStyle.iconColor} />
+              </View>
+              <Text style={styles.title} numberOfLines={2}>
+                {action.title}
+              </Text>
+            </Pressable>
+          );
+        })}
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  section: {
+    paddingTop: 12,
+  },
+
+  row: {
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    gap: 12,
+  },
+
   card: {
-    backgroundColor: colors.surfaceWarm,
-    borderWidth: 1.17,
-    borderColor: 'rgba(255, 255, 255, 0.8)',
-    borderRadius: 20,
-  },
-  iconBox: {
-    justifyContent: 'center',
+    flex: 1,
+    height: 111,
+    padding: 12,
+    gap: 8,
     alignItems: 'center',
+    justifyContent: 'flex-start',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: 'rgba(22, 59, 115, 0.12)',
+    borderRadius: 16,
+    shadowColor: '#163B73',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.10,
+    shadowRadius: 16,
+    elevation: 4,
   },
+
+  cardPressed: {
+    opacity: 0.75,
+  },
+
+  iconContainer: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
   title: {
-    color: colors.textPrimary,
-    fontWeight: '600',
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 11,
+    lineHeight: 16,
     textAlign: 'center',
+    color: '#1A2A3A',
   },
 });

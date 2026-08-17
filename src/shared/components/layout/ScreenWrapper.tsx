@@ -1,7 +1,6 @@
 import React from 'react';
 import { ImageBackground, StatusBar, View, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Toaster } from '../ui/Toast/Toaster';
 
 interface ScreenWrapperProps { 
   children: React.ReactNode; 
@@ -11,6 +10,7 @@ interface ScreenWrapperProps {
   contentPadding?: number; 
   paddingHorizontal?: number; 
   safeTop?: boolean;
+  safeBottom?: boolean;
   className?: string; 
   statusBarStyle?: 'dark-content' | 'light-content'; 
 }
@@ -23,6 +23,7 @@ export const ScreenWrapper = ({
   contentPadding, 
   paddingHorizontal = 20, 
   safeTop = true,
+  safeBottom = true,
   className = '', 
   statusBarStyle = 'dark-content' 
 }: ScreenWrapperProps) => {
@@ -48,7 +49,7 @@ export const ScreenWrapper = ({
       style={{ 
         flex: 1,
         paddingTop: safeTop ? insets.top : 0,
-        paddingBottom: insets.bottom,
+        paddingBottom: safeBottom ? insets.bottom : 0,
         paddingHorizontal: paddingHorizontal,
       }}
     >
@@ -77,7 +78,7 @@ export const ScreenWrapper = ({
         barStyle={statusBarStyle} 
       />
       {wrappedContent}
-      <Toaster />
+
     </ImageBackground>
   );
 };

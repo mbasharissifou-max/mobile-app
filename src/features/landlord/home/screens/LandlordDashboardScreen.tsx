@@ -27,6 +27,8 @@ import {
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 
+import LandlordQuickActions from '../components/LandlordQuickActions';
+
 /*
 |--------------------------------------------------------------------------
 | Exact Figma image asset
@@ -58,14 +60,6 @@ interface StatItem {
   value: string;
 }
 
-interface QuickAction {
-  id: string;
-  label: string;
-  icon: IconName;
-  iconColor: string;
-  iconBackground: string;
-  route: string;
-}
 
 interface ActivityItem {
   id: string;
@@ -105,44 +99,6 @@ const STATS: StatItem[] = [
     value: '1',
   },
 ];
-
-const QUICK_ACTIONS:
-  QuickAction[] = [
-    {
-      id: 'add-property',
-      label: 'Add Property',
-      icon: 'add-outline',
-      iconColor: '#163B73',
-      iconBackground:
-        'rgba(22,59,115,0.09)',
-      route:
-        '/(landlord)/add-property',
-    },
-
-    {
-      id: 'analytics',
-      label: 'Analytics',
-      icon: 'analytics-outline',
-      iconColor: '#22C55E',
-      iconBackground:
-        'rgba(34,197,94,0.09)',
-      route:
-        '/(landlord)/analytics',
-    },
-
-    {
-      id: 'inquiries',
-      label: 'Inquiries',
-      icon:
-        'chatbox-outline',
-      iconColor: '#0891B2',
-      iconBackground:
-        'rgba(8,145,178,0.09)',
-      route:
-        '/(landlord)/inquiries',
-    },
-  ];
-
 const ACTIVITIES:
   ActivityItem[] = [
     {
@@ -234,8 +190,6 @@ export default function LandlordDashboardScreen() {
   const statWidth =
     (contentWidth - 12) / 2;
 
-  const quickActionWidth =
-    (contentWidth - 24) / 3;
 
   const headerTop =
     Math.max(
@@ -524,88 +478,7 @@ export default function LandlordDashboardScreen() {
                 QUICK ACTIONS
             ================================================= */}
 
-            <View
-              style={
-                styles.section
-              }
-            >
-              <Text
-                style={
-                  styles.sectionTitle
-                }
-              >
-                Quick Actions
-              </Text>
-
-              <View
-                style={
-                  styles.quickActions
-                }
-              >
-                {QUICK_ACTIONS.map(
-                  (
-                    action
-                  ) => (
-                    <Pressable
-                      key={
-                        action.id
-                      }
-                      onPress={() =>
-                        router.push(
-                          action.route as any
-                        )
-                      }
-                      style={({
-                        pressed,
-                      }) => [
-                        styles.quickActionCard,
-
-                        {
-                          width:
-                            quickActionWidth,
-                        },
-
-                        pressed &&
-                          styles.pressed,
-                      ]}
-                    >
-                      <View
-                        style={[
-                          styles.quickActionIcon,
-
-                          {
-                            backgroundColor:
-                              action.iconBackground,
-                          },
-                        ]}
-                      >
-                        <Ionicons
-                          name={
-                            action.icon
-                          }
-                          size={
-                            20
-                          }
-                          color={
-                            action.iconColor
-                          }
-                        />
-                      </View>
-
-                      <Text
-                        style={
-                          styles.quickActionLabel
-                        }
-                      >
-                        {
-                          action.label
-                        }
-                      </Text>
-                    </Pressable>
-                  )
-                )}
-              </View>
-            </View>
+            <LandlordQuickActions />
 
             {/* =================================================
                 RECENT ACTIVITY
@@ -1238,84 +1111,12 @@ const styles =
     |--------------------------------------------------------------------------
     */
 
-    section: {
-      paddingTop: 20,
-    },
-
     sectionTitle: {
       fontFamily:
         'Inter_700Bold',
 
       fontSize: 14,
       lineHeight: 20,
-
-      color: '#1A2A3A',
-    },
-
-    /*
-    |--------------------------------------------------------------------------
-    | Quick actions
-    |--------------------------------------------------------------------------
-    */
-
-    quickActions: {
-      marginTop: 12,
-
-      flexDirection: 'row',
-
-      gap: 12,
-    },
-
-    quickActionCard: {
-      height: 111,
-
-      borderRadius: 16,
-
-      backgroundColor:
-        'rgba(255,255,255,0.85)',
-
-      borderWidth: 1,
-
-      borderColor:
-        'rgba(255,255,255,0.60)',
-
-      padding: 13,
-
-      alignItems: 'center',
-
-      shadowColor: '#163B73',
-
-      shadowOffset: {
-        width: 0,
-        height: 8,
-      },
-
-      shadowOpacity: 0.12,
-      shadowRadius: 32,
-
-      elevation: 5,
-    },
-
-    quickActionIcon: {
-      width: 44,
-      height: 44,
-
-      borderRadius: 20,
-
-      justifyContent: 'center',
-      alignItems: 'center',
-    },
-
-    quickActionLabel: {
-      marginTop: 8,
-
-      fontFamily:
-        'Inter_600SemiBold',
-
-      fontSize: 11,
-      lineHeight: 16.5,
-
-      textAlign: 'center',
 
       color: '#1A2A3A',
     },
@@ -1338,7 +1139,7 @@ const styles =
       overflow: 'hidden',
 
       backgroundColor:
-        'rgba(255,255,255,0.85)',
+        '#FFFFFF',
 
       borderWidth: 1,
 
@@ -1435,19 +1236,19 @@ const styles =
 
     messageList: {
       marginTop: 12,
-
+      marginBottom: 20,
       gap: 12,
     },
 
     messageCard: {
       minHeight: 74,
-
+marginBottom: 12,
       padding: 15,
 
       borderRadius: 16,
 
       backgroundColor:
-        'rgba(255,255,255,0.85)',
+        '#FFFFFF',
 
       borderWidth: 1,
 

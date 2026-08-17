@@ -1,4 +1,16 @@
-export type PropertyStatus = 'active' | 'draft' | 'rejected';
+// src/features/landlord/properties/types/property.types.ts
+
+/**
+ * Matches the Figma tab bar exactly:
+ * All | Available | Occupied | Pending | Draft | Rejected
+ */
+export type PropertyStatus =
+  | 'all'
+  | 'available'
+  | 'occupied'
+  | 'pending'
+  | 'draft'
+  | 'rejected';
 
 export interface LandlordProperty {
   id: string;
@@ -6,19 +18,22 @@ export interface LandlordProperty {
   address: string;
   city: string;
   state: string;
+  zip: string;
   price: number;
   priceDisplay: string;
   sqft: number;
   beds: number;
   baths: number;
   status: PropertyStatus;
+  /** 'verified' shown as green shield badge on card image */
+  isVerified: boolean;
   viewCount: number;
   inquiryCount: number;
   images: string[];
-  rejectionReason?: string;
   amenities: string[];
   availableFrom: string;
   createdAt: string;
+  rejectionReason?: string;
 }
 
 export interface AddPropertyForm {
@@ -32,6 +47,8 @@ export interface AddPropertyForm {
   price: string;
   deposit: string;
   sqft: string;
+  beds: string;
+  baths: string;
   leaseDuration: string;
   availableFrom: string;
   amenities: string[];
@@ -42,4 +59,18 @@ export interface AddPropertyForm {
   images: string[];
   militaryDiscount: boolean;
   militaryDiscountPercent: string;
+}
+
+/** Shape returned by useMyProperties */
+export interface UseMyPropertiesReturn {
+  properties: LandlordProperty[];
+  filteredProperties: LandlordProperty[];
+  activeTab: PropertyStatus;
+  loading: boolean;
+  error: string | null;
+  handleTabChange: (tab: PropertyStatus) => void;
+  handleDelete: (id: string) => void;
+  handleDuplicate: (id: string) => void;
+  handleShare: (id: string) => void;
+  refetch: () => void;
 }

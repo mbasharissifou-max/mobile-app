@@ -1,52 +1,85 @@
+// src/features/landlord/properties/hooks/useAddProperty.ts
+
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
-import { AddPropertyForm } from '../types/property.types';
+import { useToast } from '@/shared/hooks/useToast';
+import type { AddPropertyForm } from '../../../landlord/properties/types/property.types';
 
-const STEP_TITLES = [
-  'Property Info',
+// ─── Step metadata ──────────────────────────────────────────────────────────
+
+export const STEP_SECTION_LABELS: string[] = [
+  'Basic Info',
   'Location',
-  'Pricing',
+  'Details',
   'Amenities',
   'Utilities',
   'Providers',
-  'Photos',
+  'Images',
   'Documents',
-  'Military Discount',
-  'Review & Publish',
+  'Pricing',
+  'Review',
 ];
+/** Text shown on the CTA button: "Continue → <next>" */
+const NEXT_DESTINATION: string[] = [
+  'Location',
+  'Details',
+  'Amenities',
+  'Utilities',
+  'Providers',
+  'Images',
+  'Documents',
+  'Pricing',
+  'Review',
+  '',
+];
+
+// ─── Empty form ──────────────────────────────────────────────────────────────
+
+const EMPTY_FORM: AddPropertyForm = {
+  title: '',
+  description: '',
+  propertyType: 'apartment',
+  address: '',
+  city: '',
+  state: '',
+  zip: '',
+  price: '',
+  deposit: '',
+  sqft: '',
+ beds: '3',
+baths: '3',
+  leaseDuration: '',
+  availableFrom: '',
+  amenities: ['Parking'],
+  utilities: ['Water'],
+  electricityProvider: '',
+  gasProvider: '',
+  internetProvider: '',
+  images: [],
+  militaryDiscount: false,
+  militaryDiscountPercent: '',
+};
+
+// ─── Hook ────────────────────────────────────────────────────────────────────
 
 export function useAddProperty() {
   const router = useRouter();
+  const toast = useToast();
+
   const [currentStep, setCurrentStep] = useState(1);
-  const [error, setError] = useState<string | null>(null); // Added error state
-  const [form, setForm] = useState<AddPropertyForm>({
-    title: '',
-    description: '',
-    propertyType: 'house',
-    address: '',
-    city: '',
-    state: '',
-    zip: '',
-    price: '',
-    deposit: '',
-    sqft: '',
-    leaseDuration: '',
-    availableFrom: '',
-    amenities: [],
-    utilities: [],
-    electricityProvider: '',
-    gasProvider: '',
-    internetProvider: '',
-    images: [],
-    militaryDiscount: false,
-    militaryDiscountPercent: '',
-  });
+  const [form, setForm] = useState<AddPropertyForm>(EMPTY_FORM);
+  const [error, setError] = useState<string | null>(null);
 
-  const stepProgress = currentStep / 10;
-  const stepTitle = STEP_TITLES[currentStep - 1] || '';
+  const totalSteps = 10;
+  const sectionLabel = STEP_SECTION_LABELS[currentStep - 1] ?? '';
+  const nextDest = NEXT_DESTINATION[currentStep - 1] ?? '';
+  const isLastStep = currentStep === totalSteps;
 
+const ctaLabel = isLastStep
+  ? 'Publish Listing'
+  : `Continue → ${nextDest}`;
   const nextStep = () => {
-    if (currentStep < 10) {
+    if (currentStep < totalSteps) {
       setCurrentStep((s) => s + 1);
       setError(null);
     } else {
@@ -59,7 +92,7 @@ export function useAddProperty() {
       setCurrentStep((s) => s - 1);
       setError(null);
     } else {
-      router.back();
+      router.navigate('/(landlord)/properties' as any);
     }
   };
 
@@ -84,26 +117,46 @@ export function useAddProperty() {
         : [...prev.utilities, name],
     }));
   };
+const resetWizard = () => {
+  setCurrentStep(1);
 
-  const handlePublish = () => {
-    if (!form.title || !form.address) {
-      setError("Property Title and Street Address are required to publish.");
-      return;
-    }
-    setError(null);
-    router.replace('/(landlord)/properties' as any);
-  };
+  setForm({
+    ...EMPTY_FORM,
+    amenities: [...EMPTY_FORM.amenities],
+    utilities: [...EMPTY_FORM.utilities],
+    images: [],
+  });
 
-  const handleSaveDraft = () => {
-    router.back();
-  };
+  setError(null);
+};
+const handlePublish = () => {
+  toast.success(
+    'Property Submitted',
+    'Your property has been submitted for verification.'
+  );
 
+  resetWizard();
+
+  router.replace('/(landlord)/verification' as any);
+};
+const handleSaveDraft = () => {
+  toast.success(
+    'Draft Saved',
+    'Your property has been saved as a draft.'
+  );
+
+  resetWizard();
+
+  router.replace('/(landlord)/properties' as any);
+};
   return {
     currentStep,
+    totalSteps,
+    sectionLabel,
+    ctaLabel,
+    isLastStep,
     form,
-    stepProgress,
-    stepTitle,
-    error, // Returned error
+    error,
     nextStep,
     prevStep,
     updateForm,
@@ -111,6 +164,5 @@ export function useAddProperty() {
     toggleUtility,
     handlePublish,
     handleSaveDraft,
-    loading: false,
   };
 }

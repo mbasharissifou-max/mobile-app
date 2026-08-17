@@ -1,72 +1,184 @@
 // src/features/landlord/properties/screens/LandlordPropertiesScreen.tsx
+
 import React from 'react';
-import { ScrollView, View, Text, Pressable } from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  Pressable,
+  StyleSheet,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { ScreenWrapper } from '../../../../shared/components/layout/ScreenWrapper';
-import { colors } from '../../../../shared/theme';
-import { useMyProperties } from '../hooks/useMyProperties';
-import { STATUS_TABS } from '../constants/propertyData';
-import LandlordPropertyCard from '../components/LandlordPropertyCard';
-import LandlordPropertyCardSkeleton from '../components/LandlordPropertyCard.skeleton';
-import StatusTabRow from '../components/StatusTabRow';
-import { useToast } from '../../../../shared/hooks/useToast'; // FIX: Added toast import
+import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 
-const EMPTY_MESSAGES: Record<string, string> = {
-  active: 'No active listings yet',
-  draft: 'No drafts',
-  rejected: 'No rejected listings',
-};
+import { useMyProperties }             from '../hooks/useMyProperties';
+import { STATUS_TABS, EMPTY_MESSAGES } from '../constants/propertyData';
+import { useToast }                    from '../../../../shared/hooks/useToast';
+import PropertiesScreenHeader          from '../components/PropertiesScreenHeader';
+import StatusTabRow                   from '../components/StatusTabRow';
+import LandlordPropertyCard           from '../components/LandlordPropertyCard';
+import LandlordPropertyCardSkeleton   from '../components/LandlordPropertyCard.skeleton';
 
 export default function LandlordPropertiesScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const toast = useToast(); // FIX: Initialize toast
-  const { loading, activeTab, filteredProperties, handleTabChange, handleDelete } = useMyProperties();
+  const toast  = useToast();
+
+  const {
+    loading,
+    activeTab,
+    filteredProperties,
+    handleTabChange,
+    handleDelete,
+    handleDuplicate,
+    handleShare,
+  } = useMyProperties();
+
+  const onDuplicate = (id: string) => {
+    handleDuplicate(id);
+    toast.success('Property duplicated and saved as Draft.');
+  };
+
+  const onShare = (id: string) => {
+    handleShare(id);
+    toast.info('Link copied — share with potential tenants.');
+  };
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false}>
+    <LinearGradient
+      colors={['#FAFBFC', '#F0F6FF', '#F5F8FC']}
+      start={{ x: 0.08, y: 0 }}
+      end={{ x: 0.92, y: 1 }}
+      style={styles.root}
+    >
+      {/* ── Header ──────────────────────────────────────── */}
+      <PropertiesScreenHeader />
+
+      {/* ── Scrollable body ─────────────────────────────── */}
       <ScrollView
         showsVerticalScrollIndicator={false}
-        style={{ flex: 1 }}
-        contentContainerStyle={{ paddingTop: insets.top, paddingBottom: insets.bottom }}
+        contentContainerStyle={[
+          styles.scroll,
+          { paddingBottom: insets.bottom + 120 },
+        ]}
       >
-        <View style={{ paddingHorizontal: 20, paddingTop: 16, marginBottom: 12 }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Text style={{ fontSize: 22, color: colors.textPrimary, fontWeight: '700' }}>My Properties</Text>
-            <Pressable
-              onPress={() => router.push('/(landlord)/add-property' as any)}
-              style={{ backgroundColor: colors.primary, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12 }}
-            >
-              <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '600' }}>Add Property</Text>
-            </Pressable>
-          </View>
+        {/* Tab strip */}
+        <View style={styles.tabWrap}>
+          <StatusTabRow
+            activeTab={activeTab}
+            onTabChange={handleTabChange}
+            tabs={STATUS_TABS}
+          />
         </View>
-        <View style={{ paddingHorizontal: 20 }}>
-          <StatusTabRow activeTab={activeTab} onTabChange={handleTabChange} tabs={STATUS_TABS} />
-        </View>
-        <View style={{ paddingHorizontal: 20 }}>
+
+        {/* Card list */}
+        <View style={styles.list}>
           {loading ? (
-            <>{[0, 1, 2].map((i) => <LandlordPropertyCardSkeleton key={i} />)}</>
+            [0, 1, 2].map((i) => (
+              <LandlordPropertyCardSkeleton key={i} />
+            ))
           ) : filteredProperties.length === 0 ? (
-            <View style={{ alignItems: 'center', paddingVertical: 40 }}>
-              <Text style={{ color: colors.textSecondary, fontSize: 15 }}>{EMPTY_MESSAGES[activeTab]}</Text>
-            </View>
+            <EmptyState message={EMPTY_MESSAGES[activeTab]} />
           ) : (
             filteredProperties.map((prop) => (
               <LandlordPropertyCard
                 key={prop.id}
                 property={prop}
-                onView={() => router.push(`/(landlord)/properties/${prop.id}` as any)}
-                onEdit={() => router.push(`/(landlord)/properties/${prop.id}` as any)}
+                onView={() =>
+                  router.push(`/(landlord)/properties/${prop.id}` as any)
+                }
+                onEdit={() =>
+                  router.push(
+                    `/(landlord)/add-property?id=${prop.id}&mode=edit` as any,
+                  )
+                }
                 onDelete={() => handleDelete(prop.id)}
-                onCopy={() => toast.info('Property duplicated (demo)')}
+                onDuplicate={() => onDuplicate(prop.id)}
+                onShare={() => onShare(prop.id)}
               />
             ))
           )}
         </View>
-        <View className="h-24" />
       </ScrollView>
-    </ScreenWrapper>
+
+      {/* ── FAB ─────────────────────────────────────────── */}
+      <LinearGradient
+        colors={['#163B73', '#275DAD']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[styles.fab, { bottom: insets.bottom + 96 }]}
+      >
+        <Pressable
+          onPress={() => router.push('/(landlord)/add-property' as any)}
+          style={styles.fabInner}
+        >
+          <Ionicons name="add" size={18} color="#FFFFFF" />
+          <Text style={styles.fabText}>Add  Property</Text>
+        </Pressable>
+      </LinearGradient>
+    </LinearGradient>
   );
 }
+
+function EmptyState({ message }: { message: string }) {
+  return (
+    <View style={styles.emptyWrap}>
+      <Ionicons name="home-outline" size={48} color="#6B7FA3" />
+      <Text style={styles.emptyText}>{message}</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+
+  scroll: {
+    paddingHorizontal: 20,
+  },
+
+  tabWrap: {
+    marginBottom: 16,
+  },
+
+  list: {
+    gap: 16,
+  },
+
+  emptyWrap: {
+    alignItems:      'center',
+    paddingVertical: 60,
+    gap:             12,
+  },
+  emptyText: {
+    color:     '#6B7FA3',
+    fontSize:  15,
+    textAlign: 'center',
+    maxWidth:  260,
+  },
+
+  fab: {
+    position:      'absolute',
+    right:         20,
+    borderRadius:  16,
+    shadowColor:   '#163B73',
+    shadowOffset:  { width: 0, height: 8 },
+    shadowOpacity: 0.4,
+    shadowRadius:  24,
+    elevation:     10,
+  },
+  fabInner: {
+    flexDirection:     'row',
+    alignItems:        'center',
+    gap:               8,
+    paddingVertical:   14,
+    paddingHorizontal: 20,
+  },
+  fabText: {
+    color:      '#FFFFFF',
+    fontSize:   14,
+    fontWeight: '700',
+    lineHeight: 20,
+  },
+});

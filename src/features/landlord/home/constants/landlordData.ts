@@ -31,8 +31,25 @@ export const MOCK_RECENT_MESSAGES: LandlordMessage[] = [
 ];
 
 export const QUICK_ACTIONS: QuickAction[] = [
-  { id: '1', title: 'Add Property', icon: 'add-circle-outline', gradient: [colors.primary, colors.primaryLight], route: '/(landlord)/add-property' },
-  { id: '2', title: 'Analytics', icon: 'analytics-outline', gradient: [colors.primaryMedium, colors.primaryLight], route: '/(landlord)/analytics' },
-  { id: '3', title: 'Inquiries', icon: 'people-outline', gradient: [colors.primaryDark, colors.primaryLight], route: '/(landlord)/inquiries' },
-  { id: '4', title: 'Messages', icon: 'chatbubble-outline', gradient: [colors.primaryDarker, colors.primaryLight], route: '/(landlord)/messages' },
+  {
+    id: '1',
+    title: 'Add Property',
+    icon: 'add-outline',
+    gradient: [colors.primary, colors.primary],
+    route: '/(landlord)/add-property',
+  },
+  {
+    id: '2',
+    title: 'Analytics',
+    icon: 'analytics',
+    gradient: [colors.success, colors.success],
+    route: '/(landlord)/analytics',
+  },
+  {
+    id: '3',
+    title: 'Inquiries',
+    icon: 'people-outline',
+    gradient: ['#0891B2', '#0891B2'],
+    route: '/(landlord)/inquiries',
+  },
 ];

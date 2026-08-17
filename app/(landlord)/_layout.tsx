@@ -1,235 +1,9 @@
+// app/(landlord)/_layout.tsx
 import React from 'react';
+import { Tabs } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 
-import {
-  Pressable,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
-} from 'react-native';
-
-import {
-  Tabs,
-} from 'expo-router';
-
-import {
-  Ionicons,
-} from '@expo/vector-icons';
-
-import {
-  LinearGradient,
-} from 'expo-linear-gradient';
-
-type TabIconName =
-  keyof typeof Ionicons.glyphMap;
-
-interface VisibleTab {
-  route: string;
-  label: string;
-  icon: TabIconName;
-  activeIcon: TabIconName;
-}
-
-const VISIBLE_TABS: VisibleTab[] = [
-  {
-    route: 'index',
-    label: 'Home',
-    icon: 'home-outline',
-    activeIcon: 'home-outline',
-  },
-  {
-    route: 'properties',
-    label: 'Properties',
-    icon: 'business-outline',
-    activeIcon: 'business-outline',
-  },
-  {
-    route: 'messages',
-    label: 'Messages',
-    icon: 'chatbubble-outline',
-    activeIcon: 'chatbubble-outline',
-  },
-  {
-    route: 'profile',
-    label: 'Profile',
-    icon: 'person-outline',
-    activeIcon: 'person-outline',
-  },
-];
-
-function LandlordTabBar({
-  state,
-  navigation,
-}: any) {
-  const {
-    width,
-  } = useWindowDimensions();
-
-  const activeRoute =
-    state.routes[state.index]?.name;
-
-  /*
-   * Figma does not show the main tab bar
-   * on subflows such as:
-   *
-   * Add Property
-   * Analytics
-   * Inquiries
-   * Notifications
-   * Verification
-   */
-  const isMainTab =
-    VISIBLE_TABS.some(
-      (item) =>
-        item.route === activeRoute
-    );
-
-  if (!isMainTab) {
-    return null;
-  }
-
-  /*
-   * Figma:
-   * 393 screen
-   * 361px floating navigation
-   * approx 16px each side
-   */
-  const barWidth =
-    Math.min(
-      361,
-      width - 24
-    );
-
-  return (
-    <View
-      pointerEvents="box-none"
-      style={styles.tabBarLayer}
-    >
-      <View
-        style={[
-          styles.tabBar,
-          {
-            width: barWidth,
-          },
-        ]}
-      >
-        {VISIBLE_TABS.map(
-          (item) => {
-            const routeIndex =
-              state.routes.findIndex(
-                (route: any) =>
-                  route.name ===
-                  item.route
-              );
-
-            const isFocused =
-              activeRoute ===
-              item.route;
-
-            const handlePress =
-              () => {
-                if (
-                  routeIndex === -1
-                ) {
-                  return;
-                }
-
-                const route =
-                  state.routes[
-                    routeIndex
-                  ];
-
-                const event =
-                  navigation.emit({
-                    type: 'tabPress',
-                    target:
-                      route.key,
-                    canPreventDefault:
-                      true,
-                  });
-
-                if (
-                  !isFocused &&
-                  !event.defaultPrevented
-                ) {
-                  navigation.navigate(
-                    route.name
-                  );
-                }
-              };
-
-            return (
-              <Pressable
-                key={item.route}
-                onPress={
-                  handlePress
-                }
-                style={({ pressed }) => [
-                  styles.tabButton,
-
-                  pressed &&
-                    styles.tabPressed,
-                ]}
-              >
-                <Ionicons
-                  name={
-                    isFocused
-                      ? item.activeIcon
-                      : item.icon
-                  }
-                  size={22}
-                  color={
-                    isFocused
-                      ? '#163B73'
-                      : '#99A1AF'
-                  }
-                />
-
-                <Text
-                  style={[
-                    styles.tabLabel,
-
-                    isFocused
-                      ? styles.tabLabelActive
-                      : styles.tabLabelInactive,
-                  ]}
-                >
-                  {item.label}
-                </Text>
-
-                {isFocused ? (
-                  <LinearGradient
-                    colors={[
-                      '#163B73',
-                      '#275DAD',
-                    ]}
-                    start={{
-                      x: 0,
-                      y: 0.5,
-                    }}
-                    end={{
-                      x: 1,
-                      y: 0.5,
-                    }}
-                    style={
-                      styles.activeIndicator
-                    }
-                  />
-                ) : (
-                  <View
-                    style={
-                      styles.indicatorSpacer
-                    }
-                  />
-                )}
-              </Pressable>
-            );
-          }
-        )}
-      </View>
-    </View>
-  );
-}
+import { colors } from '../../src/shared/theme';
 
 export default function LandlordLayout() {
   return (
@@ -237,29 +11,66 @@ export default function LandlordLayout() {
       screenOptions={{
         headerShown: false,
 
-        /*
-         * We render the exact
-         * Figma floating bar ourselves.
-         */
+        // SAME TAB DESIGN AS MILITARY
         tabBarStyle: {
-          display: 'none',
+          backgroundColor: '#FFFFFF',
+          borderTopWidth: 0,
+
+          elevation: 20,
+
+          shadowColor: colors.primary,
+          shadowOffset: {
+            width: 0,
+            height: -4,
+          },
+          shadowOpacity: 0.08,
+          shadowRadius: 16,
+
+          height: 80,
+
+          paddingBottom: 16,
+          paddingTop: 8,
+
+          borderRadius: 24,
+
+          marginHorizontal: 16,
+          marginBottom: 16,
+
+          position: 'absolute' as const,
+        },
+
+        tabBarActiveTintColor:
+          colors.primary,
+
+        tabBarInactiveTintColor:
+          colors.textMuted,
+
+        tabBarLabelStyle: {
+          fontSize: 11,
+          fontWeight: '600',
+          marginTop: 2,
         },
       }}
-
-      tabBar={(props) => (
-        <LandlordTabBar
-          {...props}
-        />
-      )}
     >
-      {/* ===============================
-          MAIN FIGMA TABS
-      =============================== */}
+      {/* =========================
+          VISIBLE TABS
+      ========================= */}
 
       <Tabs.Screen
         name="index"
         options={{
           title: 'Home',
+
+          tabBarIcon: ({
+            color,
+            size,
+          }) => (
+            <Ionicons
+              name="home-outline"
+              size={size}
+              color={color}
+            />
+          ),
         }}
       />
 
@@ -267,6 +78,17 @@ export default function LandlordLayout() {
         name="properties"
         options={{
           title: 'Properties',
+
+          tabBarIcon: ({
+            color,
+            size,
+          }) => (
+            <Ionicons
+              name="business-outline"
+              size={size}
+              color={color}
+            />
+          ),
         }}
       />
 
@@ -274,6 +96,17 @@ export default function LandlordLayout() {
         name="messages"
         options={{
           title: 'Messages',
+
+          tabBarIcon: ({
+            color,
+            size,
+          }) => (
+            <Ionicons
+              name="chatbubble-outline"
+              size={size}
+              color={color}
+            />
+          ),
         }}
       />
 
@@ -281,12 +114,23 @@ export default function LandlordLayout() {
         name="profile"
         options={{
           title: 'Profile',
+
+          tabBarIcon: ({
+            color,
+            size,
+          }) => (
+            <Ionicons
+              name="person-outline"
+              size={size}
+              color={color}
+            />
+          ),
         }}
       />
 
-      {/* ===============================
-          HIDDEN FLOWS
-      =============================== */}
+      {/* =========================
+          HIDDEN ROUTES
+      ========================= */}
 
       <Tabs.Screen
         name="inquiries"
@@ -302,17 +146,21 @@ export default function LandlordLayout() {
         }}
       />
 
-      <Tabs.Screen
-        name="verification"
-        options={{
-          href: null,
-        }}
-      />
+     <Tabs.Screen
+  name="verification"
+  options={{
+    href: null,
+    tabBarStyle: {
+      display: 'none',
+    },
+  }}
+/>
 
       <Tabs.Screen
         name="add-property"
         options={{
           href: null,
+          tabBarStyle: { display: 'none' },  // ← hides tab bar on this screen
         }}
       />
 
@@ -325,104 +173,3 @@ export default function LandlordLayout() {
     </Tabs>
   );
 }
-
-const styles =
-  StyleSheet.create({
-    tabBarLayer: {
-      position: 'absolute',
-
-      left: 0,
-      right: 0,
-      bottom: 13.7,
-
-      alignItems: 'center',
-
-      zIndex: 100,
-    },
-
-    tabBar: {
-      height: 81.3,
-
-      borderRadius: 28,
-
-      backgroundColor:
-        'rgba(255,255,255,0.70)',
-
-      borderWidth: 1.17,
-
-      borderColor:
-        'rgba(255,255,255,0.80)',
-
-      flexDirection: 'row',
-
-      alignItems: 'center',
-      justifyContent:
-        'space-around',
-
-      paddingHorizontal: 14,
-
-      shadowColor: '#163B73',
-
-      shadowOffset: {
-        width: 0,
-        height: 8,
-      },
-
-      shadowOpacity: 0.08,
-      shadowRadius: 32,
-
-      elevation: 12,
-    },
-
-    tabButton: {
-      minWidth: 58,
-
-      height: 55,
-
-      paddingHorizontal: 6,
-      paddingVertical: 4,
-
-      borderRadius: 16,
-
-      justifyContent:
-        'flex-start',
-
-      alignItems: 'center',
-
-      gap: 4,
-    },
-
-    tabPressed: {
-      opacity: 0.65,
-    },
-
-    tabLabel: {
-      fontFamily:
-        'Inter_500Medium',
-
-      fontSize: 10,
-      lineHeight: 15,
-
-      textAlign: 'center',
-    },
-
-    tabLabelActive: {
-      color: '#163B73',
-    },
-
-    tabLabelInactive: {
-      color: '#99A1AF',
-    },
-
-    activeIndicator: {
-      width: 16,
-      height: 2,
-
-      borderRadius: 999,
-    },
-
-    indicatorSpacer: {
-      width: 16,
-      height: 2,
-    },
-  });
