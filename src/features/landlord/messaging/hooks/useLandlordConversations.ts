@@ -1,27 +1,37 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
+import type { Conversation, MessageFilter } from '../types/messaging.types';
 import { MOCK_CONVERSATIONS } from '../constants/messagingData';
-import { Conversation, MessageFilter } from '../types/messaging.types';
 
 export function useLandlordConversations() {
-  const [conversations] = useState<Conversation[]>(MOCK_CONVERSATIONS);
+  const [conversations, setConversations] = useState<Conversation[]>(MOCK_CONVERSATIONS);
   const [activeFilter, setActiveFilter] = useState<MessageFilter>('all');
 
   const filteredConversations = useMemo(() => {
-    switch (activeFilter) {
-      case 'unread': return conversations.filter((c) => c.unreadCount > 0);
-      case 'tenants': return conversations.filter((c) => c.type === 'tenant');
-      case 'support': return conversations.filter((c) => c.type === 'support');
-      case 'archived': return [];
-      default: return conversations;
-    }
+    if (activeFilter === 'all') return conversations;
+    if (activeFilter === 'unread') return conversations.filter((c) => c.unreadCount > 0);
+    return conversations.filter((c) => c.category === activeFilter);
   }, [conversations, activeFilter]);
+
+  const totalUnread = useMemo(() => {
+    return conversations.reduce((sum, c) => sum + c.unreadCount, 0);
+  }, [conversations]);
+
+  const handleFilterChange = useCallback((filter: MessageFilter) => {
+    setActiveFilter(filter);
+  }, []);
+
+  const markAsRead = useCallback((conversationId: string) => {
+    setConversations((prev) =>
+      prev.map((c) => (c.id === conversationId ? { ...c, unreadCount: 0 } : c))
+    );
+  }, []);
 
   return {
     conversations: filteredConversations,
     activeFilter,
-    setActiveFilter,
+    totalUnread,
+    handleFilterChange,
+    markAsRead,
     loading: false,
-    error: null as string | null,
-    refetch: () => {},
   };
 }

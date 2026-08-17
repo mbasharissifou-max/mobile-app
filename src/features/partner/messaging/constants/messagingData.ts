@@ -1,11 +1,56 @@
-import { Conversation, ChatMessage, MessageFilter } from '../types/messaging.types';
-export const MOCK_CONVERSATIONS: Conversation[] = [
-  { id: 'pc-1', name: 'Rodriguez Family', initials: 'RF', lastMessage: 'Thank you for the update!', time: '2m', unreadCount: 1, isOnline: true, type: 'family' },
-  { id: 'pc-2', name: 'Williams, Sarah', initials: 'WS', lastMessage: 'When is the next PCS orientation?', time: '18m', unreadCount: 0, type: 'family' },
-  { id: 'pc-3', name: 'Davis, Michael', initials: 'DM', lastMessage: 'Got it, appreciate the quick response.', time: '1h', unreadCount: 0, type: 'family' },
-  { id: 'pc-4', name: 'Housing Office', initials: 'HO', lastMessage: 'Your report has been escalated.', time: '1d', unreadCount: 1, type: 'support' },
-  { id: 'pc-5', name: 'HouseOps Support', initials: 'HS', lastMessage: 'Your partner account is verified.', time: '3d', unreadCount: 0, type: 'support' },
+import type { Conversation, ChatMessage, FilterTab } from '../types/messaging.types';
+
+export const FILTER_TABS: FilterTab[] = [
+  { id: 'all', label: 'All' },
+  { id: 'unread', label: 'Unread' },
+  { id: 'families', label: 'Families' },
+  { id: 'support', label: 'Support' },
+  { id: 'archived', label: 'Archived' },
 ];
+
+export const MOCK_CONVERSATIONS: Conversation[] = [
+  {
+    id: 'pc-1',
+    participant: { name: 'Rodriguez Family', role: 'family', isOnline: true },
+    lastMessage: 'Thank you for the update!',
+    lastMessageTime: '2m ago',
+    unreadCount: 1,
+    category: 'families',
+  },
+  {
+    id: 'pc-2',
+    participant: { name: 'Williams, Sarah', role: 'family', isOnline: false },
+    lastMessage: 'When is the next PCS orientation?',
+    lastMessageTime: '18m ago',
+    unreadCount: 0,
+    category: 'families',
+  },
+  {
+    id: 'pc-3',
+    participant: { name: 'Davis, Michael', role: 'family', isOnline: false },
+    lastMessage: 'Got it, appreciate the quick response.',
+    lastMessageTime: '1h ago',
+    unreadCount: 0,
+    category: 'families',
+  },
+  {
+    id: 'pc-4',
+    participant: { name: 'Housing Office', role: 'support', isOnline: true },
+    lastMessage: 'Your report has been escalated.',
+    lastMessageTime: '1d ago',
+    unreadCount: 1,
+    category: 'support',
+  },
+  {
+    id: 'pc-5',
+    participant: { name: 'HouseOps Support', role: 'support', isOnline: false },
+    lastMessage: 'Your partner account is verified.',
+    lastMessageTime: '3d ago',
+    unreadCount: 0,
+    category: 'support',
+  },
+];
+
 export const MOCK_CHAT_MESSAGES: Record<string, ChatMessage[]> = {
   'pc-1': [
     { id: 'm1', text: 'We need help with our housing situation.', sender: 'them', time: '10:00 AM' },
@@ -19,6 +64,3 @@ export const MOCK_CHAT_MESSAGES: Record<string, ChatMessage[]> = {
     { id: 'm3', text: 'When is the next PCS orientation?', sender: 'them', time: '9:40 AM' },
   ],
 };
-export const FILTER_TABS: { id: MessageFilter; label: string }[] = [
-  { id: 'all', label: 'All' }, { id: 'unread', label: 'Unread' }, { id: 'families', label: 'Families' }, { id: 'support', label: 'Support' }, { id: 'archived', label: 'Archived' },
-];

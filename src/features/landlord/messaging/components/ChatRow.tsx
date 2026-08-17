@@ -1,46 +1,199 @@
+// src/features/landlord/messaging/components/ChatRow.tsx
 import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
-import { colors } from '../../../../shared/theme';
-import { Conversation } from '../types/messaging.types';
+import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import type { Conversation } from '../types/messaging.types';
 
-interface Props {
+interface ChatRowProps {
   conversation: Conversation;
   onPress: () => void;
 }
 
-export default function ChatRow({ conversation, onPress }: Props) {
+const ROLE_GRADIENTS: Record<string, [string, string]> = {
+  military: ['#62748E', '#314158'],
+  support:  ['#FFB900', '#FE9A00'],
+};
+
+const ROLE_BADGE_STYLES: Record<string, { bg: string; border: string; text: string }> = {
+  military: { bg: '#F3F4F6', border: '#D1D5DB', text: '#374151' },
+  support:  { bg: '#FFFBEB', border: '#FEE685', text: '#BB4D00' },
+};
+
+const ROLE_LABELS: Record<string, string> = {
+  military: 'Military',
+  support:  'Support',
+};
+
+export default function ChatRow({ conversation, onPress }: ChatRowProps) {
+  const { participant, lastMessage, lastMessageTime, unreadCount } = conversation;
+
+  const initials = participant.name
+    .split(' ')
+    .map((w) => w[0])
+    .join('')
+    .toUpperCase()
+    .slice(0, 2);
+
+  const gradient = ROLE_GRADIENTS[participant.role] ?? ROLE_GRADIENTS.military;
+  const badgeStyle = ROLE_BADGE_STYLES[participant.role] ?? ROLE_BADGE_STYLES.military;
+  const roleLabel = ROLE_LABELS[participant.role] ?? '';
+
   return (
-    <Pressable onPress={onPress} style={styles.row}>
-      <View style={styles.avatar}>
-        <Text style={styles.initials}>{conversation.initials}</Text>
+    <Pressable style={styles.row} onPress={onPress}>
+      {/* Avatar */}
+      <View style={styles.avatarContainer}>
+        <LinearGradient
+          colors={gradient}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.avatar}
+        >
+          <Text style={styles.avatarText}>{initials}</Text>
+        </LinearGradient>
+        {participant.isOnline && <View style={styles.onlineDot} />}
       </View>
-      <View style={{ flex: 1, marginLeft: 12 }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
-          <Text style={styles.name} numberOfLines={1}>{conversation.name}</Text>
-          <Text style={styles.time}>{conversation.time}</Text>
+
+      {/* Center Content */}
+      <View style={styles.center}>
+        <View style={styles.nameRow}>
+          <Text style={styles.name} numberOfLines={1}>
+            {participant.name}
+          </Text>
+          <Ionicons name="shield-checkmark" size={13} color="#275DAD" style={styles.verifiedIcon} />
+          <View style={[styles.roleBadge, { backgroundColor: badgeStyle.bg, borderColor: badgeStyle.border }]}>
+            <Text style={[styles.roleBadgeText, { color: badgeStyle.text }]}>{roleLabel}</Text>
+          </View>
         </View>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text style={styles.preview} numberOfLines={1}>{conversation.lastMessage}</Text>
-          {conversation.unreadCount > 0 && (
-            <View style={styles.unreadBadge}>
-              <Text style={styles.unreadText}>{conversation.unreadCount}</Text>
-            </View>
-          )}
-        </View>
+        <Text style={styles.preview} numberOfLines={1}>
+          {lastMessage}
+        </Text>
       </View>
-      {conversation.isOnline && <View style={styles.onlineDot} />}
+
+      {/* Right Side */}
+      <View style={styles.right}>
+        <Text style={styles.time}>{lastMessageTime}</Text>
+        {unreadCount > 0 && (
+          <View style={styles.unreadBadge}>
+            <LinearGradient
+              colors={['#163B73', '#275DAD']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.unreadGradient}
+            >
+              <Text style={styles.unreadText}>{unreadCount > 9 ? '9+' : unreadCount}</Text>
+            </LinearGradient>
+          </View>
+        )}
+      </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.mutedBg },
-  avatar: { width: 48, height: 48, borderRadius: 16, backgroundColor: colors.primaryLight, justifyContent: 'center', alignItems: 'center' },
-  initials: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
-  name: { color: colors.textPrimary, fontSize: 15, fontWeight: '600', flex: 1 },
-  time: { color: colors.textMuted, fontSize: 12, marginLeft: 8 },
-  preview: { color: colors.textSecondary, fontSize: 13, flex: 1 },
-  unreadBadge: { backgroundColor: colors.error, width: 18, height: 18, borderRadius: 9, justifyContent: 'center', alignItems: 'center', marginLeft: 8 },
-  unreadText: { color: '#FFFFFF', fontSize: 10, fontWeight: '700' },
-  onlineDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.success, marginLeft: 6 },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    gap: 12,
+  },
+  avatarContainer: {
+    width: 50,
+    height: 50,
+    position: 'relative',
+  },
+  avatar: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 6,
+    elevation: 3,
+  },
+  avatarText: {
+    fontSize: 16.5,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#FFFFFF',
+  },
+  onlineDot: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: '#22C55E',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+  },
+  center: {
+    flex: 1,
+    gap: 2,
+  },
+  nameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  name: {
+    fontSize: 14,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#0D1B2E',
+    flexShrink: 1,
+  },
+  verifiedIcon: {
+    flexShrink: 0,
+  },
+  roleBadge: {
+    borderRadius: 999,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderWidth: 1,
+    flexShrink: 0,
+  },
+  roleBadgeText: {
+    fontSize: 9,
+    fontFamily: 'Inter_600SemiBold',
+  },
+  preview: {
+    fontSize: 12,
+    fontFamily: 'Inter_400Regular',
+    color: '#6B7A99',
+    marginTop: 2,
+  },
+  right: {
+    alignItems: 'flex-end',
+    gap: 6,
+  },
+  time: {
+    fontSize: 11,
+    fontFamily: 'Inter_400Regular',
+    color: '#A0AABE',
+  },
+  unreadBadge: {
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    overflow: 'hidden',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  unreadGradient: {
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 4,
+  },
+  unreadText: {
+    fontSize: 10,
+    fontFamily: 'Inter_700Bold',
+    color: '#FFFFFF',
+  },
 });

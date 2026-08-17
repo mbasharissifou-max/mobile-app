@@ -1,14 +1,19 @@
 export type MessageFilter = 'all' | 'unread' | 'tenants' | 'support' | 'archived';
 
+export interface Participant {
+  name: string;
+  role: 'military' | 'support';
+  avatar?: string;
+  isOnline: boolean;
+}
+
 export interface Conversation {
   id: string;
-  name: string;
-  initials: string;
+  participant: Participant;
   lastMessage: string;
-  time: string;
+  lastMessageTime: string;
   unreadCount: number;
-  isOnline?: boolean;
-  type: 'tenant' | 'landlord' | 'support';
+  category: MessageFilter;
 }
 
 export interface ChatMessage {
@@ -16,4 +21,9 @@ export interface ChatMessage {
   text: string;
   sender: 'me' | 'them';
   time: string;
+}
+
+export interface FilterTab {
+  id: MessageFilter;
+  label: string;
 }
