@@ -1,4 +1,3 @@
-// app/index.tsx
 import React, { useEffect } from 'react';
 import { View, Text } from 'react-native';
 import { router } from 'expo-router';
@@ -9,16 +8,17 @@ import { ROUTES } from '../src/constants/routes';
 import { UserRole } from '../src/constants/enums';
 
 export default function SplashScreen() {
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, isReady, user } = useAuth();
 
   useEffect(() => {
+    if (!isReady) return;
+
     const timer = setTimeout(() => {
       if (!isAuthenticated) {
-        router.replace(ROUTES.AUTH.LOGIN);
+        router.replace(ROUTES.ONBOARDING.ROOT);
         return;
       }
-      
-      // Redirect to correct dashboard based on role
+
       switch (user?.role) {
         case UserRole.LANDLORD:
           router.replace(ROUTES.LANDLORD.HOME);
@@ -32,9 +32,9 @@ export default function SplashScreen() {
           break;
       }
     }, 3000);
-    
+
     return () => clearTimeout(timer);
-  }, [isAuthenticated, user]);
+  }, [isReady, isAuthenticated, user]);
 
   return (
     <ScreenWrapper>

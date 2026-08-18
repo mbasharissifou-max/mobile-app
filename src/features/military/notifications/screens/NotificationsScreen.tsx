@@ -1,6 +1,5 @@
-// src/features/military/notifications/screens/NotificationsScreen.tsx
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import { ScreenWrapper } from '../../../../shared/components/layout/ScreenWrapper';
 import { BackButton } from '@/shared/components/ui/BackButton/BackButton';
 import { NotificationSection } from '../components/NotificationSection';
@@ -9,17 +8,26 @@ import { useNotifications } from '../hooks/useNotifications';
 import { colors } from '../../../../shared/theme';
 
 export default function NotificationsScreen() {
-  const { data, loading } = useNotifications();
+  const { data, loading, markAsRead, markAllRead, hasUnread } = useNotifications();
 
   return (
-    // FIX: Removed nested <ScrollView> since ScreenWrapper scrollable wraps it already
     <ScreenWrapper scrollable contentPadding={0}>
       <View className="px-5 pt-4">
-        <View className="flex-row items-center mb-4">
-          <BackButton />
-          <Text className="text-xl font-bold ml-3" style={{ color: colors.textPrimary }}>
-            Notifications
-          </Text>
+        {/* Header */}
+        <View className="flex-row items-center justify-between mb-4">
+          <View className="flex-row items-center">
+            <BackButton />
+            <Text className="text-xl font-bold ml-3" style={{ color: colors.textPrimary }}>
+              Notifications
+            </Text>
+          </View>
+          {hasUnread && (
+            <Pressable onPress={markAllRead}>
+              <Text style={{ color: colors.primary, fontSize: 13, fontWeight: '600' }}>
+                Mark all read
+              </Text>
+            </Pressable>
+          )}
         </View>
 
         {loading ? (
@@ -31,7 +39,11 @@ export default function NotificationsScreen() {
           </>
         ) : (
           data.map((section) => (
-            <NotificationSection key={section.title} section={section} />
+            <NotificationSection
+              key={section.title}
+              section={section}
+              onMarkRead={markAsRead}
+            />
           ))
         )}
       </View>

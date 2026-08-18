@@ -39,6 +39,7 @@ export interface PartnerMessage {
   preview: string;
   time: string;
   isOnline?: boolean;
+  unreadCount?: number; // ← add this
 }
 
 export interface QuickStat {

@@ -7,6 +7,8 @@ import { ONBOARDING_DATA } from "../constants/onboarding";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
 import { colors } from '../../../shared/theme';
+import { STORAGE_KEYS } from "../../../constants/storageKeys";
+import { ROUTES } from "../../../constants/routes";
 
 const { width } = Dimensions.get("window");
 
@@ -20,24 +22,24 @@ export default function OnboardingCarouselScreen() {
     setActiveIndex(index);
   };
 
+const finishOnboarding = async () => {
+  router.replace(ROUTES.ONBOARDING.WELCOME);
+};
   const handleNext = async () => {
     if (activeIndex < ONBOARDING_DATA.length - 1) {
       scrollRef.current?.scrollTo({ x: (activeIndex + 1) * width, animated: true });
     } else {
-      await AsyncStorage.setItem("hasOnboarded", "true");
-      router.replace("/(onboarding)/welcome"); 
+      await finishOnboarding();
     }
   };
 
   const handleSkip = async () => {
-    await AsyncStorage.setItem("hasOnboarded", "true");
-    router.replace("/(onboarding)/welcome");
+    await finishOnboarding();
   };
 
   const isLastSlide = activeIndex === ONBOARDING_DATA.length - 1;
 
   return (
-    // CRITICAL FIX: paddingHorizontal={0} so the ScrollView gets the full screen width
     <ScreenWrapper paddingHorizontal={0}>
       {/* Top Header: Pagination Dots & Skip Button */}
       <View className="absolute top-12 left-6 right-6 flex-row justify-between items-center z-10">
@@ -70,15 +72,14 @@ export default function OnboardingCarouselScreen() {
         {ONBOARDING_DATA.map((slide) => {
           const Illustration = slide.Illustration;
           return (
-            // CRITICAL FIX: Removed flex-1, added h-full so it fills the ScrollView perfectly
             <View key={slide.id} style={{ width }} className="h-full items-center justify-center px-8">
-              <View className=" w-full items-center justify-center">
+              <View className="w-full items-center justify-center">
                 <Illustration width={400} height={300} />
               </View>
 
               <View className="w-full items-center pb-10">
                 {slide.subtitle && (
-                  <View 
+                  <View
                     className="flex-row items-center justify-center mb-4 self-center"
                     style={{
                       backgroundColor: "rgba(22, 59, 115, 0.063)",
@@ -112,9 +113,9 @@ export default function OnboardingCarouselScreen() {
 
       {/* Footer Controls */}
       <View className="pb-12 px-8">
-        <Button 
-          title={isLastSlide ? "Get Started" : "Next"} 
-          onPress={handleNext} 
+        <Button
+          title={isLastSlide ? "Get Started" : "Next"}
+          onPress={handleNext}
           className="w-full"
           icon={<Ionicons name="chevron-forward" size={20} color="white" />}
         />

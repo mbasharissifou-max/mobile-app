@@ -4,9 +4,10 @@ import { ScreenWrapper } from "../../../shared/components/layout/ScreenWrapper";
 import { OptionCard } from "../components/OptionCard";
 import { Button } from "../../../shared/components/ui/Button";
 import { useRoleSelection } from "../hooks/useRoleSelection";
-
+import { UserRole } from "@/constants/enums";
 export default function RoleSelectionScreen() {
   const { selectedRole, setSelectedRole, roles, isLoading, handleContinue } = useRoleSelection();
+  const totalSteps = selectedRole === UserRole.PARTNER ? 2 : 2; // all roles are 2 steps now
 
   return (
     <ScreenWrapper scrollable keyboardAware contentPadding={20}>
@@ -14,7 +15,7 @@ export default function RoleSelectionScreen() {
         
         {/* --- EXACT FIGMA HEADER --- */}
         <Text className="text-[11px] font-bold text-[#275DAD] tracking-[1.1px] uppercase">
-          Step 1 of 2
+           Step 1 of {totalSteps}
         </Text>
         <Text className="text-[26px] font-bold text-[#111827] tracking-[-0.5px] mt-1">
           Select Your Role

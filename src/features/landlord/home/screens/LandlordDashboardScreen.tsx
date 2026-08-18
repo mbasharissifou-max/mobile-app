@@ -308,7 +308,7 @@ export default function LandlordDashboardScreen() {
             >
               <Ionicons
                 name="notifications-outline"
-                size={18}
+                size={26}
                 color="#163B73"
               />
 

@@ -41,7 +41,7 @@ export const MOCK_ACTIVITY_FEED: ActivityFeedItem[] = [
 ];
 
 export const MOCK_PARTNER_MESSAGES: PartnerMessage[] = [
-  { id: 'msg-1', initials: 'RF', sender: 'Rodriguez Family', preview: 'Thank you for the update!', time: '2m', isOnline: true },
-  { id: 'msg-2', initials: 'WS', sender: 'Williams, Sarah', preview: 'When is the next PCS orientation?', time: '18m' },
+  { id: 'msg-1', initials: 'RF', sender: 'Rodriguez Family', preview: 'Thank you for the update!', time: '2m', isOnline: true, unreadCount: 3 },
+  { id: 'msg-2', initials: 'WS', sender: 'Williams, Sarah', preview: 'When is the next PCS orientation?', time: '18m', isOnline: true, unreadCount: 1 },
   { id: 'msg-3', initials: 'DM', sender: 'Davis, Michael', preview: 'Got it, appreciate the quick response.', time: '1h' },
 ];

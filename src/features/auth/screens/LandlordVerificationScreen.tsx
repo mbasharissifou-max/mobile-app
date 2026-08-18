@@ -521,7 +521,7 @@ export default function LandlordVerificationScreen() {
         >
           {/* Step Label */}
           <Text style={styles.stepLabel}>
-            STEP 2 OF 2
+            STEP 1 OF 2
           </Text>
 
           {/* Business Verification */}

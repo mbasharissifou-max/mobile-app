@@ -1,4 +1,3 @@
-// app/_layout.tsx
 import '../global.css';
 import { useEffect } from 'react';
 import { SplashScreen, Stack, useRouter, useSegments } from 'expo-router';
@@ -14,7 +13,9 @@ import {
   useFonts,
 } from '@expo-google-fonts/inter';
 import { Toaster } from '../src/shared/components/ui/Toast/Toaster';
+
 SplashScreen.preventAutoHideAsync();
+
 function AuthGuard() {
   const { isAuthenticated, isReady, user } = useAuth();
   const segments = useSegments();
@@ -28,9 +29,10 @@ function AuthGuard() {
     const isSplashScreen = !segments[0] || segments[0] === 'index';
 
     if (!isAuthenticated && !inAuthGroup && !inOnboarding && !isSplashScreen) {
+      // Unauthenticated users always go to onboarding (auth group included)
       router.replace(ROUTES.AUTH.LOGIN);
-    } else if (isAuthenticated && inAuthGroup) {
-      // Role-aware redirect
+    } else if (isAuthenticated && (inAuthGroup || inOnboarding)) {
+      // Authenticated users get kicked out of auth/onboarding to their dashboard
       switch (user?.role) {
         case UserRole.LANDLORD:
           router.replace(ROUTES.LANDLORD.HOME);
@@ -67,20 +69,18 @@ export default function RootLayout() {
     return null;
   }
 
-return (
-  <AppProviders>
-    <AuthGuard />
-
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="index" />
-      <Stack.Screen name="(auth)" />
-      <Stack.Screen name="(onboarding)" />
-      <Stack.Screen name="(military)" />
-      <Stack.Screen name="(landlord)" />
-      <Stack.Screen name="(partner)" />
-    </Stack>
-
-    <Toaster />
-  </AppProviders>
-);
+  return (
+    <AppProviders>
+      <AuthGuard />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="index" />
+        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="(onboarding)" />
+        <Stack.Screen name="(military)" />
+        <Stack.Screen name="(landlord)" />
+        <Stack.Screen name="(partner)" />
+      </Stack>
+      <Toaster />
+    </AppProviders>
+  );
 }

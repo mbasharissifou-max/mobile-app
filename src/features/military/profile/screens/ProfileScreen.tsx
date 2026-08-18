@@ -40,7 +40,7 @@ export default function ProfileScreen() {
   };
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false}>
+    <ScreenWrapper paddingHorizontal={0} safeTop={true}>
       {/* Top nav bar */}
       <View style={styles.navbar}>
         <View style={styles.navbarPlaceholder} />
@@ -112,9 +112,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 12,
     height: 61,
-    backgroundColor: 'rgba(255,255,255,0.7)',
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.6)',
   },
   navbarTitle: {
     fontSize: 17,

@@ -2,15 +2,20 @@ import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { NotificationItem } from '../types/notification.types';
 import { colors } from '@/shared/theme/colors';
+
 interface NotificationCardProps {
   notification: NotificationItem;
   onPress?: () => void;
+  onMarkRead?: (id: string) => void;
 }
 
-export const NotificationCard = ({ notification, onPress }: NotificationCardProps) => {
+export const NotificationCard = ({ notification, onPress, onMarkRead }: NotificationCardProps) => {
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => {
+        onMarkRead?.(notification.id);
+        onPress?.();
+      }}
       style={{
         flexDirection: 'row',
         alignItems: 'flex-start',
@@ -19,9 +24,10 @@ export const NotificationCard = ({ notification, onPress }: NotificationCardProp
         borderRadius: 20,
         backgroundColor: colors.surfaceWarm,
         borderColor: colors.primary,
-        borderLeftWidth: 3.52 ,
+        borderLeftWidth: 3.52,
         borderLeftColor: colors.primary,
-        shadowColor: colors.primary,        shadowOffset: { width: 0, height: 8 },
+        shadowColor: colors.primary,
+        shadowOffset: { width: 0, height: 8 },
         shadowOpacity: 0.08,
         shadowRadius: 32,
         marginBottom: 12,

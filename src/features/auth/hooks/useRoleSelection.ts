@@ -75,55 +75,29 @@ export const useRoleSelection = () => {
 
   const toast = useToast();
 
-  const handleContinue = async () => {
-    setIsLoading(true);
+const handleContinue = async () => {
+  setIsLoading(true);
+  try {
+    await onboardingService.saveRole(selectedRole);
 
-    try {
-      await onboardingService.saveRole(
-        selectedRole
-      );
-
-      /*
-       * LANDLORD / PROPERTY MANAGER
-       *
-       * Gets the new landlord verification
-       * screen as Step 2.
-       */
-      if (
-        selectedRole ===
-        UserRole.LANDLORD
-      ) {
-        router.push(
-          ROUTES.AUTH
-            .LANDLORD_VERIFICATION
-        );
-
-        return;
-      }
-
-      /*
-       * MILITARY
-       *
-       * NO CHANGE.
-       *
-       * Still goes to the existing
-       * Location Info screen.
-       *
-       * Base Partner also stays on
-       * the existing flow for now.
-       */
-      router.push(
-        ROUTES.AUTH.LOCATION_INFO
-      );
-    } catch {
-      toast.error(
-        'Error',
-        'Could not save your selection. Try again.'
-      );
-    } finally {
-      setIsLoading(false);
+    if (selectedRole === UserRole.LANDLORD) {
+      router.push(ROUTES.AUTH.LANDLORD_VERIFICATION);
+      return;
     }
-  };
+
+    if (selectedRole === UserRole.PARTNER) {
+      router.push(ROUTES.AUTH.PARTNER_SETUP);
+      return;
+    }
+
+    // Military
+    router.push(ROUTES.AUTH.LOCATION_INFO);
+  } catch {
+    toast.error('Error', 'Could not save your selection. Try again.');
+  } finally {
+    setIsLoading(false);
+  }
+};
 
   return {
     roles: ROLES,

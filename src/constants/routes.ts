@@ -1,37 +1,16 @@
 export const ROUTES = {
-  AUTH: {
-    LOGIN:
-      '/(auth)/login' as const,
-
-    SIGN_UP:
-      '/(auth)/sign-up' as const,
-
-    FORGOT_PASSWORD:
-      '/(auth)/forgot-password' as const,
-
-    VERIFY_OTP:
-      '/(auth)/verify-otp' as const,
-
-    CREATE_PASSWORD:
-      '/(auth)/create-password' as const,
-
-    ROLE_SELECTION:
-      '/(auth)/role-selection' as const,
-
-    LOCATION_INFO:
-      '/(auth)/location-info' as const,
-
-    /*
-     * NEW:
-     * Landlord / Property Manager
-     * Step 2
-     */
-    LANDLORD_VERIFICATION:
-      '/(auth)/landlord-verification' as const,
-
-    SUCCESS:
-      '/(auth)/success' as const,
-  },
+AUTH: {
+  LOGIN: '/(auth)/login' as const,
+  SIGN_UP: '/(auth)/sign-up' as const,
+  FORGOT_PASSWORD: '/(auth)/forgot-password' as const,
+  VERIFY_OTP: '/(auth)/verify-otp' as const,
+  CREATE_PASSWORD: '/(auth)/create-password' as const,
+  ROLE_SELECTION: '/(auth)/role-selection' as const,
+  LOCATION_INFO: '/(auth)/location-info' as const,
+  LANDLORD_VERIFICATION: '/(auth)/landlord-verification' as const,
+  PARTNER_SETUP: '/(auth)/partner-setup' as const,  // ← add this
+  SUCCESS: '/(auth)/success' as const,
+},
 
   ONBOARDING: {
     ROOT:
