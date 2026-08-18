@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, ScrollView, TextInput, Pressable, StyleSheet } from 'react-native';
-import { useRouter } from 'expo-router';
+import { usePathname, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
 import { useFAQ } from '../hooks/useFAQ';
@@ -9,6 +9,13 @@ import { colors } from '@/shared/theme/colors';
 
 export default function FAQScreen() {
   const router = useRouter();
+  const pathname = usePathname();
+  const handleBack = () => {
+    const target = pathname.startsWith('/(landlord)')
+      ? '/(landlord)/profile'
+      : '/(military)/profile';
+    router.replace(target as any);
+  };
   const { faqs, openItemId, searchQuery, setSearchQuery, toggleItem } = useFAQ();
 
   return (
@@ -19,7 +26,7 @@ export default function FAQScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.header}>
-          <Pressable onPress={() => router.navigate('/(military)/profile' as any)} hitSlop={8}>
+          <Pressable onPress={handleBack} hitSlop={8}>
             <Ionicons name="arrow-back" size={24} color={colors.textPrimary} />
           </Pressable>
           <Text style={styles.headerTitle}>FAQ</Text>

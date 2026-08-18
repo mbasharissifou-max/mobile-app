@@ -34,7 +34,7 @@ export function BusinessProfileHero({ profile }: Props) {
         {/* Gradient overlay */}
         <LinearGradient
           colors={['rgba(22,59,115,0.3)', 'rgba(22,59,115,0.7)']}
-          style={StyleSheet.absoluteFillObject}
+          style={StyleSheet.absoluteFill}
         />
 
         {/* Back button */}
@@ -44,7 +44,7 @@ export function BusinessProfileHero({ profile }: Props) {
   hitSlop={8}
 >
   <Ionicons name="chevron-back" size={18} color="#163B73" />
-</Pressable>landsls
+</Pressable>
         {/* Cover edit button */}
         <Pressable style={styles.coverButton} onPress={() => {}}>
           <Ionicons name="camera-outline" size={12} color="#FFFFFF" />

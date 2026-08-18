@@ -1,18 +1,25 @@
 import React from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
-import { useRouter } from 'expo-router';
+import { usePathname, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
 import { colors } from '@/shared/theme/colors';
 
 export default function PrivacyScreen() {
   const router = useRouter();
+  const pathname = usePathname();
+  const handleBack = () => {
+    const target = pathname.startsWith('/(landlord)')
+      ? '/(landlord)/profile'
+      : '/(military)/profile';
+    router.replace(target as any);
+  };
 
   return (
     <ScreenWrapper paddingHorizontal={0} safeTop={false}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <View style={styles.header}>
-          <Pressable onPress={() => router.navigate('/(military)/profile' as any)} hitSlop={8}>
+          <Pressable onPress={handleBack} hitSlop={8}>
             <Ionicons name="arrow-back" size={24} color={colors.textPrimary} />
           </Pressable>
           <Text style={styles.headerTitle}>Privacy Policy</Text>

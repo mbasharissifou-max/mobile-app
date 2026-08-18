@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Pressable, FlatList } from 'react-native';
+import { View, Text } from 'react-native';
 import { colors } from '../../../../shared/theme';
 import { LandlordNotification } from '../types/notification.types';
 import NotificationCard from './NotificationCard';
@@ -14,7 +14,7 @@ export default function NotificationSection({ title, notifications, onMarkRead }
   if (notifications.length === 0) return null;
   return (
     <View style={{ marginBottom: 16 }}>
-      <Text style={{ fontSize: 14, color: colors.textSecondary, fontWeight: '600', marginBottom: 8, textTransform: 'uppercase' as const }}>{title}</Text>
+      <Text style={{ fontSize: 12, color: colors.textMuted, fontWeight: '700', marginBottom: 12, textTransform: 'uppercase', letterSpacing: 0.6 }}>{title}</Text>
       {notifications.map((n) => (
         <NotificationCard key={n.id} notification={n} onPress={() => onMarkRead(n.id)} />
       ))}

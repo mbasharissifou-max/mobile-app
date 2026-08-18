@@ -15,7 +15,9 @@ export default function LandlordQuickActions() {
 
   return (
     <View style={styles.section}>
-      <View style={styles.row}>
+      <Text style={styles.sectionTitle}>Quick Actions</Text>
+
+      <View style={styles.container}>
         {QUICK_ACTIONS.map((action) => {
           const actionStyle = ACTION_STYLES[action.id];
           return (
@@ -27,7 +29,8 @@ export default function LandlordQuickActions() {
               <View style={[styles.iconContainer, { backgroundColor: actionStyle.iconBackground }]}>
                 <Ionicons name={action.icon as any} size={20} color={actionStyle.iconColor} />
               </View>
-              <Text style={styles.title} numberOfLines={2}>
+
+              <Text style={styles.title} numberOfLines={1}>
                 {action.title}
               </Text>
             </Pressable>
@@ -40,31 +43,46 @@ export default function LandlordQuickActions() {
 
 const styles = StyleSheet.create({
   section: {
-    paddingTop: 12,
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    paddingTop: 10,
+    width: '100%',
   },
 
-  row: {
+  sectionTitle: {
+    fontFamily: 'Inter_700Bold',
+    fontSize: 14,
+    lineHeight: 20,
+    color: '#1A2A3A',
+    marginBottom: 12,
+  },
+
+  container: {
+    width: '100%',
+    maxWidth: 353,
+    height: 111,
     flexDirection: 'row',
-    alignItems: 'stretch',
-    gap: 12,
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
   },
 
   card: {
-    flex: 1,
+    width: 109.67,
     height: 111,
+    borderRadius: 16,
     padding: 12,
     gap: 8,
     alignItems: 'center',
     justifyContent: 'flex-start',
     backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: 'rgba(22, 59, 115, 0.12)',
-    borderRadius: 16,
+    borderWidth: 1.17,
+    borderColor: 'rgba(225, 233, 246, 0.95)',
     shadowColor: '#163B73',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.10,
-    shadowRadius: 16,
-    elevation: 4,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.12,
+    shadowRadius: 28,
+    elevation: 7,
+    overflow: 'hidden',
   },
 
   cardPressed: {
@@ -74,7 +92,7 @@ const styles = StyleSheet.create({
   iconContainer: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -83,7 +101,10 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_600SemiBold',
     fontSize: 11,
     lineHeight: 16,
+    height: 17,
+    width: '100%',
     textAlign: 'center',
     color: '#1A2A3A',
+    marginTop: 2,
   },
 });

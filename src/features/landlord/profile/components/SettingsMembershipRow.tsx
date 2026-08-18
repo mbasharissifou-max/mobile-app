@@ -1,14 +1,14 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useToast } from '@/shared/hooks/useToast';
+import { useRouter } from 'expo-router';
 
 export function SettingsMembershipRow() {
-  const toast = useToast();
+  const router = useRouter();
 
   return (
     <Pressable
-      onPress={() => toast.info('Coming soon')}
+      onPress={() => router.push('/(landlord)/membership' as any)}
       style={({ pressed }) => pressed && styles.pressed}
     >
       {/* Inner View handles the horizontal layout */}
