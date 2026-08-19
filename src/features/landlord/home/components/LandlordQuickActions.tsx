@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -10,37 +10,54 @@ const ACTION_STYLES: Record<string, { iconColor: string; iconBackground: string 
   '3': { iconColor: '#0891B2', iconBackground: 'rgba(8, 145, 178, 0.094)' },
 };
 
+function ActionCard({
+  action,
+  actionStyle,
+  onPress,
+}: {
+  action: { id: string; title: string; icon: string; route: string };
+  actionStyle: { iconColor: string; iconBackground: string };
+  onPress: () => void;
+}) {
+  const [pressed, setPressed] = useState(false);
+
+  return (
+    <Pressable
+      onPress={onPress}
+      onPressIn={() => setPressed(true)}
+      onPressOut={() => setPressed(false)}
+      style={[styles.card, pressed && styles.cardPressed]}
+    >
+      <View style={[styles.iconBox, { backgroundColor: actionStyle.iconBackground }]}>
+        <Ionicons name={action.icon as any} size={20} color={actionStyle.iconColor} />
+      </View>
+      <Text style={styles.title} numberOfLines={1}>
+        {action.title}
+      </Text>
+    </Pressable>
+  );
+}
+
 export default function LandlordQuickActions() {
   const router = useRouter();
 
   return (
     <View style={styles.section}>
-      {/* Heading 3 */}
       <View style={styles.heading3}>
         <Text style={styles.sectionTitle}>Quick Actions</Text>
       </View>
 
-      {/* Container:margin */}
       <View style={styles.containerMargin}>
         <View style={styles.container}>
           {QUICK_ACTIONS.map((action) => {
             const actionStyle = ACTION_STYLES[action.id] || ACTION_STYLES['1'];
             return (
-              <Pressable
+              <ActionCard
                 key={action.id}
+                action={action}
+                actionStyle={actionStyle}
                 onPress={() => router.push(action.route as any)}
-                style={({ pressed }) => [styles.glassCard, pressed && styles.cardPressed]}
-              >
-                {/* DashboardScreen (44x44, radius 20px) */}
-                <View style={[styles.iconBox, { backgroundColor: actionStyle.iconBackground }]}>
-                  <Ionicons name={action.icon as any} size={20} color={actionStyle.iconColor} />
-                </View>
-
-                {/* Add Property / Analytics / Inquiries Text */}
-                <Text style={styles.title} numberOfLines={1}>
-                  {action.title}
-                </Text>
-              </Pressable>
+              />
             );
           })}
         </View>
@@ -50,18 +67,13 @@ export default function LandlordQuickActions() {
 }
 
 const styles = StyleSheet.create({
-  /* Container (353px x 183px auto layout) */
   section: {
     width: 353,
-    height: 183,
     paddingTop: 20,
-    paddingHorizontal: 0,
-    paddingBottom: 0,
     flexDirection: 'column',
     alignItems: 'flex-start',
   },
 
-  /* Heading 3 (353px x 20px) */
   heading3: {
     width: 353,
     height: 20,
@@ -69,73 +81,54 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
 
-  /* Quick Actions Text */
   sectionTitle: {
-    width: 96,
-    height: 20,
     fontFamily: 'Inter_700Bold',
     fontSize: 14,
     lineHeight: 20,
     color: '#1A2A3A',
   },
 
-  /* Container:margin (353px x 143px) */
   containerMargin: {
     width: 353,
-    height: 143,
     paddingTop: 12,
   },
 
-  /* Container (353px x 111px) */
   container: {
     width: 353,
-    height: 111,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
   },
 
-  /* GlassCard (109.67px x 111px, padding: 12px, gap: 8px) */
-  glassCard: {
+  card: {
     width: 109.67,
-    height: 111,
-    backgroundColor: 'rgba(255, 255, 255, 0.85)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.6)',
-    borderRadius: 16,
-    padding: 12,
+    minHeight: 118,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    paddingVertical: 16,
+    paddingHorizontal: 12,
     alignItems: 'center',
     justifyContent: 'flex-start',
-
-    /* Box Shadow: 0px 8px 32px rgba(22, 59, 115, 0.12) */
-    shadowColor: '#163B73',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.12,
-    shadowRadius: 32,
-    elevation: 6,
   },
 
   cardPressed: {
     opacity: 0.75,
   },
 
-  /* DashboardScreen Icon Box (44px x 44px, radius: 20px) */
   iconBox: {
     width: 44,
     height: 44,
-    borderRadius: 20,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 8, /* Figma gap: 8px */
+    marginBottom: 12,
   },
 
-  /* Text Label (11px, weight: 600, height: 17px, line-height: 16px) */
   title: {
     width: '100%',
-    height: 17,
     fontFamily: 'Inter_600SemiBold',
-    fontSize: 11,
-    lineHeight: 16,
+    fontSize: 13,
+    lineHeight: 17,
     textAlign: 'center',
     color: '#1A2A3A',
   },

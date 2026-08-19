@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -14,79 +14,56 @@ interface QuickActionItem {
 }
 
 const QUICK_ACTIONS: QuickActionItem[] = [
-  {
-    id: 'installation-info',
-    label: 'Installation Info',
-    icon: 'document-text-outline',
-    route: '/(partner)/installation',
-  },
-  {
-    id: 'events',
-    label: 'Events',
-    icon: 'calendar-outline',
-    route: '/(partner)/events',
-  },
-  {
-    id: 'reports',
-    label: 'Reports',
-    icon: 'flag-outline',
-    route: '/(partner)/reports',
-  },
-  {
-    id: 'job-management',
-    label: 'Job Mgmt.',
-    icon: 'briefcase-outline',
-    route: '/(partner)/jobs',
-  },
+  { id: 'installation-info', label: 'Installation Info', icon: 'business-outline', route: '/(partner)/installation' },
+  { id: 'events', label: 'Events', icon: 'calendar-outline', route: '/(partner)/events' },
+  { id: 'reports', label: 'Reports', icon: 'flag-outline', route: '/(partner)/reports' },
+  { id: 'job-management', label: 'Job Mgmt.', icon: 'briefcase-outline', route: '/(partner)/jobs' },
 ];
+
+const CARD_WIDTH = 109.5;
+
+function QuickActionCard({ item, onPress }: { item: QuickActionItem; onPress: () => void }) {
+  const [pressed, setPressed] = useState(false);
+
+  return (
+    <Pressable
+      onPress={onPress}
+      onPressIn={() => setPressed(true)}
+      onPressOut={() => setPressed(false)}
+      accessibilityRole="button"
+      accessibilityLabel={item.label}
+      style={[styles.card, pressed && styles.cardPressed]}
+    >
+      <LinearGradient
+        colors={['#163B73', '#275DAD']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.iconBox}
+      >
+        <Ionicons name={item.icon} size={19} color="#FFFFFF" />
+      </LinearGradient>
+
+      <Text style={styles.label} numberOfLines={2}>
+        {item.label}
+      </Text>
+    </Pressable>
+  );
+}
 
 export default function PartnerQuickActions() {
   const router = useRouter();
 
-  const row1 = QUICK_ACTIONS.slice(0, 3);
-  const row2 = QUICK_ACTIONS.slice(3);
-
-  const renderCard = (item: QuickActionItem) => (
-    <View key={item.id} style={styles.cardOuterBox}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={item.label}
-        onPress={() => router.push(item.route as any)}
-        style={({ pressed }) => [
-          styles.cardInner,
-          pressed && styles.cardPressed,
-        ]}
-      >
-        <LinearGradient
-          colors={['#163B73', '#275DAD']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.iconBox}
-        >
-          <Ionicons name={item.icon} size={20} color="#FFFFFF" />
-        </LinearGradient>
-
-        <Text style={styles.label} numberOfLines={2}>
-          {item.label}
-        </Text>
-      </Pressable>
-    </View>
-  );
-
   return (
     <View style={styles.container}>
       <Text style={styles.title}>QUICK ACTIONS</Text>
-
-      {/* ROW 1 */}
-      <View style={styles.row}>
-        {row1.map(renderCard)}
-      </View>
-
-      {/* ROW 2 */}
-      <View style={styles.row}>
-        {row2.map(renderCard)}
-        <View style={styles.cardOuterBoxPlaceholder} />
-        <View style={styles.cardOuterBoxPlaceholder} />
+      <View style={styles.grid}>
+        {QUICK_ACTIONS.map((item) => (
+          <QuickActionCard
+            key={item.id}
+            item={item}
+            onPress={() => router.push(item.route as any)}
+          />
+        ))}
       </View>
     </View>
   );
@@ -95,7 +72,7 @@ export default function PartnerQuickActions() {
 const styles = StyleSheet.create({
   container: {
     width: '100%',
-    paddingVertical: 12,
+    paddingTop: 16,
   },
 
   title: {
@@ -105,40 +82,31 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_700Bold',
     textTransform: 'uppercase',
     color: '#163B73',
-    marginBottom: 10,
   },
 
-  row: {
-    width: '100%',
+  grid: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 10,
+    flexWrap: 'wrap',
+    paddingTop: 8,
   },
 
-  cardOuterBox: {
-    width: '31%',
-    height: 104,
-
-
-
-
-
-
-  },
-
-  cardOuterBoxPlaceholder: {
-    width: '31%',
-  },
-
-  cardInner: {
-    flex: 1,
-    width: '100%',
-    height: '100%',
-    flexDirection: 'column',
+  card: {
+    width: CARD_WIDTH,
+    height: 90.5,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.5)',
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 4,
-    paddingVertical: 10,
+    paddingHorizontal: 8,
+    marginRight: 8,
+    marginBottom: 8,
+    shadowColor: '#163B73',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.09,
+    shadowRadius: 24,
+    elevation: 3,
   },
 
   cardPressed: {
@@ -146,21 +114,20 @@ const styles = StyleSheet.create({
   },
 
   iconBox: {
-    width: 42,
-    height: 42,
-    borderRadius: 12,
+    width: 44,
+    height: 44,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    alignSelf: 'center',
     marginBottom: 8,
   },
 
   label: {
-    fontSize: 11,
-    lineHeight: 13,
+    fontSize: 10,
+    lineHeight: 12,
     fontFamily: 'Inter_600SemiBold',
-    textAlign: 'center',
-    alignSelf: 'center',
+    letterSpacing: 0,
     color: '#314158',
+    textAlign: 'center',
   },
 });

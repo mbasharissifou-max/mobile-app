@@ -21,9 +21,17 @@ const TAB_BAR_STYLE = {
   position: 'absolute' as const,
 };
 
-// Any pathname that contains these segments = hide tab bar
+// Any pathname that contains these segments = hide tab bar.
+// Needed for DETAIL/SUB screens nested inside a folder that is itself
+// a visible tab (static tabBarStyle on the Tabs.Screen only covers the
+// index/list screen of that folder, not its nested dynamic routes).
 const HIDE_TAB_ON: string[] = [
-  '/messages/',   // /(military)/messages/[conversationId]
+  '/messages/',                 // /(military)/messages/[conversationId]
+  '/pcs/new-task',              // /(military)/pcs/new-task
+  '/pcs/',                      // /(military)/pcs/[id] — task detail (matches /pcs/<anything>, not bare /pcs)
+  '/profile/edit',              // /(military)/profile/edit
+  '/profile/saved-properties',  // /(military)/profile/saved-properties
+  '/properties/',                // /(military)/properties/* (featured-properties, property-detail/[id], property-detail/report-listing)
 ];
 
 export default function MilitaryLayout() {
@@ -68,14 +76,16 @@ export default function MilitaryLayout() {
           tabBarIcon: ({ color, size }) => <Ionicons name="person-outline" size={size} color={color} />,
         }}
       />
-      <Tabs.Screen name="ai" options={{ href: null }} />
-      <Tabs.Screen name="notifications" options={{ href: null }} />
-      <Tabs.Screen name="utilities" options={{ href: null, tabBarStyle: { display: 'none' } }} />
-      <Tabs.Screen name="jobs" options={{ href: null }} />
-      <Tabs.Screen name="bah" options={{ href: null, tabBarStyle: { display: 'none' } }} />
-      <Tabs.Screen name="resources" options={{ href: null }} />
-      <Tabs.Screen name="settings" options={{ href: null }} />
-      <Tabs.Screen name="properties" options={{ href: null }} />
+      {/* Hidden routes — not tabs. Static display:none covers their own
+          index screen; HIDE_TAB_ON above covers any nested detail routes. */}
+      <Tabs.Screen name="ai"            options={{ href: null, tabBarStyle: { display: 'none' } }} />
+      <Tabs.Screen name="notifications" options={{ href: null, tabBarStyle: { display: 'none' } }} />
+      <Tabs.Screen name="utilities"     options={{ href: null, tabBarStyle: { display: 'none' } }} />
+      <Tabs.Screen name="jobs"          options={{ href: null, tabBarStyle: { display: 'none' } }} />
+      <Tabs.Screen name="bah"           options={{ href: null, tabBarStyle: { display: 'none' } }} />
+      <Tabs.Screen name="resources"     options={{ href: null, tabBarStyle: { display: 'none' } }} />
+      <Tabs.Screen name="settings"      options={{ href: null, tabBarStyle: { display: 'none' } }} />
+      <Tabs.Screen name="properties"    options={{ href: null, tabBarStyle: { display: 'none' } }} />
     </Tabs>
   );
 }

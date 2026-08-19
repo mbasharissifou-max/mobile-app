@@ -507,7 +507,7 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
   glassCard: {
-    backgroundColor: 'rgba(255, 255, 255, 0.8)',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.5)',
     borderRadius: 16,

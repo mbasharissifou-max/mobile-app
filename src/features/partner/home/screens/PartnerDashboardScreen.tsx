@@ -307,7 +307,6 @@ const styles = StyleSheet.create({
   // ── CHANGE 4: identityBar loses absolute/zIndex, gains background so it
   //              sits visually above the scroll content ──
   identityBar: {
-    paddingHorizontal: 20,
     paddingVertical: 10,
     flexDirection: 'row',
     alignItems: 'center',

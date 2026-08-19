@@ -48,7 +48,7 @@ export const QUICK_ACTIONS: QuickAction[] = [
   {
     id: '3',
     title: 'Inquiries',
-    icon: 'people-outline',
+     icon: 'chatbubble-outline',
     gradient: ['#0891B2', '#0891B2'],
     route: '/(landlord)/inquiries',
   },

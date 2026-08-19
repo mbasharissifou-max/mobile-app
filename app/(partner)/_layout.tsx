@@ -1,3 +1,4 @@
+// app/(partner)/_layout.tsx
 import React from 'react';
 import { Tabs, usePathname } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -20,8 +21,15 @@ const TAB_BAR_STYLE = {
   position: 'absolute' as const,
 };
 
+// Any pathname that contains these segments = hide tab bar.
+// "resources" is a visible tab, so its static tabBarStyle only covers its
+// own index/list screen — nested detail/edit routes need the check below.
+// "events", "reports" are href:null folders whose detail routes also need it.
 const HIDE_TAB_ON: string[] = [
-  '/messages/', // /(partner)/messages/[id] — chat detail screen
+  '/messages/',        // /(partner)/messages/[id] — chat detail screen
+  '/events/',          // /(partner)/events/[id]
+  '/reports/',         // /(partner)/reports/[id]
+  '/resources/',       // /(partner)/resources/[id], /resources/edit/[id]
 ];
 
 export default function PartnerLayout() {
@@ -67,14 +75,14 @@ export default function PartnerLayout() {
         }}
       />
       {/* Hidden routes — not tabs */}
-      <Tabs.Screen name="events"           options={{ href: null }} />
-      <Tabs.Screen name="installation"     options={{ href: null }} />
-      <Tabs.Screen name="jobs"             options={{ href: null }} />
-      <Tabs.Screen name="reports"          options={{ href: null }} />
-      <Tabs.Screen name="notifications"    options={{ href: null }} />
-      <Tabs.Screen name="create-event"     options={{ href: null }} />
-      <Tabs.Screen name="create-resource"  options={{ href: null }} />
-      <Tabs.Screen name="create-job"       options={{ href: null }} />
+      <Tabs.Screen name="events"           options={{ href: null, tabBarStyle: { display: 'none' } }} />
+      <Tabs.Screen name="installation"     options={{ href: null, tabBarStyle: { display: 'none' } }} />
+      <Tabs.Screen name="jobs"             options={{ href: null, tabBarStyle: { display: 'none' } }} />
+      <Tabs.Screen name="reports"          options={{ href: null, tabBarStyle: { display: 'none' } }} />
+      <Tabs.Screen name="notifications"    options={{ href: null, tabBarStyle: { display: 'none' } }} />
+      <Tabs.Screen name="create-event"     options={{ href: null, tabBarStyle: { display: 'none' } }} />
+      <Tabs.Screen name="create-resource"  options={{ href: null, tabBarStyle: { display: 'none' } }} />
+      <Tabs.Screen name="create-job"       options={{ href: null, tabBarStyle: { display: 'none' } }} />
     </Tabs>
   );
 }

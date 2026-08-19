@@ -637,11 +637,6 @@ const styles =
     container: {
       flex: 1,
 
-      /*
-       * Your Military tab bar is
-       * absolute and occupies 96px.
-       */
-      paddingBottom: 96,
     },
 
     /*

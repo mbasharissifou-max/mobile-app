@@ -23,9 +23,13 @@ const TAB_BAR_STYLE = {
 
 // Chat screen: /(landlord)/messages/[id]
 // Inquiry chat: /(landlord)/inquiries/chat/[id]
+// Property detail: /(landlord)/properties/[id] — properties is a visible
+// tab, so its own static tabBarStyle only covers the index/list screen;
+// the [id] detail route needs the pathname check below.
 const HIDE_TAB_ON: string[] = [
   '/messages/',
   '/inquiries/chat/',
+  '/properties/',
 ];
 
 export default function LandlordLayout() {
@@ -70,22 +74,15 @@ export default function LandlordLayout() {
           tabBarIcon: ({ color, size }) => <Ionicons name="person-outline" size={size} color={color} />,
         }}
       />
-      <Tabs.Screen name="settings" options={{ href: null }} />
-      <Tabs.Screen name="membership" options={{ href: null }} />
-      <Tabs.Screen
-  name="business-profile"
-  options={{
-    href: null,
-    tabBarStyle: {
-      display: 'none',
-    },
-  }}
-/>
-      <Tabs.Screen name="inquiries" options={{ href: null }} />
-      <Tabs.Screen name="analytics" options={{ href: null }} />
-      <Tabs.Screen name="verification" options={{ href: null, tabBarStyle: { display: 'none' } }} />
-      <Tabs.Screen name="add-property" options={{ href: null, tabBarStyle: { display: 'none' } }} />
-      <Tabs.Screen name="notifications" options={{ href: null }} />
+      {/* Hidden routes — not tabs */}
+      <Tabs.Screen name="settings"         options={{ href: null, tabBarStyle: { display: 'none' } }} />
+      <Tabs.Screen name="membership"       options={{ href: null, tabBarStyle: { display: 'none' } }} />
+      <Tabs.Screen name="business-profile" options={{ href: null, tabBarStyle: { display: 'none' } }} />
+      <Tabs.Screen name="inquiries"        options={{ href: null, tabBarStyle: { display: 'none' } }} />
+      <Tabs.Screen name="analytics"        options={{ href: null, tabBarStyle: { display: 'none' } }} />
+      <Tabs.Screen name="verification"     options={{ href: null, tabBarStyle: { display: 'none' } }} />
+      <Tabs.Screen name="add-property"     options={{ href: null, tabBarStyle: { display: 'none' } }} />
+      <Tabs.Screen name="notifications"    options={{ href: null, tabBarStyle: { display: 'none' } }} />
     </Tabs>
   );
 }
