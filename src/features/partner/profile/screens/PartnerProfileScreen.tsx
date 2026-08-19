@@ -1,36 +1,458 @@
+// src/features/partner/profile/screens/PartnerProfileScreen.tsx
 import React from 'react';
-import { ScrollView, View, Text, Pressable } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { ScreenWrapper } from '../../../../shared/components/layout/ScreenWrapper';
-import { colors } from '../../../../shared/theme';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { usePartnerProfile } from '../hooks/usePartnerProfile';
-import PartnerProfileHeader from '../components/PartnerProfileHeader';
-import PartnerProfileStatsRow from '../components/PartnerProfileStats';
-import MenuRow from '../components/MenuRow';
-const SECTION_LABELS = ['Management', 'Support', 'Legal', ''];
+
 export default function PartnerProfileScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { user, stats, menuItems, handleSignOut } = usePartnerProfile();
+  const { user, handleSignOut } = usePartnerProfile();
+
+  const initials = user.name
+    .split(' ')
+    .map((n) => n[0])
+    .join('')
+    .toUpperCase();
+
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false}>
-      <ScrollView showsVerticalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top, paddingBottom: insets.bottom }}>
-        <View style={{ paddingHorizontal: 20 }}>
-          <PartnerProfileHeader user={user} stats={stats} />
-          <PartnerProfileStatsRow stats={stats} />
-          {menuItems.map((section, sIdx) => (
-            <View key={sIdx} style={{ marginBottom: 16 }}>
-              {SECTION_LABELS[sIdx] && <Text style={{ color: colors.textMuted, fontSize: 12, fontWeight: '600', textTransform: 'uppercase' as const, marginBottom: 8 }}>{SECTION_LABELS[sIdx]}</Text>}
-              <View style={{ backgroundColor: colors.surfaceWarm, borderWidth: 1.17, borderColor: 'rgba(255,255,255,0.8)', borderRadius: 20, paddingHorizontal: 16, paddingVertical: 4 }}>
-                {section.map((item) => (<MenuRow key={item.id} item={item} onPress={() => { if (item.id === 'signout') handleSignOut(); else if (item.route) router.push(item.route as any); }} />))}
+    <View style={styles.root}>
+  
+
+      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
+        <Text style={styles.headerTitle}>Profile</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Settings"
+          style={styles.settingsButton}
+        >
+          <Ionicons name="settings-outline" size={15} color="#163B73" />
+        </Pressable>
+      </View>
+
+      <ScrollView
+        style={styles.scroll}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 100 }}
+      >
+        <View style={styles.profileCardMargin}>
+          <View style={styles.profileCard}>
+            <LinearGradient
+              colors={['#163B73', '#275DAD']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.banner}
+            >
+              <View style={styles.bannerCircleLarge} />
+              <View style={styles.bannerCircleSmall} />
+            </LinearGradient>
+
+            <View style={styles.profileInfoWrap}>
+              <View style={styles.avatarRow}>
+                <View style={styles.avatarWrap}>
+                  <LinearGradient
+                    colors={['#163B73', '#275DAD']}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={styles.avatar}
+                  >
+                    <Text style={styles.avatarText}>{initials}</Text>
+                  </LinearGradient>
+                  <View style={styles.avatarBadge}>
+                    <Ionicons name="star" size={12} color="#F4C542" />
+                  </View>
+                </View>
+
+                <View style={styles.nameCol}>
+                  <Text style={styles.name}>
+                    {user.rank} {user.name}
+                  </Text>
+                  <Text style={styles.roleLine}>
+                    Base Partner · {user.baseName}
+                  </Text>
+                  {user.isVerified && (
+                    <View style={styles.verifiedRow}>
+                      <Ionicons name="shield-checkmark" size={11} color="#00C950" />
+                      <Text style={styles.verifiedText}>Verified Base Partner</Text>
+                    </View>
+                  )}
+                </View>
               </View>
             </View>
-          ))}
-          <Text style={{ color: colors.textMuted, fontSize: 12, textAlign: 'center', marginTop: 8, marginBottom: 16 }}>Version 1.0.0</Text>
+          </View>
         </View>
-        <View className="h-24" />
+
+        <Section title="Contact Information">
+          <InfoRow icon="mail-outline" label="Official Email" value={user.email} showChevron />
+          <InfoRow icon="call-outline" label="Office Phone" value={user.phone} showChevron />
+          <InfoRow icon="location-outline" label="Office Address" value="HouseOps Center, Bldg 2-1100" />
+          <InfoRow icon="time-outline" label="Working Hours" value="Mon–Fri · 0800–1700" last />
+        </Section>
+
+        <Section title="Quick Menu">
+          <MenuRow icon="person-outline" label="Edit Profile" onPress={() => router.push('/(partner)/profile' as any)} />
+          <MenuRow icon="business-outline" label="Installation Information" onPress={() => router.push('/(partner)/installation' as any)} />
+          <MenuRow icon="notifications-outline" label="Notifications" onPress={() => router.push('/(partner)/profile' as any)} />
+          <MenuRow icon="help-circle-outline" label="Help Center" onPress={() => router.push('/(partner)/profile' as any)} />
+          <MenuRow icon="document-text-outline" label="Terms & Conditions" onPress={() => router.push('/(partner)/profile' as any)} />
+          <MenuRow icon="shield-outline" label="Privacy Policy" onPress={() => router.push('/(partner)/profile' as any)} />
+          <MenuRow icon="chatbox-ellipses-outline" label="Contact Admin" onPress={() => router.push('/(partner)/profile' as any)} />
+          <MenuRow icon="log-out-outline" label="Sign Out" destructive last onPress={handleSignOut} />
+        </Section>
       </ScrollView>
-    </ScreenWrapper>
+    </View>
   );
 }
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <View style={styles.sectionOuter}>
+      <View style={styles.sectionLabelWrap}>
+        <Text style={styles.sectionLabel}>{title.toUpperCase()}</Text>
+      </View>
+      <View style={styles.sectionCardMargin}>
+        <View style={styles.sectionCard}>{children}</View>
+      </View>
+    </View>
+  );
+}
+
+function InfoRow({
+  icon,
+  label,
+  value,
+  showChevron = false,
+  last = false,
+}: {
+  icon: keyof typeof Ionicons.glyphMap;
+  label: string;
+  value: string;
+  showChevron?: boolean;
+  last?: boolean;
+}) {
+  return (
+    <View style={[styles.infoRow, !last && styles.infoRowBordered]}>
+      <View style={styles.iconCircle}>
+        <Ionicons name={icon} size={13} color="#163B73" />
+      </View>
+      <View style={styles.infoTextCol}>
+        <Text style={styles.infoLabel}>{label}</Text>
+        <Text style={styles.infoValue}>{value}</Text>
+      </View>
+      {showChevron && <Ionicons name="chevron-forward" size={13} color="#CAD5E2" />}
+    </View>
+  );
+}
+
+function MenuRow({
+  icon,
+  label,
+  destructive = false,
+  last = false,
+  onPress,
+}: {
+  icon: keyof typeof Ionicons.glyphMap;
+  label: string;
+  destructive?: boolean;
+  last?: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable style={[styles.menuRow, !last && styles.menuRowBordered]} onPress={onPress}>
+      <View style={[styles.menuIconCircle, destructive && styles.menuIconCircleDestructive]}>
+        <Ionicons name={icon} size={14} color={destructive ? '#EF4444' : '#163B73'} />
+      </View>
+      <Text style={[styles.menuLabel, destructive && styles.menuLabelDestructive]}>{label}</Text>
+      {!destructive && <Ionicons name="chevron-forward" size={13} color="#CAD5E2" />}
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+  glow1: {
+    position: 'absolute',
+    width: 220,
+    height: 220,
+    left: '50%',
+    marginLeft: -110 + 27.5,
+    top: 80,
+    backgroundColor: 'rgba(39, 93, 173, 0.08)',
+    borderRadius: 110,
+  },
+  glow2: {
+    position: 'absolute',
+    width: 180,
+    height: 180,
+    left: -30,
+    top: 444,
+    backgroundColor: 'rgba(22, 59, 115, 0.06)',
+    borderRadius: 90,
+  },
+  glow3: {
+    position: 'absolute',
+    width: 140,
+    height: 140,
+    left: '28%',
+    top: 320,
+    backgroundColor: 'rgba(244, 197, 66, 0.04)',
+    borderRadius: 70,
+  },
+  scroll: {
+    flex: 1,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingBottom: 12,
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255, 255, 255, 0.5)',
+  },
+  headerTitle: {
+    fontSize: 16,
+    lineHeight: 24,
+    fontFamily: 'Inter_700Bold',
+    fontWeight: '700',
+    color: '#163B73',
+  },
+  settingsButton: {
+    width: 32,
+    height: 32,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.6)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+    elevation: 2,
+  },
+  profileCardMargin: {
+    paddingHorizontal: 20,
+    paddingTop: 16,
+  },
+  profileCard: {
+    width: '100%',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.5)',
+    borderRadius: 16,
+    overflow: 'hidden',
+    shadowColor: '#163B73',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.09,
+    shadowRadius: 24,
+    elevation: 4,
+  },
+  banner: {
+    width: '100%',
+    height: 96,
+    overflow: 'hidden',
+  },
+  bannerCircleLarge: {
+    position: 'absolute',
+    width: 80,
+    height: 80,
+    right: -40 + 30,
+    top: 12,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    borderRadius: 9999,
+  },
+  bannerCircleSmall: {
+    position: 'absolute',
+    width: 48,
+    height: 48,
+    right: -24 + 30,
+    top: -12,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    borderRadius: 9999,
+  },
+  profileInfoWrap: {
+    paddingHorizontal: 20,
+    paddingBottom: 20,
+    marginTop: -40,
+  },
+  avatarRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 16,
+  },
+  avatarWrap: {
+    position: 'relative',
+  },
+  avatar: {
+    width: 80,
+    height: 80,
+    borderRadius: 22,
+    borderWidth: 4,
+    borderColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.1,
+    shadowRadius: 15,
+    elevation: 6,
+  },
+  avatarText: {
+    fontSize: 22,
+    lineHeight: 33,
+    fontFamily: 'Inter_900Black',
+    fontWeight: '900',
+    color: '#FFFFFF',
+  },
+  avatarBadge: {
+    position: 'absolute',
+    width: 24,
+    height: 24,
+    right: -8,
+    bottom: -8,
+    borderRadius: 9999,
+    backgroundColor: '#163B73',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  nameCol: {
+    flex: 1,
+    paddingTop: 12,
+  },
+  name: {
+    fontSize: 17,
+    lineHeight: 26,
+    fontFamily: 'Inter_900Black',
+    fontWeight: '900',
+    color: '#1D293D',
+  },
+  roleLine: {
+    fontSize: 12,
+    lineHeight: 18,
+    fontFamily: 'Inter_400Regular',
+    fontWeight: '400',
+    color: '#62748E',
+    marginTop: 2,
+  },
+  verifiedRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 4,
+  },
+  verifiedText: {
+    fontSize: 11,
+    lineHeight: 16,
+    fontFamily: 'Inter_700Bold',
+    fontWeight: '700',
+    color: '#00A63E',
+  },
+  sectionOuter: {
+    paddingHorizontal: 20,
+    paddingTop: 16,
+  },
+  sectionLabelWrap: {
+    paddingHorizontal: 4,
+  },
+  sectionLabel: {
+    fontSize: 11,
+    lineHeight: 16,
+    fontFamily: 'Inter_700Bold',
+    fontWeight: '700',
+    letterSpacing: 0.55,
+    color: '#90A1B9',
+  },
+  sectionCardMargin: {
+    paddingTop: 8,
+  },
+  sectionCard: {
+    width: '100%',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.5)',
+    borderRadius: 16,
+    shadowColor: '#163B73',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.09,
+    shadowRadius: 24,
+    elevation: 4,
+  },
+  infoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
+  infoRowBordered: {
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(241, 245, 249, 0.6)',
+  },
+  iconCircle: {
+    width: 32,
+    height: 32,
+    borderRadius: 20,
+    backgroundColor: 'rgba(22, 59, 115, 0.08)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  infoTextCol: {
+    flex: 1,
+  },
+  infoLabel: {
+    fontSize: 10,
+    lineHeight: 15,
+    fontFamily: 'Inter_500Medium',
+    fontWeight: '500',
+    color: '#90A1B9',
+  },
+  infoValue: {
+    fontSize: 13,
+    lineHeight: 20,
+    fontFamily: 'Inter_600SemiBold',
+    fontWeight: '600',
+    color: '#1D293D',
+    marginTop: 0,
+  },
+  menuRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+  },
+  menuRowBordered: {
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(241, 245, 249, 0.6)',
+  },
+  menuIconCircle: {
+    width: 32,
+    height: 32,
+    borderRadius: 20,
+    backgroundColor: 'rgba(22, 59, 115, 0.08)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  menuIconCircleDestructive: {
+    backgroundColor: '#FEF2F2',
+  },
+  menuLabel: {
+    flex: 1,
+    fontSize: 13,
+    lineHeight: 20,
+    fontFamily: 'Inter_500Medium',
+    fontWeight: '500',
+    color: '#314158',
+  },
+  menuLabelDestructive: {
+    color: '#FB2C36',
+  },
+});

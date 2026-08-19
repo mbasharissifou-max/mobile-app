@@ -204,34 +204,6 @@ export default function LandlordDashboardScreen() {
         backgroundColor="transparent"
         barStyle="dark-content"
       />
-
-      <LinearGradient
-        colors={[
-          '#FAFBFC',
-          '#F0F6FF',
-          '#F5F8FC',
-        ]}
-        locations={[
-          0.085,
-          0.5,
-          0.915,
-        ]}
-        start={{
-          x: 0.12,
-          y: 0.08,
-        }}
-        end={{
-          x: 0.88,
-          y: 0.92,
-        }}
-        style={[
-          styles.screen,
-          {
-            width:
-              screenWidth,
-          },
-        ]}
-      >
         <ScrollView
           style={styles.scroll}
           showsVerticalScrollIndicator={
@@ -770,7 +742,7 @@ export default function LandlordDashboardScreen() {
             </View>
           </View>
         </ScrollView>
-      </LinearGradient>
+
     </View>
   );
 }

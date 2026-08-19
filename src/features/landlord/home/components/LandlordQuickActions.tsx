@@ -15,96 +15,128 @@ export default function LandlordQuickActions() {
 
   return (
     <View style={styles.section}>
-      <Text style={styles.sectionTitle}>Quick Actions</Text>
+      {/* Heading 3 */}
+      <View style={styles.heading3}>
+        <Text style={styles.sectionTitle}>Quick Actions</Text>
+      </View>
 
-      <View style={styles.container}>
-        {QUICK_ACTIONS.map((action) => {
-          const actionStyle = ACTION_STYLES[action.id];
-          return (
-            <Pressable
-              key={action.id}
-              onPress={() => router.push(action.route as any)}
-              style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
-            >
-              <View style={[styles.iconContainer, { backgroundColor: actionStyle.iconBackground }]}>
-                <Ionicons name={action.icon as any} size={20} color={actionStyle.iconColor} />
-              </View>
+      {/* Container:margin */}
+      <View style={styles.containerMargin}>
+        <View style={styles.container}>
+          {QUICK_ACTIONS.map((action) => {
+            const actionStyle = ACTION_STYLES[action.id] || ACTION_STYLES['1'];
+            return (
+              <Pressable
+                key={action.id}
+                onPress={() => router.push(action.route as any)}
+                style={({ pressed }) => [styles.glassCard, pressed && styles.cardPressed]}
+              >
+                {/* DashboardScreen (44x44, radius 20px) */}
+                <View style={[styles.iconBox, { backgroundColor: actionStyle.iconBackground }]}>
+                  <Ionicons name={action.icon as any} size={20} color={actionStyle.iconColor} />
+                </View>
 
-              <Text style={styles.title} numberOfLines={1}>
-                {action.title}
-              </Text>
-            </Pressable>
-          );
-        })}
+                {/* Add Property / Analytics / Inquiries Text */}
+                <Text style={styles.title} numberOfLines={1}>
+                  {action.title}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  /* Container (353px x 183px auto layout) */
   section: {
+    width: 353,
+    height: 183,
+    paddingTop: 20,
+    paddingHorizontal: 0,
+    paddingBottom: 0,
     flexDirection: 'column',
     alignItems: 'flex-start',
-    paddingTop: 10,
-    width: '100%',
   },
 
+  /* Heading 3 (353px x 20px) */
+  heading3: {
+    width: 353,
+    height: 20,
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+  },
+
+  /* Quick Actions Text */
   sectionTitle: {
+    width: 96,
+    height: 20,
     fontFamily: 'Inter_700Bold',
     fontSize: 14,
     lineHeight: 20,
     color: '#1A2A3A',
-    marginBottom: 12,
   },
 
+  /* Container:margin (353px x 143px) */
+  containerMargin: {
+    width: 353,
+    height: 143,
+    paddingTop: 12,
+  },
+
+  /* Container (353px x 111px) */
   container: {
-    width: '100%',
-    maxWidth: 353,
+    width: 353,
     height: 111,
     flexDirection: 'row',
-    alignItems: 'flex-start',
     justifyContent: 'space-between',
+    alignItems: 'flex-start',
   },
 
-  card: {
+  /* GlassCard (109.67px x 111px, padding: 12px, gap: 8px) */
+  glassCard: {
     width: 109.67,
     height: 111,
+    backgroundColor: 'rgba(255, 255, 255, 0.85)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.6)',
     borderRadius: 16,
     padding: 12,
-    gap: 8,
     alignItems: 'center',
     justifyContent: 'flex-start',
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1.17,
-    borderColor: 'rgba(225, 233, 246, 0.95)',
+
+    /* Box Shadow: 0px 8px 32px rgba(22, 59, 115, 0.12) */
     shadowColor: '#163B73',
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.12,
-    shadowRadius: 28,
-    elevation: 7,
-    overflow: 'hidden',
+    shadowRadius: 32,
+    elevation: 6,
   },
 
   cardPressed: {
     opacity: 0.75,
   },
 
-  iconContainer: {
+  /* DashboardScreen Icon Box (44px x 44px, radius: 20px) */
+  iconBox: {
     width: 44,
     height: 44,
     borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
+    marginBottom: 8, /* Figma gap: 8px */
   },
 
+  /* Text Label (11px, weight: 600, height: 17px, line-height: 16px) */
   title: {
+    width: '100%',
+    height: 17,
     fontFamily: 'Inter_600SemiBold',
     fontSize: 11,
     lineHeight: 16,
-    height: 17,
-    width: '100%',
     textAlign: 'center',
     color: '#1A2A3A',
-    marginTop: 2,
   },
 });

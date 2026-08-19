@@ -1,41 +1,155 @@
 import React from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '../../../../shared/theme';
-import { PartnerEvent } from '../types/event.types';
+import type { PartnerEvent } from '../types/event.types';
+import StatusBadge from './StatusBadge';
 
-interface Props { event: PartnerEvent; onPress: () => void; }
+type IconName = keyof typeof Ionicons.glyphMap;
 
-export default function EventCard({ event, onPress }: Props) {
+interface EventCardProps {
+  event: PartnerEvent;
+  onView: () => void;
+  onEdit: () => void;
+  onDuplicate: () => void;
+  onDelete: () => void;
+}
+
+function MetaRow({ icon, text, first }: { icon: IconName; text: string; first?: boolean }) {
   return (
-    <Pressable onPress={onPress} style={styles.card}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-        <Text style={styles.title}>{event.title}</Text>
-        {!event.isPublished && <Text style={styles.draftBadge}>Draft</Text>}
-      </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-        <Ionicons name="calendar-outline" size={14} color={colors.primary} />
-        <Text style={styles.meta}>{event.date} · {event.time}</Text>
-      </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-        <Ionicons name="location-outline" size={14} color={colors.textSecondary} />
-        <Text style={styles.location}>{event.location}</Text>
-      </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 }}>
-        <View style={{ backgroundColor: colors.primaryLight + '22', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8 }}>
-          <Text style={{ color: colors.primary, fontSize: 11, fontWeight: '600' }}>{event.category}</Text>
-        </View>
-        <Text style={styles.attendees}>{event.attendeeCount}/{event.maxAttendees} registered</Text>
-      </View>
+    <View style={[styles.metaRow, !first && styles.metaRowMargin]}>
+      <Ionicons name={icon} size={10} color="#163B73" />
+      <Text style={styles.metaText} numberOfLines={1}>{text}</Text>
+    </View>
+  );
+}
+
+function ActionButton({
+  icon, label, color, onPress,
+}: { icon: IconName; label: string; color: string; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      hitSlop={8}
+      onPress={onPress}
+      style={styles.actionBtn}
+    >
+      <Ionicons name={icon} size={11} color={color} />
+      <Text style={[styles.actionText, { color }]}>{label}</Text>
     </Pressable>
   );
 }
 
+export default function EventCard({ event, onView, onEdit, onDuplicate, onDelete }: EventCardProps) {
+  return (
+    <View style={styles.card}>
+      {/* Image: 343 x 128, radius 16 16 0 0, fallback #F1F5F9 */}
+      <View style={styles.imageWrap}>
+        {event.image ? <Image source={event.image} style={styles.image} /> : null}
+      </View>
+
+      {/* Body: padding 16 */}
+      <View style={styles.content}>
+        {/* Title row: gap 8 */}
+        <View style={styles.titleRow}>
+          <Text style={styles.title} numberOfLines={1}>{event.title}</Text>
+          <StatusBadge label={event.status} />
+        </View>
+
+        {/* Meta rows: margin-top 8, rows spaced 6 */}
+        <View style={styles.meta}>
+          <MetaRow icon="calendar-outline" text={`${event.date} · ${event.time}`} first />
+          <MetaRow icon="location-outline" text={event.location} />
+          <MetaRow icon="people-outline" text={`${event.registeredCount} registered`} />
+        </View>
+
+        {/* Actions: margin-top 12, padding-top 12, border-top #F1F5F9, gap 12 */}
+        <View style={styles.actions}>
+          <ActionButton icon="eye-outline" label="View" color="#275DAD" onPress={onView} />
+          <ActionButton icon="create-outline" label="Edit" color="#64748B" onPress={onEdit} />
+          <ActionButton icon="copy-outline" label="Duplicate" color="#64748B" onPress={onDuplicate} />
+          <View style={styles.actionSpacer} />
+          <ActionButton icon="trash-outline" label="Delete" color="#EF4444" onPress={onDelete} />
+        </View>
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.surfaceWarm, borderWidth: 1.17, borderColor: 'rgba(255,255,255,0.8)', borderRadius: 24, padding: 16, marginBottom: 10 },
-  title: { color: colors.textPrimary, fontSize: 15, fontWeight: '700', flex: 1 },
-  draftBadge: { color: colors.warning, fontSize: 11, fontWeight: '600', backgroundColor: colors.warningLight, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8 },
-  meta: { color: colors.primary, fontSize: 13, fontWeight: '500' },
-  location: { color: colors.textSecondary, fontSize: 13 },
-  attendees: { color: colors.textMuted, fontSize: 12 },
+  // Figma: 345 x 292.5, glass bg, navy shadow 0 4 24 / 0.09
+  card: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.5)',
+    borderRadius: 16,
+    shadowColor: '#163B73',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.09,
+    shadowRadius: 24,
+    elevation: 4,
+  },
+
+  imageWrap: {
+    height: 128,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+    backgroundColor: '#F1F5F9',
+    overflow: 'hidden',
+  },
+  image: { width: '100%', height: '100%' },
+
+  content: { padding: 16 },
+
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+  },
+  // Figma: Inter 700, 14px / 18px, #1D293D
+  title: {
+    flex: 1,
+    fontFamily: 'Inter_700Bold',
+    fontSize: 14,
+    lineHeight: 18,
+    color: '#1D293D',
+  },
+
+  meta: { marginTop: 8 },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  metaRowMargin: { marginTop: 6 },
+  // Figma: Inter 400, 11px / 16px, #62748E
+  metaText: {
+    fontFamily: 'Inter_400Regular',
+    fontSize: 11,
+    lineHeight: 16,
+    color: '#62748E',
+    flexShrink: 1,
+  },
+
+  actions: {
+    marginTop: 12,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#F1F5F9',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  actionSpacer: { flex: 1 },
+  actionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  // Figma: Inter 600, 11px / 16px
+  actionText: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 11,
+    lineHeight: 16,
+  },
 });

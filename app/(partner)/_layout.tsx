@@ -1,171 +1,80 @@
 import React from 'react';
-import {
-  Pressable,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
-} from 'react-native';
 import { Tabs, usePathname } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
+import { colors } from '../../src/shared/theme';
 
-type TabIconName = keyof typeof Ionicons.glyphMap;
+const TAB_BAR_STYLE = {
+  backgroundColor: '#FFFFFF',
+  borderTopWidth: 0,
+  elevation: 20,
+  shadowColor: colors.primary,
+  shadowOffset: { width: 0, height: -4 },
+  shadowOpacity: 0.08,
+  shadowRadius: 16,
+  height: 80,
+  paddingBottom: 16,
+  paddingTop: 8,
+  borderRadius: 24,
+  marginHorizontal: 16,
+  marginBottom: 16,
+  position: 'absolute' as const,
+};
 
-interface VisibleTab {
-  route: string;
-  label: string;
-  icon: TabIconName;
-}
-
-const VISIBLE_TABS: VisibleTab[] = [
-  { route: 'index',     label: 'Dashboard', icon: 'home-outline' },
-  { route: 'resources', label: 'Resources',  icon: 'cube-outline' },
-  { route: 'messages',  label: 'Messages',   icon: 'chatbubble-outline' },
-  { route: 'profile',   label: 'Profile',    icon: 'person-outline' },
+const HIDE_TAB_ON: string[] = [
+  '/messages/', // /(partner)/messages/[id] — chat detail screen
 ];
-
-// Pathnames that contain these = hide tab bar entirely
-const HIDE_ON_PATHS: string[] = [
-  '/messages/',   // /(partner)/messages/[id]  — the chat detail screen
-];
-
-function PartnerTabBar({ state, navigation }: any) {
-  const { width } = useWindowDimensions();
-  const pathname = usePathname();
-
-  // Hide on chat/detail screens based on pathname
-  const shouldHide = HIDE_ON_PATHS.some((seg) => pathname.includes(seg));
-  if (shouldHide) return null;
-
-  // Also hide on any non-main-tab route (existing logic)
-  const activeRoute = state.routes[state.index]?.name;
-  const isMainTab = VISIBLE_TABS.some((item) => item.route === activeRoute);
-  if (!isMainTab) return null;
-
-  const barWidth = Math.min(361, width - 24);
-
-  return (
-    <View pointerEvents="box-none" style={styles.tabBarLayer}>
-      <View style={[styles.tabBar, { width: barWidth }]}>
-        {VISIBLE_TABS.map((item) => {
-          const routeIndex = state.routes.findIndex(
-            (route: any) => route.name === item.route
-          );
-          const focused = activeRoute === item.route;
-
-          const handlePress = () => {
-            if (routeIndex === -1) return;
-            const route = state.routes[routeIndex];
-            const event = navigation.emit({
-              type: 'tabPress',
-              target: route.key,
-              canPreventDefault: true,
-            });
-            if (!focused && !event.defaultPrevented) {
-              navigation.navigate(route.name);
-            }
-          };
-
-          return (
-            <Pressable
-              key={item.route}
-              onPress={handlePress}
-              style={({ pressed }) => [styles.tabButton, pressed && styles.pressed]}
-            >
-              <Ionicons
-                name={item.icon}
-                size={22}
-                color={focused ? '#163B73' : '#99A1AF'}
-              />
-              <Text style={[styles.tabLabel, { color: focused ? '#163B73' : '#99A1AF' }]}>
-                {item.label}
-              </Text>
-              {focused ? (
-                <LinearGradient
-                  colors={['#163B73', '#275DAD']}
-                  start={{ x: 0, y: 0.5 }}
-                  end={{ x: 1, y: 0.5 }}
-                  style={styles.activeIndicator}
-                />
-              ) : (
-                <View style={styles.indicatorSpacer} />
-              )}
-            </Pressable>
-          );
-        })}
-      </View>
-    </View>
-  );
-}
 
 export default function PartnerLayout() {
+  const pathname = usePathname();
+  const shouldHide = HIDE_TAB_ON.some((seg) => pathname.includes(seg));
+
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarStyle: { display: 'none' },
+        tabBarStyle: shouldHide ? { display: 'none' } : TAB_BAR_STYLE,
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.textMuted,
+        tabBarLabelStyle: { fontSize: 11, fontWeight: '600', marginTop: 2 },
       }}
-      tabBar={(props) => <PartnerTabBar {...props} />}
     >
-      <Tabs.Screen name="index"     options={{ title: 'Dashboard' }} />
-      <Tabs.Screen name="resources" options={{ title: 'Resources' }} />
-      <Tabs.Screen name="messages"  options={{ title: 'Messages' }} />
-      <Tabs.Screen name="profile"   options={{ title: 'Profile' }} />
-      <Tabs.Screen name="events"         options={{ href: null }} />
-      <Tabs.Screen name="installation"   options={{ href: null }} />
-      <Tabs.Screen name="jobs"           options={{ href: null }} />
-      <Tabs.Screen name="reports"        options={{ href: null }} />
-      <Tabs.Screen name="notifications"  options={{ href: null }} />
-      <Tabs.Screen name="create-event"   options={{ href: null }} />
-      <Tabs.Screen name="create-resource" options={{ href: null }} />
-      <Tabs.Screen name="create-job"     options={{ href: null }} />
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: 'Dashboard',
+          tabBarIcon: ({ color, size }) => <Ionicons name="home-outline" size={size} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="resources"
+        options={{
+          title: 'Resources',
+          tabBarIcon: ({ color, size }) => <Ionicons name="cube-outline" size={size} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="messages"
+        options={{
+          title: 'Messages',
+          tabBarIcon: ({ color, size }) => <Ionicons name="chatbubble-outline" size={size} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: 'Profile',
+          tabBarIcon: ({ color, size }) => <Ionicons name="person-outline" size={size} color={color} />,
+        }}
+      />
+      {/* Hidden routes — not tabs */}
+      <Tabs.Screen name="events"           options={{ href: null }} />
+      <Tabs.Screen name="installation"     options={{ href: null }} />
+      <Tabs.Screen name="jobs"             options={{ href: null }} />
+      <Tabs.Screen name="reports"          options={{ href: null }} />
+      <Tabs.Screen name="notifications"    options={{ href: null }} />
+      <Tabs.Screen name="create-event"     options={{ href: null }} />
+      <Tabs.Screen name="create-resource"  options={{ href: null }} />
+      <Tabs.Screen name="create-job"       options={{ href: null }} />
     </Tabs>
   );
 }
-
-const styles = StyleSheet.create({
-  tabBarLayer: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 8.7,
-    alignItems: 'center',
-    zIndex: 100,
-  },
-  tabBar: {
-    height: 81.3,
-    borderRadius: 28,
-    backgroundColor: 'rgba(255,255,255,0.70)',
-    borderWidth: 1.17,
-    borderColor: 'rgba(255,255,255,0.80)',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-around',
-    paddingHorizontal: 10,
-    shadowColor: '#163B73',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.08,
-    shadowRadius: 32,
-    elevation: 12,
-  },
-  tabButton: {
-    minWidth: 64,
-    height: 55,
-    paddingHorizontal: 6,
-    paddingVertical: 4,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'flex-start',
-    gap: 4,
-  },
-  tabLabel: {
-    fontFamily: 'Inter_500Medium',
-    fontSize: 10,
-    lineHeight: 15,
-    textAlign: 'center',
-  },
-  activeIndicator: { width: 16, height: 2, borderRadius: 999 },
-  indicatorSpacer: { width: 16, height: 2 },
-  pressed: { opacity: 0.65 },
-});

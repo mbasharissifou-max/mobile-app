@@ -1,50 +1,235 @@
+// src/features/partner/resources/screens/PartnerResourcesScreen.tsx
 import React from 'react';
-import { ScrollView, View, Text, Pressable } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  View,
+  Text,
+  TextInput,
+  FlatList,
+  Pressable,
+  StyleSheet,
+  Share,
+  Alert,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenWrapper } from '../../../../shared/components/layout/ScreenWrapper';
-import { colors } from '../../../../shared/theme';
-import { RESOURCE_CATEGORIES } from '../constants/resourcesData';
-import { useResources } from '../hooks/useResources';
 import ResourceCard from '../components/ResourceCard';
 import ResourceCardSkeleton from '../components/ResourceCard.skeleton';
+import ResourceFilterChips from '../components/ResourceFilterChips';
+import { useResources } from '../hooks/useResources';
+import type { PartnerResource } from '../types/resource.types';
 
 export default function PartnerResourcesScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { resources, activeCategory, setActiveCategory, loading } = useResources();
+  const {
+    resources,
+    activeCategory,
+    setActiveCategory,
+    searchQuery,
+    setSearchQuery,
+    loading,
+  } = useResources();
+
+  // ── Handlers ─────────────────────────────────────────────────────────────
+  const handleView = (res: PartnerResource) => {
+    router.push(`/(partner)/resources/${res.id}` as any);
+  };
+
+  const handleEdit = (res: PartnerResource) => {
+    router.push(`/(partner)/resources/${res.id}` as any);
+  };
+
+  const handleShare = async (res: PartnerResource) => {
+    try {
+      await Share.share({
+        title: res.title,
+        message: `${res.title}\n${res.phone}\n${res.address}\nhttps://${res.website}`,
+      });
+    } catch (_) {}
+  };
+
+  const handleDelete = (res: PartnerResource) => {
+    Alert.alert(
+      'Delete Resource',
+      `Are you sure you want to delete "${res.title}"?`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Delete', style: 'destructive', onPress: () => {} },
+      ],
+    );
+  };
+
+  // ── Render item ───────────────────────────────────────────────────────────
+  const renderItem = ({ item }: { item: PartnerResource }) => (
+    <ResourceCard
+      resource={item}
+      onView={() => handleView(item)}
+      onEdit={() => handleEdit(item)}
+      onShare={() => handleShare(item)}
+      onDelete={() => handleDelete(item)}
+    />
+  );
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false}>
-      <ScrollView showsVerticalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top, paddingBottom: insets.bottom }}>
-        <View style={{ paddingHorizontal: 20, paddingTop: 16, marginBottom: 12 }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Text style={{ fontSize: 22, color: colors.textPrimary, fontWeight: '700' }}>Resources</Text>
-            <Pressable onPress={() => router.push('/(partner)/create-resource' as any)} style={{ backgroundColor: colors.primary, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12 }}>
-              <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '600' }}>Add</Text>
-            </Pressable>
-          </View>
+    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
+      {/* ── Header ── */}
+      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
+        <Text style={styles.headerTitle}>Resources</Text>
+        <Pressable
+          style={styles.addBtn}
+          onPress={() => router.push('/(partner)/create-resource' as any)}
+        >
+          <Ionicons name="add" size={16} color="#163B73" />
+        </Pressable>
+      </View>
+
+      {/* ── Search ── */}
+      <View style={styles.searchMargin}>
+        <View style={styles.searchBar}>
+          <Ionicons name="search" size={14} color="#90A1B9" />
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search resources…"
+            placeholderTextColor="#90A1B9"
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            returnKeyType="search"
+          />
         </View>
-        <View style={{ paddingHorizontal: 20, marginBottom: 12 }}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-            {RESOURCE_CATEGORIES.map((cat) => (
-              <Pressable key={cat} onPress={() => setActiveCategory(cat)} style={{ paddingHorizontal: 14, paddingVertical: 7, borderRadius: 12, backgroundColor: activeCategory === cat ? colors.primary : colors.surfaceAlt }}>
-                <Text style={{ color: activeCategory === cat ? '#FFFFFF' : colors.textSecondary, fontWeight: '600', fontSize: 13 }}>{cat}</Text>
-              </Pressable>
-            ))}
-          </ScrollView>
+      </View>
+
+      {/* ── Category chips ── */}
+      <View style={styles.chipsMargin}>
+        <ResourceFilterChips
+          activeCategory={activeCategory}
+          onCategoryChange={setActiveCategory}
+        />
+      </View>
+
+      {/* ── List ── */}
+      {loading ? (
+        <View style={styles.listContent}>
+          {[0, 1, 2].map((i) => (
+            <View key={i} style={i > 0 ? styles.cardMargin : undefined}>
+              <ResourceCardSkeleton />
+            </View>
+          ))}
         </View>
-        <View style={{ paddingHorizontal: 20 }}>
-          {loading ? (
-            <>{[0, 1, 2].map((i) => <ResourceCardSkeleton key={i} />)}</>
-          ) : resources.length === 0 ? (
-            <View style={{ alignItems: 'center', paddingVertical: 40 }}><Text style={{ color: colors.textSecondary }}>No resources found</Text></View>
-          ) : (
-            resources.map((res) => <ResourceCard key={res.id} resource={res} onPress={() => router.push(`/(partner)/resources/${res.id}` as any)} />)
-          )}
+      ) : resources.length === 0 ? (
+        <View style={styles.empty}>
+          <Ionicons name="cube-outline" size={40} color="#90A1B9" />
+          <Text style={styles.emptyText}>No resources found</Text>
         </View>
-        <View className="h-24" />
-      </ScrollView>
+      ) : (
+        <FlatList
+          data={resources}
+          keyExtractor={(item) => item.id}
+          renderItem={renderItem}
+          contentContainerStyle={[
+            styles.listContent,
+            { paddingBottom: insets.bottom + 96 },
+          ]}
+          showsVerticalScrollIndicator={false}
+          ItemSeparatorComponent={() => <View style={styles.separator} />}
+        />
+      )}
     </ScreenWrapper>
   );
 }
+
+const styles = StyleSheet.create({
+  // ── Header ────────────────────────────────────────────────────────────────
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingBottom: 12,
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255, 255, 255, 0.5)',
+  },
+  headerTitle: {
+    fontSize: 16,
+    fontFamily: 'Inter_700Bold',
+    color: '#163B73',
+    lineHeight: 24,
+  },
+  addBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.6)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+    elevation: 2,
+  },
+
+  // ── Search ────────────────────────────────────────────────────────────────
+  searchMargin: {
+    paddingHorizontal: 20,
+    paddingTop: 16,
+  },
+  searchBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.5)',
+    borderRadius: 20,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+    elevation: 2,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 13,
+    fontFamily: 'Inter_400Regular',
+    color: '#1D293D',
+    lineHeight: 16,
+    padding: 0,
+  },
+
+  // ── Chips ─────────────────────────────────────────────────────────────────
+  chipsMargin: {
+    paddingTop: 16,
+  },
+
+  // ── List ─────────────────────────────────────────────────────────────────
+  listContent: {
+    paddingHorizontal: 20,
+    paddingTop: 16,
+  },
+  separator: {
+    height: 12,
+  },
+  cardMargin: {
+    marginTop: 12,
+  },
+
+  // ── Empty ─────────────────────────────────────────────────────────────────
+  empty: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 12,
+  },
+  emptyText: {
+    fontSize: 14,
+    fontFamily: 'Inter_400Regular',
+    color: '#90A1B9',
+  },
+});
