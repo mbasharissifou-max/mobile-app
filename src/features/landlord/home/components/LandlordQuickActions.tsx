@@ -56,7 +56,7 @@ export default function LandlordQuickActions() {
                 key={action.id}
                 action={action}
                 actionStyle={actionStyle}
-                onPress={() => router.push(action.route as any)}
+               onPress={() => router.navigate(action.route as any)}
               />
             );
           })}
@@ -68,14 +68,14 @@ export default function LandlordQuickActions() {
 
 const styles = StyleSheet.create({
   section: {
-    width: 353,
+    width: '100%',
     paddingTop: 20,
     flexDirection: 'column',
     alignItems: 'flex-start',
   },
 
   heading3: {
-    width: 353,
+    width: '100%',
     height: 20,
     flexDirection: 'column',
     alignItems: 'flex-start',
@@ -89,15 +89,16 @@ const styles = StyleSheet.create({
   },
 
   containerMargin: {
-    width: 353,
+    width: '100%',
     paddingTop: 12,
   },
 
   container: {
-    width: 353,
+    width: '100%',
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
     alignItems: 'flex-start',
+    gap: 12,
   },
 
   card: {
@@ -110,7 +111,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'flex-start',
   },
-
   cardPressed: {
     opacity: 0.75,
   },

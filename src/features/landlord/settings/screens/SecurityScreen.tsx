@@ -1,15 +1,20 @@
 import React from 'react';
-import { View, Text, ScrollView, Pressable, TextInput, Modal, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, Pressable, TextInput, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
+import { ConfirmModal } from '@/shared/components/ui/ConfirmModal';
 import { useSecurity } from '../hooks/useSecurity';
 import { colors } from '@/shared/theme/colors';
 
 export default function SecurityScreen() {
   const router = useRouter();
   const handleBack = () => {
-    router.navigate('/(landlord)/profile' as any);
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/(landlord)/profile' as any);
+    }
   };
   const {
     currentPassword, setCurrentPassword,
@@ -65,23 +70,16 @@ export default function SecurityScreen() {
         </View>
       </ScrollView>
 
-      <Modal visible={showDeleteConfirm} animationType="slide" transparent>
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <Ionicons name="warning" size={48} color="#EF4444" />
-            <Text style={styles.modalTitle}>Delete Account?</Text>
-            <Text style={styles.modalSubtitle}>This action cannot be undone. All your data will be permanently deleted.</Text>
-            <View style={styles.modalButtons}>
-              <Pressable style={styles.modalCancel} onPress={() => setShowDeleteConfirm(false)}>
-                <Text style={styles.modalCancelText}>Cancel</Text>
-              </Pressable>
-              <Pressable style={styles.modalDelete} onPress={handleDeleteAccount}>
-                <Text style={styles.modalDeleteText}>Delete</Text>
-              </Pressable>
-            </View>
-          </View>
-        </View>
-      </Modal>
+      <ConfirmModal
+        visible={showDeleteConfirm}
+        title="Delete Account?"
+        message="This action cannot be undone. All your data will be permanently deleted."
+        confirmLabel="Delete"
+        variant="danger"
+        icon="warning"
+        onCancel={() => setShowDeleteConfirm(false)}
+        onConfirm={handleDeleteAccount}
+      />
     </ScreenWrapper>
   );
 }
@@ -105,13 +103,4 @@ const styles = StyleSheet.create({
   dangerSubtitle: { fontSize: 13, fontFamily: 'Inter_400Regular', color: colors.textSecondary, lineHeight: 18 },
   deleteButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#EF4444', borderRadius: 12, paddingVertical: 12, gap: 6, marginTop: 4 },
   deleteButtonText: { fontSize: 14, fontFamily: 'Inter_600SemiBold', color: '#EF4444' },
-  modalOverlay: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.4)' },
-  modalContent: { backgroundColor: '#FFFFFF', borderRadius: 24, padding: 24, width: '85%', alignItems: 'center', gap: 12 },
-  modalTitle: { fontSize: 20, fontFamily: 'Inter_700Bold', color: colors.textPrimary },
-  modalSubtitle: { fontSize: 14, fontFamily: 'Inter_400Regular', color: colors.textSecondary, textAlign: 'center', lineHeight: 20 },
-  modalButtons: { flexDirection: 'row', gap: 10, marginTop: 8, width: '100%' },
-  modalCancel: { flex: 1, backgroundColor: 'rgba(0,0,0,0.06)', borderRadius: 12, paddingVertical: 12, alignItems: 'center' },
-  modalCancelText: { fontSize: 15, fontFamily: 'Inter_600SemiBold', color: colors.textPrimary },
-  modalDelete: { flex: 1, backgroundColor: '#EF4444', borderRadius: 12, paddingVertical: 12, alignItems: 'center' },
-  modalDeleteText: { fontSize: 15, fontFamily: 'Inter_600SemiBold', color: '#FFFFFF' },
 });

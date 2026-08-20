@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
 
   // ── Top properties card ──────────────────────────────────────────
   card: {
-    backgroundColor: 'rgba(255, 255, 255, 0.85)',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1.17,
     borderColor: 'rgba(255, 255, 255, 0.6)',
     borderRadius: 16,

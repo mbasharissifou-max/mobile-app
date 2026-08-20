@@ -1,14 +1,14 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
   ScrollView,
   Pressable,
   StyleSheet,
-  Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
+import { ConfirmModal } from '@/shared/components/ui/ConfirmModal';
 import { useProfile } from '../hooks/useProfile';
 import { ProfileCard } from '../components/ProfileCard';
 import { ProfileStats } from '../components/ProfileStats';
@@ -32,26 +32,20 @@ export default function ProfileScreen() {
     handleSignOut,
   } = useProfile();
 
-  const confirmSignOut = () => {
-    Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Sign Out', style: 'destructive', onPress: handleSignOut },
-    ]);
-  };
+  const [showSignOutConfirm, setShowSignOutConfirm] = useState(false);
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={true}>
-      {/* Top nav bar */}
+    <ScreenWrapper paddingHorizontal={0} safeTop={false}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.content}
+      >
+             {/* Top nav bar */}
       <View style={styles.navbar}>
         <View style={styles.navbarPlaceholder} />
         <Text style={styles.navbarTitle}>Profile</Text>
         <View style={styles.navbarPlaceholder} />
       </View>
-
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.content}
-      >
         {/* Profile glass card */}
         <View style={styles.sectionSpacing}>
           <ProfileCard
@@ -86,7 +80,7 @@ export default function ProfileScreen() {
        {/* Action buttons */}
         <View style={styles.actionsContainer}>
           <Pressable
-            onPress={confirmSignOut}
+            onPress={() => setShowSignOutConfirm(true)}
             style={({ pressed }) => [
               { width: '100%', opacity: pressed ? 0.7 : 1 }
             ]}
@@ -100,6 +94,20 @@ export default function ProfileScreen() {
 
         <View style={styles.bottomSpacer} />
       </ScrollView>
+
+      <ConfirmModal
+        visible={showSignOutConfirm}
+        title="Sign Out?"
+        message="Are you sure you want to sign out?"
+        confirmLabel="Sign Out"
+        variant="danger"
+        icon="log-out-outline"
+        onCancel={() => setShowSignOutConfirm(false)}
+        onConfirm={() => {
+          setShowSignOutConfirm(false);
+          handleSignOut();
+        }}
+      />
     </ScreenWrapper>
   );
 }
@@ -111,6 +119,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 12,
+    marginTop: 56,
     height: 61,
   },
   navbarTitle: {
@@ -127,9 +136,8 @@ const styles = StyleSheet.create({
   sectionSpacing: {
     paddingTop: 16,
   },
-actionsContainer: {
-    // Replaced paddingHorizontal with alignItems to perfectly center the hardcoded 355px button
-    alignItems: 'center', 
+  actionsContainer: {
+    alignItems: 'center',
     paddingTop: 20,
     paddingBottom: 40,
     gap: 12,
@@ -138,8 +146,8 @@ actionsContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    width: 355, // Literal Figma width
-    height: 48, // Literal Figma height
+    width: 355,
+    height: 48,
     backgroundColor: 'rgba(239, 68, 68, 0.1)',
     borderWidth: 1,
     borderColor: 'rgba(239, 68, 68, 0.2)',
@@ -148,32 +156,11 @@ actionsContainer: {
     gap: 8,
   },
   logoutText: {
-    width: 51, // Literal Figma width
-    height: 23, // Literal Figma height
-    fontFamily: 'Inter_600SemiBold', // Ensure this font is loaded correctly
-    fontWeight: '600',
-    fontSize: 15,
-    lineHeight: 22,
-    textAlign: 'center',
+    fontSize: 14,
+    fontFamily: 'Inter_600SemiBold',
     color: '#EF4444',
   },
-  deleteButton: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: 6,
-    height: 48,
-    borderRadius: 16,
-  },
-  deleteText: {
-    fontSize: 13,
-    fontFamily: 'Inter_500Medium',
-    color: '#A0AABE',
-  },
-  buttonPressed: {
-    opacity: 0.7,
-  },
   bottomSpacer: {
-    height: 16,
+    height: 20,
   },
 });

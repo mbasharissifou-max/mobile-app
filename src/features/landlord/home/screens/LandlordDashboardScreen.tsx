@@ -1083,10 +1083,9 @@ const styles =
     sectionTitle: {
       fontFamily:
         'Inter_700Bold',
-
       fontSize: 14,
       lineHeight: 20,
-
+      paddingBottom: 12,
       color: '#1A2A3A',
     },
 

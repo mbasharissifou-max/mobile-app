@@ -108,7 +108,7 @@ export default function InquiryChatScreen() {
     >
       {/* Header */}
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
-        <Pressable onPress={() => router.back()} hitSlop={8} style={styles.headerBtn}>
+        <Pressable onPress={() => router.replace('/(landlord)/inquiries')} hitSlop={8} style={styles.headerBtn}>
           <Ionicons name="arrow-back" size={24} color={colors.textPrimary} />
         </Pressable>
         <View style={styles.headerCenter}>
@@ -149,15 +149,14 @@ export default function InquiryChatScreen() {
         }
       />
 
-      {/* Input */}
-      <View style={[styles.inputWrapper]}>
-        <MessageInput
-          value={input}
-          onChangeText={setInput}
-          onSend={sendMessage}
-          onAttach={() => {}}
-        />
-      </View>
+     <View style={[styles.inputWrapper, { paddingBottom: insets.bottom + 8 }]}>
+  <MessageInput
+    value={input}
+    onChangeText={setInput}
+    onSend={sendMessage}
+    onAttach={() => {}}
+  />
+</View>
     </KeyboardAvoidingView>
   );
 }

@@ -9,12 +9,9 @@ import { colors } from '@/shared/theme/colors';
 export default function SecurityScreen() {
   const router = useRouter();
   const pathname = usePathname();
-  const handleBack = () => {
-    const target = pathname.startsWith('/(landlord)')
-      ? '/(landlord)/profile'
-      : '/(military)/profile';
-    router.replace(target as any);
-  };
+const handleBack = () => {
+  router.replace('/(military)/profile' as any);
+};
   const {
     currentPassword, setCurrentPassword,
     newPassword, setNewPassword,

@@ -75,9 +75,12 @@ const handleTabChange = (tab: TabFilter) => {
       <View style={styles.content}>
         {/* Header — Figma: padding 48px top 20px sides 16px bottom, has back button */}
         <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
-          <Pressable onPress={() => router.back()} style={styles.backBtn}>
-            <Ionicons name="arrow-back" size={18} color="#163B73" />
-          </Pressable>
+         <Pressable
+  onPress={() => router.replace('/(landlord)')}
+  style={styles.backBtn}
+>
+  <Ionicons name="arrow-back" size={18} color="#163B73" />
+</Pressable>
           <Text style={styles.title}>Tenant Inquiries</Text>
         </View>
 
@@ -209,7 +212,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 10,
     gap: 8,
-    backgroundColor: 'rgba(255,255,255,0.85)',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1.17,
     borderColor: 'rgba(22,59,115,0.1)',
     borderRadius: 20,

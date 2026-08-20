@@ -46,9 +46,13 @@ export default function LandlordChatScreen() {
     >
       {/* Header */}
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
-        <Pressable onPress={() => router.back()} hitSlop={8} style={styles.headerBtn}>
-          <Ionicons name="arrow-back" size={24} color={colors.textPrimary} />
-        </Pressable>
+        <Pressable
+  onPress={() => router.replace('/(landlord)/messages')}
+  hitSlop={8}
+  style={styles.headerBtn}
+>
+  <Ionicons name="arrow-back" size={24} color={colors.textPrimary} />
+</Pressable>
         <View style={styles.headerCenter}>
           <View style={styles.avatarRow}>
             <View style={styles.avatar}>

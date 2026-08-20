@@ -7,10 +7,9 @@ import { colors } from '@/shared/theme/colors';
 
 export default function TermsScreen() {
   const router = useRouter();
-  const handleBack = () => {
-    router.navigate('/(landlord)/profile' as any);
-  };
-
+const handleBack = () => {
+  router.replace('/(landlord)/profile' as any);
+};
   return (
     <ScreenWrapper paddingHorizontal={0} safeTop={false}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>

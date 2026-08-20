@@ -54,7 +54,7 @@ export default function LandlordPropertiesScreen() {
       style={styles.root}
     >
       {/* ── Header ──────────────────────────────────────── */}
-      <PropertiesScreenHeader />
+  
 
       {/* ── Scrollable body ─────────────────────────────── */}
       <ScrollView
@@ -64,6 +64,7 @@ export default function LandlordPropertiesScreen() {
           { paddingBottom: insets.bottom + 120 },
         ]}
       >
+            <PropertiesScreenHeader />
         {/* Tab strip */}
         <View style={styles.tabWrap}>
           <StatusTabRow
@@ -115,7 +116,8 @@ export default function LandlordPropertiesScreen() {
           style={styles.fabInner}
         >
           <Ionicons name="add" size={18} color="#FFFFFF" />
-          <Text style={styles.fabText}>Add  Property</Text>
+          <Text style={styles.fabText}>Add</Text>
+          <Text style={styles.fabText}>Property</Text>
         </Pressable>
       </LinearGradient>
     </LinearGradient>

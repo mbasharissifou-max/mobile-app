@@ -22,7 +22,7 @@ import { useAddProperty } from '../hooks/useAddProperty';
 import {
   UTILITY_OPTIONS,
 } from '../../../landlord/properties/constants/propertyData';
-
+import { DatePickerInput } from '@/features/auth/components/DatePickerInput';
 // ─── Constants ───────────────────────────────────────────────────────────────
 
 const PROPERTY_TYPES = [
@@ -173,20 +173,20 @@ const fi = StyleSheet.create({
     color: '#6B7FA3',
     marginBottom: 6,
   },
-  box: {
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: 'rgba(22, 59, 115, 0.1)',
-    borderRadius: 20,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    // Shadow
-    shadowColor: '#163B73',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.12,
-    shadowRadius: 32,
-    elevation: 4,
-  },
+box: {
+  flexDirection: 'row',        // ← add this — box was missing a row direction
+  backgroundColor: '#FFFFFF',
+  borderWidth: 1,
+  borderColor: 'rgba(22, 59, 115, 0.1)',
+  borderRadius: 20,
+  paddingHorizontal: 16,
+  paddingVertical: 12,
+  shadowColor: '#163B73',
+  shadowOffset: { width: 0, height: 8 },
+  shadowOpacity: 0.12,
+  shadowRadius: 32,
+  elevation: 4,
+},
   boxFocused: {
     borderColor: 'rgba(22, 59, 115, 0.4)',
   },
@@ -427,10 +427,21 @@ const {
   toggleUtility,
   handlePublish,
   handleSaveDraft,
+  isEditMode,
+  screenTitle,
+  publishButtonLabel,
+  showAvailabilityPicker,
+  setShowAvailabilityPicker,
+  availabilityDate,
+  selectAvailabilityDate,
+  pickImages,
+  removeImage,
+  pickDocument,
+  removeDocument,
 } = useAddProperty();
 
   const progress = currentStep / totalSteps;
-const screenTitle =
+const stepScreenTitle =
   currentStep === 2
     ? 'Location'
     : currentStep === 3
@@ -449,7 +460,7 @@ const screenTitle =
                   ? 'Pricing'
                   : currentStep === 10
                     ? 'Review'
-                    : 'Add Property';
+                    : screenTitle; // "Add Property" or "Edit Property" on step 1
   // ── Step renderers ───────────────────────────────────────────────────────
 const STEP5_UTILITIES = [
   {
@@ -494,15 +505,18 @@ const STEP5_UTILITIES = [
             {/* Section heading */}
             <Text style={s.sectionHeading}>Basic Information</Text>
 
-            {/* Property Title field */}
-            <View style={s.fieldWrap}>
-              <FormInput
-                label="Property Title"
-                value={form.title}
-                onChangeText={(v) => updateForm('title', v)}
-                placeholder="e.g. Sunset Ridge Apartments"
-              />
-            </View>
+{/* Availability Date */}
+<View style={s.fieldWrap}>
+  <DatePickerInput
+    label="Availability Date"
+    value={form.availableFrom}
+    showPicker={showAvailabilityPicker}
+    onOpenPicker={() => setShowAvailabilityPicker(true)}
+    onClosePicker={() => setShowAvailabilityPicker(false)}
+    selectedDate={availabilityDate}
+    onSelectDate={selectAvailabilityDate}
+  />
+</View>
 
             {/* Description textarea */}
             <View style={s.fieldWrap}>
@@ -863,39 +877,47 @@ case 7:
         Property Images
       </Text>
 
-      {/* Main upload area */}
-      <Pressable
-        style={s.imageUploadZone}
-        onPress={() => {}}
-      >
-        <View style={s.imageUploadIcon}>
-          <Ionicons
-            name="cloud-upload-outline"
-            size={24}
-            color="#163B73"
-          />
+{/* Main upload area */}
+<Pressable style={s.imageUploadZone} onPress={pickImages}>
+  <View style={s.imageUploadIcon}>
+    <Ionicons name="cloud-upload-outline" size={24} color="#163B73" />
+  </View>
+  <Text style={s.imageUploadTitle}>Drag & Drop photos here</Text>
+  <Text style={s.imageUploadSub}>or tap to browse from gallery</Text>
+  <LinearGradient
+    colors={['#163B73', '#275DAD']}
+    start={{ x: 0, y: 0 }}
+    end={{ x: 1, y: 1 }}
+    style={s.choosePhotosButton}
+  >
+    <Text style={s.choosePhotosText}>Choose Photos</Text>
+  </LinearGradient>
+</Pressable>
+
+{/* Cover image label */}
+<Text style={s.coverImageLabel}>Cover Image</Text>
+
+{/* Image previews */}
+<View style={s.imagePreviewGrid}>
+  {form.images.slice(0, 2).map((uri, idx) => (
+    <View key={`${uri}-${idx}`} style={s.imagePreviewCard}>
+      <Image source={{ uri }} style={s.imagePreview} resizeMode="cover" />
+      {idx === 0 && (
+        <View style={s.coverBadge}>
+          <Text style={s.coverBadgeText}>Cover</Text>
         </View>
-
-        <Text style={s.imageUploadTitle}>
-          Drag & Drop photos here
-        </Text>
-
-        <Text style={s.imageUploadSub}>
-          or tap to browse from gallery
-        </Text>
-
-        <LinearGradient
-          colors={['#163B73', '#275DAD']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={s.choosePhotosButton}
-        >
-          <Text style={s.choosePhotosText}>
-            Choose Photos
-          </Text>
-        </LinearGradient>
+      )}
+      <Pressable style={s.imageRemoveButton} onPress={() => removeImage(idx)}>
+        <Ionicons name="close" size={12} color="#FFFFFF" />
       </Pressable>
+    </View>
+  ))}
 
+  {/* Add another image */}
+  <Pressable style={s.addImageCard} onPress={pickImages}>
+    <Ionicons name="add" size={24} color="#6B7FA3" />
+  </Pressable>
+</View>
       {/* Cover image label */}
       <Text style={s.coverImageLabel}>
         Cover Image
@@ -964,44 +986,43 @@ case 8:
         Documents
       </Text>
 
-      <View style={s.documentsList}>
-        {DOCUMENT_TYPES.map((doc) => (
+<View style={s.documentsList}>
+  {DOCUMENT_TYPES.map((doc) => {
+    const picked = form.documents[doc.id as 'lease' | 'ownership' | 'other'];
+    return (
+      <Pressable
+        key={doc.id}
+        style={s.documentCard}
+        onPress={() => pickDocument(doc.id as 'lease' | 'ownership' | 'other')}
+      >
+        <View style={s.documentMainIcon}>
+          <Ionicons name={doc.icon as any} size={22} color="#163B73" />
+        </View>
+
+        <View style={s.documentContent}>
+          <Text style={s.documentTitle}>{doc.label}</Text>
+          <Text style={s.documentDescription} numberOfLines={1}>
+            {picked ? picked.name : doc.description}
+          </Text>
+        </View>
+
+        {picked ? (
           <Pressable
-            key={doc.id}
-            style={s.documentCard}
-            onPress={() => {}}
+            style={s.documentUploadButton}
+            onPress={() => removeDocument(doc.id as 'lease' | 'ownership' | 'other')}
+            hitSlop={8}
           >
-            {/* Left icon */}
-            <View style={s.documentMainIcon}>
-              <Ionicons
-                name={doc.icon as any}
-                size={22}
-                color="#163B73"
-              />
-            </View>
-
-            {/* Text */}
-            <View style={s.documentContent}>
-              <Text style={s.documentTitle}>
-                {doc.label}
-              </Text>
-
-              <Text style={s.documentDescription}>
-                {doc.description}
-              </Text>
-            </View>
-
-            {/* Upload */}
-            <View style={s.documentUploadButton}>
-              <Ionicons
-                name="cloud-upload-outline"
-                size={16}
-                color="#163B73"
-              />
-            </View>
+            <Ionicons name="close" size={16} color="#EF4444" />
           </Pressable>
-        ))}
-      </View>
+        ) : (
+          <View style={s.documentUploadButton}>
+            <Ionicons name="cloud-upload-outline" size={16} color="#163B73" />
+          </View>
+        )}
+      </Pressable>
+    );
+  })}
+</View>
     </View>
   );
 // ── Step 9 · Pricing ────────────────────────────────────────────────
@@ -1151,32 +1172,25 @@ case 10: {
         </View>
       </View>
 
-      {/* Final actions */}
-      <View style={s.reviewActions}>
-        <Pressable
-          style={s.saveDraftButton}
-          onPress={handleSaveDraft}
-        >
-          <Text style={s.saveDraftText}>
-            Save Draft
-          </Text>
-        </Pressable>
+<View style={s.reviewActions}>
+  {!isEditMode && (
+    <Pressable style={s.saveDraftButton} onPress={handleSaveDraft}>
+      <Text style={s.saveDraftText}>Save Draft</Text>
+    </Pressable>
+  )}
 
-        <Pressable
-          style={s.publishButtonWrap}
-          onPress={handlePublish}
-        >
-          <LinearGradient
-            colors={['#163B73', '#275DAD']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={s.publishButton}
-          >
-            <Text style={s.publishButtonText}>
-              Publish
-            </Text>
-          </LinearGradient>
-        </Pressable>
+  <Pressable style={s.publishButtonWrap} onPress={handlePublish}>
+  <LinearGradient
+    colors={['#163B73', '#275DAD']}
+    start={{ x: 0, y: 0 }}
+    end={{ x: 1, y: 1 }}
+    style={s.publishButton}
+  >
+    <Text style={s.publishButtonText}>
+      {publishButtonLabel}
+    </Text>
+  </LinearGradient>
+</Pressable>
       </View>
 
       {error ? (

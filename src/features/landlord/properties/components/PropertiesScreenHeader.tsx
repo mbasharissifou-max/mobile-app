@@ -22,7 +22,6 @@ export default function PropertiesScreenHeader() {
 
 const styles = StyleSheet.create({
   header: {
-    paddingHorizontal: 20,
     paddingBottom:     16,
   },
   title: {

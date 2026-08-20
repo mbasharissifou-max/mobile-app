@@ -35,7 +35,6 @@ export interface LandlordProperty {
   createdAt: string;
   rejectionReason?: string;
 }
-
 export interface AddPropertyForm {
   title: string;
   description: string;
@@ -57,6 +56,7 @@ export interface AddPropertyForm {
   gasProvider: string;
   internetProvider: string;
   images: string[];
+  documents: Partial<Record<'lease' | 'ownership' | 'other', { uri: string; name: string }>>;
   militaryDiscount: boolean;
   militaryDiscountPercent: string;
 }

@@ -10,10 +10,9 @@ import { colors } from '@/shared/theme/colors';
 export default function HelpCenterScreen() {
   const router = useRouter();
   const toast = useToast();
-  const handleBack = () => {
-    router.navigate('/(landlord)/profile' as any);
-  };
-
+const handleBack = () => {
+  router.replace('/(landlord)/profile' as any);
+};
   return (
     <ScreenWrapper paddingHorizontal={0} safeTop={false}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>

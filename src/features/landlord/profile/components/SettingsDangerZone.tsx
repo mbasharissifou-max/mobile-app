@@ -1,47 +1,21 @@
-import React from 'react';
-import { View, Text, Pressable, Alert, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { ConfirmModal } from '@/shared/components/ui/ConfirmModal';
 
 interface Props {
   onSignOut: () => void;
 }
 
 export function SettingsDangerZone({ onSignOut }: Props) {
-  const confirmDelete = () => {
-    Alert.alert(
-      'Delete Account',
-      'Are you sure you want to permanently delete your account? This action cannot be undone.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: () => {},
-        },
-      ],
-    );
-  };
-
-  const confirmSignOut = () => {
-    Alert.alert(
-      'Sign Out',
-      'Are you sure you want to sign out?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Sign Out',
-          style: 'destructive',
-          onPress: onSignOut,
-        },
-      ],
-    );
-  };
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [showSignOutConfirm, setShowSignOutConfirm] = useState(false);
 
   return (
     <View style={styles.wrapper}>
       {/* Delete Account */}
       <Pressable
-        onPress={confirmDelete}
+        onPress={() => setShowDeleteConfirm(true)}
         style={({ pressed }) => pressed && styles.pressed}
       >
         <View style={styles.deleteRow}>
@@ -66,7 +40,7 @@ export function SettingsDangerZone({ onSignOut }: Props) {
 
       {/* Sign Out */}
       <Pressable
-        onPress={confirmSignOut}
+        onPress={() => setShowSignOutConfirm(true)}
         style={({ pressed }) => pressed && styles.pressed}
       >
         <View style={styles.signOutRow}>
@@ -87,6 +61,34 @@ export function SettingsDangerZone({ onSignOut }: Props) {
           </View>
         </View>
       </Pressable>
+
+      <ConfirmModal
+        visible={showDeleteConfirm}
+        title="Delete Account?"
+        message="Are you sure you want to permanently delete your account? This action cannot be undone."
+        confirmLabel="Delete"
+        variant="danger"
+        icon="trash-outline"
+        onCancel={() => setShowDeleteConfirm(false)}
+        onConfirm={() => {
+          setShowDeleteConfirm(false);
+          // TODO: wire actual delete-account handler
+        }}
+      />
+
+      <ConfirmModal
+        visible={showSignOutConfirm}
+        title="Sign Out?"
+        message="Are you sure you want to sign out?"
+        confirmLabel="Sign Out"
+        variant="danger"
+        icon="log-out-outline"
+        onCancel={() => setShowSignOutConfirm(false)}
+        onConfirm={() => {
+          setShowSignOutConfirm(false);
+          onSignOut();
+        }}
+      />
     </View>
   );
 }
