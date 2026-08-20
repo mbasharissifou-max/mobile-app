@@ -13,6 +13,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenWrapper } from '../../../../shared/components/layout/ScreenWrapper';
+import { useToast } from '../../../../shared/hooks/useToast';
 import {
   BASE_TYPE_OPTIONS,
   HELPFUL_LINKS,
@@ -31,8 +32,6 @@ import type {
 // Shared sub-components
 // ─────────────────────────────────────────────────────────────────────────────
 
-/* Section title — "INSTALLATION DETAILS" / "HELPFUL INFORMATION"
-   Figma: Inter 700, 11px/16px, ls 0.55, uppercase, #90A1B9 */
 function SectionTitle({ label }: { label: string }) {
   return (
     <View style={styles.sectionTitleWrap}>
@@ -41,14 +40,10 @@ function SectionTitle({ label }: { label: string }) {
   );
 }
 
-/* Card label — "BASIC INFORMATION" etc.
-   Figma: Inter 500, 11px/16px, ls 0.88, uppercase, #65748B */
 function CardLabel({ label }: { label: string }) {
   return <Text style={styles.cardLabel}>{label}</Text>;
 }
 
-/* Field label with required asterisk
-   Figma: Inter 500, 13px/20px, #65748B + #E53935 */
 function FieldLabel({ label, required }: { label: string; required?: boolean }) {
   return (
     <View style={styles.fieldLabelRow}>
@@ -60,7 +55,6 @@ function FieldLabel({ label, required }: { label: string; required?: boolean }) 
   );
 }
 
-/* Field wrapper — gap: 8 between label and input */
 function FormField({
   label,
   required,
@@ -78,8 +72,6 @@ function FormField({
   );
 }
 
-/* Standard input — Figma: 56px, #F8FAFD, border 1.18px #E8EDF5, radius 16,
-   padding 0 16px, gap 12, icon 18px #A7B0C2 */
 function FormInput({
   icon,
   value,
@@ -108,7 +100,6 @@ function FormInput({
   );
 }
 
-/* Time box — Figma: 51px, clock icon + value 13px #65748B + chevron */
 function TimeInput({
   value,
   onChange,
@@ -131,7 +122,6 @@ function TimeInput({
   );
 }
 
-/* Key Offices pill input — Figma: 48px, radius 20, padding 0 12px, gap 8 */
 function OfficeBox({
   icon,
   value,
@@ -160,7 +150,6 @@ function OfficeBox({
   );
 }
 
-/* Branch-of-service dropdown (lightweight inline list) */
 function BaseDropdown({
   value,
   options,
@@ -209,7 +198,6 @@ function BaseDropdown({
   );
 }
 
-/* Additional Notes textarea + 0/250 counter */
 function NotesField({
   value,
   onChange,
@@ -244,8 +232,6 @@ function NotesField({
   );
 }
 
-/* Read-only summary row — Figma: padding 12px 16px, label 10px/15px 600 #90A1B9,
-   value 13px/20px 500 #1D293D, divider rgba(241,245,249,0.6) */
 function ViewRow({
   label,
   value,
@@ -263,24 +249,34 @@ function ViewRow({
   );
 }
 
-/* Helpful Information row — Figma: 32px icon box rgba(22,59,115,0.08) radius 20,
-   label 13px #314158, chevron #CAD5E2 */
-function HelpfulRow({ link, last }: { link: HelpfulLink; last?: boolean }) {
+function HelpfulRow({
+  link,
+  last,
+  onPress,
+}: {
+  link: HelpfulLink;
+  last?: boolean;
+  onPress: () => void;
+}) {
+  const [pressed, setPressed] = useState(false);
+
   return (
     <Pressable
-      style={({ pressed }) => [
+      style={[
         styles.helpfulRow,
         last && styles.helpfulRowLast,
         pressed && styles.rowPressed,
       ]}
-      onPress={() => {
-        // TODO: navigate to corresponding resource/detail
-      }}
+      onPressIn={() => setPressed(true)}
+      onPressOut={() => setPressed(false)}
+      onPress={onPress}
     >
       <View style={styles.helpfulIconBox}>
         <Ionicons name={link.icon} size={14} color="#163B73" />
       </View>
-      <Text style={styles.helpfulLabel}>{link.label}</Text>
+      <Text style={styles.helpfulLabel} numberOfLines={1}>
+        {link.label}
+      </Text>
       <Ionicons name="chevron-forward" size={13} color="#CAD5E2" />
     </Pressable>
   );
@@ -292,6 +288,7 @@ function HelpfulRow({ link, last }: { link: HelpfulLink; last?: boolean }) {
 export default function InstallationInfoScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const toast = useToast();
 
   const [mode, setMode] = useState<InstallationMode>('view');
   const [saved, setSaved] = useState<InstallationData>(INITIAL_INSTALLATION);
@@ -323,18 +320,35 @@ export default function InstallationInfoScreen() {
     setMode('edit');
   };
 
-  /* "Done" — apply + collapse back to summary */
   const doneEditing = () => {
     setSaved(form);
     setMode('view');
   };
 
-  /* "Save Changes" — persist the current values */
+  /* "Save Changes" — persist current values, drop back to summary,
+     show a confirmation toast, and return the user to the dashboard tab. */
   const saveChanges = () => {
     setSaved(form);
+    setMode('view');
+    toast.success('Saved', 'Installation info has been updated.');
+    router.push('/(partner)' as any);
   };
 
-  /* Summary card rows (Figma view frame) */
+  /* "Preview" — persist current values (same as Save Changes), show a
+     confirmation toast, and route to the dashboard tab. */
+  const openPreview = () => {
+    setSaved(form);
+    setMode('view');
+    toast.success('Saved', 'Installation info has been updated.');
+    router.push('/(partner)' as any);
+  };
+
+  /* Helpful Information row tap — routes to a per-resource screen.
+     Update the path below once the real destination screens exist. */
+  const openHelpfulLink = (link: HelpfulLink) => {
+    router.push(`/(partner)/installation/resources/${link.id}` as any);
+  };
+
   const viewRows = [
     { id: 'name', label: 'Installation Name', value: saved.name },
     { id: 'address', label: 'Address', value: saved.address },
@@ -359,11 +373,7 @@ export default function InstallationInfoScreen() {
 
   return (
     <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
-      {/* Figma: linear-gradient(180deg, #FAFBFC 0%, #EEF5FC 100%) */}
-      <LinearGradient
-        colors={['#FAFBFC', '#EEF5FC']}
-        style={styles.screenBg}
-      />
+      <LinearGradient colors={['#FAFBFC', '#EEF5FC']} style={styles.screenBg} />
 
       {/* ── HEADER ── */}
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
@@ -394,7 +404,6 @@ export default function InstallationInfoScreen() {
         {/* ── COVER PHOTO ── */}
         <View style={styles.coverMargin}>
           <View style={styles.cover}>
-            {/* Figma: gradient(0deg, rgba(22,59,115,0.6) 0%, transparent 60%) */}
             <LinearGradient
               colors={['rgba(22, 59, 115, 0.6)', 'rgba(22, 59, 115, 0)']}
               locations={[0, 0.6]}
@@ -415,7 +424,6 @@ export default function InstallationInfoScreen() {
 
           <View style={styles.sectionContentMargin}>
             {mode === 'edit' ? (
-              /* ══ EDIT MODE — 4 white form cards ══ */
               <View style={styles.cardsStack}>
                 {/* CARD 1 — BASIC INFORMATION */}
                 <View style={styles.formCard}>
@@ -449,7 +457,6 @@ export default function InstallationInfoScreen() {
                         placeholder="Latitude, Longitude"
                         placeholderTextColor="rgba(30, 58, 95, 0.5)"
                       />
-                      {/* Figma: 40px circle, border #1E3A5F */}
                       <Pressable
                         style={styles.gpsButton}
                         onPress={() => {
@@ -475,7 +482,6 @@ export default function InstallationInfoScreen() {
                   <CardLabel label="Operations" />
 
                   <FormField label="Operating Hours" required>
-                    {/* Figma: From 156px / To 142px, gap 8 */}
                     <View style={styles.hoursRow}>
                       <View style={styles.hoursColFrom}>
                         <Text style={styles.miniLabel}>From</Text>
@@ -544,7 +550,6 @@ export default function InstallationInfoScreen() {
                 </View>
               </View>
             ) : (
-              /* ══ VIEW MODE — glass summary card ══ */
               <View style={styles.glassCard}>
                 {viewRows.map((row, index) => (
                   <ViewRow
@@ -569,49 +574,61 @@ export default function InstallationInfoScreen() {
                   key={link.id}
                   link={link}
                   last={index === HELPFUL_LINKS.length - 1}
+                  onPress={() => openHelpfulLink(link)}
                 />
               ))}
             </View>
           </View>
         </View>
 
-        {/* ── ACTIONS (view mode only) ── */}
-        {mode === 'view' && (
+        {/* ── ACTIONS (edit mode only) ── */}
+        {mode === 'edit' && (
           <View style={styles.actionsRow}>
-            {/* Figma: border 2px #163B73, radius 16, 47.5px */}
-            <Pressable
-              style={({ pressed }) => [
-                styles.previewButton,
-                pressed && styles.rowPressed,
-              ]}
-              onPress={() => {
-                // TODO: preview flow
-              }}
-            >
-              <Text style={styles.previewText}>Preview</Text>
-            </Pressable>
-
-            {/* Figma: gradient(135deg, #163B73 → #275DAD), radius 16, 47.5px */}
-            <Pressable
-              style={({ pressed }) => [
-                styles.saveButtonWrap,
-                pressed && styles.rowPressed,
-              ]}
-              onPress={saveChanges}
-            >
-              <LinearGradient
-                colors={['#163B73', '#275DAD']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.saveButton}
-              >
-                <Text style={styles.saveText}>Save Changes</Text>
-              </LinearGradient>
-            </Pressable>
+            <PreviewButton onPress={openPreview} />
+            <SaveChangesButton onPress={saveChanges} />
           </View>
         )}
       </ScrollView>
     </ScreenWrapper>
+  );
+}
+
+/* Preview button — plain style prop + useState press tracking
+   (function-style Pressable style callback silently drops styling
+   on RN 0.86.2 / Expo SDK 57, per project-wide known issue). */
+function PreviewButton({ onPress }: { onPress: () => void }) {
+  const [pressed, setPressed] = useState(false);
+  return (
+    <Pressable
+      style={[styles.previewButton, pressed && styles.rowPressed]}
+      onPressIn={() => setPressed(true)}
+      onPressOut={() => setPressed(false)}
+      onPress={onPress}
+    >
+      <Text style={styles.previewText}>Preview</Text>
+    </Pressable>
+  );
+}
+
+/* Save Changes button — same fix applied. */
+function SaveChangesButton({ onPress }: { onPress: () => void }) {
+  const [pressed, setPressed] = useState(false);
+  return (
+    <Pressable
+      style={[styles.saveButtonWrap, pressed && styles.rowPressed]}
+      onPressIn={() => setPressed(true)}
+      onPressOut={() => setPressed(false)}
+      onPress={onPress}
+    >
+      <LinearGradient
+        colors={['#163B73', '#275DAD']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.saveButton}
+      >
+        <Text style={styles.saveText}>Save Changes</Text>
+      </LinearGradient>
+    </Pressable>
   );
 }
 
@@ -654,14 +671,10 @@ function OfficeGroupBlock({
 // Styles — exact Figma values
 // ─────────────────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
-  // Screen background gradient
   screenBg: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
 
-  // ── HEADER ──
-  // Figma: 57px, padding 12px 20px, bg rgba(255,255,255,0.9),
-  // border-bottom 1px rgba(255,255,255,0.5)
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -677,7 +690,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
   },
-  // Figma: 32px circle, #FFF, border #F1F5F9, soft shadow
   backBtn: {
     width: 32,
     height: 32,
@@ -693,14 +705,12 @@ const styles = StyleSheet.create({
     shadowRadius: 3,
     elevation: 2,
   },
-  // Figma: Inter 700, 16px/24px, #163B73
   headerTitle: {
     fontFamily: 'Inter_700Bold',
     fontSize: 16,
     lineHeight: 24,
     color: '#163B73',
   },
-  // Figma: Inter 700, 12px/18px, #275DAD
   headerAction: {
     fontFamily: 'Inter_700Bold',
     fontSize: 12,
@@ -708,12 +718,10 @@ const styles = StyleSheet.create({
     color: '#275DAD',
   },
 
-  // ── COVER PHOTO ──
   coverMargin: {
     paddingHorizontal: 20,
     paddingTop: 16,
   },
-  // Figma: 345x148, #E2E8F0, radius 16
   cover: {
     height: 148,
     borderRadius: 16,
@@ -721,7 +729,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     justifyContent: 'flex-end',
   },
-  // Figma: pill 152x29, bg rgba(255,255,255,0.2), radius 20, padding 6px 12px
   uploadPill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -734,7 +741,6 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
   },
-  // Figma: Inter 600, 11px/16px, #FFF
   uploadPillText: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 11,
@@ -742,7 +748,6 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
 
-  // ── SECTION SCAFFOLDING ──
   section: {
     paddingHorizontal: 20,
     paddingTop: 16,
@@ -750,7 +755,6 @@ const styles = StyleSheet.create({
   sectionTitleWrap: {
     paddingLeft: 4,
   },
-  // Figma: Inter 700, 11px/16px, ls 0.55, uppercase, #90A1B9
   sectionTitle: {
     fontFamily: 'Inter_700Bold',
     fontSize: 11,
@@ -762,14 +766,10 @@ const styles = StyleSheet.create({
   sectionContentMargin: {
     paddingTop: 8,
   },
-  // Figma: 16px gap between cards
   cardsStack: {
     gap: 16,
   },
 
-  // ── WHITE FORM CARD ──
-  // Figma: #FFF, radius 24, padding 24, gap 22,
-  // shadow 0 2 12 rgba(30,58,95,0.07)
   formCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 24,
@@ -781,7 +781,6 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
     elevation: 3,
   },
-  // Figma: Inter 500, 11px/16px, ls 0.88, uppercase, #65748B
   cardLabel: {
     fontFamily: 'Inter_500Medium',
     fontSize: 11,
@@ -791,7 +790,6 @@ const styles = StyleSheet.create({
     color: '#65748B',
   },
 
-  // ── FIELDS ──
   fieldGroup: {
     alignSelf: 'stretch',
     gap: 8,
@@ -799,7 +797,6 @@ const styles = StyleSheet.create({
   fieldLabelRow: {
     flexDirection: 'row',
   },
-  // Figma: Inter 500, 13px/20px, #65748B
   fieldLabelText: {
     fontFamily: 'Inter_500Medium',
     fontSize: 13,
@@ -809,8 +806,6 @@ const styles = StyleSheet.create({
   requiredStar: {
     color: '#E53935',
   },
-  // Figma: 56px, #F8FAFD, border 1.18px #E8EDF5, radius 16,
-  // padding 0 16px, gap 12
   inputWrap: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -829,7 +824,6 @@ const styles = StyleSheet.create({
     color: '#1E3A5F',
     paddingVertical: 0,
   },
-  // Figma: 40px circle, border 1.18px #1E3A5F
   gpsButton: {
     width: 40,
     height: 40,
@@ -840,7 +834,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 
-  // ── DROPDOWN ──
   dropdownValue: {
     flex: 1,
     fontFamily: 'Inter_500Medium',
@@ -874,8 +867,6 @@ const styles = StyleSheet.create({
     color: '#1D293D',
   },
 
-  // ── OPERATING HOURS ──
-  // Figma: From 156px / To 142px, gap 8
   hoursRow: {
     flexDirection: 'row',
     gap: 8,
@@ -897,7 +888,6 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     color: '#65748B',
   },
-  // Figma: 51px, same input chrome, value 13px #65748B
   timeBox: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -917,7 +907,6 @@ const styles = StyleSheet.create({
     paddingVertical: 0,
   },
 
-  // ── KEY OFFICES ──
   officeGroup: {
     gap: 8,
   },
@@ -926,7 +915,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
-  // Figma: Inter 500, 13px/20px, #65748B
   officeName: {
     fontFamily: 'Inter_500Medium',
     fontSize: 13,
@@ -937,7 +925,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 12,
   },
-  // Figma: 48px, radius 20, padding 0 12px, gap 8
   officeBox: {
     flex: 1,
     flexDirection: 'row',
@@ -957,14 +944,11 @@ const styles = StyleSheet.create({
     color: '#1E3A5F',
     paddingVertical: 0,
   },
-  // Figma: 1px divider #E8EDF5 between office groups
   thinDivider: {
     height: 1,
     backgroundColor: '#E8EDF5',
   },
 
-  // ── NOTES TEXTAREA ──
-  // Figma: 152px, padding 14px 16px, radius 16
   notesBox: {
     backgroundColor: '#F8FAFD',
     borderWidth: 1.18,
@@ -996,7 +980,6 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     paddingTop: 8,
   },
-  // Figma: Inter 400, 12px/18px, #A7B0C2
   notesCounter: {
     fontFamily: 'Inter_400Regular',
     fontSize: 12,
@@ -1005,8 +988,7 @@ const styles = StyleSheet.create({
   },
 
   // ── GLASS CARD (view rows + helpful links) ──
-  // Figma: bg rgba(255,255,255,0.8), border 1px rgba(255,255,255,0.5),
-  // shadow 0 4 24 rgba(22,59,115,0.09), radius 16
+  // Figma: bg rgba(255,255,255,0.8) — semi-transparent, NOT solid white
   glassCard: {
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
@@ -1019,7 +1001,6 @@ const styles = StyleSheet.create({
     elevation: 4,
     overflow: 'hidden',
   },
-  // Figma: padding 12px 16px, divider rgba(241,245,249,0.6)
   viewRow: {
     paddingHorizontal: 16,
     paddingVertical: 12,
@@ -1029,14 +1010,12 @@ const styles = StyleSheet.create({
   viewRowLast: {
     borderBottomWidth: 0,
   },
-  // Figma: Inter 600, 10px/15px, #90A1B9
   viewRowLabel: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 10,
     lineHeight: 15,
     color: '#90A1B9',
   },
-  // Figma: Inter 500, 13px/20px, #1D293D
   viewRowValue: {
     marginTop: 2,
     fontFamily: 'Inter_500Medium',
@@ -1046,7 +1025,6 @@ const styles = StyleSheet.create({
   },
 
   // ── HELPFUL INFORMATION ROWS ──
-  // Figma: padding 14px 16px, gap 12
   helpfulRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1059,7 +1037,6 @@ const styles = StyleSheet.create({
   helpfulRowLast: {
     borderBottomWidth: 0,
   },
-  // Figma: 32px, bg rgba(22,59,115,0.08), radius 20
   helpfulIconBox: {
     width: 32,
     height: 32,
@@ -1068,7 +1045,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  // Figma: Inter 500, 13px/20px, #314158
   helpfulLabel: {
     flex: 1,
     fontFamily: 'Inter_500Medium',
@@ -1083,8 +1059,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 12,
     paddingHorizontal: 20,
-    paddingVertical: 60,
     paddingTop: 16,
+    paddingBottom: 20,
   },
   previewButton: {
     flexGrow: 168,
@@ -1096,7 +1072,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  // Figma: Inter 700, 13px/20px, #163B73
   previewText: {
     fontFamily: 'Inter_700Bold',
     fontSize: 13,
@@ -1113,7 +1088,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  // Figma: Inter 700, 13px/20px, #FFF
   saveText: {
     fontFamily: 'Inter_700Bold',
     fontSize: 13,

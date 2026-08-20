@@ -88,7 +88,15 @@ export default function CreateJobScreen() {
     <View style={styles.root}>
       {/* ── Decorative background glows (Figma: radial-gradient + blur) ── */}
 
-      {/* ═══════════════════════════════════════════
+
+
+      <ScrollView
+        style={styles.scroll}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+      >
+              {/* ═══════════════════════════════════════════
           HEADER — Figma: 385×57 · padding 12/20
           ═══════════════════════════════════════════ */}
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
@@ -104,13 +112,6 @@ export default function CreateJobScreen() {
           <Text style={styles.headerTitle}>Create Job</Text>
         </View>
       </View>
-
-      <ScrollView
-        style={styles.scroll}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
-      >
         {/* ═══════════════════════════════════════════
             SECTION: EMPLOYER INFORMATION
             ═══════════════════════════════════════════ */}
@@ -633,9 +634,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingBottom: 12,
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.5)',
+
   },
   headerLeft: {
     flexDirection: 'row',
@@ -689,7 +688,7 @@ const styles = StyleSheet.create({
   },
   sectionCard: {
     width: '100%',
-    backgroundColor: 'rgba(255, 255, 255, 0.8)',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.5)',
     borderRadius: 16,

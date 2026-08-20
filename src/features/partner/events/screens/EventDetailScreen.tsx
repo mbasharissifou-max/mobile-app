@@ -114,7 +114,7 @@ export default function EventDetailScreen() {
         <View style={styles.sectionMargin}>
           <View style={styles.hero}>
             {event.image ? (
-              <Image source={event.image} style={StyleSheet.absoluteFillObject} resizeMode="cover" />
+              <Image source={event.image} style={StyleSheet.absoluteFill} resizeMode="cover" />
             ) : null}
             {/* Figma: linear-gradient(0deg, rgba(22,59,115,0.75) 0%, transparent 55%) */}
             <LinearGradient
@@ -228,9 +228,7 @@ const styles = StyleSheet.create({
 
   // ── Header ──
   header: {
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.5)',
+
   },
   headerRow: {
     height: 57,
@@ -306,9 +304,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     padding: 12,
-    backgroundColor: 'rgba(255, 255, 255, 0.8)',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.5)',
+    borderColor: '#FFFFFF',
     borderRadius: 16,
     shadowColor: '#163B73',
     shadowOffset: { width: 0, height: 4 },
@@ -344,9 +342,9 @@ const styles = StyleSheet.create({
     height: 82,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.8)',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.5)',
+    borderColor: '#FFFFFF',
     borderRadius: 16,
     shadowColor: '#163B73',
     shadowOffset: { width: 0, height: 4 },
@@ -382,10 +380,10 @@ const styles = StyleSheet.create({
     color: '#90A1B9',
   },
   attendeesCard: {
-    marginTop: 8,
-    backgroundColor: 'rgba(255, 255, 255, 0.8)',
+        marginTop: 8,
+        backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.5)',
+    borderColor: '#FFFFFF',
     borderRadius: 16,
     shadowColor: '#163B73',
     shadowOffset: { width: 0, height: 4 },

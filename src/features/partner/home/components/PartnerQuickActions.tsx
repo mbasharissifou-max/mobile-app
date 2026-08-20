@@ -73,6 +73,7 @@ const styles = StyleSheet.create({
   container: {
     width: '100%',
     paddingTop: 16,
+
   },
 
   title: {
@@ -99,7 +100,6 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 8,
     marginRight: 8,
     marginBottom: 8,
     shadowColor: '#163B73',

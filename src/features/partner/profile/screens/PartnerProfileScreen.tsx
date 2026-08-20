@@ -22,7 +22,14 @@ export default function PartnerProfileScreen() {
     <View style={styles.root}>
   
 
-      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
+
+
+      <ScrollView
+        style={styles.scroll}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 100 }}
+      >
+              <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <Text style={styles.headerTitle}>Profile</Text>
         <Pressable
           accessibilityRole="button"
@@ -32,12 +39,6 @@ export default function PartnerProfileScreen() {
           <Ionicons name="settings-outline" size={15} color="#163B73" />
         </Pressable>
       </View>
-
-      <ScrollView
-        style={styles.scroll}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: insets.bottom + 100 }}
-      >
         <View style={styles.profileCardMargin}>
           <View style={styles.profileCard}>
             <LinearGradient
@@ -212,9 +213,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingBottom: 12,
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.5)',
   },
   headerTitle: {
     fontSize: 16,

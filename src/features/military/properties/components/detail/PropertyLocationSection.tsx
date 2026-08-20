@@ -31,7 +31,7 @@ export function PropertyLocationSection({ property }: PropertyLocationSectionPro
             colors={['rgba(22,59,115,0.2)', 'transparent']}
             start={{ x: 0, y: 1 }}
             end={{ x: 0, y: 0 }}
-            style={StyleSheet.absoluteFillObject}
+            style={StyleSheet.absoluteFill}
           />
           {/* Address pill */}
           <View style={styles.addressPill}>
@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   mapPlaceholder: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   gridLine: {
     position: 'absolute',

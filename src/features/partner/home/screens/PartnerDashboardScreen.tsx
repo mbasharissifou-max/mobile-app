@@ -169,7 +169,7 @@ export default function PartnerDashboardScreen() {
               {STATS.map((stat) => (
                 <View key={stat.id} style={[styles.statCard, { width: cardWidth }]}>
                   <View style={[styles.statIconWrap, { backgroundColor: stat.iconBackground }]}>
-                    <Ionicons name={stat.icon} size={15} color={stat.iconColor} />
+                    <Ionicons name={stat.icon} size={18} color={stat.iconColor} />
                   </View>
                   <Text style={[styles.statValue, heavyFontsLoaded && { fontFamily: 'Inter_900Black' }]}>
                     {stat.value}
@@ -359,7 +359,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   statCard: {
-    height: 107.75, padding: 12, borderRadius: 16,
+    height: 108.75, padding: 12, borderRadius: 16,
     backgroundColor: '#FFFFFF',
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.50)',
     ...CARD_SHADOW,

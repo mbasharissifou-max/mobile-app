@@ -52,7 +52,7 @@ export default function PropertyDetailHero({
       {/* ── Gradient overlay ───────────────────────────── */}
       <LinearGradient
         colors={['transparent', 'rgba(0,0,0,0.6)']}
-        style={StyleSheet.absoluteFillObject}
+        style={StyleSheet.absoluteFill}
         pointerEvents="none"
       />
 
