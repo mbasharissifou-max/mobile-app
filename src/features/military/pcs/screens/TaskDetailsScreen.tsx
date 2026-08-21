@@ -65,14 +65,6 @@ export default function TaskDetailsScreen() {
 
   return (
     <ScreenWrapper paddingHorizontal={0} safeTop={false}>
-      {/* Fixed header */}
-      <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
-          <Ionicons name="arrow-back" size={20} color="#1E3A5F" />
-        </TouchableOpacity>
-        <Text style={styles.heading}>Task Details</Text>
-        <View style={{ width: 40 }} />
-      </View>
 
       {/* Scrollable content */}
       <ScrollView
@@ -80,6 +72,14 @@ export default function TaskDetailsScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
+             {/* Fixed header */}
+      <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
+        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+          <Ionicons name="arrow-back" size={20} color="#1E3A5F" />
+        </TouchableOpacity>
+        <Text style={styles.heading}>Task Details</Text>
+        <View style={{ width: 40 }} />
+      </View>
         {/* ── Card 1: Main info ── */}
         <View style={styles.card}>
           <View style={styles.taskHeader}>
@@ -158,8 +158,7 @@ export default function TaskDetailsScreen() {
         )}
 
         <View style={styles.dividerAccent} />
-      </ScrollView>
-
+        
       {/* Fixed footer */}
       <View style={[styles.footer, { paddingBottom: insets.bottom + 8 }]}>
         {task.status !== 'Completed' && (
@@ -172,6 +171,8 @@ export default function TaskDetailsScreen() {
           <Text style={styles.deleteBtnText}>Delete Task</Text>
         </TouchableOpacity>
       </View>
+      </ScrollView>
+
     </ScreenWrapper>
   );
 }
@@ -181,7 +182,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
     paddingBottom: 12,
   },
   backBtn: {

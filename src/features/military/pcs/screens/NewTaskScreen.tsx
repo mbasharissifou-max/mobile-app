@@ -51,13 +51,7 @@ export default function NewTaskScreen() {
   return (
     <ScreenWrapper paddingHorizontal={0} safeTop={false}>
       {/* Fixed header — sits below status bar using insets */}
-      <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
-          <Ionicons name="arrow-back" size={17} color="#163B73" />
-        </TouchableOpacity>
-        <Text style={styles.heading}>New Task</Text>
-        <View style={{ width: 36 }} />
-      </View>
+
 
       {/* Scrollable form */}
       <ScrollView
@@ -66,6 +60,13 @@ export default function NewTaskScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
+              <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
+        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+          <Ionicons name="arrow-back" size={17} color="#163B73" />
+        </TouchableOpacity>
+        <Text style={styles.heading}>New Task</Text>
+        <View style={{ width: 36 }} />
+      </View>
         <View style={styles.card}>
           {/* Task Name */}
           <View style={styles.fieldGroup}>
@@ -148,9 +149,7 @@ export default function NewTaskScreen() {
             />
           </View>
         </View>
-      </ScrollView>
-
-      {/* Fixed footer */}
+              {/* Fixed footer */}
       <View style={[styles.footer, { paddingBottom: insets.bottom + 8 }]}>
         <TouchableOpacity
           style={styles.cancelBtn}
@@ -168,6 +167,9 @@ export default function NewTaskScreen() {
           <Text style={styles.saveText}>Save Task</Text>
         </TouchableOpacity>
       </View>
+      </ScrollView>
+
+
 
       {/* Reminder picker modal */}
       <Modal visible={reminderOpen} transparent animationType="fade">
@@ -210,7 +212,6 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 20,
     paddingBottom: 12,
   },
   backBtn: {

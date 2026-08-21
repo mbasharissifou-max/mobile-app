@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
+import {ScreenWrapper} from '@/shared/components/layout/ScreenWrapper';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { useConversations } from '../hooks/useConversations';
 import { ChatRow } from '../components/ChatRow';
@@ -29,13 +29,7 @@ export default function MessagesListScreen() {
   );
 
   return (
-    <View style={styles.container}>
-      {/* Background Gradient */}
-      <LinearGradient
-        colors={['#FAFBFC', '#F8FAFC', '#F5F8FC', '#F3F7FC', '#F0F5FC', '#EEF4FC']}
-        style={StyleSheet.absoluteFill}
-      />
-      
+       <ScreenWrapper paddingHorizontal={0} safeTop={false}>
       <View style={styles.content}>
         {/* Header */}
         <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
@@ -85,7 +79,7 @@ export default function MessagesListScreen() {
           />
         )}
       </View>
-    </View>
+   </ScreenWrapper>
   );
 }
 

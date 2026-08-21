@@ -20,6 +20,7 @@ export default function AddNewTaskButton({ onPress }: Props) {
 const styles = StyleSheet.create({
   button: {
     marginHorizontal: 16,
+    marginBottom: 100,
     borderWidth: 1.5,
     borderColor: colors.primary,
     borderStyle: 'dashed',
