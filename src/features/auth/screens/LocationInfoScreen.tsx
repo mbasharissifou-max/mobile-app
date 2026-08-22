@@ -26,7 +26,7 @@ export default function LocationInfoScreen() {
   } = useLocationInfo();
 
   return (
-    <ScreenWrapper scrollable contentPadding={24}>
+    <ScreenWrapper scrollable contentPadding={24} safeTop={false} safeBottom={false}>
       <View className="w-full py-10">
         <View className="w-full mb-4 px-1">
           <Text className="text-[11px] font-bold text-primary-light uppercase tracking-[1.1px]">

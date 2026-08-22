@@ -8,7 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 export default function AuthSuccessScreen() {
   return (
-    <ScreenWrapper contentPadding={28}>
+    <ScreenWrapper contentPadding={28} safeTop={false} safeBottom={false}>
       <View className="flex-1 items-center justify-center">
         
         {/* --- EXACT FIGMA 100x100 ICON CONTAINER --- */}

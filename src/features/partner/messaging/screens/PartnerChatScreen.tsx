@@ -71,6 +71,7 @@ export default function PartnerChatScreen() {
       keyboardAware
       paddingHorizontal={0}
       safeTop={false}
+      safeBottom={false}
     >
       {/* Header */}
       <View

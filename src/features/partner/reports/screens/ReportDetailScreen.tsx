@@ -70,7 +70,7 @@ export default function ReportDetailScreen() {
   // ── Not found guard ──
   if (!report) {
     return (
-      <ScreenWrapper paddingHorizontal={20} safeTop>
+      <ScreenWrapper paddingHorizontal={20} safeTop={false} safeBottom={false}>
         <Text style={styles.notFoundText}>Report not found.</Text>
       </ScreenWrapper>
     );
@@ -80,7 +80,7 @@ export default function ReportDetailScreen() {
   const status = STATUS_BADGE[report.status];
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false} >
+    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false} >
       <View style={styles.root}>
         {/* ── Decorative background glows (Figma: radial-gradient + blur) ── */}
         <View style={styles.glow1} />

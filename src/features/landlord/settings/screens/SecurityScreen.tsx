@@ -20,13 +20,13 @@ export default function SecurityScreen() {
   } = useSecurity();
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false}>
+    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
           <Pressable onPress={handleBack} hitSlop={8}>
             <Ionicons name="arrow-back" size={24} color={colors.textPrimary} />
           </Pressable>
-          <Text style={styles.headerTitle}>Security</Text>
+          <Text style={styles.headerTitle}>Change Password</Text>
           <View style={{ width: 24 }} />
         </View>
 

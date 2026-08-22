@@ -51,6 +51,7 @@ export default function PartnerMessagesScreen() {
     <ScreenWrapper
       paddingHorizontal={0}
       safeTop={false}
+      safeBottom={false}
     >
       <View style={styles.content}>
         {/* Header */}

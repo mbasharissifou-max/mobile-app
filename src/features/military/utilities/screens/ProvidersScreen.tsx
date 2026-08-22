@@ -119,6 +119,7 @@ export default function ProvidersScreen() {
       <ScreenWrapper
         paddingHorizontal={0}
         safeTop={false}
+        safeBottom={false}
       >
         <View style={styles.headerContainer}>
           <UtilitiesHeader title="Utilities" />
@@ -194,6 +195,7 @@ export default function ProvidersScreen() {
     <ScreenWrapper
       paddingHorizontal={0}
       safeTop={false}
+      safeBottom={false}
     >
       {/* Header */}
       <View style={styles.headerContainer}>

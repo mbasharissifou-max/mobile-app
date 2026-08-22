@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AttendeeRow from '../components/AttendeeRow';
 import StatusBadge from '../components/StatusBadge';
 import { MOCK_EVENTS } from '../constants/eventsData';
-
+import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
 type IconName = keyof typeof Ionicons.glyphMap;
 
 // ─────────────────────────────────────────────
@@ -60,10 +60,7 @@ export default function EventDetailScreen() {
   ];
 
   return (
-    <View style={styles.root}>
-      {/* Figma: background linear-gradient(180deg, #FAFBFC 0%, #EEF5FC 100%) */}
-      <LinearGradient colors={['#FAFBFC', '#EEF5FC']} style={StyleSheet.absoluteFill} />
-
+    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
       {/* ── Header: 57px + Edit pill ── */}
       <View style={[styles.header, { paddingTop: insets.top }]}>
         <View style={styles.headerRow}>
@@ -91,12 +88,12 @@ export default function EventDetailScreen() {
               accessibilityRole="button"
               accessibilityLabel="Edit event"
               style={styles.editPillPress}
-              onPress={() =>
-                router.push({
-                  pathname: '/(partner)/create-event' as any,
-                  params: { id: event.id },
-                })
-              }
+             onPress={() =>
+  router.push({
+    pathname: '/(partner)/events/create' as any,
+    params: { id: event.id },
+  })
+}
             >
               <Ionicons name="create-outline" size={13} color="#FFFFFF" />
               <Text style={styles.editPillText}>Edit</Text>
@@ -215,7 +212,8 @@ export default function EventDetailScreen() {
           </Pressable>
         </View>
       </ScrollView>
-    </View>
+
+    </ScreenWrapper>
   );
 }
 

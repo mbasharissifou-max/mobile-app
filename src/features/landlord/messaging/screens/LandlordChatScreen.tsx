@@ -67,6 +67,7 @@ export default function LandlordChatScreen() {
       keyboardAware
       paddingHorizontal={0}
       safeTop={false}
+      safeBottom={false}
     >
       {/* Header */}
       <View

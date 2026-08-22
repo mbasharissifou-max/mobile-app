@@ -15,7 +15,7 @@ export default function HelpCenterScreen() {
   };
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false}>
+    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <View style={styles.header}>
           <Pressable onPress={handleBack} hitSlop={8}>

@@ -428,6 +428,7 @@ export default function LandlordVerificationScreen() {
     <ScreenWrapper
       paddingHorizontal={0}
       safeTop={false}
+      safeBottom={false}
     >
       <LinearGradient
         colors={[

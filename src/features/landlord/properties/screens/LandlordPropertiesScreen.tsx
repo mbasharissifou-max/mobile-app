@@ -52,6 +52,7 @@ export default function LandlordPropertiesScreen() {
     <ScreenWrapper
       paddingHorizontal={0}
       safeTop={false}
+      safeBottom={false}
     >
       {/* ── Scrollable body ─────────────────────────────── */}
       <ScrollView
@@ -96,7 +97,7 @@ export default function LandlordPropertiesScreen() {
                 }
                 onEdit={() =>
                   router.push(
-                    `/(landlord)/add-property?id=${prop.id}&mode=edit` as any,
+                    `/(landlord)/properties/add-property?id=${prop.id}&mode=edit` as any,
                   )
                 }
                 onDelete={() => handleDelete(prop.id)}
@@ -122,7 +123,7 @@ export default function LandlordPropertiesScreen() {
       >
         <Pressable
           onPress={() =>
-            router.push('/(landlord)/add-property' as any)
+            router.push('/(landlord)/properties/add-property' as any)
           }
           style={styles.fabInner}
         >

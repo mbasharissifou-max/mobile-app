@@ -90,7 +90,7 @@ export default function SavedPropertiesScreen() {
   // ── empty state when nothing has been saved yet ──────────────────────────
   if (savedIds.size === 0) {
     return (
-      <ScreenWrapper paddingHorizontal={0} safeTop={false}>
+      <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
         <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
           <View style={styles.topBar}>
             <Pressable style={styles.backButton} onPress={() => router.back()}>
@@ -131,7 +131,7 @@ export default function SavedPropertiesScreen() {
   );
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false}>
+    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
       <FlatList
         data={savedProperties}
         keyExtractor={(item) => item.id}

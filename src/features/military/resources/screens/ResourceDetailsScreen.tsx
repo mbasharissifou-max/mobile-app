@@ -15,7 +15,7 @@ export default function ResourceDetailsScreen() {
 
   if (!resource) {
     return (
-      <ScreenWrapper safeTop={false}>
+      <ScreenWrapper safeTop={false} safeBottom={false}>
         <View style={styles.notFound}>
           <Text style={styles.notFoundText}>Resource not found</Text>
           <Pressable onPress={() => router.back()}>
@@ -45,7 +45,7 @@ export default function ResourceDetailsScreen() {
   );
 
   return (
-    <ScreenWrapper safeTop={false}>
+    <ScreenWrapper safeTop={false} safeBottom={false}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}
@@ -200,7 +200,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: 'rgba(255,255,255,0.8)',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.6)',
     justifyContent: 'center',

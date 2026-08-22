@@ -72,7 +72,7 @@ export default function ChatScreen() {
       keyboardAware
       paddingHorizontal={0}
       safeTop={false}
-
+      safeBottom={false}
     >
       {/* Header */}
       <View

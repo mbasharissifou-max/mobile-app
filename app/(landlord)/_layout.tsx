@@ -31,6 +31,9 @@ const HIDE_TAB_ON: string[] = [
   '/inquiries/chat/',
   '/properties/',
   '/profile/settings/',
+  '/profile/settings-hub',
+  '/profile/edit',
+  '/profile/membership',
 ];
 export default function LandlordLayout() {
   const pathname = usePathname();
@@ -73,12 +76,9 @@ export default function LandlordLayout() {
           tabBarIcon: ({ color, size }) => <Ionicons name="person-outline" size={size} color={color} />,
         }}
       />
-      {/* Hidden routes — not tabs */}
-      <Tabs.Screen name="business-profile" options={{ href: null, tabBarStyle: { display: 'none' } }} />
       <Tabs.Screen name="inquiries"        options={{ href: null, tabBarStyle: { display: 'none' } }} />
       <Tabs.Screen name="analytics"        options={{ href: null, tabBarStyle: { display: 'none' } }} />
       <Tabs.Screen name="verification"     options={{ href: null, tabBarStyle: { display: 'none' } }} />
-      <Tabs.Screen name="add-property"     options={{ href: null, tabBarStyle: { display: 'none' } }} />
       <Tabs.Screen name="notifications"    options={{ href: null, tabBarStyle: { display: 'none' } }} />
     </Tabs>
   );

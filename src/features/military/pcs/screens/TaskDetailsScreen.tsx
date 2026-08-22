@@ -30,7 +30,7 @@ export default function TaskDetailsScreen() {
 
   if (!task) {
     return (
-      <ScreenWrapper paddingHorizontal={0} safeTop={false}>
+      <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
         <Text style={{ padding: 20, color: colors.textSecondary }}>Task not found.</Text>
       </ScreenWrapper>
     );
@@ -64,7 +64,7 @@ export default function TaskDetailsScreen() {
   const hasMore = (task.description ?? '').length > 120;
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false}>
+    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
 
       {/* Scrollable content */}
       <ScrollView

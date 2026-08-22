@@ -47,7 +47,7 @@ export default function NearbyResourcesScreen() {
   );
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false}>
+    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
       {/* Header */}
       <View style={styles.header}>
         <BackButton />

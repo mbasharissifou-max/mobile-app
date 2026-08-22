@@ -26,11 +26,16 @@ const TAB_BAR_STYLE = {
 // own index/list screen — nested detail/edit routes need the check below.
 // "events", "reports" are href:null folders whose detail routes also need it.
 const HIDE_TAB_ON: string[] = [
-  '/messages/',        // /(partner)/messages/[id] — chat detail screen
-  '/events/',          // /(partner)/events/[id]
-  '/reports/',         // /(partner)/reports/[id]
-  '/resources/',       // /(partner)/resources/[id], /resources/edit/[id]
-  '/profile/settings/', // /(partner)/profile/settings/* (faq, help-center, about, terms, privacy, security)
+  '/messages/',
+  '/events/',
+  '/reports/',
+  '/resources/',
+  '/profile/settings/',
+  '/profile/settings-hub',
+  '/profile/edit',
+  '/profile/change-password',
+  '/profile/installation',
+  '/profile/membership',
 ];
 
 export default function PartnerLayout() {
@@ -80,8 +85,6 @@ export default function PartnerLayout() {
       <Tabs.Screen name="jobs"             options={{ href: null, tabBarStyle: { display: 'none' } }} />
       <Tabs.Screen name="reports"          options={{ href: null, tabBarStyle: { display: 'none' } }} />
       <Tabs.Screen name="notifications"    options={{ href: null, tabBarStyle: { display: 'none' } }} />
-      <Tabs.Screen name="create-event"     options={{ href: null, tabBarStyle: { display: 'none' } }} />
-      <Tabs.Screen name="create-resource"  options={{ href: null, tabBarStyle: { display: 'none' } }} />
       <Tabs.Screen name="create-job"       options={{ href: null, tabBarStyle: { display: 'none' } }} />
     </Tabs>
   );

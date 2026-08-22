@@ -155,6 +155,7 @@ export default function LandlordDashboardScreen() {
     <ScreenWrapper
       paddingHorizontal={0}
       safeTop={false}
+      safeBottom={false}
     >
       <ScrollView
         style={styles.scroll}

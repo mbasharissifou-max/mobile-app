@@ -14,7 +14,7 @@ export default function LoginScreen() {
   const { email, setEmail, password, setPassword, rememberMe, setRememberMe, isLoading, handleLogin } = useLogin();
 
   return (
-    <ScreenWrapper scrollable keyboardAware contentPadding={24}>
+    <ScreenWrapper scrollable keyboardAware contentPadding={24} safeTop={false} safeBottom={false}>
       <View className="flex-1 justify-center items-center w-full py-10">
         
         {/* --- EXACT FIGMA TOP HEADER (Fixed to Left) --- */}

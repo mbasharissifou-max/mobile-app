@@ -45,7 +45,7 @@ export default function PropertyDetailsScreen() {
   // ── Not found ──────────────────────────────────────────────────────────────
   if (!property) {
     return (
-      <ScreenWrapper paddingHorizontal={0} safeTop={false}>
+      <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
         <View style={styles.notFound}>
           <Ionicons name="home-outline" size={48} color="#99A1AF" />
           <Text style={styles.notFoundText}>Property not found</Text>
@@ -76,7 +76,7 @@ export default function PropertyDetailsScreen() {
   };
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false}>
+    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
       <ScrollView
         style={styles.scroll}
         showsVerticalScrollIndicator={false}

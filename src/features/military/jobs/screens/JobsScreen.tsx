@@ -40,7 +40,7 @@ export default function JobsScreen() {
   );
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false}>
+    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
       {/* Header */}
       <View style={styles.header}>
         <Text style={styles.title}>Spouse Jobs</Text>

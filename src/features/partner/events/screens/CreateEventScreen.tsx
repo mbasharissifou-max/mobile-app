@@ -151,9 +151,17 @@ export default function CreateEventScreen() {
   };
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false} >
+    <ScreenWrapper paddingHorizontal={0} safeTop={false}  safeBottom={false}>
 
-      {/* ── HEADER ── */}
+   
+
+      <ScrollView
+        style={{ flex: 1 }}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+      >
+           {/* ── HEADER ── */}
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <View style={styles.headerLeft}>
           <Pressable style={styles.backBtn} onPress={() => router.back()}>
@@ -164,13 +172,6 @@ export default function CreateEventScreen() {
           </Text>
         </View>
       </View>
-
-      <ScrollView
-        style={{ flex: 1 }}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
-      >
         {/* ── EVENT COVER ── */}
         <View style={styles.section}>
           <SectionLabel label="Event Cover" />

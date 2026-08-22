@@ -206,6 +206,8 @@ export default function ProviderDetailsScreen() {
       <ScreenWrapper
         scrollable
         contentPadding={0}
+        safeBottom={false}
+        safeTop={false}
       >
         <View style={styles.header}>
           <Pressable
@@ -265,6 +267,8 @@ export default function ProviderDetailsScreen() {
     <ScreenWrapper
       scrollable
       contentPadding={0}
+      safeBottom={false}
+      safeTop={false}
     >
       {/* HEADER */}
       <View style={styles.header}>
@@ -583,11 +587,8 @@ export default function ProviderDetailsScreen() {
 const styles = StyleSheet.create({
   header: {
     minHeight: 104,
-
-    paddingTop: 56,
     paddingHorizontal: 20,
     paddingBottom: 12,
-
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -599,7 +600,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
 
     backgroundColor:
-      'rgba(255,255,255,0.8)',
+      '#FFFFFF',
 
     borderWidth: 1,
     borderColor:

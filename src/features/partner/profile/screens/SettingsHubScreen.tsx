@@ -12,7 +12,7 @@ export default function SettingsHubScreen() {
   };
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false}>
+    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <View style={styles.header}>
           <Pressable onPress={handleBack} hitSlop={8}>
@@ -31,7 +31,7 @@ export default function SettingsHubScreen() {
           <MenuRow
             icon="lock-closed-outline"
             label="Change Password"
-            onPress={() => router.push('/(partner)/profile/change-password' as any)}
+            onPress={() => router.push('/(partner)/profile/settings/security' as any)}
           />
           <MenuRow
             icon="ribbon-outline"

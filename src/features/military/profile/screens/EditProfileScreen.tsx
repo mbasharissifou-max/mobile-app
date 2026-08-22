@@ -29,7 +29,7 @@ export default function EditProfileScreen() {
     .toUpperCase();
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false}>
+    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
       {/* Custom Header */}
       <View style={styles.header}>
         <Pressable onPress={() => router.back()} hitSlop={8}>

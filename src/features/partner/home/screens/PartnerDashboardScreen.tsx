@@ -72,7 +72,7 @@ const STATS: PartnerStat[] = [
 ];
 
 const QUICK_ACTIONS: QuickAction[] = [
-  { id: 'installation', label: 'Installation Info', icon: 'business-outline', route: '/(partner)/installation' },
+  { id: 'installation', label: 'Installation Info', icon: 'business-outline', route: '/(partner)/profile/installation' },
   { id: 'events', label: 'Events', icon: 'calendar-outline', route: '/(partner)/events' },
   { id: 'reports', label: 'Reports', icon: 'flag-outline', route: '/(partner)/reports' },
   { id: 'jobs', label: 'Job Mgmt.', icon: 'briefcase-outline', route: '/(partner)/jobs' },
@@ -110,7 +110,7 @@ export default function PartnerDashboardScreen() {
   // ── CHANGE 1: topPadding removed ──
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false}>
+    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
   <ScrollView
     style={styles.scroll}
     contentContainerStyle={[

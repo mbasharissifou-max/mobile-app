@@ -48,6 +48,7 @@ export default function LandlordMessagesScreen() {
     <ScreenWrapper
       paddingHorizontal={0}
       safeTop={false}
+      safeBottom={false}
     >
 
 

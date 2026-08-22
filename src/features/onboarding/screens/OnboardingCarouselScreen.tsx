@@ -40,7 +40,7 @@ const finishOnboarding = async () => {
   const isLastSlide = activeIndex === ONBOARDING_DATA.length - 1;
 
   return (
-    <ScreenWrapper paddingHorizontal={0}>
+    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
       {/* Top Header: Pagination Dots & Skip Button */}
       <View className="absolute top-12 left-6 right-6 flex-row justify-between items-center z-10">
         <View className="flex-row">

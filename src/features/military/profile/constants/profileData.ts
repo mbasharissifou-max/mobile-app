@@ -5,28 +5,12 @@ export const ACCOUNT_SECTIONS: MenuSectionData[] = [
     title: 'Account',
     items: [
       {
-        id: 'edit-profile',
-        icon: 'create-outline',
-        label: 'Edit Profile',
-        iconBg: '#EFF6FF',
-        iconColor: '#155DFC',
-        route: '/(military)/profile/edit',
-      },
-      {
         id: 'saved-properties',
         icon: 'bookmark-outline',
         label: 'Saved Properties',
         iconBg: '#FFFBEB',
         iconColor: '#FE9A00',
         route: '/(military)/profile/saved-properties',
-      },
-      {
-        id: 'membership',
-        icon: 'card-outline',
-        label: 'Membership',
-        iconBg: '#FDFAF0',
-        iconColor: '#BFA92A',
-        route: '/(military)/profile/membership',
       },
     ],
   },
@@ -80,21 +64,7 @@ export const GENERAL_SECTIONS: MenuSectionData[] = [
   },
 ];
 
-export const SECURITY_SECTIONS: MenuSectionData[] = [
-  {
-    title: 'Security',
-    items: [
-      {
-        id: 'change-password',
-        icon: 'lock-closed-outline',
-        label: 'Change Password',
-        iconBg: '#F1F5F9',
-        iconColor: '#45556C',
-        route: '/(military)/profile/settings/change-password',
-      },
-    ],
-  },
-];
+
 
 export const MILITARY_BRANCHES = [
   'Army',

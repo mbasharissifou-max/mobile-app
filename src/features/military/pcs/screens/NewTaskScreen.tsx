@@ -49,7 +49,7 @@ export default function NewTaskScreen() {
   };
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false}>
+    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
       {/* Fixed header — sits below status bar using insets */}
 
 

@@ -92,7 +92,7 @@ export default function ResourceDetailScreen() {
 
   if (!resource) {
     return (
-      <ScreenWrapper paddingHorizontal={20} safeTop>
+      <ScreenWrapper paddingHorizontal={20} safeTop={false} safeBottom={false}>
         <Text style={styles.notFoundText}>Resource not found.</Text>
       </ScreenWrapper>
     );
@@ -200,7 +200,7 @@ const contactRows: ContactRowData[] = [
   };
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false} >
+    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false} >
       {/* ── Header (fixed) ── */}
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <View style={styles.headerLeft}>

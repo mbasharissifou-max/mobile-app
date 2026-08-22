@@ -1,7 +1,4 @@
 // src/features/landlord/profile/screens/LandlordProfileScreen.tsx
-//
-// Lean orchestrator — all visual work is delegated to components.
-// Matches Figma "Settings" screen for the landlord Profile tab.
 
 import React from 'react';
 import { ScrollView, View, StyleSheet } from 'react-native';
@@ -10,12 +7,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
 
 import { useLandlordProfile } from '../hooks/useLandlordProfile';
-import { SECURITY_SECTION, SUPPORT_SECTION } from '../constants/profileData';
+import { SUPPORT_SECTION } from '../constants/profileData';
 
 import { SettingsHeader }        from '../components/SettingsHeader';
 import { SettingsProfileCard }   from '../components/SettingsProfileCard';
 import { SettingsSection }       from '../components/SettingsSection';
-import { SettingsMembershipRow } from '../components/SettingsMembershipRow';
 import { SettingsDangerZone }    from '../components/SettingsDangerZone';
 
 export default function LandlordProfileScreen() {
@@ -24,8 +20,6 @@ export default function LandlordProfileScreen() {
 
   return (
     <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
-  
-
       <ScrollView
         showsVerticalScrollIndicator={false}
         style={styles.scroll}
@@ -33,29 +27,15 @@ export default function LandlordProfileScreen() {
           styles.scrollContent,
           {
             paddingTop: insets.top,
-            // clear the floating tab bar (80px height + 16px margin bottom)
             paddingBottom: insets.bottom + 112,
           },
         ]}
       >
-        {/* ── Header: back button + "Settings" title ── */}
         <SettingsHeader />
 
-        {/* ── All sections: 20px horizontal padding ── */}
         <View style={styles.content}>
 
-          {/* Profile glass card */}
           <SettingsProfileCard user={user} />
-
-          {/* Security section — 20px top gap */}
-          <View style={styles.sectionGap}>
-            <SettingsSection section={SECURITY_SECTION} />
-          </View>
-
-          {/* Membership standalone row — 8px top gap (same as card gap) */}
-          <View style={styles.rowGap}>
-            <SettingsMembershipRow />
-          </View>
 
           {/* Support section — 20px top gap */}
           <View style={styles.sectionGap}>

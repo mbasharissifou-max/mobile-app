@@ -7,6 +7,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
 import { ConfirmModal } from '@/shared/components/ui/ConfirmModal';
 import { useProfile } from '../hooks/useProfile';
@@ -16,10 +17,10 @@ import { MenuSection } from '../components/MenuSection';
 import {
   ACCOUNT_SECTIONS,
   GENERAL_SECTIONS,
-  SECURITY_SECTIONS,
 } from '../constants/profileData';
 
 export default function ProfileScreen() {
+  const router = useRouter();
   const {
     userName,
     userEmail,
@@ -44,7 +45,15 @@ export default function ProfileScreen() {
       <View style={styles.navbar}>
         <View style={styles.navbarPlaceholder} />
         <Text style={styles.navbarTitle}>Profile</Text>
-        <View style={styles.navbarPlaceholder} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Account Settings"
+          onPress={() => router.push('/(military)/profile/settings-hub' as any)}
+          hitSlop={8}
+          style={styles.settingsButton}
+        >
+          <Ionicons name="settings-outline" size={15} color="#163B73" />
+        </Pressable>
       </View>
         {/* Profile glass card */}
         <View style={styles.sectionSpacing}>
@@ -69,11 +78,6 @@ export default function ProfileScreen() {
 
         {/* General menu group */}
         {GENERAL_SECTIONS.map((section) => (
-          <MenuSection key={section.title} section={section} />
-        ))}
-
-        {/* Security menu group */}
-        {SECURITY_SECTIONS.map((section) => (
           <MenuSection key={section.title} section={section} />
         ))}
 
@@ -111,7 +115,6 @@ export default function ProfileScreen() {
     </ScreenWrapper>
   );
 }
-
 const styles = StyleSheet.create({
   navbar: {
     flexDirection: 'row',
@@ -154,6 +157,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 0,
     gap: 8,
+    marginBottom: 20,
   },
   logoutText: {
     fontSize: 14,
@@ -163,4 +167,14 @@ const styles = StyleSheet.create({
   bottomSpacer: {
     height: 20,
   },
+  settingsButton: {
+  width: 36,
+  height: 36,
+  borderRadius: 18,
+  backgroundColor: 'rgba(255, 255, 255, 0.65)',
+  borderWidth: 1.17,
+  borderColor: 'rgba(22, 59, 115, 0.1)',
+  justifyContent: 'center',
+  alignItems: 'center',
+},
 });

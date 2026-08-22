@@ -1613,6 +1613,7 @@ export default function AddPropertyScreen() {
     <ScreenWrapper
       paddingHorizontal={0}
       safeTop={false}
+      safeBottom={false}
     >
         <KeyboardAvoidingView
           style={{ flex: 1 }}

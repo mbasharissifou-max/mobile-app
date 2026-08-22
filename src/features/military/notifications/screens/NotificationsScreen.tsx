@@ -11,7 +11,7 @@ export default function NotificationsScreen() {
   const { data, loading, markAsRead, markAllRead, hasUnread } = useNotifications();
 
   return (
-    <ScreenWrapper scrollable contentPadding={0}>
+    <ScreenWrapper scrollable contentPadding={0} safeTop={false} safeBottom={false}>
       <View className="px-5 pt-4">
         {/* Header */}
         <View className="flex-row items-center justify-between mb-4">

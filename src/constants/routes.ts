@@ -92,9 +92,8 @@ LANDLORD: {
     (id: string) =>
       `/(landlord)/properties/${id}` as const,
 
-  ADD_PROPERTY:
-    '/(landlord)/add-property' as const,
-
+ADD_PROPERTY:
+  '/(landlord)/properties/add-property' as const,
   INQUIRIES:
     '/(landlord)/inquiries' as const,
 
@@ -133,8 +132,8 @@ LANDLORD: {
   MEMBERSHIP:
     '/(landlord)/profile/membership' as const,
 
-  BUSINESS_PROFILE:
-    '/(landlord)/business-profile' as const,
+   BUSINESS_PROFILE:
+    '/(landlord)/profile/businessProfile' as const,
 },
 
   PARTNER: {
@@ -142,7 +141,7 @@ LANDLORD: {
       '/(partner)' as const,
 
     INSTALLATION:
-      '/(partner)/installation' as const,
+  '/(partner)/profile/installation' as const,
 
     EVENTS:
       '/(partner)/events' as const,
@@ -151,8 +150,8 @@ LANDLORD: {
       (id: string) =>
         `/(partner)/events/${id}` as const,
 
-    CREATE_EVENT:
-      '/(partner)/create-event' as const,
+CREATE_EVENT:
+  '/(partner)/events/create' as const,
 
     RESOURCES:
       '/(partner)/resources' as const,
@@ -161,8 +160,8 @@ LANDLORD: {
       (id: string) =>
         `/(partner)/resources/${id}` as const,
 
-    CREATE_RESOURCE:
-      '/(partner)/create-resource' as const,
+CREATE_RESOURCE:
+  '/(partner)/resources/create' as const,
 
     JOBS:
       '/(partner)/jobs' as const,

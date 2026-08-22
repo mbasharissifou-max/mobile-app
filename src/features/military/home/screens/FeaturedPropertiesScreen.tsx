@@ -64,7 +64,7 @@ export default function FeaturedPropertiesScreen() {
 
   if (loading) {
     return (
-      <ScreenWrapper paddingHorizontal={0} safeTop={false}>
+      <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
         <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
           <View style={styles.topBar}>
             <Pressable style={styles.backButton} onPress={() => router.back()}>
@@ -87,7 +87,7 @@ export default function FeaturedPropertiesScreen() {
   }
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false}>
+    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
       <FlatList
         data={properties}
         keyExtractor={(item) => item.id}

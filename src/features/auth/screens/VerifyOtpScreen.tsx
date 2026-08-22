@@ -37,7 +37,7 @@ export default function VerifyOtpScreen() {
   };
 
   return (
-    <ScreenWrapper scrollable keyboardAware contentPadding={0}>
+    <ScreenWrapper scrollable keyboardAware contentPadding={0} safeTop={false} safeBottom={false}>
       <View className="flex-1">
         
         {/* --- EXACT FIGMA HEADER --- */}

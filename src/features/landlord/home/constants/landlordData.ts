@@ -36,7 +36,7 @@ export const QUICK_ACTIONS: QuickAction[] = [
     title: 'Add Property',
     icon: 'add-outline',
     gradient: [colors.primary, colors.primary],
-    route: '/(landlord)/add-property',
+    route: '/(landlord)/properties/add-property',
   },
   {
     id: '2',

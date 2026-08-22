@@ -24,14 +24,15 @@ const TAB_BAR_STYLE = {
 // a visible tab (static tabBarStyle on the Tabs.Screen only covers the
 // index/list screen of that folder, not its nested dynamic routes).
 const HIDE_TAB_ON: string[] = [
-  '/messages/',                 // /(military)/messages/[conversationId]
-  '/pcs/new-task',              // /(military)/pcs/new-task
-  '/pcs/',                      // /(military)/pcs/[id] — task detail (matches /pcs/<anything>, not bare /pcs)
-  '/profile/edit',              // /(military)/profile/edit
-  '/profile/saved-properties',  // /(military)/profile/saved-properties
-  '/profile/membership',         // /(military)/profile/membership
-  '/profile/settings/',         // /(military)/profile/settings/* (faq, help-center, about, terms, privacy, security)
-  '/properties/',                // /(military)/properties/* (featured-properties, property-detail/[id], property-detail/report-listing)
+  '/messages/',
+  '/pcs/new-task',
+  '/pcs/',
+  '/profile/edit',
+  '/profile/saved-properties',
+  '/profile/membership',
+  '/profile/settings/',
+  '/profile/settings-hub',
+  '/properties/',
 ];
 export default function MilitaryLayout() {
   const pathname = usePathname();

@@ -10,7 +10,7 @@ export default function RoleSelectionScreen() {
   const totalSteps = selectedRole === UserRole.PARTNER ? 2 : 2; // all roles are 2 steps now
 
   return (
-    <ScreenWrapper scrollable keyboardAware contentPadding={20}>
+    <ScreenWrapper scrollable keyboardAware contentPadding={20} safeTop={false} safeBottom={false}>
       <View className="flex-1 pt-3">
         
         {/* --- EXACT FIGMA HEADER --- */}

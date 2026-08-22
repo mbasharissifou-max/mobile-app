@@ -46,6 +46,8 @@ export default function UtilitiesScreen() {
     <ScreenWrapper
       scrollable
       contentPadding={0}
+      safeTop={false}
+      safeBottom={false}
     >
       <View className="px-5 pt-4">
         <UtilitiesHeader />

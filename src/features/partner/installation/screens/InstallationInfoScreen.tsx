@@ -27,6 +27,7 @@ import type {
   KeyOffice,
   OfficeValue,
 } from '../types/installation.types';
+import { colors } from '@/shared/theme/colors';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Shared sub-components
@@ -372,10 +373,15 @@ export default function InstallationInfoScreen() {
   ];
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false} >
-      <LinearGradient colors={['#FAFBFC', '#EEF5FC']} style={styles.screenBg} />
+    <ScreenWrapper paddingHorizontal={0} safeTop={false}  safeBottom={false}>
 
-      {/* ── HEADER ── */}
+      <ScrollView
+        style={{ flex: 1 }}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
+      >
+              {/* ── HEADER ── */}
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <View style={styles.headerLeft}>
           <Pressable style={styles.backBtn} onPress={() => router.back()}>
@@ -389,18 +395,15 @@ export default function InstallationInfoScreen() {
             <Text style={styles.headerAction}>Done</Text>
           </Pressable>
         ) : (
-          <Pressable onPress={startEditing} hitSlop={8}>
-            <Text style={styles.headerAction}>Edit</Text>
-          </Pressable>
+        <Pressable onPress={startEditing} hitSlop={8}>
+  <Ionicons
+    name="create-outline"
+    size={20}
+    color={colors.primary}
+  />
+</Pressable>
         )}
       </View>
-
-      <ScrollView
-        style={{ flex: 1 }}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
-      >
         {/* ── COVER PHOTO ── */}
         <View style={styles.coverMargin}>
           <View style={styles.cover}>
@@ -681,9 +684,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingBottom: 12,
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.5)',
   },
   headerLeft: {
     flexDirection: 'row',
@@ -713,7 +713,7 @@ const styles = StyleSheet.create({
   },
   headerAction: {
     fontFamily: 'Inter_700Bold',
-    fontSize: 12,
+    fontSize: 16,
     lineHeight: 18,
     color: '#275DAD',
   },

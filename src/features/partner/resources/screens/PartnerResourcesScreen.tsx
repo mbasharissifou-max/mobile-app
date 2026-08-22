@@ -37,10 +37,9 @@ export default function PartnerResourcesScreen() {
     router.push(`/(partner)/resources/${res.id}` as any);
   };
 
-  const handleEdit = (res: PartnerResource) => {
-    router.push(`/(partner)/resources/${res.id}` as any);
-  };
-
+const handleEdit = (res: PartnerResource) => {
+  router.push(`/(partner)/resources/edit/${res.id}` as any);
+};
   const handleShare = async (res: PartnerResource) => {
     try {
       await Share.share({
@@ -73,13 +72,13 @@ export default function PartnerResourcesScreen() {
   );
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false} >
+    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false} >
       {/* ── Header ── */}
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <Text style={styles.headerTitle}>Resources</Text>
         <Pressable
           style={styles.addBtn}
-          onPress={() => router.push('/(partner)/create-resource' as any)}
+          onPress={() => router.push('/(partner)/resources/create' as any)}
         >
           <Ionicons name="add" size={16} color="#163B73" />
         </Pressable>

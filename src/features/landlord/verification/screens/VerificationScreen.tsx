@@ -11,13 +11,12 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useVerification } from '../hooks/useVerification';
+import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
 
 export default function VerificationScreen() {
   const router = useRouter();
-  const insets = useSafeAreaInsets();
 
   const {
     steps,
@@ -37,22 +36,21 @@ export default function VerificationScreen() {
       : 0;
 
   return (
-    <LinearGradient
-      colors={['#FAFBFC', '#F0F6FF', '#F5F8FC']}
-      locations={[0.0849, 0.5, 0.9151]}
-      start={{ x: 0.08, y: 0 }}
-      end={{ x: 0.92, y: 1 }}
-      style={s.screen}
+    <ScreenWrapper
+      paddingHorizontal={0}
+      safeTop={false}
+      safeBottom={false}
     >
       {/* ── HEADER ───────────────────────────────────────────── */}
-      <View
-        style={[
-          s.header,
-          {
-            paddingTop: insets.top + 16,
-          },
-        ]}
+  
+
+      {/* ── BODY ─────────────────────────────────────────────── */}
+      <ScrollView
+        style={s.scroll}
+        contentContainerStyle={s.content}
+        showsVerticalScrollIndicator={false}
       >
+            <View style={s.header}>
         <View style={s.headerLeft}>
           <Pressable
             onPress={() => router.back()}
@@ -71,13 +69,6 @@ export default function VerificationScreen() {
           </Text>
         </View>
       </View>
-
-      {/* ── BODY ─────────────────────────────────────────────── */}
-      <ScrollView
-        style={s.scroll}
-        contentContainerStyle={s.content}
-        showsVerticalScrollIndicator={false}
-      >
         {/* ── Verification Status ───────────────────────────── */}
         <View style={s.statusCard}>
           <View style={s.statusHeader}>
@@ -214,9 +205,7 @@ export default function VerificationScreen() {
                   </View>
                 ) : (
                   <Pressable
-                    onPress={() =>
-                      handleUpload(doc.id)
-                    }
+                    onPress={() => handleUpload(doc.id)}
                     style={s.uploadButton}
                   >
                     <Ionicons
@@ -261,8 +250,7 @@ export default function VerificationScreen() {
                     key={step.id}
                     style={[
                       s.timelineItem,
-                      isLast &&
-                        s.timelineItemLast,
+                      isLast && s.timelineItemLast,
                     ]}
                   >
                     {/* Timeline marker */}
@@ -306,9 +294,7 @@ export default function VerificationScreen() {
                             s.timelineCirclePending,
                           ]}
                         >
-                          <View
-                            style={s.pendingDot}
-                          />
+                          <View style={s.pendingDot} />
                         </View>
                       )}
 
@@ -370,25 +356,20 @@ export default function VerificationScreen() {
           </LinearGradient>
         </Pressable>
       </ScrollView>
-    </LinearGradient>
+    </ScreenWrapper>
   );
 }
 
 const s = StyleSheet.create({
-  // ── Screen ───────────────────────────────────────────────────
-  screen: {
-    flex: 1,
-  },
-
   // ── Header ───────────────────────────────────────────────────
   header: {
     minHeight: 100,
-    paddingHorizontal: 20,
+    paddingTop: 16,
     paddingBottom: 16,
-
     flexDirection: 'row',
     alignItems: 'flex-end',
     justifyContent: 'space-between',
+
   },
 
   headerLeft: {
@@ -404,7 +385,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
 
-    backgroundColor: 'rgba(255, 255, 255, 0.65)',
+    backgroundColor: '#F8FAFD',
 
     borderWidth: 1,
     borderColor: 'rgba(22, 59, 115, 0.1)',
@@ -418,17 +399,19 @@ const s = StyleSheet.create({
     color: '#1A2A3A',
   },
 
-  // ── Scroll content ────────────────────────────────────────────
+  // ── Scroll content ─────────────────────────────────────────
   scroll: {
     flex: 1,
+  
   },
 
   content: {
     paddingHorizontal: 20,
+    paddingTop: 16,
     paddingBottom: 112,
   },
 
-  // ── Status Card ───────────────────────────────────────────────
+  // ── Status Card ─────────────────────────────────────────────
   statusCard: {
     width: '100%',
     height: 132.33,
@@ -535,7 +518,7 @@ const s = StyleSheet.create({
     color: '#163B73',
   },
 
-  // ── Property Verification ─────────────────────────────────────
+  // ── Property Verification ──────────────────────────────────
   propertyCard: {
     width: '100%',
     height: 263.32,
@@ -698,7 +681,7 @@ const s = StyleSheet.create({
     color: '#FFFFFF',
   },
 
-  // ── Timeline ──────────────────────────────────────────────────
+  // ── Timeline ────────────────────────────────────────────────
   timelineOuter: {
     width: '100%',
     marginTop: 16,
@@ -835,7 +818,7 @@ const s = StyleSheet.create({
     color: '#6B7FA3',
   },
 
-  // ── Submit button ─────────────────────────────────────────────
+  // ── Submit button ───────────────────────────────────────────
   submitButtonWrap: {
     width: '100%',
     height: 44,

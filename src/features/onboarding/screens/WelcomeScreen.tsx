@@ -8,7 +8,7 @@ import { router } from "expo-router";
 
 export default function WelcomeScreen() {
   return (
-    <ScreenWrapper className="px-8">
+    <ScreenWrapper className="px-8" safeTop={false} safeBottom={false}>
       <View className="flex-1 items-center justify-center">
         <WelcomeIllustration width={400} height={300} />
 

@@ -15,7 +15,7 @@ export default function FAQScreen() {
   const { faqs, openItemId, searchQuery, setSearchQuery, toggleItem } = useFAQ();
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false}>
+    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}

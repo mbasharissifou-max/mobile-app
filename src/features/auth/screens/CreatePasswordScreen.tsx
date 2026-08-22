@@ -23,7 +23,7 @@ export default function CreatePasswordScreen() {
   const passwordsMatch = password.length > 0 && confirmPassword === password;
 
   return (
-    <ScreenWrapper scrollable keyboardAware contentPadding={20}>
+    <ScreenWrapper scrollable keyboardAware contentPadding={20} safeTop={false} safeBottom={false}>
       <View className="w-full pt-3">
         
        <BackButton />

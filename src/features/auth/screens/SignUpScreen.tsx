@@ -15,7 +15,7 @@ export default function SignUpScreen() {
   const { fullName, setFullName, email, setEmail, phone, setPhone, password, setPassword, confirmPassword, setConfirmPassword, acceptedTerms, setAcceptedTerms, optInUpdates, setOptInUpdates, isLoading, handleSignUp } = useSignUp();
 
   return (
-    <ScreenWrapper scrollable keyboardAware contentPadding={24}>
+    <ScreenWrapper scrollable keyboardAware contentPadding={24} safeTop={false} safeBottom={false}>
       <View className="flex-1 justify-center items-center w-full py-10">
         
         {/* --- TOP HEADER (Left Aligned) --- */}

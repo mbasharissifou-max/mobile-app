@@ -537,6 +537,7 @@ export default function AIScreen() {
     <ScreenWrapper
       paddingHorizontal={0}
       safeTop={false}
+      safeBottom={false}
       keyboardAware
     >
       <LinearGradient

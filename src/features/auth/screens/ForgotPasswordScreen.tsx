@@ -15,7 +15,7 @@ export default function ForgotPasswordScreen() {
   const { email, setEmail, isLoading, handleSendOTP } = useForgotPassword();
 
   return (
-    <ScreenWrapper scrollable keyboardAware contentPadding={20}>
+    <ScreenWrapper scrollable keyboardAware contentPadding={20} safeTop={false} safeBottom={false}>
       <View className="w-full pt-3">
        <BackButton />
 

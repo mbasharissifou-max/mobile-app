@@ -1,7 +1,4 @@
-import React, {
-  useMemo,
-  useState,
-} from 'react';
+import React, { useMemo, useState } from 'react';
 
 import {
   View,
@@ -12,41 +9,17 @@ import {
   Platform,
 } from 'react-native';
 
-import {
-  Ionicons,
-} from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useRouter } from 'expo-router';
 
-import {
-  LinearGradient,
-} from 'expo-linear-gradient';
+import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
 
-import {
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+import { useBAHCalculator } from '../hooks/useBAHCalculator';
 
-import {
-  useRouter,
-} from 'expo-router';
-
-import {
-  ScreenWrapper,
-} from '@/shared/components/layout/ScreenWrapper';
-
-import {
-  useBAHCalculator,
-} from '../hooks/useBAHCalculator';
-
-import {
-  BAHServiceInformationCard,
-} from '../components/BAHServiceInformationCard';
-
-import {
-  BAHResultCard,
-} from '../components/BAHResultCard';
-
-import {
-  BudgetProperties,
-} from '../components/BudgetProperties';
+import { BAHServiceInformationCard } from '../components/BAHServiceInformationCard';
+import { BAHResultCard } from '../components/BAHResultCard';
+import { BudgetProperties } from '../components/BudgetProperties';
 
 import {
   BAHSelectionSheet,
@@ -58,22 +31,12 @@ import {
   MILITARY_DUTY_STATIONS,
 } from '../constants/bahData';
 
-type PickerType =
-  | 'rank'
-  | 'dutyStation'
-  | null;
+type PickerType = 'rank' | 'dutyStation' | null;
 
 export default function BAHCalculatorScreen() {
-  const router =
-    useRouter();
+  const router = useRouter();
 
-  const insets =
-    useSafeAreaInsets();
-
-  const [
-    activePicker,
-    setActivePicker,
-  ] =
+  const [activePicker, setActivePicker] =
     useState<PickerType>(null);
 
   const {
@@ -98,62 +61,41 @@ export default function BAHCalculatorScreen() {
     handleCalculate,
   } = useBAHCalculator();
 
-  const rankOptions =
-    useMemo<
-      BAHSelectionOption[]
-    >(() => {
-      return MILITARY_RANKS.map(
-        (item) => ({
-          value: item.id,
+  const rankOptions = useMemo<BAHSelectionOption[]>(
+    () =>
+      MILITARY_RANKS.map((item) => ({
+        value: item.id,
+        label: item.label,
+        subtitle:
+          item.category === 'enlisted'
+            ? 'Enlisted'
+            : item.category === 'warrant'
+              ? 'Warrant Officer'
+              : 'Officer',
+      })),
+    [],
+  );
 
-          label: item.label,
+  const stationOptions = useMemo<BAHSelectionOption[]>(
+    () =>
+      MILITARY_DUTY_STATIONS.map((station) => ({
+        value: station,
+        label: station,
+      })),
+    [],
+  );
 
-          subtitle:
-            item.category ===
-            'enlisted'
-              ? 'Enlisted'
-              : item.category ===
-                  'warrant'
-                ? 'Warrant Officer'
-                : 'Officer',
-        }),
-      );
-    }, []);
-
-  const stationOptions =
-    useMemo<
-      BAHSelectionOption[]
-    >(() => {
-      return MILITARY_DUTY_STATIONS.map(
-        (station) => ({
-          value: station,
-
-          label: station,
-        }),
-      );
-    }, []);
-
-  const handleRankSelect = (
-    selectedRank: string,
-  ) => {
-    if (
-      selectedRank !== rank
-    ) {
+  const handleRankSelect = (selectedRank: string) => {
+    if (selectedRank !== rank) {
       setDutyStation('');
     }
 
     setRank(selectedRank);
-
     setActivePicker(null);
   };
 
-  const handleStationSelect = (
-    selectedStation: string,
-  ) => {
-    setDutyStation(
-      selectedStation,
-    );
-
+  const handleStationSelect = (selectedStation: string) => {
+    setDutyStation(selectedStation);
     setActivePicker(null);
   };
 
@@ -161,67 +103,20 @@ export default function BAHCalculatorScreen() {
     <ScreenWrapper
       paddingHorizontal={0}
       safeTop={false}
+      safeBottom={false}
     >
-      {/* BACKGROUND */}
-      <LinearGradient
-        pointerEvents="none"
-        colors={[
-          '#FAFBFC',
-          '#EEF4FF',
-          '#F5F7FA',
-        ]}
-        locations={[
-          0.0849,
-          0.5415,
-          0.9151,
-        ]}
-        start={{
-          x: 0.15,
-          y: 0,
-        }}
-        end={{
-          x: 0.85,
-          y: 1,
-        }}
-        style={StyleSheet.absoluteFill}
-      />
-
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={[
-          styles.content,
-
-          {
-            paddingBottom:
-              insets.bottom +
-              40,
-          },
-        ]}
-        showsVerticalScrollIndicator={
-          false
-        }
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        {/* HEADER */}
-        <View
-          style={[
-            styles.header,
-
-            {
-              paddingTop:
-                insets.top +
-                12,
-            },
-          ]}
-        >
+        {/* Header */}
+        <View style={styles.header}>
           <TouchableOpacity
-            style={
-              styles.backButton
-            }
+            style={styles.backButton}
             activeOpacity={0.7}
-            onPress={() => {
-              router.back();
-            }}
+            onPress={() => router.back()}
           >
             <Ionicons
               name="arrow-back"
@@ -230,19 +125,11 @@ export default function BAHCalculatorScreen() {
             />
           </TouchableOpacity>
 
-          <Text
-            style={
-              styles.headerTitle
-            }
-          >
+          <Text style={styles.headerTitle}>
             BAH Calculator
           </Text>
 
-          <View
-            style={
-              styles.calculatorIcon
-            }
-          >
+          <View style={styles.calculatorIcon}>
             <Ionicons
               name="calculator-outline"
               size={17}
@@ -251,68 +138,35 @@ export default function BAHCalculatorScreen() {
           </View>
         </View>
 
-        {/* CONTENT */}
-        <View
-          style={
-            styles.mainContent
-          }
-        >
+        {/* Main Content */}
+        <View style={styles.mainContent}>
           <BAHServiceInformationCard
             rank={rank}
-            dutyStation={
-              dutyStation
-            }
+            dutyStation={dutyStation}
             zipCode={zipCode}
-            withDependents={
-              withDependents
-            }
-            yearsOfService={
-              yearsOfService
-            }
-
+            withDependents={withDependents}
+            yearsOfService={yearsOfService}
             onRankPress={() => {
-              setActivePicker(
-                'rank',
-              );
+              setActivePicker('rank');
             }}
-
             onDutyStationPress={() => {
               if (!rank) {
                 return;
               }
 
-              setActivePicker(
-                'dutyStation',
-              );
+              setActivePicker('dutyStation');
             }}
-
-            onZipCodeChange={
-              setZipCode
-            }
-
-            onDependentsChange={
-              setWithDependents
-            }
-
-            onYearsChange={
-              setYearsOfService
-            }
+            onZipCodeChange={setZipCode}
+            onDependentsChange={setWithDependents}
+            onYearsChange={setYearsOfService}
           />
 
-          {/* CALCULATE */}
-          <View
-            style={
-              styles.calculateMargin
-            }
-          >
+          {/* Calculate */}
+          <View style={styles.calculateMargin}>
             <TouchableOpacity
-              style={
-                styles.calculateButton
-              }
+              style={styles.calculateButton}
               activeOpacity={0.9}
-              onPress={
-                handleCalculate
-              }
+              onPress={handleCalculate}
             >
               <LinearGradient
                 pointerEvents="none"
@@ -341,9 +195,7 @@ export default function BAHCalculatorScreen() {
                   x: 1,
                   y: 0,
                 }}
-                style={
-                  styles.calculateGradient
-                }
+                style={styles.calculateGradient}
               >
                 <Ionicons
                   name="calculator-outline"
@@ -351,66 +203,51 @@ export default function BAHCalculatorScreen() {
                   color="#FFFFFF"
                 />
 
-                <Text
-                  style={
-                    styles.calculateText
-                  }
-                >
+                <Text style={styles.calculateText}>
                   Calculate My BAH
                 </Text>
               </LinearGradient>
             </TouchableOpacity>
           </View>
 
-          {/* RESULT */}
-          {showResult &&
-            result && (
-              <>
-                <BAHResultCard
-                  result={result}
-                  onFindProperties={() => {
-                    router.push(
-                      '/(military)/pcs' as any,
-                    );
-                  }}
-                />
+          {/* Result */}
+          {showResult && result && (
+            <>
+              <BAHResultCard
+                result={result}
+                onFindProperties={() => {
+                  router.push(
+                    '/(military)/pcs' as any,
+                  );
+                }}
+              />
 
-                <BudgetProperties
-                  bahRate={
-                    result.monthlyRate
-                  }
-                />
-              </>
-            )}
+              <BudgetProperties
+                bahRate={result.monthlyRate}
+              />
+            </>
+          )}
         </View>
       </ScrollView>
 
-      {/* RANK SELECTOR */}
+      {/* Rank Selector */}
       <BAHSelectionSheet
-        visible={
-          activePicker ===
-          'rank'
-        }
+        visible={activePicker === 'rank'}
         title="Select Military Rank"
         subtitle="Choose your current pay grade"
         icon="medal-outline"
         options={rankOptions}
         selectedValue={rank}
         showValueBadge
-        onSelect={
-          handleRankSelect
-        }
+        onSelect={handleRankSelect}
         onClose={() => {
           setActivePicker(null);
         }}
       />
 
-      {/* DUTY STATION SELECTOR */}
+      {/* Duty Station Selector */}
       <BAHSelectionSheet
-        visible={
-          activePicker ===
-          'dutyStation'
-        }
+        visible={activePicker === 'dutyStation'}
         title="Select Duty Station"
         subtitle={
           rank
@@ -418,15 +255,9 @@ export default function BAHCalculatorScreen() {
             : undefined
         }
         icon="location-outline"
-        options={
-          stationOptions
-        }
-        selectedValue={
-          dutyStation
-        }
-        onSelect={
-          handleStationSelect
-        }
+        options={stationOptions}
+        selectedValue={dutyStation}
+        onSelect={handleStationSelect}
         onClose={() => {
           setActivePicker(null);
         }}
@@ -442,44 +273,36 @@ const styles = StyleSheet.create({
 
   content: {
     flexGrow: 1,
+    paddingBottom: 40,
   },
 
   /**
-   * Figma:
-   * padding: 56px 20px 12px
+   * Header
    */
   header: {
     height: 104,
 
     paddingHorizontal: 20,
-
+    paddingTop: 12,
     paddingBottom: 12,
 
     flexDirection: 'row',
-
     alignItems: 'flex-end',
-
-    justifyContent:
-      'space-between',
+    justifyContent: 'space-between',
   },
 
   backButton: {
     width: 36,
-
     height: 36,
 
     borderRadius: 18,
 
-    backgroundColor:
-      '#FFFFFF',
+    backgroundColor: '#FFFFFF',
 
     borderWidth: 1,
-
-    borderColor:
-      'rgba(255,255,255,0.6)',
+    borderColor: 'rgba(255,255,255,0.6)',
 
     alignItems: 'center',
-
     justifyContent: 'center',
 
     ...Platform.select({
@@ -492,7 +315,6 @@ const styles = StyleSheet.create({
         },
 
         shadowOpacity: 0.1,
-
         shadowRadius: 3,
       },
 
@@ -506,13 +328,11 @@ const styles = StyleSheet.create({
     height: 26,
 
     fontSize: 17,
-
     lineHeight: 26,
 
     letterSpacing: -0.425,
 
-    fontFamily:
-      'Inter_600SemiBold',
+    fontFamily: 'Inter_600SemiBold',
 
     color: '#163B73',
 
@@ -521,7 +341,6 @@ const styles = StyleSheet.create({
 
   calculatorIcon: {
     width: 36,
-
     height: 36,
 
     borderRadius: 18,
@@ -530,19 +349,16 @@ const styles = StyleSheet.create({
       'rgba(244, 197, 66, 0.2)',
 
     alignItems: 'center',
-
     justifyContent: 'center',
   },
 
   /**
-   * Figma:
-   * padding 0 20 16
+   * Main Content
    */
   mainContent: {
     width: '100%',
 
     paddingHorizontal: 20,
-
     paddingBottom: 16,
   },
 
@@ -550,9 +366,11 @@ const styles = StyleSheet.create({
     paddingTop: 16,
   },
 
+  /**
+   * Calculate Button
+   */
   calculateButton: {
     width: '100%',
-
     height: 54.5,
 
     borderRadius: 16,
@@ -569,7 +387,6 @@ const styles = StyleSheet.create({
         },
 
         shadowOpacity: 0.1,
-
         shadowRadius: 15,
       },
 
@@ -586,9 +403,7 @@ const styles = StyleSheet.create({
 
     flexDirection: 'row',
 
-    justifyContent:
-      'center',
-
+    justifyContent: 'center',
     alignItems: 'center',
 
     gap: 8,
@@ -596,11 +411,9 @@ const styles = StyleSheet.create({
 
   calculateText: {
     fontSize: 15,
-
     lineHeight: 22,
 
-    fontFamily:
-      'Inter_700Bold',
+    fontFamily: 'Inter_700Bold',
 
     color: '#FFFFFF',
 

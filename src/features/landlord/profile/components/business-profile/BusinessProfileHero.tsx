@@ -94,7 +94,7 @@ export function BusinessProfileHero({ profile }: Props) {
           </View>
         </View>
 
-        {/* Settings button with gradient */}
+        {/* Settings button with gradient
         <Pressable
           onPress={() => {}}
           style={({ pressed }) => pressed && { opacity: 0.7 }}
@@ -107,7 +107,7 @@ export function BusinessProfileHero({ profile }: Props) {
           >
             <Text style={styles.settingsText}>Setting</Text>
           </LinearGradient>
-        </Pressable>
+        </Pressable> */}
       </View>
     </View>
   );
