@@ -80,18 +80,25 @@ export default function ReportDetailScreen() {
   const status = STATUS_BADGE[report.status];
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false} >
+    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}> 
       <View style={styles.root}>
         {/* ── Decorative background glows (Figma: radial-gradient + blur) ── */}
-        <View style={styles.glow1} />
-        <View style={styles.glow2} />
-        <View style={styles.glow3} />
+  
 
         {/* ═══════════════════════════════════════════
             HEADER
             Figma: 385×57 · padding 12/20 · bg rgba(255,255,255,0.9)
             ═══════════════════════════════════════════ */}
-        <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
+    
+        {/* ── Scrollable content ── */}
+        <ScrollView
+          style={styles.scroll}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+        >
+
+              <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
           <View style={styles.headerLeft}>
             <Pressable
               accessibilityRole="button"
@@ -112,13 +119,6 @@ export default function ReportDetailScreen() {
           </View>
         </View>
 
-        {/* ── Scrollable content ── */}
-        <ScrollView
-          style={styles.scroll}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
-        >
           {/* ═══════════════════════════════════════════
               1. REPORT INFO CARD
               ═══════════════════════════════════════════ */}
@@ -126,7 +126,7 @@ export default function ReportDetailScreen() {
             <View style={[styles.card, styles.infoCard]}>
               {/* Reporter info + status badge */}
               <View style={styles.infoHeaderRow}>
-                <View style={styles.reporterColumn}>
+                <View>
                   <Text style={styles.reporterName}>{report.reporterName}</Text>
                   <Text style={styles.reporterMeta}>
                     {report.location} · {report.date}
@@ -302,9 +302,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingBottom: 12,
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.5)',
   },
   headerLeft: {
     flexDirection: 'row',

@@ -167,7 +167,7 @@ CREATE_RESOURCE:
       '/(partner)/jobs' as const,
 
     CREATE_JOB:
-      '/(partner)/create-job' as const,
+  '/(partner)/jobs/create' as const,
 
     REPORTS:
       '/(partner)/reports' as const,

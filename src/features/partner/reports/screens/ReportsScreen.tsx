@@ -13,6 +13,7 @@ import {
   ReportStatus,
   ReportType,
 } from '../types/report.types';
+import { ScreenWrapper } from '@/shared/components';
 
 // ─────────────────────────────────────────────────────────────
 // Badge color maps (exact Figma values — shared with ReportDetailScreen)
@@ -44,7 +45,7 @@ export default function ReportsScreen() {
   }, [reports, activeFilter]);
 
   return (
-    <View style={styles.root}>
+    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
       {/* ── Decorative background glows (Figma: radial-gradient + blur) ── */}
 
 
@@ -53,7 +54,15 @@ export default function ReportsScreen() {
           Figma: 385×57 · padding 12/20 · bg rgba(255,255,255,0.9)
           border-bottom: 1px solid rgba(255,255,255,0.5)
           ═══════════════════════════════════════════ */}
-      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
+
+
+      {/* ── Scrollable content ── */}
+      <ScrollView
+        style={styles.scroll}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+      >
+              <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <View style={styles.headerLeft}>
           <Pressable
             accessibilityRole="button"
@@ -66,13 +75,6 @@ export default function ReportsScreen() {
           <Text style={styles.headerTitle}>Reports</Text>
         </View>
       </View>
-
-      {/* ── Scrollable content ── */}
-      <ScrollView
-        style={styles.scroll}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
-      >
         {/* ═══════════════════════════════════════════
             STATS ROW — 3 cards: Pending / Resolved / High Priority
             Figma: margin padding 16/20/0 · grid 345×71.5
@@ -149,7 +151,7 @@ export default function ReportsScreen() {
           ))}
         </View>
       </ScrollView>
-    </View>
+    </ScreenWrapper>
   );
 }
 
@@ -337,9 +339,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingBottom: 12,
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.5)',
   },
   headerLeft: {
     flexDirection: 'row',

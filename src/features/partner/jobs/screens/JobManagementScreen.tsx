@@ -199,11 +199,20 @@ export default function JobManagementScreen() {
       return [...prev.slice(0, idx + 1), copy, ...prev.slice(idx + 1)];
     });
 
-  const handleEdit = () => router.push('/(partner)/create-job' as any);
-
+const handleEdit = (id: string) => router.push({
+  pathname: '/(partner)/jobs/create' as any,
+  params: { id },
+});
   return (
     <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
-      {/* ── HEADER ── */}
+
+
+      {/* ── SCROLLABLE CONTENT ── */}
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+      >
+              {/* ── HEADER ── */}
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <View style={styles.headerLeft}>
           <Pressable style={styles.backBtn} onPress={() => router.back()}>
@@ -215,7 +224,7 @@ export default function JobManagementScreen() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Create job"
-          onPress={() => router.push('/(partner)/create-job' as any)}
+         onPress={() => router.push('/(partner)/jobs/create' as any)}
           style={({ pressed }) => [pressed && styles.btnPressed]}
         >
           <LinearGradient
@@ -229,12 +238,6 @@ export default function JobManagementScreen() {
           </LinearGradient>
         </Pressable>
       </View>
-
-      {/* ── SCROLLABLE CONTENT ── */}
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
-      >
         {/* ── STATS ROW ── */}
         <View style={styles.statsRowMargin}>
           <View style={styles.statsRow}>
@@ -292,17 +295,14 @@ const styles = StyleSheet.create({
   // Figma: height 57 | padding 12px 20px
   // bg rgba(255,255,255,0.9) | border-bottom rgba(255,255,255,0.5)
   // ═══════════════════════════════════════════════════════
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    height: 57,
-    paddingHorizontal: 20,
-    paddingBottom: 50,
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.5)',
-  },
+header: {
+  flexDirection: 'row',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  paddingHorizontal: 20,
+  paddingVertical: 12,
+
+},
   headerLeft: {
     flexDirection: 'row',
     alignItems: 'center',

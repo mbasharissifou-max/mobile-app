@@ -11,10 +11,10 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { WorkMode } from '../types/job.types';
-
+import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
 // ─────────────────────────────────────────────────────────────
 // Dropdown option lists (not specified in Figma data — sensible defaults)
 // ─────────────────────────────────────────────────────────────
@@ -43,6 +43,8 @@ const WORK_MODES: WorkMode[] = ['Remote', 'Hybrid', 'On-site'];
 export default function CreateJobScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  const isEditMode = Boolean(id);
 
   // Employer Information
   const [employerName, setEmployerName] = useState('');
@@ -71,12 +73,12 @@ export default function CreateJobScreen() {
   const [experiencePickerOpen, setExperiencePickerOpen] = useState(false);
 
   const handleSaveDraft = () => {
-    // TODO: wire to API — save job as draft
+    // TODO: wire to API — save job as draft (or update if isEditMode)
     router.back();
   };
 
   const handlePublish = () => {
-    // TODO: wire to API — publish job listing
+    // TODO: wire to API — publish job listing (or update if isEditMode)
     router.back();
   };
 
@@ -85,9 +87,7 @@ export default function CreateJobScreen() {
   };
 
   return (
-    <View style={styles.root}>
-      {/* ── Decorative background glows (Figma: radial-gradient + blur) ── */}
-
+   <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
 
 
       <ScrollView
@@ -109,7 +109,7 @@ export default function CreateJobScreen() {
           >
             <Ionicons name="chevron-back" size={18} color="#163B73" />
           </Pressable>
-          <Text style={styles.headerTitle}>Create Job</Text>
+          <Text style={styles.headerTitle}>{isEditMode ? 'Edit Job' : 'Create Job'}</Text>
         </View>
       </View>
         {/* ═══════════════════════════════════════════
@@ -372,7 +372,7 @@ export default function CreateJobScreen() {
         }}
         onClose={() => setExperiencePickerOpen(false)}
       />
-    </View>
+    </ScreenWrapper>
   );
 }
 
@@ -583,9 +583,6 @@ function PickerModal({
 }
 
 const styles = StyleSheet.create({
-  // =========================================================
-  // ROOT — Figma: linear-gradient(180deg, #FAFBFC 0%, #EEF5FC 100%)
-  // =========================================================
   root: {
     flex: 1,
     backgroundColor: '#EEF5FC',
@@ -625,9 +622,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
 
-  // =========================================================
-  // HEADER — Figma: 385×57 · padding 12/20
-  // =========================================================
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -665,9 +659,6 @@ const styles = StyleSheet.create({
     color: '#163B73',
   },
 
-  // =========================================================
-  // SECTION — Figma: padding 16/20/0
-  // =========================================================
   sectionOuter: {
     paddingHorizontal: 20,
     paddingTop: 16,
@@ -703,9 +694,6 @@ const styles = StyleSheet.create({
     padding: 16,
   },
 
-  // =========================================================
-  // FIELD PRIMITIVES
-  // =========================================================
   fieldMarginBottom: {
     paddingBottom: 12,
   },
@@ -753,7 +741,6 @@ const styles = StyleSheet.create({
     color: 'rgba(29, 41, 61, 0.5)',
   },
 
-  // Employment type segmented control
   segmentedRow: {
     flexDirection: 'row',
     gap: 8,
@@ -796,7 +783,6 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
 
-  // Logo upload
   uploadBox: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -836,7 +822,6 @@ const styles = StyleSheet.create({
     color: '#90A1B9',
   },
 
-  // Military Friendly toggle row
   toggleRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -882,9 +867,6 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
 
-  // =========================================================
-  // JOB DESCRIPTION toolbar + textarea
-  // =========================================================
   toolbarRow: {
     flexDirection: 'row',
     gap: 4,
@@ -918,9 +900,6 @@ const styles = StyleSheet.create({
     padding: 0,
   },
 
-  // =========================================================
-  // ACTIONS — Preview / Save Draft / Publish
-  // =========================================================
   actionsMargin: {
     paddingHorizontal: 20,
     paddingTop: 16,
@@ -985,9 +964,6 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
 
-  // =========================================================
-  // PICKER MODAL (Industry / Experience)
-  // =========================================================
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(15, 23, 42, 0.4)',
