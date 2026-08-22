@@ -24,14 +24,7 @@ export default function LandlordProfileScreen() {
 
   return (
     <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
-      {/* Background gradient: 160deg, #FAFBFC → #F0F6FF → #F5F8FC */}
-      <LinearGradient
-        colors={['#FAFBFC', '#F0F6FF', '#F5F8FC']}
-        locations={[0.0849, 0.5, 0.9151]}
-        start={{ x: 0.15, y: 0 }}
-        end={{ x: 0.85, y: 1 }}
-        style={StyleSheet.absoluteFill}
-      />
+  
 
       <ScrollView
         showsVerticalScrollIndicator={false}

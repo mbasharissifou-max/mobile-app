@@ -1,16 +1,15 @@
 import React from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
-import { usePathname, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
 import { colors } from '@/shared/theme/colors';
 
 export default function TermsScreen() {
   const router = useRouter();
-  const pathname = usePathname();
-const handleBack = () => {
-  router.replace('/(military)/profile' as any);
-};
+  const handleBack = () => {
+    router.back();
+  };
 
   return (
     <ScreenWrapper paddingHorizontal={0} safeTop={false}>

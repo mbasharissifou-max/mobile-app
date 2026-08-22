@@ -372,7 +372,7 @@ export default function InstallationInfoScreen() {
   ];
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
+    <ScreenWrapper paddingHorizontal={0} safeTop={false} >
       <LinearGradient colors={['#FAFBFC', '#EEF5FC']} style={styles.screenBg} />
 
       {/* ── HEADER ── */}

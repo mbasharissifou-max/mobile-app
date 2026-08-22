@@ -13,18 +13,20 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 
-import { useMyProperties }             from '../hooks/useMyProperties';
+import { useMyProperties } from '../hooks/useMyProperties';
 import { STATUS_TABS, EMPTY_MESSAGES } from '../constants/propertyData';
-import { useToast }                    from '../../../../shared/hooks/useToast';
-import PropertiesScreenHeader          from '../components/PropertiesScreenHeader';
-import StatusTabRow                   from '../components/StatusTabRow';
-import LandlordPropertyCard           from '../components/LandlordPropertyCard';
-import LandlordPropertyCardSkeleton   from '../components/LandlordPropertyCard.skeleton';
+import { useToast } from '../../../../shared/hooks/useToast';
+import PropertiesScreenHeader from '../components/PropertiesScreenHeader';
+import StatusTabRow from '../components/StatusTabRow';
+import LandlordPropertyCard from '../components/LandlordPropertyCard';
+import LandlordPropertyCardSkeleton from '../components/LandlordPropertyCard.skeleton';
+
+import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
 
 export default function LandlordPropertiesScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const toast  = useToast();
+  const toast = useToast();
 
   const {
     loading,
@@ -47,25 +49,25 @@ export default function LandlordPropertiesScreen() {
   };
 
   return (
-    <LinearGradient
-      colors={['#FAFBFC', '#F0F6FF', '#F5F8FC']}
-      start={{ x: 0.08, y: 0 }}
-      end={{ x: 0.92, y: 1 }}
-      style={styles.root}
+    <ScreenWrapper
+      paddingHorizontal={0}
+      safeTop={false}
     >
-      {/* ── Header ──────────────────────────────────────── */}
-  
-
       {/* ── Scrollable body ─────────────────────────────── */}
       <ScrollView
+        style={styles.scroll}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
-          styles.scroll,
-          { paddingBottom: insets.bottom + 120 },
+          styles.scrollContent,
+          {
+            paddingBottom: insets.bottom + 120,
+          },
         ]}
       >
-            <PropertiesScreenHeader />
-        {/* Tab strip */}
+        {/* ── Header ────────────────────────────────────── */}
+        <PropertiesScreenHeader />
+
+        {/* ── Tab strip ─────────────────────────────────── */}
         <View style={styles.tabWrap}>
           <StatusTabRow
             activeTab={activeTab}
@@ -74,7 +76,7 @@ export default function LandlordPropertiesScreen() {
           />
         </View>
 
-        {/* Card list */}
+        {/* ── Card list ─────────────────────────────────── */}
         <View style={styles.list}>
           {loading ? (
             [0, 1, 2].map((i) => (
@@ -88,7 +90,9 @@ export default function LandlordPropertiesScreen() {
                 key={prop.id}
                 property={prop}
                 onView={() =>
-                  router.push(`/(landlord)/properties/${prop.id}` as any)
+                  router.push(
+                    `/(landlord)/properties/${prop.id}` as any,
+                  )
                 }
                 onEdit={() =>
                   router.push(
@@ -109,77 +113,124 @@ export default function LandlordPropertiesScreen() {
         colors={['#163B73', '#275DAD']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
-        style={[styles.fab, { bottom: insets.bottom + 96 }]}
+        style={[
+          styles.fab,
+          {
+            bottom: insets.bottom + 96,
+          },
+        ]}
       >
         <Pressable
-          onPress={() => router.push('/(landlord)/add-property' as any)}
+          onPress={() =>
+            router.push('/(landlord)/add-property' as any)
+          }
           style={styles.fabInner}
         >
           <Ionicons name="add" size={18} color="#FFFFFF" />
+
           <Text style={styles.fabText}>Add</Text>
+
           <Text style={styles.fabText}>Property</Text>
         </Pressable>
       </LinearGradient>
-    </LinearGradient>
+    </ScreenWrapper>
   );
 }
 
 function EmptyState({ message }: { message: string }) {
   return (
     <View style={styles.emptyWrap}>
-      <Ionicons name="home-outline" size={48} color="#6B7FA3" />
-      <Text style={styles.emptyText}>{message}</Text>
+      <Ionicons
+        name="home-outline"
+        size={48}
+        color="#6B7FA3"
+      />
+
+      <Text style={styles.emptyText}>
+        {message}
+      </Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1 },
+  /* ─────────────────────────────────────────────
+     Scroll
+  ───────────────────────────────────────────── */
 
   scroll: {
+    flex: 1,
+  },
+
+  scrollContent: {
     paddingHorizontal: 20,
   },
+
+  /* ─────────────────────────────────────────────
+     Tabs
+  ───────────────────────────────────────────── */
 
   tabWrap: {
     marginBottom: 16,
   },
 
+  /* ─────────────────────────────────────────────
+     Property list
+  ───────────────────────────────────────────── */
+
   list: {
     gap: 16,
   },
 
+  /* ─────────────────────────────────────────────
+     Empty state
+  ───────────────────────────────────────────── */
+
   emptyWrap: {
-    alignItems:      'center',
+    alignItems: 'center',
     paddingVertical: 60,
-    gap:             12,
-  },
-  emptyText: {
-    color:     '#6B7FA3',
-    fontSize:  15,
-    textAlign: 'center',
-    maxWidth:  260,
+    gap: 12,
   },
 
-  fab: {
-    position:      'absolute',
-    right:         20,
-    borderRadius:  16,
-    shadowColor:   '#163B73',
-    shadowOffset:  { width: 0, height: 8 },
-    shadowOpacity: 0.4,
-    shadowRadius:  24,
-    elevation:     10,
+  emptyText: {
+    color: '#6B7FA3',
+    fontSize: 15,
+    textAlign: 'center',
+    maxWidth: 260,
   },
+
+  /* ─────────────────────────────────────────────
+     FAB
+  ───────────────────────────────────────────── */
+
+  fab: {
+    position: 'absolute',
+    right: 20,
+    borderRadius: 16,
+
+    shadowColor: '#163B73',
+    shadowOffset: {
+      width: 0,
+      height: 8,
+    },
+    shadowOpacity: 0.4,
+    shadowRadius: 24,
+
+    elevation: 10,
+  },
+
   fabInner: {
-    flexDirection:     'row',
-    alignItems:        'center',
-    gap:               8,
-    paddingVertical:   14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+
+    paddingVertical: 14,
     paddingHorizontal: 20,
   },
+
   fabText: {
-    color:      '#FFFFFF',
-    fontSize:   14,
+    color: '#FFFFFF',
+    fontSize: 14,
     fontWeight: '700',
     lineHeight: 20,
   },

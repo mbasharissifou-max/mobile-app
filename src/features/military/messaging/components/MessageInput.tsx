@@ -1,26 +1,17 @@
+// src/features/landlord/messaging/components/MessageInput.tsx
 import React from 'react';
-import {
-  View,
-  TextInput,
-  Pressable,
-  StyleSheet,
-} from 'react-native';
+import { View, TextInput, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '@/shared/theme/colors';
+import { colors } from '../../../../shared/theme';
 
-interface MessageInputProps {
+interface Props {
   value: string;
   onChangeText: (text: string) => void;
   onSend: () => void;
-  onAttach: () => void;
+  onAttach?: () => void;
 }
 
-export function MessageInput({
-  value,
-  onChangeText,
-  onSend,
-  onAttach,
-}: MessageInputProps) {
+export default function MessageInput({ value, onChangeText, onSend, onAttach }: Props) {
   const canSend = value.trim().length > 0;
 
   return (
@@ -62,17 +53,18 @@ export function MessageInput({
 
 const styles = StyleSheet.create({
   container: {
-   
     paddingHorizontal: 16,
+  
+  
   },
   inputBar: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     backgroundColor: colors.surfaceWarm,
-    borderWidth: 0.5,
-    borderColor: 'black',
+    borderWidth: 1.5,
+    borderColor: 'rgba(0,0,0,0.12)',
     borderRadius: 24,
-    paddingHorizontal: 6,
+    paddingHorizontal: 10,
     paddingVertical: 4,
     gap: 4,
   },

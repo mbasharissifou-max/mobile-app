@@ -80,7 +80,7 @@ export default function ReportDetailScreen() {
   const status = STATUS_BADGE[report.status];
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
+    <ScreenWrapper paddingHorizontal={0} safeTop={false} >
       <View style={styles.root}>
         {/* ── Decorative background glows (Figma: radial-gradient + blur) ── */}
         <View style={styles.glow1} />

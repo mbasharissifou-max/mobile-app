@@ -9,9 +9,9 @@ import { colors } from '@/shared/theme/colors';
 
 export default function FAQScreen() {
   const router = useRouter();
-const handleBack = () => {
-  router.replace('/(landlord)/profile' as any);
-};
+  const handleBack = () => {
+    router.back();
+  };
   const { faqs, openItemId, searchQuery, setSearchQuery, toggleItem } = useFAQ();
 
   return (

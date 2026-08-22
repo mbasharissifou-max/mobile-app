@@ -30,6 +30,7 @@ const HIDE_TAB_ON: string[] = [
   '/events/',          // /(partner)/events/[id]
   '/reports/',         // /(partner)/reports/[id]
   '/resources/',       // /(partner)/resources/[id], /resources/edit/[id]
+  '/profile/settings/', // /(partner)/profile/settings/* (faq, help-center, about, terms, privacy, security)
 ];
 
 export default function PartnerLayout() {
@@ -76,7 +77,6 @@ export default function PartnerLayout() {
       />
       {/* Hidden routes — not tabs */}
       <Tabs.Screen name="events"           options={{ href: null, tabBarStyle: { display: 'none' } }} />
-      <Tabs.Screen name="installation"     options={{ href: null, tabBarStyle: { display: 'none' } }} />
       <Tabs.Screen name="jobs"             options={{ href: null, tabBarStyle: { display: 'none' } }} />
       <Tabs.Screen name="reports"          options={{ href: null, tabBarStyle: { display: 'none' } }} />
       <Tabs.Screen name="notifications"    options={{ href: null, tabBarStyle: { display: 'none' } }} />

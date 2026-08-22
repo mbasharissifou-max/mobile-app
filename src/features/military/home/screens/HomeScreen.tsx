@@ -23,7 +23,7 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false}>
+    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
       <ScrollView 
         showsVerticalScrollIndicator={false} 
         style={{ flex: 1 }}

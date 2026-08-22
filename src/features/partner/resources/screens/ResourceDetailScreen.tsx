@@ -200,7 +200,7 @@ const contactRows: ContactRowData[] = [
   };
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
+    <ScreenWrapper paddingHorizontal={0} safeTop={false} >
       {/* ── Header (fixed) ── */}
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <View style={styles.headerLeft}>

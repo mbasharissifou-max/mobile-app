@@ -202,7 +202,7 @@ export default function JobManagementScreen() {
   const handleEdit = () => router.push('/(partner)/create-job' as any);
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
+    <ScreenWrapper paddingHorizontal={0} safeTop={false} >
       {/* ── HEADER ── */}
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <View style={styles.headerLeft}>

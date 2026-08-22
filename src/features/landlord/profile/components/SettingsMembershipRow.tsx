@@ -8,7 +8,7 @@ export function SettingsMembershipRow() {
 
   return (
     <Pressable
-      onPress={() => router.push('/(landlord)/membership' as any)}
+      onPress={() => router.push('/(landlord)/profile/membership' as any)}
       style={({ pressed }) => pressed && styles.pressed}
     >
       {/* Inner View handles the horizontal layout */}

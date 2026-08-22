@@ -8,9 +8,9 @@ import { colors } from '@/shared/theme/colors';
 
 export default function AboutScreen() {
   const router = useRouter();
-const handleBack = () => {
-  router.replace('/(landlord)/profile' as any);
-};
+  const handleBack = () => {
+    router.back();
+  };
 
   return (
     <ScreenWrapper paddingHorizontal={0} safeTop={false}>

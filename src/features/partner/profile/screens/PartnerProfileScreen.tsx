@@ -31,13 +31,14 @@ export default function PartnerProfileScreen() {
       >
               <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <Text style={styles.headerTitle}>Profile</Text>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Settings"
-          style={styles.settingsButton}
-        >
-          <Ionicons name="settings-outline" size={15} color="#163B73" />
-        </Pressable>
+ <Pressable
+  accessibilityRole="button"
+  accessibilityLabel="Settings"
+  style={styles.settingsButton}
+  onPress={() => router.push('/(partner)/profile/settings-hub' as any)}
+>
+  <Ionicons name="settings-outline" size={15} color="#163B73" />
+</Pressable>
       </View>
         <View style={styles.profileCardMargin}>
           <View style={styles.profileCard}>
@@ -94,13 +95,13 @@ export default function PartnerProfileScreen() {
         </Section>
 
         <Section title="Quick Menu">
-          <MenuRow icon="person-outline" label="Edit Profile" onPress={() => router.push('/(partner)/profile' as any)} />
-          <MenuRow icon="business-outline" label="Installation Information" onPress={() => router.push('/(partner)/installation' as any)} />
-          <MenuRow icon="notifications-outline" label="Notifications" onPress={() => router.push('/(partner)/profile' as any)} />
-          <MenuRow icon="help-circle-outline" label="Help Center" onPress={() => router.push('/(partner)/profile' as any)} />
-          <MenuRow icon="document-text-outline" label="Terms & Conditions" onPress={() => router.push('/(partner)/profile' as any)} />
-          <MenuRow icon="shield-outline" label="Privacy Policy" onPress={() => router.push('/(partner)/profile' as any)} />
-          <MenuRow icon="chatbox-ellipses-outline" label="Contact Admin" onPress={() => router.push('/(partner)/profile' as any)} />
+          <MenuRow icon="business-outline" label="Installation Information" onPress={() => router.push('/(partner)/profile/installation' as any)} />
+          <MenuRow icon="help-circle-outline" label="Help Center" onPress={() => router.push('/(partner)/profile/settings/help-center' as any)} />
+          <MenuRow icon="book-outline" label="FAQ" onPress={() => router.push('/(partner)/profile/settings/faq' as any)} />
+          <MenuRow icon="information-circle-outline" label="About HouseOps" onPress={() => router.push('/(partner)/profile/settings/about' as any)} />
+          <MenuRow icon="document-text-outline" label="Terms & Conditions" onPress={() => router.push('/(partner)/profile/settings/terms' as any)} />
+          <MenuRow icon="shield-outline" label="Privacy Policy" onPress={() => router.push('/(partner)/profile/settings/privacy' as any)} />
+          <MenuRow icon="lock-closed-outline" label="Security" onPress={() => router.push('/(partner)/profile/settings/security' as any)} />
           <MenuRow icon="log-out-outline" label="Sign Out" destructive last onPress={handleSignOut} />
         </Section>
       </ScrollView>

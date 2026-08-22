@@ -1,4 +1,4 @@
-// src/features/partner/messaging/components/MessageInput.tsx
+// src/features/landlord/messaging/components/MessageInput.tsx
 import React from 'react';
 import { View, TextInput, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -54,15 +54,17 @@ export default function MessageInput({ value, onChangeText, onSend, onAttach }: 
 const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 16,
+  
+  
   },
   inputBar: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     backgroundColor: colors.surfaceWarm,
-    borderWidth: 0.5,
+    borderWidth: 1.5,
     borderColor: 'rgba(0,0,0,0.12)',
     borderRadius: 24,
-    paddingHorizontal: 6,
+    paddingHorizontal: 10,
     paddingVertical: 4,
     gap: 4,
   },

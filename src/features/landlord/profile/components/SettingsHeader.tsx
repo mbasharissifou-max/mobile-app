@@ -12,16 +12,20 @@ export function SettingsHeader() {
     <View style={styles.container}>
       {/* Left: back button + title */}
       <View style={styles.leftGroup}>
-        <Pressable
-          onPress={() => router.back()}
-          style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
-          hitSlop={8}
-        >
-          <Ionicons name="chevron-back" size={18} color="#163B73" />
-        </Pressable>
+  
 
         <Text style={styles.title}>Settings</Text>
       </View>
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Account Settings"
+        onPress={() => router.push('/(landlord)/profile/settings-hub' as any)}
+        hitSlop={8}
+          style={styles.settingsButton}
+      >
+  <Ionicons name="settings-outline" size={15} color="#163B73" />
+      </Pressable>
     </View>
   );
 }
@@ -31,7 +35,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingTop: 48,
     paddingBottom: 16,
     paddingHorizontal: 20,
   },
@@ -59,4 +62,18 @@ const styles = StyleSheet.create({
     lineHeight: 28,
     color: '#1A2A3A',
   },
-});
+  settingsButton: {
+    width: 32,
+    height: 32,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.6)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+    elevation: 2,
+},});

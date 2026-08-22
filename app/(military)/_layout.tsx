@@ -3,7 +3,6 @@ import React from 'react';
 import { Tabs, usePathname } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '@/shared/theme/colors';
-
 const TAB_BAR_STYLE = {
   backgroundColor: '#FFFFFF',
   borderTopWidth: 0,
@@ -20,7 +19,6 @@ const TAB_BAR_STYLE = {
   marginBottom: 16,
   position: 'absolute' as const,
 };
-
 // Any pathname that contains these segments = hide tab bar.
 // Needed for DETAIL/SUB screens nested inside a folder that is itself
 // a visible tab (static tabBarStyle on the Tabs.Screen only covers the
@@ -30,14 +28,14 @@ const HIDE_TAB_ON: string[] = [
   '/pcs/new-task',              // /(military)/pcs/new-task
   '/pcs/',                      // /(military)/pcs/[id] — task detail (matches /pcs/<anything>, not bare /pcs)
   '/profile/edit',              // /(military)/profile/edit
-  '/profile/saved-properties',  // /(military)/profile/saved-properties
+  '/profile/saved-properties',  // /(military)/profile/saved-properties
+  '/profile/membership',         // /(military)/profile/membership
+  '/profile/settings/',         // /(military)/profile/settings/* (faq, help-center, about, terms, privacy, security)
   '/properties/',                // /(military)/properties/* (featured-properties, property-detail/[id], property-detail/report-listing)
 ];
-
 export default function MilitaryLayout() {
   const pathname = usePathname();
   const shouldHide = HIDE_TAB_ON.some((seg) => pathname.includes(seg));
-
   return (
     <Tabs
       screenOptions={{
@@ -84,7 +82,6 @@ export default function MilitaryLayout() {
       <Tabs.Screen name="jobs"          options={{ href: null, tabBarStyle: { display: 'none' } }} />
       <Tabs.Screen name="bah"           options={{ href: null, tabBarStyle: { display: 'none' } }} />
       <Tabs.Screen name="resources"     options={{ href: null, tabBarStyle: { display: 'none' } }} />
-      <Tabs.Screen name="settings"      options={{ href: null, tabBarStyle: { display: 'none' } }} />
       <Tabs.Screen name="properties"    options={{ href: null, tabBarStyle: { display: 'none' } }} />
     </Tabs>
   );

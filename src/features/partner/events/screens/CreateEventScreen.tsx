@@ -151,7 +151,7 @@ export default function CreateEventScreen() {
   };
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
+    <ScreenWrapper paddingHorizontal={0} safeTop={false} >
 
       {/* ── HEADER ── */}
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>

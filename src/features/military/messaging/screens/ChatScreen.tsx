@@ -17,7 +17,7 @@ import { useConversations } from '../hooks/useConversations';
 import { MessageBubble } from '../components/MessageBubble';
 import { TypingIndicator } from '../components/TypingIndicator';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
-import { MessageInput } from '../components/MessageInput';
+import MessageInput from '../components/MessageInput';
 import { useToast } from '@/shared/hooks/useToast';
 import { colors } from '@/shared/theme/colors';
 
@@ -72,7 +72,7 @@ export default function ChatScreen() {
       keyboardAware
       paddingHorizontal={0}
       safeTop={false}
-      safeBottom={false}
+
     >
       {/* Header */}
       <View
@@ -155,12 +155,6 @@ export default function ChatScreen() {
 
       {/* Message Input */}
       <View
-        style={[
-          styles.inputWrapper,
-          {
-            paddingBottom: Math.max(insets.bottom, 8),
-          },
-        ]}
       >
         <MessageInput
           value={newMessage}

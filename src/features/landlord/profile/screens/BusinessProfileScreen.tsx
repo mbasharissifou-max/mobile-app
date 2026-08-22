@@ -44,7 +44,6 @@ export default function BusinessProfileScreen() {
     <ScreenWrapper
       paddingHorizontal={0}
       safeTop={false}
-      safeBottom={false}
     >
 
       {/* Background */}

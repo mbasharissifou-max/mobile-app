@@ -61,7 +61,7 @@ AUTH: {
       '/(military)/profile/edit' as const,
 
     SETTINGS:
-      '/(military)/settings' as const,
+      '/(military)/profile/settings' as const,
 
     AI:
       '/(military)/ai' as const,
@@ -121,6 +121,18 @@ LANDLORD: {
   PROFILE:
     '/(landlord)/profile' as const,
 
+  SETTINGS_HUB:
+    '/(landlord)/profile/settings-hub' as const,
+
+  EDIT_PROFILE:
+    '/(landlord)/profile/edit' as const,
+
+  CHANGE_PASSWORD:
+    '/(landlord)/profile/change-password' as const,
+
+  MEMBERSHIP:
+    '/(landlord)/profile/membership' as const,
+
   BUSINESS_PROFILE:
     '/(landlord)/business-profile' as const,
 },
@@ -177,5 +189,20 @@ LANDLORD: {
 
     PROFILE:
       '/(partner)/profile' as const,
+
+    SETTINGS:
+      '/(partner)/profile/settings' as const,
+
+    SETTINGS_HUB:
+      '/(partner)/profile/settings-hub' as const,
+
+    EDIT_PROFILE:
+      '/(partner)/profile/edit' as const,
+
+    CHANGE_PASSWORD:
+      '/(partner)/profile/change-password' as const,
+
+    MEMBERSHIP:
+      '/(partner)/profile/membership' as const,
   },
 } as const;

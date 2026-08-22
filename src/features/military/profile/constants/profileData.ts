@@ -42,7 +42,7 @@ export const GENERAL_SECTIONS: MenuSectionData[] = [
         label: 'Help Center',
         iconBg: '#FAF5FF',
         iconColor: '#9810FA',
-        route: '/(military)/settings/help-center',
+        route: '/(military)/profile/settings/help-center',
       },
       {
         id: 'faq',
@@ -50,7 +50,7 @@ export const GENERAL_SECTIONS: MenuSectionData[] = [
         label: 'FAQ',
         iconBg: '#F0F9FF',
         iconColor: '#0084D1',
-        route: '/(military)/settings/faq',
+        route: '/(military)/profile/settings/faq',
       },
       {
         id: 'about',
@@ -58,7 +58,7 @@ export const GENERAL_SECTIONS: MenuSectionData[] = [
         label: 'About HouseOps',
         iconBg: '#F1F5F9',
         iconColor: '#45556C',
-        route: '/(military)/settings/about',
+        route: '/(military)/profile/settings/about',
       },
       {
         id: 'terms',
@@ -66,7 +66,7 @@ export const GENERAL_SECTIONS: MenuSectionData[] = [
         label: 'Terms & Conditions',
         iconBg: '#F1F5F9',
         iconColor: '#45556C',
-        route: '/(military)/settings/terms',
+        route: '/(military)/profile/settings/terms',
       },
       {
         id: 'privacy',
@@ -74,7 +74,7 @@ export const GENERAL_SECTIONS: MenuSectionData[] = [
         label: 'Privacy Policy',
         iconBg: '#F1F5F9',
         iconColor: '#45556C',
-        route: '/(military)/settings/privacy',
+        route: '/(military)/profile/settings/privacy',
       },
     ],
   },
@@ -90,7 +90,7 @@ export const SECURITY_SECTIONS: MenuSectionData[] = [
         label: 'Change Password',
         iconBg: '#F1F5F9',
         iconColor: '#45556C',
-        route: '/(military)/settings/security',
+        route: '/(military)/profile/settings/change-password',
       },
     ],
   },

@@ -29,7 +29,7 @@ export default function MessagesListScreen() {
   );
 
   return (
-       <ScreenWrapper paddingHorizontal={0} safeTop={false}>
+       <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
       <View style={styles.content}>
         {/* Header */}
         <View style={[styles.header, { paddingTop: insets.top + 12 }]}>

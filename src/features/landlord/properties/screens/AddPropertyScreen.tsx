@@ -7,7 +7,6 @@ import {
   TextInput,
   ScrollView,
   Pressable,
-  Switch,
   StyleSheet,
   Image,
   Platform,
@@ -16,25 +15,22 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
+
 import { ScreenWrapper } from '../../../../shared/components/layout/ScreenWrapper';
 import { colors } from '../../../../shared/theme';
 import { useAddProperty } from '../hooks/useAddProperty';
-import {
-  UTILITY_OPTIONS,
-} from '../../../landlord/properties/constants/propertyData';
 import { DatePickerInput } from '@/features/auth/components/DatePickerInput';
-// ─── Constants ───────────────────────────────────────────────────────────────
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Constants
+// ─────────────────────────────────────────────────────────────────────────────
 
 const PROPERTY_TYPES = [
   { value: 'apartment', label: 'Apartment' },
-  { value: 'house',     label: 'House' },
+  { value: 'house', label: 'House' },
   { value: 'townhouse', label: 'Townhouse' },
-  { value: 'studio',    label: 'Studio' },
+  { value: 'studio', label: 'Studio' },
 ] as const;
-
-const LEASE_DURATIONS = [
-  '6 months', '12 months', '18 months', '24 months', 'Month-to-Month',
-];
 
 const DOCUMENT_TYPES = [
   {
@@ -56,6 +52,7 @@ const DOCUMENT_TYPES = [
     icon: 'cloud-upload-outline',
   },
 ] as const;
+
 const STEP4_AMENITIES = [
   {
     value: 'Parking',
@@ -82,9 +79,6 @@ const STEP4_AMENITIES = [
     label: 'Internet Ready',
     icon: 'wifi-outline',
   },
-
-  // Figma contains a second Parking card.
-  // Give it a unique value so both cards can toggle independently.
   {
     value: 'Parking Secondary',
     label: 'Parking',
@@ -101,9 +95,44 @@ const STEP4_AMENITIES = [
     icon: 'ban-outline',
   },
 ] as const;
-// ─── Sub-components ──────────────────────────────────────────────────────────
 
-/** Label + single-line TextInput styled exactly to Figma spec */
+const STEP5_UTILITIES = [
+  {
+    value: 'Electricity',
+    label: 'Electricity Included',
+    icon: 'flash-outline',
+  },
+  {
+    value: 'Gas',
+    label: 'Gas Included',
+    icon: 'flame-outline',
+  },
+  {
+    value: 'Water',
+    label: 'Water Included',
+    icon: 'water-outline',
+  },
+  {
+    value: 'Internet',
+    label: 'Internet Included',
+    icon: 'wifi-outline',
+  },
+  {
+    value: 'Trash',
+    label: 'Trash Included',
+    icon: 'trash-outline',
+  },
+  {
+    value: 'HOA',
+    label: 'HOA Included',
+    icon: 'business-outline',
+  },
+] as const;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Form Input
+// ─────────────────────────────────────────────────────────────────────────────
+
 function FormInput({
   label,
   value,
@@ -116,7 +145,7 @@ function FormInput({
 }: {
   label: string;
   value: string;
-  onChangeText: (t: string) => void;
+  onChangeText: (text: string) => void;
   placeholder?: string;
   keyboardType?: 'default' | 'numeric' | 'email-address' | 'phone-pad';
   multiline?: boolean;
@@ -129,14 +158,15 @@ function FormInput({
 
   return (
     <View style={fi.wrapper}>
-      {/* Label */}
       <Text style={fi.label}>{label}</Text>
 
-      {/* Input box */}
       <View
         style={[
           fi.box,
-          { height: inputHeight, alignItems: multiline ? 'flex-start' : 'center' },
+          {
+            height: inputHeight,
+            alignItems: multiline ? 'flex-start' : 'center',
+          },
           focused && fi.boxFocused,
         ]}
       >
@@ -154,7 +184,9 @@ function FormInput({
           onBlur={() => setFocused(false)}
           style={[
             fi.input,
-            multiline && { paddingTop: 0 },
+            multiline && {
+              paddingTop: 0,
+            },
           ]}
         />
       </View>
@@ -164,8 +196,9 @@ function FormInput({
 
 const fi = StyleSheet.create({
   wrapper: {
-    marginBottom: 0,
+    width: '100%',
   },
+
   label: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 12,
@@ -173,25 +206,34 @@ const fi = StyleSheet.create({
     color: '#6B7FA3',
     marginBottom: 6,
   },
-box: {
-  flexDirection: 'row',        // ← add this — box was missing a row direction
-  backgroundColor: '#FFFFFF',
-  borderWidth: 1,
-  borderColor: 'rgba(22, 59, 115, 0.1)',
-  borderRadius: 20,
-  paddingHorizontal: 16,
-  paddingVertical: 12,
-  shadowColor: '#163B73',
-  shadowOffset: { width: 0, height: 8 },
-  shadowOpacity: 0.12,
-  shadowRadius: 32,
-  elevation: 4,
-},
+
+  box: {
+    width: '100%',
+    flexDirection: 'row',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: 'rgba(22, 59, 115, 0.1)',
+    borderRadius: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+
+    shadowColor: '#163B73',
+    shadowOffset: {
+      width: 0,
+      height: 8,
+    },
+    shadowOpacity: 0.12,
+    shadowRadius: 32,
+    elevation: 4,
+  },
+
   boxFocused: {
     borderColor: 'rgba(22, 59, 115, 0.4)',
   },
+
   input: {
     flex: 1,
+    width: '100%',
     fontFamily: 'Inter_400Regular',
     fontSize: 14,
     lineHeight: 17,
@@ -200,6 +242,10 @@ box: {
     margin: 0,
   },
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Stepper
+// ─────────────────────────────────────────────────────────────────────────────
 
 function StepperField({
   label,
@@ -234,7 +280,9 @@ function StepperField({
         </Pressable>
 
         <View style={stepperStyles.valueWrap}>
-          <Text style={stepperStyles.valueText}>{numericValue}</Text>
+          <Text style={stepperStyles.valueText}>
+            {numericValue}
+          </Text>
         </View>
 
         <Pressable
@@ -303,6 +351,10 @@ const stepperStyles = StyleSheet.create({
   },
 });
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Pricing Input
+// ─────────────────────────────────────────────────────────────────────────────
+
 function PricingInput({
   label,
   value,
@@ -316,15 +368,11 @@ function PricingInput({
 }) {
   return (
     <View style={pricingStyles.wrapper}>
-      <Text style={pricingStyles.label}>
-        {label}
-      </Text>
+      <Text style={pricingStyles.label}>{label}</Text>
 
       <View style={pricingStyles.inputContainer}>
         <View style={pricingStyles.currencyWrap}>
-          <Text style={pricingStyles.currency}>
-            $
-          </Text>
+          <Text style={pricingStyles.currency}>$</Text>
         </View>
 
         <TextInput
@@ -357,12 +405,9 @@ const pricingStyles = StyleSheet.create({
   inputContainer: {
     width: '100%',
     height: 46.32,
-
     flexDirection: 'row',
     alignItems: 'center',
-
     backgroundColor: '#FFFFFF',
-
     borderWidth: 1,
     borderColor: 'rgba(22, 59, 115, 0.1)',
     borderRadius: 20,
@@ -374,7 +419,6 @@ const pricingStyles = StyleSheet.create({
     },
     shadowOpacity: 0.12,
     shadowRadius: 32,
-
     elevation: 4,
   },
 
@@ -395,11 +439,9 @@ const pricingStyles = StyleSheet.create({
   input: {
     flex: 1,
     height: 44,
-
     paddingLeft: 0,
     paddingRight: 16,
     paddingVertical: 12,
-
     fontFamily: 'Inter_600SemiBold',
     fontSize: 14,
     lineHeight: 20,
@@ -407,144 +449,116 @@ const pricingStyles = StyleSheet.create({
   },
 });
 
-// ─── Main Screen ─────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+// Main Screen
+// ─────────────────────────────────────────────────────────────────────────────
 
 export default function AddPropertyScreen() {
   const insets = useSafeAreaInsets();
 
-const {
-  currentStep,
-  totalSteps,
-  sectionLabel,
-  ctaLabel,
-  isLastStep,
-  form,
-  error,
-  nextStep,
-  prevStep,
-  updateForm,
-  toggleAmenity,
-  toggleUtility,
-  handlePublish,
-  handleSaveDraft,
-  isEditMode,
-  screenTitle,
-  publishButtonLabel,
-  showAvailabilityPicker,
-  setShowAvailabilityPicker,
-  availabilityDate,
-  selectAvailabilityDate,
-  pickImages,
-  removeImage,
-  pickDocument,
-  removeDocument,
-} = useAddProperty();
+  const {
+    currentStep,
+    totalSteps,
+    sectionLabel,
+    ctaLabel,
+    form,
+    error,
+    nextStep,
+    prevStep,
+    updateForm,
+    toggleAmenity,
+    toggleUtility,
+    handlePublish,
+    handleSaveDraft,
+    isEditMode,
+    screenTitle,
+    publishButtonLabel,
+    showAvailabilityPicker,
+    setShowAvailabilityPicker,
+    availabilityDate,
+    selectAvailabilityDate,
+    pickImages,
+    removeImage,
+    pickDocument,
+    removeDocument,
+  } = useAddProperty();
 
   const progress = currentStep / totalSteps;
-const stepScreenTitle =
-  currentStep === 2
-    ? 'Location'
-    : currentStep === 3
-      ? 'Details'
-      : currentStep === 4
-        ? 'Amenities'
-        : currentStep === 5
-          ? 'Utilities'
-          : currentStep === 6
-            ? 'Providers'
-            : currentStep === 7
-              ? 'Images'
-              : currentStep === 8
-                ? 'Documents'
-                : currentStep === 9
-                  ? 'Pricing'
-                  : currentStep === 10
-                    ? 'Review'
-                    : screenTitle; // "Add Property" or "Edit Property" on step 1
-  // ── Step renderers ───────────────────────────────────────────────────────
-const STEP5_UTILITIES = [
-  {
-    value: 'Electricity',
-    label: 'Electricity Included',
-    icon: 'flash-outline',
-  },
-  {
-    value: 'Gas',
-    label: 'Gas Included',
-    icon: 'flame-outline',
-  },
-  {
-    value: 'Water',
-    label: 'Water Included',
-    icon: 'water-outline',
-  },
-  {
-    value: 'Internet',
-    label: 'Internet Included',
-    icon: 'wifi-outline',
-  },
-  {
-    value: 'Trash',
-    label: 'Trash Included',
-    icon: 'trash-outline',
-  },
-  {
-    value: 'HOA',
-    label: 'HOA Included',
-    icon: 'business-outline',
-  },
-] as const;
+
   const renderStep = () => {
     switch (currentStep) {
+      // ───────────────────────────────────────────────────────────────────
+      // STEP 1 - Basic Information
+      // ───────────────────────────────────────────────────────────────────
 
-      // ── Step 1 · Basic Info ────────────────────────────────────────────
       case 1:
         return (
           <View style={s.stepBody}>
+            <Text style={s.sectionHeading}>
+              Basic Information
+            </Text>
 
-            {/* Section heading */}
-            <Text style={s.sectionHeading}>Basic Information</Text>
+            <View style={s.fieldWrap}>
+              <DatePickerInput
+                label="Availability Date"
+                value={form.availableFrom}
+                showPicker={showAvailabilityPicker}
+                onOpenPicker={() =>
+                  setShowAvailabilityPicker(true)
+                }
+                onClosePicker={() =>
+                  setShowAvailabilityPicker(false)
+                }
+                selectedDate={availabilityDate}
+                onSelectDate={selectAvailabilityDate}
+              />
+            </View>
 
-{/* Availability Date */}
-<View style={s.fieldWrap}>
-  <DatePickerInput
-    label="Availability Date"
-    value={form.availableFrom}
-    showPicker={showAvailabilityPicker}
-    onOpenPicker={() => setShowAvailabilityPicker(true)}
-    onClosePicker={() => setShowAvailabilityPicker(false)}
-    selectedDate={availabilityDate}
-    onSelectDate={selectAvailabilityDate}
-  />
-</View>
-
-            {/* Description textarea */}
             <View style={s.fieldWrap}>
               <FormInput
                 label="Description"
                 value={form.description}
-                onChangeText={(v) => updateForm('description', v)}
+                onChangeText={(v) =>
+                  updateForm('description', v)
+                }
                 placeholder="Describe your property..."
                 multiline
                 numberOfLines={4}
               />
             </View>
 
-            {/* Property Type 2×2 grid */}
             <View style={s.fieldWrap}>
-              <Text style={fi.label}>Property Type</Text>
+              <Text style={fi.label}>
+                Property Type
+              </Text>
+
               <View style={s.typeGrid}>
-                {/* Row 1 */}
                 <View style={s.typeRow}>
                   {PROPERTY_TYPES.slice(0, 2).map((pt) => {
-                    const active = form.propertyType === pt.value;
+                    const active =
+                      form.propertyType === pt.value;
+
                     return (
                       <Pressable
                         key={pt.value}
-                        onPress={() => updateForm('propertyType', pt.value)}
-                        style={[s.typeBtn, active && s.typeBtnActive]}
+                        onPress={() =>
+                          updateForm(
+                            'propertyType',
+                            pt.value
+                          )
+                        }
+                        style={[
+                          s.typeBtn,
+                          active && s.typeBtnActive,
+                        ]}
                       >
-                        <Text style={[s.typeBtnText, active && s.typeBtnTextActive]}>
+                        <Text
+                          style={[
+                            s.typeBtnText,
+                            active &&
+                              s.typeBtnTextActive,
+                          ]}
+                        >
                           {pt.label}
                         </Text>
                       </Pressable>
@@ -552,17 +566,32 @@ const STEP5_UTILITIES = [
                   })}
                 </View>
 
-                {/* Row 2 */}
                 <View style={s.typeRow}>
                   {PROPERTY_TYPES.slice(2).map((pt) => {
-                    const active = form.propertyType === pt.value;
+                    const active =
+                      form.propertyType === pt.value;
+
                     return (
                       <Pressable
                         key={pt.value}
-                        onPress={() => updateForm('propertyType', pt.value)}
-                        style={[s.typeBtn, active && s.typeBtnActive]}
+                        onPress={() =>
+                          updateForm(
+                            'propertyType',
+                            pt.value
+                          )
+                        }
+                        style={[
+                          s.typeBtn,
+                          active && s.typeBtnActive,
+                        ]}
                       >
-                        <Text style={[s.typeBtnText, active && s.typeBtnTextActive]}>
+                        <Text
+                          style={[
+                            s.typeBtnText,
+                            active &&
+                              s.typeBtnTextActive,
+                          ]}
+                        >
                           {pt.label}
                         </Text>
                       </Pressable>
@@ -574,17 +603,24 @@ const STEP5_UTILITIES = [
           </View>
         );
 
-      // ── Step 2 · Location ──────────────────────────────────────────────
+      // ───────────────────────────────────────────────────────────────────
+      // STEP 2 - Location
+      // ───────────────────────────────────────────────────────────────────
+
       case 2:
         return (
           <View style={s.stepBody}>
-            <Text style={s.sectionHeading}>Location</Text>
+            <Text style={s.sectionHeading}>
+              Location
+            </Text>
 
             <View style={s.fieldWrap}>
               <FormInput
                 label="Street Address"
                 value={form.address}
-                onChangeText={(v) => updateForm('address', v)}
+                onChangeText={(v) =>
+                  updateForm('address', v)
+                }
                 placeholder="Enter street address"
               />
             </View>
@@ -593,7 +629,9 @@ const STEP5_UTILITIES = [
               <FormInput
                 label="City"
                 value={form.city}
-                onChangeText={(v) => updateForm('city', v)}
+                onChangeText={(v) =>
+                  updateForm('city', v)
+                }
                 placeholder="Enter city"
               />
             </View>
@@ -602,7 +640,9 @@ const STEP5_UTILITIES = [
               <FormInput
                 label="State"
                 value={form.state}
-                onChangeText={(v) => updateForm('state', v)}
+                onChangeText={(v) =>
+                  updateForm('state', v)
+                }
                 placeholder="Enter state"
                 autoCapitalize="words"
               />
@@ -612,711 +652,1135 @@ const STEP5_UTILITIES = [
               <FormInput
                 label="ZIP Code"
                 value={form.zip}
-                onChangeText={(v) => updateForm('zip', v)}
+                onChangeText={(v) =>
+                  updateForm('zip', v)
+                }
                 placeholder="Enter zip code"
                 keyboardType="numeric"
               />
             </View>
 
             <View style={s.gpsSection}>
-              <Text style={fi.label}>GPS Location</Text>
-              <Pressable style={s.pickMapButton} onPress={() => {}}>
-                <Ionicons name="location-outline" size={16} color="#163B73" />
-                <Text style={s.pickMapText}>Pick on Map</Text>
+              <Text style={fi.label}>
+                GPS Location
+              </Text>
+
+              <Pressable
+                style={s.pickMapButton}
+                onPress={() => {}}
+              >
+                <Ionicons
+                  name="location-outline"
+                  size={16}
+                  color="#163B73"
+                />
+
+                <Text style={s.pickMapText}>
+                  Pick on Map
+                </Text>
               </Pressable>
             </View>
 
-            {/* Figma supplies this as a 353×160 map image. The repo snapshot does
-                not include that binary asset, so this preserves the exact frame
-                and uses a lightweight map-style preview until the asset/map view is wired. */}
             <View style={s.mapPreview}>
-              <View style={[s.mapRoad, s.mapRoadOne]} />
-              <View style={[s.mapRoad, s.mapRoadTwo]} />
-              <View style={[s.mapRoad, s.mapRoadThree]} />
+              <View
+                style={[
+                  s.mapRoad,
+                  s.mapRoadOne,
+                ]}
+              />
+
+              <View
+                style={[
+                  s.mapRoad,
+                  s.mapRoadTwo,
+                ]}
+              />
+
+              <View
+                style={[
+                  s.mapRoad,
+                  s.mapRoadThree,
+                ]}
+              />
+
               <View style={s.mapPin}>
-                <Ionicons name="location" size={20} color="#163B73" />
+                <Ionicons
+                  name="location"
+                  size={20}
+                  color="#163B73"
+                />
               </View>
             </View>
           </View>
         );
 
-      // ── Step 3 · Pricing & Details ─────────────────────────────────────
-// ── Step 3 · Details ─────────────────────────────────────────────────
-case 3:
-  return (
-    <View style={s.stepBody}>
-      <Text style={s.sectionHeading}>Property Details</Text>
+      // ───────────────────────────────────────────────────────────────────
+      // STEP 3 - Details
+      // ───────────────────────────────────────────────────────────────────
 
-      {/* Monthly Rent */}
-      <View style={s.fieldWrap}>
-        <FormInput
-          label="Monthly Rent ($)"
-          value={form.price}
-          onChangeText={(v) => updateForm('price', v)}
-          placeholder="e.g. 1850"
-          keyboardType="numeric"
-        />
-      </View>
+      case 3:
+        return (
+          <View style={s.stepBody}>
+            <Text style={s.sectionHeading}>
+              Property Details
+            </Text>
 
-      {/* Security Deposit */}
-      <View style={s.fieldWrap}>
-        <FormInput
-          label="Security Deposit ($)"
-          value={form.deposit}
-          onChangeText={(v) => updateForm('deposit', v)}
-          placeholder="e.g. 2500"
-          keyboardType="numeric"
-        />
-      </View>
+            <View style={s.fieldWrap}>
+              <FormInput
+                label="Monthly Rent ($)"
+                value={form.price}
+                onChangeText={(v) =>
+                  updateForm('price', v)
+                }
+                placeholder="e.g. 1850"
+                keyboardType="numeric"
+              />
+            </View>
 
-      {/* Square Feet */}
-      <View style={s.fieldWrap}>
-        <FormInput
-          label="Square Feet"
-          value={form.sqft}
-          onChangeText={(v) => updateForm('sqft', v)}
-          placeholder="e.g. 1420"
-          keyboardType="numeric"
-        />
-      </View>
+            <View style={s.fieldWrap}>
+              <FormInput
+                label="Security Deposit ($)"
+                value={form.deposit}
+                onChangeText={(v) =>
+                  updateForm('deposit', v)
+                }
+                placeholder="e.g. 2500"
+                keyboardType="numeric"
+              />
+            </View>
 
-      {/* Lease Duration */}
-      <View style={s.fieldWrap}>
-        <FormInput
-          label="Lease Duration"
-          value={form.leaseDuration}
-          onChangeText={(v) => updateForm('leaseDuration', v)}
-          placeholder="e.g. 12 months"
-        />
-      </View>
+            <View style={s.fieldWrap}>
+              <FormInput
+                label="Square Feet"
+                value={form.sqft}
+                onChangeText={(v) =>
+                  updateForm('sqft', v)
+                }
+                placeholder="e.g. 1420"
+                keyboardType="numeric"
+              />
+            </View>
 
-      {/* Bedrooms / Bathrooms */}
-      <View style={s.detailsStepperRow}>
-        <StepperField
-          label="Bedrooms"
-          value={form.beds}
-          onChange={(v) => updateForm('beds', v)}
-        />
+            <View style={s.fieldWrap}>
+              <FormInput
+                label="Lease Duration"
+                value={form.leaseDuration}
+                onChangeText={(v) =>
+                  updateForm(
+                    'leaseDuration',
+                    v
+                  )
+                }
+                placeholder="e.g. 12 months"
+              />
+            </View>
 
-        <StepperField
-          label="Bathrooms"
-          value={form.baths}
-          onChange={(v) => updateForm('baths', v)}
-        />
-      </View>
+            <View style={s.detailsStepperRow}>
+              <StepperField
+                label="Bedrooms"
+                value={form.beds}
+                onChange={(v) =>
+                  updateForm('beds', v)
+                }
+              />
 
-      {/* Availability Date */}
-      <View style={s.fieldWrap}>
-        <FormInput
-          label="Availability Date"
-          value={form.availableFrom}
-          onChangeText={(v) => updateForm('availableFrom', v)}
-        />
-      </View>
-    </View>
-  );
-// ── Step 4 · Amenities ───────────────────────────────────────────────
-case 4:
-  return (
-    <View style={s.stepBody}>
-      <Text style={s.sectionHeading}>Amenities</Text>
+              <StepperField
+                label="Bathrooms"
+                value={form.baths}
+                onChange={(v) =>
+                  updateForm('baths', v)
+                }
+              />
+            </View>
 
-      <View style={s.amenitiesGrid}>
-        {STEP4_AMENITIES.map((amenity) => {
-          const active = form.amenities.includes(amenity.value);
+            <View style={s.fieldWrap}>
+              <FormInput
+                label="Availability Date"
+                value={form.availableFrom}
+                onChangeText={(v) =>
+                  updateForm(
+                    'availableFrom',
+                    v
+                  )
+                }
+              />
+            </View>
+          </View>
+        );
 
-          return (
+      // ───────────────────────────────────────────────────────────────────
+      // STEP 4 - Amenities
+      // ───────────────────────────────────────────────────────────────────
+
+      case 4:
+        return (
+          <View style={s.stepBody}>
+            <Text style={s.sectionHeading}>
+              Amenities
+            </Text>
+
+            <View style={s.amenitiesGrid}>
+              {STEP4_AMENITIES.map((amenity) => {
+                const active =
+                  form.amenities.includes(
+                    amenity.value
+                  );
+
+                return (
+                  <Pressable
+                    key={amenity.value}
+                    onPress={() =>
+                      toggleAmenity(
+                        amenity.value
+                      )
+                    }
+                    style={[
+                      s.amenityCard,
+                      active
+                        ? s.amenityCardActive
+                        : s.amenityCardInactive,
+                    ]}
+                  >
+                    <View
+                      style={[
+                        s.amenityIcon,
+                        active
+                          ? s.amenityIconActive
+                          : s.amenityIconInactive,
+                      ]}
+                    >
+                      <Ionicons
+                        name={amenity.icon as any}
+                        size={16}
+                        color={
+                          active
+                            ? '#FFFFFF'
+                            : '#163B73'
+                        }
+                      />
+                    </View>
+
+                    <Text
+                      numberOfLines={1}
+                      style={[
+                        s.amenityCardText,
+                        active &&
+                          s.amenityCardTextActive,
+                      ]}
+                    >
+                      {amenity.label}
+                    </Text>
+
+                    {active && (
+                      <Ionicons
+                        name="checkmark"
+                        size={14}
+                        color="#163B73"
+                      />
+                    )}
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        );
+
+      // ───────────────────────────────────────────────────────────────────
+      // STEP 5 - Utilities
+      // ───────────────────────────────────────────────────────────────────
+
+      case 5:
+        return (
+          <View style={s.utilitiesBody}>
+            <Text style={s.sectionHeading}>
+              Included Utilities
+            </Text>
+
+            <View style={s.utilityCards}>
+              {STEP5_UTILITIES.map((utility) => {
+                const active =
+                  form.utilities.includes(
+                    utility.value
+                  );
+
+                return (
+                  <Pressable
+                    key={utility.value}
+                    onPress={() =>
+                      toggleUtility(
+                        utility.value
+                      )
+                    }
+                    style={[
+                      s.utilityCard,
+                      active &&
+                        s.utilityCardActive,
+                    ]}
+                  >
+                    <View
+                      style={[
+                        s.utilityIconWrap,
+                        active &&
+                          s.utilityIconWrapActive,
+                      ]}
+                    >
+                      <Ionicons
+                        name={utility.icon as any}
+                        size={18}
+                        color={
+                          active
+                            ? '#FFFFFF'
+                            : '#163B73'
+                        }
+                      />
+                    </View>
+
+                    <Text
+                      style={s.utilityCardText}
+                    >
+                      {utility.label}
+                    </Text>
+
+                    <View
+                      style={[
+                        s.utilitySelectCircle,
+                        active &&
+                          s.utilitySelectCircleActive,
+                      ]}
+                    >
+                      {active && (
+                        <Ionicons
+                          name="checkmark"
+                          size={13}
+                          color="#FFFFFF"
+                        />
+                      )}
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        );
+
+      // ───────────────────────────────────────────────────────────────────
+      // STEP 6 - Providers
+      // ───────────────────────────────────────────────────────────────────
+
+      case 6:
+        return (
+          <View style={s.providersBody}>
+            <Text style={s.sectionHeading}>
+              Preferred Utility Providers
+            </Text>
+
+            <View style={s.providerField}>
+              <FormInput
+                label="Electricity Provider"
+                value={
+                  form.electricityProvider
+                }
+                onChangeText={(v) =>
+                  updateForm(
+                    'electricityProvider',
+                    v
+                  )
+                }
+                placeholder="Enter electricity provider"
+              />
+            </View>
+
+            <View style={s.providerField}>
+              <FormInput
+                label="Gas Provider"
+                value={form.gasProvider}
+                onChangeText={(v) =>
+                  updateForm(
+                    'gasProvider',
+                    v
+                  )
+                }
+                placeholder="Enter gas provider"
+              />
+            </View>
+          </View>
+        );
+
+      // ───────────────────────────────────────────────────────────────────
+      // STEP 7 - Images
+      // ───────────────────────────────────────────────────────────────────
+
+      case 7:
+        return (
+          <View style={s.imagesBody}>
+            <Text style={s.sectionHeading}>
+              Property Images
+            </Text>
+
             <Pressable
-              key={amenity.value}
-              onPress={() => toggleAmenity(amenity.value)}
-              style={[
-                s.amenityCard,
-                active
-                  ? s.amenityCardActive
-                  : s.amenityCardInactive,
-              ]}
+              style={s.imageUploadZone}
+              onPress={pickImages}
             >
-              <View
-                style={[
-                  s.amenityIcon,
-                  active
-                    ? s.amenityIconActive
-                    : s.amenityIconInactive,
-                ]}
-              >
+              <View style={s.imageUploadIcon}>
                 <Ionicons
-                  name={amenity.icon as any}
-                  size={16}
-                  color={active ? '#FFFFFF' : '#163B73'}
+                  name="cloud-upload-outline"
+                  size={24}
+                  color="#163B73"
                 />
               </View>
 
               <Text
-                numberOfLines={1}
-                style={[
-                  s.amenityCardText,
-                  active && s.amenityCardTextActive,
-                ]}
+                style={s.imageUploadTitle}
               >
-                {amenity.label}
+                Drag & Drop photos here
               </Text>
 
-              {active && (
-                <Ionicons
-                  name="checkmark"
-                  size={14}
-                  color="#163B73"
-                />
-              )}
-            </Pressable>
-          );
-        })}
-      </View>
-    </View>
-  );
-      // ── Step 5 · Included Utilities ────────────────────────────────────
-// ── Step 5 · Utilities ───────────────────────────────────────────────
-case 5:
-  return (
-    <View style={s.utilitiesBody}>
-      <Text style={s.sectionHeading}>
-        Included Utilities
-      </Text>
-
-      <View style={s.utilityCards}>
-        {STEP5_UTILITIES.map((utility) => {
-          const active = form.utilities.includes(utility.value);
-
-          return (
-            <Pressable
-              key={utility.value}
-              onPress={() => toggleUtility(utility.value)}
-              style={[
-                s.utilityCard,
-                active && s.utilityCardActive,
-              ]}
-            >
-              {/* Left Icon */}
-              <View
-                style={[
-                  s.utilityIconWrap,
-                  active && s.utilityIconWrapActive,
-                ]}
-              >
-                <Ionicons
-                  name={utility.icon as any}
-                  size={18}
-                  color={active ? '#FFFFFF' : '#163B73'}
-                />
-              </View>
-
-              {/* Label */}
-              <Text style={s.utilityCardText}>
-                {utility.label}
+              <Text style={s.imageUploadSub}>
+                or tap to browse from gallery
               </Text>
 
-              {/* Selection Circle */}
-              <View
-                style={[
-                  s.utilitySelectCircle,
-                  active && s.utilitySelectCircleActive,
+              <LinearGradient
+                colors={[
+                  '#163B73',
+                  '#275DAD',
                 ]}
+                start={{
+                  x: 0,
+                  y: 0,
+                }}
+                end={{
+                  x: 1,
+                  y: 1,
+                }}
+                style={
+                  s.choosePhotosButton
+                }
               >
-                {active && (
-                  <Ionicons
-                    name="checkmark"
-                    size={13}
-                    color="#FFFFFF"
-                  />
-                )}
-              </View>
+                <Text
+                  style={
+                    s.choosePhotosText
+                  }
+                >
+                  Choose Photos
+                </Text>
+              </LinearGradient>
             </Pressable>
-          );
-        })}
-      </View>
-    </View>
-  );
-// ── Step 6 · Providers ───────────────────────────────────────────────
-case 6:
-  return (
-    <View style={s.providersBody}>
-      <Text style={s.sectionHeading}>
-        Preferred Utility Providers
-      </Text>
 
-      {/* Electricity Provider */}
-      <View style={s.providerField}>
-        <FormInput
-          label="Electricity Provider"
-          value={form.electricityProvider}
-          onChangeText={(v) =>
-            updateForm('electricityProvider', v)
-          }
-          placeholder="Enter electricity provider"
-        />
-      </View>
+            {form.images.length > 0 && (
+              <>
+                <Text
+                  style={s.coverImageLabel}
+                >
+                  Cover Image
+                </Text>
 
-      {/* Gas Provider — Figma label currently says "Price" */}
-      <View style={s.providerField}>
-        <FormInput
-          label="Gas Provider"
-          value={form.gasProvider}
-          onChangeText={(v) =>
-            updateForm('gasProvider', v)
-          }
-          placeholder="Enter gas provider"
-        />
-      </View>
-    </View>
-  );
-// ── Step 7 · Images ─────────────────────────────────────────────────
-case 7:
-  return (
-    <View style={s.imagesBody}>
-      <Text style={s.sectionHeading}>
-        Property Images
-      </Text>
+                <View
+                  style={s.imagePreviewGrid}
+                >
+                  {form.images.map(
+                    (uri, idx) => (
+                      <View
+                        key={`${uri}-${idx}`}
+                        style={
+                          s.imagePreviewCard
+                        }
+                      >
+                        <Image
+                          source={{ uri }}
+                          style={
+                            s.imagePreview
+                          }
+                          resizeMode="cover"
+                        />
 
-{/* Main upload area */}
-<Pressable style={s.imageUploadZone} onPress={pickImages}>
-  <View style={s.imageUploadIcon}>
-    <Ionicons name="cloud-upload-outline" size={24} color="#163B73" />
-  </View>
-  <Text style={s.imageUploadTitle}>Drag & Drop photos here</Text>
-  <Text style={s.imageUploadSub}>or tap to browse from gallery</Text>
-  <LinearGradient
-    colors={['#163B73', '#275DAD']}
-    start={{ x: 0, y: 0 }}
-    end={{ x: 1, y: 1 }}
-    style={s.choosePhotosButton}
-  >
-    <Text style={s.choosePhotosText}>Choose Photos</Text>
-  </LinearGradient>
-</Pressable>
+                        {idx === 0 && (
+                          <View
+                            style={
+                              s.coverBadge
+                            }
+                          >
+                            <Text
+                              style={
+                                s.coverBadgeText
+                              }
+                            >
+                              Cover
+                            </Text>
+                          </View>
+                        )}
 
-{/* Cover image label */}
-<Text style={s.coverImageLabel}>Cover Image</Text>
+                        <Pressable
+                          style={
+                            s.imageRemoveButton
+                          }
+                          onPress={() =>
+                            removeImage(idx)
+                          }
+                        >
+                          <Ionicons
+                            name="close"
+                            size={12}
+                            color="#FFFFFF"
+                          />
+                        </Pressable>
+                      </View>
+                    )
+                  )}
 
-{/* Image previews */}
-<View style={s.imagePreviewGrid}>
-  {form.images.slice(0, 2).map((uri, idx) => (
-    <View key={`${uri}-${idx}`} style={s.imagePreviewCard}>
-      <Image source={{ uri }} style={s.imagePreview} resizeMode="cover" />
-      {idx === 0 && (
-        <View style={s.coverBadge}>
-          <Text style={s.coverBadgeText}>Cover</Text>
-        </View>
-      )}
-      <Pressable style={s.imageRemoveButton} onPress={() => removeImage(idx)}>
-        <Ionicons name="close" size={12} color="#FFFFFF" />
-      </Pressable>
-    </View>
-  ))}
+                  <Pressable
+                    style={s.addImageCard}
+                    onPress={pickImages}
+                  >
+                    <Ionicons
+                      name="add"
+                      size={24}
+                      color="#6B7FA3"
+                    />
+                  </Pressable>
+                </View>
+              </>
+            )}
+          </View>
+        );
 
-  {/* Add another image */}
-  <Pressable style={s.addImageCard} onPress={pickImages}>
-    <Ionicons name="add" size={24} color="#6B7FA3" />
-  </Pressable>
-</View>
-      {/* Cover image label */}
-      <Text style={s.coverImageLabel}>
-        Cover Image
-      </Text>
+      // ───────────────────────────────────────────────────────────────────
+      // STEP 8 - Documents
+      // ───────────────────────────────────────────────────────────────────
 
-      {/* Image previews */}
-      <View style={s.imagePreviewGrid}>
-        {form.images.slice(0, 2).map((uri, idx) => (
-          <View
-            key={`${uri}-${idx}`}
-            style={s.imagePreviewCard}
-          >
-            <Image
-              source={{ uri }}
-              style={s.imagePreview}
-              resizeMode="cover"
+      case 8:
+        return (
+          <View style={s.documentsBody}>
+            <Text style={s.sectionHeading}>
+              Documents
+            </Text>
+
+            <View style={s.documentsList}>
+              {DOCUMENT_TYPES.map((doc) => {
+                const picked =
+                  form.documents[
+                    doc.id as
+                      | 'lease'
+                      | 'ownership'
+                      | 'other'
+                  ];
+
+                return (
+                  <Pressable
+                    key={doc.id}
+                    style={
+                      s.documentCard
+                    }
+                    onPress={() =>
+                      pickDocument(
+                        doc.id as
+                          | 'lease'
+                          | 'ownership'
+                          | 'other'
+                      )
+                    }
+                  >
+                    <View
+                      style={
+                        s.documentMainIcon
+                      }
+                    >
+                      <Ionicons
+                        name={
+                          doc.icon as any
+                        }
+                        size={22}
+                        color="#163B73"
+                      />
+                    </View>
+
+                    <View
+                      style={
+                        s.documentContent
+                      }
+                    >
+                      <Text
+                        style={
+                          s.documentTitle
+                        }
+                      >
+                        {doc.label}
+                      </Text>
+
+                      <Text
+                        style={
+                          s.documentDescription
+                        }
+                        numberOfLines={1}
+                      >
+                        {picked
+                          ? picked.name
+                          : doc.description}
+                      </Text>
+                    </View>
+
+                    {picked ? (
+                      <Pressable
+                        style={
+                          s.documentUploadButton
+                        }
+                        onPress={() =>
+                          removeDocument(
+                            doc.id as
+                              | 'lease'
+                              | 'ownership'
+                              | 'other'
+                          )
+                        }
+                        hitSlop={8}
+                      >
+                        <Ionicons
+                          name="close"
+                          size={16}
+                          color="#EF4444"
+                        />
+                      </Pressable>
+                    ) : (
+                      <View
+                        style={
+                          s.documentUploadButton
+                        }
+                      >
+                        <Ionicons
+                          name="cloud-upload-outline"
+                          size={16}
+                          color="#163B73"
+                        />
+                      </View>
+                    )}
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        );
+
+      // ───────────────────────────────────────────────────────────────────
+      // STEP 9 - Pricing
+      // ───────────────────────────────────────────────────────────────────
+
+      case 9:
+        return (
+          <View style={s.pricingBody}>
+            <Text style={s.sectionHeading}>
+              Pricing
+            </Text>
+
+            <PricingInput
+              label="Monthly Rent ($)"
+              value={form.price}
+              onChangeText={(v) =>
+                updateForm('price', v)
+              }
+              placeholder="1,850"
             />
 
-            {/* First image = Cover */}
-            {idx === 0 && (
-              <View style={s.coverBadge}>
-                <Text style={s.coverBadgeText}>
-                  Cover
+            <PricingInput
+              label="Security Deposit ($)"
+              value={form.deposit}
+              onChangeText={(v) =>
+                updateForm('deposit', v)
+              }
+              placeholder="2,500"
+            />
+          </View>
+        );
+
+      // ───────────────────────────────────────────────────────────────────
+      // STEP 10 - Review
+      // ───────────────────────────────────────────────────────────────────
+
+      case 10: {
+        const propertyType = form.propertyType
+          ? form.propertyType
+              .charAt(0)
+              .toUpperCase() +
+            form.propertyType.slice(1)
+          : 'Apartment';
+
+        const sqftDisplay =
+          form.sqft &&
+          !Number.isNaN(Number(form.sqft))
+            ? Number(
+                form.sqft
+              ).toLocaleString()
+            : form.sqft || '—';
+
+        const location =
+          [
+            form.city,
+            form.state,
+          ]
+            .filter(Boolean)
+            .join(', ') || '—';
+
+        return (
+          <View style={s.reviewBody}>
+            <Text style={s.sectionHeading}>
+              Review & Submit
+            </Text>
+
+            <View
+              style={s.reviewPropertyCard}
+            >
+              {form.images[0] ? (
+                <Image
+                  source={{
+                    uri: form.images[0],
+                  }}
+                  style={
+                    s.reviewPropertyImage
+                  }
+                  resizeMode="cover"
+                />
+              ) : (
+                <View
+                  style={
+                    s.reviewPropertyImagePlaceholder
+                  }
+                >
+                  <Ionicons
+                    name="image-outline"
+                    size={36}
+                    color="#6B7FA3"
+                  />
+                </View>
+              )}
+
+              <View
+                style={
+                  s.reviewPropertyContent
+                }
+              >
+                <Text
+                  style={
+                    s.reviewPropertyTitle
+                  }
+                >
+                  {form.title ||
+                    'Untitled Property'}
+                </Text>
+
+                <Text
+                  style={
+                    s.reviewPropertyMeta
+                  }
+                >
+                  {propertyType}
+                  {' • '}
+                  {form.beds || '0'} bed
+                  {' • '}
+                  {form.baths || '0'} bath
+                  {' • '}
+                  {sqftDisplay} sqft
+                </Text>
+
+                <View
+                  style={s.reviewBadges}
+                >
+                  <View
+                    style={
+                      s.verifiedBadge
+                    }
+                  >
+                    <Text
+                      style={
+                        s.verifiedBadgeText
+                      }
+                    >
+                      Verified
+                    </Text>
+                  </View>
+
+                  <View
+                    style={
+                      s.availableBadge
+                    }
+                  >
+                    <Text
+                      style={
+                        s.availableBadgeText
+                      }
+                    >
+                      Available
+                    </Text>
+                  </View>
+                </View>
+              </View>
+            </View>
+
+            <View style={s.reviewDetails}>
+              <View
+                style={
+                  s.reviewDetailRow
+                }
+              >
+                <Text
+                  style={
+                    s.reviewDetailLabel
+                  }
+                >
+                  Monthly Rent
+                </Text>
+
+                <Text
+                  style={
+                    s.reviewDetailValue
+                  }
+                >
+                  {form.price
+                    ? `$${form.price}/mo`
+                    : '—'}
                 </Text>
               </View>
-            )}
 
-            {/* Remove */}
-            <Pressable
-              style={s.imageRemoveButton}
-              onPress={() =>
-                updateForm(
-                  'images',
-                  form.images.filter((_, i) => i !== idx)
-                )
-              }
-            >
-              <Ionicons
-                name="close"
-                size={12}
-                color="#FFFFFF"
-              />
-            </Pressable>
-          </View>
-        ))}
+              <View
+                style={
+                  s.reviewDetailRow
+                }
+              >
+                <Text
+                  style={
+                    s.reviewDetailLabel
+                  }
+                >
+                  Deposit
+                </Text>
 
-        {/* Add another image */}
-        <Pressable
-          style={s.addImageCard}
-          onPress={() => {}}
-        >
-          <Ionicons
-            name="add"
-            size={24}
-            color="#6B7FA3"
-          />
-        </Pressable>
-      </View>
-    </View>
-  );
-// ── Step 8 · Documents ──────────────────────────────────────────────
-case 8:
-  return (
-    <View style={s.documentsBody}>
-      <Text style={s.sectionHeading}>
-        Documents
-      </Text>
+                <Text
+                  style={
+                    s.reviewDetailValue
+                  }
+                >
+                  {form.deposit
+                    ? `$${form.deposit}`
+                    : '—'}
+                </Text>
+              </View>
 
-<View style={s.documentsList}>
-  {DOCUMENT_TYPES.map((doc) => {
-    const picked = form.documents[doc.id as 'lease' | 'ownership' | 'other'];
-    return (
-      <Pressable
-        key={doc.id}
-        style={s.documentCard}
-        onPress={() => pickDocument(doc.id as 'lease' | 'ownership' | 'other')}
-      >
-        <View style={s.documentMainIcon}>
-          <Ionicons name={doc.icon as any} size={22} color="#163B73" />
-        </View>
+              <View
+                style={
+                  s.reviewDetailRow
+                }
+              >
+                <Text
+                  style={
+                    s.reviewDetailLabel
+                  }
+                >
+                  Location
+                </Text>
 
-        <View style={s.documentContent}>
-          <Text style={s.documentTitle}>{doc.label}</Text>
-          <Text style={s.documentDescription} numberOfLines={1}>
-            {picked ? picked.name : doc.description}
-          </Text>
-        </View>
+                <Text
+                  style={
+                    s.reviewDetailValue
+                  }
+                >
+                  {location}
+                </Text>
+              </View>
 
-        {picked ? (
-          <Pressable
-            style={s.documentUploadButton}
-            onPress={() => removeDocument(doc.id as 'lease' | 'ownership' | 'other')}
-            hitSlop={8}
-          >
-            <Ionicons name="close" size={16} color="#EF4444" />
-          </Pressable>
-        ) : (
-          <View style={s.documentUploadButton}>
-            <Ionicons name="cloud-upload-outline" size={16} color="#163B73" />
-          </View>
-        )}
-      </Pressable>
-    );
-  })}
-</View>
-    </View>
-  );
-// ── Step 9 · Pricing ────────────────────────────────────────────────
-case 9:
-  return (
-    <View style={s.pricingBody}>
-      <Text style={s.sectionHeading}>
-        Pricing
-      </Text>
+              <View
+                style={
+                  s.reviewDetailRow
+                }
+              >
+                <Text
+                  style={
+                    s.reviewDetailLabel
+                  }
+                >
+                  Amenities
+                </Text>
 
-      <PricingInput
-        label="Monthly Rent ($)"
-        value={form.price}
-        onChangeText={(v) =>
-          updateForm('price', v)
-        }
-        placeholder="1,850"
-      />
-
-      <PricingInput
-        label="Security Deposit ($)"
-        value={form.deposit}
-        onChangeText={(v) =>
-          updateForm('deposit', v)
-        }
-        placeholder="2,500"
-      />
-    </View>
-  );
-// ── Step 10 · Review ────────────────────────────────────────────────
-case 10: {
-  const propertyType =
-    form.propertyType
-      ? form.propertyType.charAt(0).toUpperCase() +
-        form.propertyType.slice(1)
-      : 'Apartment';
-
-  const sqftDisplay =
-    form.sqft && !Number.isNaN(Number(form.sqft))
-      ? Number(form.sqft).toLocaleString()
-      : form.sqft || '—';
-
-  const location =
-    [form.city, form.state]
-      .filter(Boolean)
-      .join(', ') || '—';
-
-  return (
-    <View style={s.reviewBody}>
-      <Text style={s.sectionHeading}>
-        Review & Submit
-      </Text>
-
-      {/* Property preview card */}
-      <View style={s.reviewPropertyCard}>
-        {form.images[0] ? (
-          <Image
-            source={{ uri: form.images[0] }}
-            style={s.reviewPropertyImage}
-            resizeMode="cover"
-          />
-        ) : (
-          <View style={s.reviewPropertyImagePlaceholder}>
-            <Ionicons
-              name="image-outline"
-              size={36}
-              color="#6B7FA3"
-            />
-          </View>
-        )}
-
-        <View style={s.reviewPropertyContent}>
-          <Text style={s.reviewPropertyTitle}>
-            {form.title || 'Untitled Property'}
-          </Text>
-
-          <Text style={s.reviewPropertyMeta}>
-            {propertyType}
-            {' • '}
-            {form.beds || '0'} bed
-            {' • '}
-            {form.baths || '0'} bath
-            {' • '}
-            {sqftDisplay} sqft
-          </Text>
-
-          <View style={s.reviewBadges}>
-            <View style={s.verifiedBadge}>
-              <Text style={s.verifiedBadgeText}>
-                Verified
-              </Text>
+                <Text
+                  style={
+                    s.reviewDetailValue
+                  }
+                >
+                  {form.amenities.length}{' '}
+                  selected
+                </Text>
+              </View>
             </View>
 
-            <View style={s.availableBadge}>
-              <Text style={s.availableBadgeText}>
-                Available
-              </Text>
+            <View style={s.reviewActions}>
+              {!isEditMode && (
+                <Pressable
+                  style={
+                    s.saveDraftButton
+                  }
+                  onPress={
+                    handleSaveDraft
+                  }
+                >
+                  <Text
+                    style={
+                      s.saveDraftText
+                    }
+                  >
+                    Save Draft
+                  </Text>
+                </Pressable>
+              )}
+
+              <Pressable
+                style={
+                  s.publishButtonWrap
+                }
+                onPress={handlePublish}
+              >
+                <LinearGradient
+                  colors={[
+                    '#163B73',
+                    '#275DAD',
+                  ]}
+                  start={{
+                    x: 0,
+                    y: 0,
+                  }}
+                  end={{
+                    x: 1,
+                    y: 1,
+                  }}
+                  style={
+                    s.publishButton
+                  }
+                >
+                  <Text
+                    style={
+                      s.publishButtonText
+                    }
+                  >
+                    {publishButtonLabel}
+                  </Text>
+                </LinearGradient>
+              </Pressable>
             </View>
+
+            {error ? (
+              <View
+                style={s.errorBox}
+              >
+                <Ionicons
+                  name="alert-circle-outline"
+                  size={16}
+                  color={colors.error}
+                />
+
+                <Text
+                  style={s.errorText}
+                >
+                  {error}
+                </Text>
+              </View>
+            ) : null}
           </View>
-        </View>
-      </View>
+        );
+      }
 
-      {/* Review rows */}
-      <View style={s.reviewDetails}>
-        <View style={s.reviewDetailRow}>
-          <Text style={s.reviewDetailLabel}>
-            Monthly Rent
-          </Text>
-
-          <Text style={s.reviewDetailValue}>
-            {form.price
-              ? `$${form.price}/mo`
-              : '—'}
-          </Text>
-        </View>
-
-        <View style={s.reviewDetailRow}>
-          <Text style={s.reviewDetailLabel}>
-            Deposit
-          </Text>
-
-          <Text style={s.reviewDetailValue}>
-            {form.deposit
-              ? `$${form.deposit}`
-              : '—'}
-          </Text>
-        </View>
-
-        <View style={s.reviewDetailRow}>
-          <Text style={s.reviewDetailLabel}>
-            Location
-          </Text>
-
-          <Text style={s.reviewDetailValue}>
-            {location}
-          </Text>
-        </View>
-
-        <View style={s.reviewDetailRow}>
-          <Text style={s.reviewDetailLabel}>
-            Amenities
-          </Text>
-
-          <Text style={s.reviewDetailValue}>
-            {form.amenities.length} selected
-          </Text>
-        </View>
-      </View>
-
-<View style={s.reviewActions}>
-  {!isEditMode && (
-    <Pressable style={s.saveDraftButton} onPress={handleSaveDraft}>
-      <Text style={s.saveDraftText}>Save Draft</Text>
-    </Pressable>
-  )}
-
-  <Pressable style={s.publishButtonWrap} onPress={handlePublish}>
-  <LinearGradient
-    colors={['#163B73', '#275DAD']}
-    start={{ x: 0, y: 0 }}
-    end={{ x: 1, y: 1 }}
-    style={s.publishButton}
-  >
-    <Text style={s.publishButtonText}>
-      {publishButtonLabel}
-    </Text>
-  </LinearGradient>
-</Pressable>
-      </View>
-
-      {error ? (
-        <View style={s.errorBox}>
-          <Ionicons
-            name="alert-circle-outline"
-            size={16}
-            color={colors.error}
-          />
-
-          <Text style={s.errorText}>
-            {error}
-          </Text>
-        </View>
-      ) : null}
-    </View>
-  );
-}
       default:
         return null;
     }
   };
 
-  // ── Layout ────────────────────────────────────────────────────────────────
+  const stepScreenTitle =
+    currentStep === 2
+      ? 'Location'
+      : currentStep === 3
+        ? 'Details'
+        : currentStep === 4
+          ? 'Amenities'
+          : currentStep === 5
+            ? 'Utilities'
+            : currentStep === 6
+              ? 'Providers'
+              : currentStep === 7
+                ? 'Images'
+                : currentStep === 8
+                  ? 'Documents'
+                  : currentStep === 9
+                    ? 'Pricing'
+                    : currentStep === 10
+                      ? 'Review'
+                      : screenTitle;
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
-      <LinearGradient
-        colors={['#FAFBFC', '#F0F6FF', '#F5F8FC']}
-        locations={[0.0849, 0.5, 0.9151]}
-        start={{ x: 0.08, y: 0 }}
-        end={{ x: 0.92, y: 1 }}
-        style={s.screenGradient}
-      >
+    <ScreenWrapper
+      paddingHorizontal={0}
+      safeTop={false}
+    >
         <KeyboardAvoidingView
           style={{ flex: 1 }}
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          behavior={
+            Platform.OS === 'ios'
+              ? 'padding'
+              : 'height'
+          }
         >
+          {/* Header */}
+          <View
+            style={[
+              s.header,
+              {
+                paddingTop:
+                  insets.top + 16,
+              },
+            ]}
+          >
+            <View style={s.headerLeft}>
+              <Pressable
+                onPress={prevStep}
+                style={s.backBtn}
+                hitSlop={8}
+              >
+                <Ionicons
+                  name="arrow-back"
+                  size={18}
+                  color="#163B73"
+                />
+              </Pressable>
 
-        {/* ── ScreenHeader ────────────────────────────────────────────── */}
-        <View style={[s.header, { paddingTop: insets.top + 16 }]}>
-          {/* Left: back button + title */}
-          <View style={s.headerLeft}>
-            <Pressable onPress={prevStep} style={s.backBtn} hitSlop={8}>
-              <Ionicons name="arrow-back" size={18} color="#163B73" />
-            </Pressable>
-            <Text style={s.headerTitle}>{screenTitle}</Text>
+              <Text
+                style={s.headerTitle}
+              >
+                {stepScreenTitle}
+              </Text>
+            </View>
+
+            <View style={{ width: 36 }} />
           </View>
-          {/* Right: balanced spacer */}
-          <View style={{ width: 36 }} />
-        </View>
 
-        {/* ── Progress section ─────────────────────────────────────────── */}
-        <View style={s.progressSection}>
-          {/* Step label row */}
-          <View style={s.progressLabelRow}>
-            <Text style={s.stepLabel}>Step {currentStep} of {totalSteps}</Text>
-            <Text style={s.sectionLabel}>{sectionLabel}</Text>
-          </View>
+          {/* Progress */}
+          <View style={s.progressSection}>
+            <View
+              style={
+                s.progressLabelRow
+              }
+            >
+              <Text
+                style={s.stepLabel}
+              >
+                Step {currentStep} of{' '}
+                {totalSteps}
+              </Text>
 
-          {/* Progress track */}
-          <View style={s.progressMargin}>
-            <View style={s.progressTrack}>
-              <LinearGradient
-                colors={['#163B73', '#275DAD']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={[s.progressFill, { width: `${progress * 100}%` as any }]}
-              />
+              <Text
+                style={
+                  s.sectionLabel
+                }
+              >
+                {sectionLabel}
+              </Text>
+            </View>
+
+            <View
+              style={s.progressMargin}
+            >
+              <View
+                style={s.progressTrack}
+              >
+                <LinearGradient
+                  colors={[
+                    '#163B73',
+                    '#275DAD',
+                  ]}
+                  start={{
+                    x: 0,
+                    y: 0,
+                  }}
+                  end={{
+                    x: 1,
+                    y: 1,
+                  }}
+                  style={[
+                    s.progressFill,
+                    {
+                      width: `${progress * 100}%`,
+                    },
+                  ]}
+                />
+              </View>
             </View>
           </View>
-        </View>
 
-        {/* ── Scrollable content ───────────────────────────────────────── */}
-        <ScrollView
-          style={{ flex: 1 }}
-          contentContainerStyle={s.scrollContent}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-        >
-          {renderStep()}
-        </ScrollView>
+          {/* Content */}
+          <ScrollView
+            style={{ flex: 1 }}
+            contentContainerStyle={
+              s.scrollContent
+            }
+            showsVerticalScrollIndicator={
+              false
+            }
+            keyboardShouldPersistTaps="handled"
+          >
+            {renderStep()}
+          </ScrollView>
 
-{/* ── Bottom bar — Steps 1–9 only ──────────────────────────────── */}
-{currentStep < 10 && (
-  <View
-    style={[
-      s.bottomBar,
-      {
-        paddingBottom: Math.max(insets.bottom, 16),
-      },
-    ]}
-  >
-    <Pressable
-      onPress={nextStep}
-      style={s.ctaBtn}
-    >
-      <LinearGradient
-        colors={['#163B73', '#275DAD']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={s.ctaGradient}
-      >
-        <Text style={s.ctaLabel}>
-          {ctaLabel}
-        </Text>
-      </LinearGradient>
-    </Pressable>
-  </View>
-)}
-
+          {/* Bottom CTA */}
+          {currentStep < 10 && (
+            <View
+              style={[
+                s.bottomBar,
+                {
+                  paddingBottom:
+                    Math.max(
+                      insets.bottom,
+                      16
+                    ),
+                },
+              ]}
+            >
+              <Pressable
+                onPress={nextStep}
+                style={s.ctaBtn}
+              >
+                <LinearGradient
+                  colors={[
+                    '#163B73',
+                    '#275DAD',
+                  ]}
+                  start={{
+                    x: 0,
+                    y: 0,
+                  }}
+                  end={{
+                    x: 1,
+                    y: 1,
+                  }}
+                  style={
+                    s.ctaGradient
+                  }
+                >
+                  <Text
+                    style={s.ctaLabel}
+                  >
+                    {ctaLabel}
+                  </Text>
+                </LinearGradient>
+              </Pressable>
+            </View>
+          )}
         </KeyboardAvoidingView>
-      </LinearGradient>
     </ScreenWrapper>
   );
 }
 
-// ─── Styles ──────────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+// Styles
+// ─────────────────────────────────────────────────────────────────────────────
 
 const s = StyleSheet.create({
-
   screenGradient: {
     flex: 1,
   },
 
-  // ── Header ────────────────────────────────────────────────────────────────
+  // Header
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -1324,21 +1788,26 @@ const s = StyleSheet.create({
     paddingHorizontal: 20,
     paddingBottom: 16,
   },
+
   headerLeft: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
   },
+
   backBtn: {
     width: 36,
     height: 36,
     borderRadius: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.65)',
+    backgroundColor:
+      'rgba(255, 255, 255, 0.65)',
     borderWidth: 1,
-    borderColor: 'rgba(22, 59, 115, 0.1)',
+    borderColor:
+      'rgba(22, 59, 115, 0.1)',
     justifyContent: 'center',
     alignItems: 'center',
   },
+
   headerTitle: {
     fontFamily: 'Inter_700Bold',
     fontSize: 18,
@@ -1346,54 +1815,62 @@ const s = StyleSheet.create({
     color: '#1A2A3A',
   },
 
-  // ── Progress ──────────────────────────────────────────────────────────────
+  // Progress
   progressSection: {
     height: 62,
     paddingHorizontal: 20,
     paddingBottom: 16,
   },
+
   progressLabelRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent:
+      'space-between',
     alignItems: 'center',
   },
+
   stepLabel: {
     fontFamily: 'Inter_500Medium',
     fontSize: 12,
     lineHeight: 16,
     color: '#6B7FA3',
   },
+
   sectionLabel: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 12,
     lineHeight: 16,
     color: '#163B73',
   },
+
   progressMargin: {
     paddingTop: 8,
   },
+
   progressTrack: {
     height: 8,
     borderRadius: 999,
     backgroundColor: '#EEF3FA',
     overflow: 'hidden',
   },
+
   progressFill: {
     height: 8,
     borderRadius: 999,
   },
 
-  // ── Scroll content ────────────────────────────────────────────────────────
+  // Scroll
   scrollContent: {
     paddingHorizontal: 20,
     paddingTop: 0,
     paddingBottom: 32,
   },
 
-  // ── Step body ─────────────────────────────────────────────────────────────
+  // General
   stepBody: {
     gap: 16,
   },
+
   sectionHeading: {
     fontFamily: 'Inter_700Bold',
     fontSize: 18,
@@ -1401,158 +1878,27 @@ const s = StyleSheet.create({
     color: '#1A2A3A',
     marginBottom: 0,
   },
+
   fieldWrap: {
-    // spacing managed by stepBody gap
+    width: '100%',
   },
-detailsStepperRow: {
-  flexDirection: 'row',
-  gap: 12,
-},
-  stepHint: {
-    fontFamily: 'Inter_400Regular',
-    fontSize: 13,
-    lineHeight: 18,
-    color: colors.textSecondary,
+
+  detailsStepperRow: {
+    flexDirection: 'row',
+    gap: 12,
   },
-  // ── Step 4 · Amenities ───────────────────────────────────────────────
-amenitiesGrid: {
-  flexDirection: 'row',
-  flexWrap: 'wrap',
-  columnGap: 8,
-  rowGap: 8,
-},
 
-amenityCard: {
-  width: '48.87%',
-  height: 58.3,
-  flexDirection: 'row',
-  alignItems: 'center',
-  padding: 12,
-  gap: 10,
-  borderRadius: 20,
-  borderWidth: 1,
-},
-
-amenityCardInactive: {
-  backgroundColor: 'rgba(255, 255, 255, 0.85)',
-  borderColor: 'rgba(22, 59, 115, 0.1)',
-},
-
-amenityCardActive: {
-  backgroundColor: 'rgba(22, 59, 115, 0.07)',
-  borderColor: '#163B73',
-},
-
-amenityIcon: {
-  width: 32,
-  height: 32,
-  borderRadius: 16,
-  alignItems: 'center',
-  justifyContent: 'center',
-  flexShrink: 0,
-},
-
-amenityIconInactive: {
-  backgroundColor: '#EEF3FA',
-},
-
-amenityIconActive: {
-  backgroundColor: '#163B73',
-},
-
-amenityCardText: {
-  flex: 1,
-  fontFamily: 'Inter_600SemiBold',
-  fontSize: 12,
-  lineHeight: 16,
-  color: '#1A2A3A',
-},
-
-amenityCardTextActive: {
-  color: '#163B73',
-},
-// ── Step 5 · Utilities ───────────────────────────────────────────────
-utilitiesBody: {
-  width: '100%',
-},
-
-utilityCards: {
-  marginTop: 16,
-  gap: 12,
-},
-
-utilityCard: {
-  width: '100%',
-  height: 74.34,
-  flexDirection: 'row',
-  alignItems: 'center',
-  padding: 16,
-  gap: 12,
-
-  backgroundColor: '#ffffff',
-
-  borderWidth: 1,
-  borderColor: 'rgba(22, 59, 115, 0.1)',
-  borderRadius: 20,
-
-  shadowColor: '#163B73',
-  shadowOffset: {
-    width: 0,
-    height: 8,
-  },
-  shadowOpacity: 0.12,
-  shadowRadius: 32,
-
-  elevation: 4,
-},
-
-utilityCardActive: {
-  borderColor: '#163B73',
-},
-
-utilityIconWrap: {
-  width: 40,
-  height: 40,
-  borderRadius: 20,
-  alignItems: 'center',
-  justifyContent: 'center',
-  backgroundColor: '#EEF3FA',
-},
-
-utilityIconWrapActive: {
-  backgroundColor: '#163B73',
-},
-
-utilityCardText: {
-  flex: 1,
-  fontFamily: 'Inter_600SemiBold',
-  fontSize: 14,
-  lineHeight: 20,
-  color: '#1A2A3A',
-},
-
-utilitySelectCircle: {
-  width: 24,
-  height: 24,
-  borderRadius: 12,
-  alignItems: 'center',
-  justifyContent: 'center',
-  backgroundColor: '#EEF3FA',
-},
-
-utilitySelectCircleActive: {
-  backgroundColor: '#163B73',
-},
-
-  // ── Property type 2×2 grid ────────────────────────────────────────────────
+  // Property type
   typeGrid: {
     gap: 8,
     marginTop: 6,
   },
+
   typeRow: {
     flexDirection: 'row',
     gap: 8,
   },
+
   typeBtn: {
     flex: 1,
     height: 46,
@@ -1560,13 +1906,17 @@ utilitySelectCircleActive: {
     alignItems: 'center',
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: 'rgba(22, 59, 115, 0.1)',
+    borderColor:
+      'rgba(22, 59, 115, 0.1)',
     backgroundColor: 'transparent',
   },
+
   typeBtnActive: {
-    backgroundColor: 'rgba(22, 59, 115, 0.07)',
+    backgroundColor:
+      'rgba(22, 59, 115, 0.07)',
     borderColor: '#163B73',
   },
+
   typeBtnText: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 14,
@@ -1574,48 +1924,16 @@ utilitySelectCircleActive: {
     textAlign: 'center',
     color: '#6B7FA3',
   },
+
   typeBtnTextActive: {
     color: '#163B73',
   },
 
-  // ── Chips ─────────────────────────────────────────────────────────────────
-  chipGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  chipRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginTop: 6,
-  },
-  chip: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 12,
-    backgroundColor: colors.surfaceAlt,
-    borderWidth: 1,
-    borderColor: 'transparent',
-  },
-  chipActive: {
-    backgroundColor: colors.primaryXLight,
-    borderColor: colors.primaryLight,
-  },
-  chipText: {
-    fontFamily: 'Inter_500Medium',
-    fontSize: 13,
-    color: colors.textSecondary,
-  },
-  chipTextActive: {
-    fontFamily: 'Inter_600SemiBold',
-    color: colors.primary,
-  },
-
-  // ── Step 2 · Location / map ───────────────────────────────────────────────
+  // Location
   gpsSection: {
     width: '100%',
   },
+
   pickMapButton: {
     width: '100%',
     height: 46,
@@ -1627,8 +1945,10 @@ utilitySelectCircleActive: {
     borderStyle: 'dashed',
     borderColor: '#163B73',
     borderRadius: 20,
-    backgroundColor: 'rgba(22, 59, 115, 0.07)',
+    backgroundColor:
+      'rgba(22, 59, 115, 0.07)',
   },
+
   pickMapText: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 14,
@@ -1636,6 +1956,7 @@ utilitySelectCircleActive: {
     color: '#163B73',
     textAlign: 'center',
   },
+
   mapPreview: {
     width: '100%',
     height: 160,
@@ -1644,30 +1965,42 @@ utilitySelectCircleActive: {
     overflow: 'hidden',
     position: 'relative',
   },
+
   mapRoad: {
     position: 'absolute',
     height: 10,
     borderRadius: 999,
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    backgroundColor:
+      'rgba(255, 255, 255, 0.9)',
   },
+
   mapRoadOne: {
     width: 420,
     left: -40,
     top: 44,
-    transform: [{ rotate: '10deg' }],
+    transform: [
+      { rotate: '10deg' },
+    ],
   },
+
   mapRoadTwo: {
     width: 300,
     left: 70,
     top: 100,
-    transform: [{ rotate: '-18deg' }],
+    transform: [
+      { rotate: '-18deg' },
+    ],
   },
+
   mapRoadThree: {
     width: 240,
     left: -30,
     top: 122,
-    transform: [{ rotate: '-6deg' }],
+    transform: [
+      { rotate: '-6deg' },
+    ],
   },
+
   mapPin: {
     position: 'absolute',
     left: '50%',
@@ -1679,476 +2012,575 @@ utilitySelectCircleActive: {
     borderRadius: 19,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.94)',
+    backgroundColor:
+      'rgba(255, 255, 255, 0.94)',
     shadowColor: '#163B73',
-    shadowOffset: { width: 0, height: 4 },
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
     shadowOpacity: 0.16,
     shadowRadius: 10,
     elevation: 4,
   },
-// ── Step 6 · Providers ──────────────────────────────────────────────
-providersBody: {
-  width: '100%',
-},
 
-providerField: {
-  marginTop: 16,
-},
-  // ── Utilities ─────────────────────────────────────────
-
-  // ── Photos ────────────────────────────────────────────────────────────────
-// ── Step 7 · Images ─────────────────────────────────────────────────
-imagesBody: {
-  width: '100%',
-},
-
-imageUploadZone: {
-  width: '100%',
-  height: 222.34,
-  marginTop: 16,
-  padding: 32,
-
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: 12,
-
-  backgroundColor: 'rgba(22, 59, 115, 0.024)',
-
-  borderWidth: 1,
-  borderStyle: 'dashed',
-  borderColor: '#275DAD',
-  borderRadius: 16,
-},
-
-imageUploadIcon: {
-  width: 56,
-  height: 56,
-  borderRadius: 16,
-
-  alignItems: 'center',
-  justifyContent: 'center',
-
-  backgroundColor: 'rgba(22, 59, 115, 0.07)',
-},
-
-imageUploadTitle: {
-  fontFamily: 'Inter_600SemiBold',
-  fontSize: 14,
-  lineHeight: 20,
-  color: '#1A2A3A',
-  textAlign: 'center',
-},
-
-imageUploadSub: {
-  fontFamily: 'Inter_400Regular',
-  fontSize: 12,
-  lineHeight: 16,
-  color: '#6B7FA3',
-  textAlign: 'center',
-},
-
-choosePhotosButton: {
-  width: 113,
-  height: 28,
-  borderRadius: 20,
-
-  alignItems: 'center',
-  justifyContent: 'center',
-
-  paddingHorizontal: 12,
-  paddingVertical: 6,
-
-  shadowColor: '#163B73',
-  shadowOffset: {
-    width: 0,
-    height: 4,
+  // Amenities
+  amenitiesGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: 8,
+    rowGap: 8,
   },
-  shadowOpacity: 0.3,
-  shadowRadius: 16,
 
-  elevation: 4,
-},
-
-choosePhotosText: {
-  fontFamily: 'Inter_600SemiBold',
-  fontSize: 12,
-  lineHeight: 16,
-  color: '#FFFFFF',
-  textAlign: 'center',
-},
-
-coverImageLabel: {
-  marginTop: 16,
-
-  fontFamily: 'Inter_600SemiBold',
-  fontSize: 12,
-  lineHeight: 16,
-  color: '#6B7FA3',
-},
-
-imagePreviewGrid: {
-  marginTop: 8,
-
-  width: '100%',
-
-  flexDirection: 'row',
-  flexWrap: 'wrap',
-
-  columnGap: 12,
-  rowGap: 12,
-},
-
-imagePreviewCard: {
-  width: '48.3%',
-  height: 100,
-
-  borderRadius: 20,
-  overflow: 'hidden',
-
-  position: 'relative',
-},
-
-imagePreview: {
-  width: '100%',
-  height: '100%',
-},
-
-coverBadge: {
-  position: 'absolute',
-  top: 8,
-  left: 8,
-
-  height: 24,
-  paddingHorizontal: 8,
-
-  alignItems: 'center',
-  justifyContent: 'center',
-
-  backgroundColor: 'rgba(34, 197, 94, 0.12)',
-  borderRadius: 20,
-},
-
-coverBadgeText: {
-  fontFamily: 'Inter_600SemiBold',
-  fontSize: 12,
-  lineHeight: 16,
-  color: '#16A34A',
-},
-
-imageRemoveButton: {
-  position: 'absolute',
-  top: 8,
-  right: 8,
-
-  width: 24,
-  height: 24,
-  borderRadius: 12,
-
-  alignItems: 'center',
-  justifyContent: 'center',
-
-  backgroundColor: 'rgba(0, 0, 0, 0.5)',
-},
-
-addImageCard: {
-  width: '48.3%',
-  height: 100,
-
-  alignItems: 'center',
-  justifyContent: 'center',
-
-  borderWidth: 1,
-  borderStyle: 'dashed',
-  borderColor: 'rgba(22, 59, 115, 0.1)',
-  borderRadius: 20,
-},
-
-// ── Step 8 · Documents ──────────────────────────────────────────────
-documentsBody: {
-  width: '100%',
-  paddingBottom: 12,
-},
-
-documentsList: {
-  marginTop: 16,
-  gap: 12,
-},
-
-documentCard: {
-  width: '100%',
-  height: 82.33,
-
-  flexDirection: 'row',
-  alignItems: 'center',
-
-  padding: 16,
-  gap: 12,
-
-  backgroundColor: '#ffffff',
-
-  borderWidth: 1,
-  borderColor: 'rgba(255, 255, 255, 0.6)',
-  borderRadius: 16,
-
-  shadowColor: '#163B73',
-  shadowOffset: {
-    width: 0,
-    height: 8,
+  amenityCard: {
+    width: '48.87%',
+    height: 58.3,
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 12,
+    gap: 10,
+    borderRadius: 20,
+    borderWidth: 1,
   },
-  shadowOpacity: 0.12,
-  shadowRadius: 32,
 
-  elevation: 4,
-},
-
-documentMainIcon: {
-  width: 48,
-  height: 48,
-
-  alignItems: 'center',
-  justifyContent: 'center',
-
-  backgroundColor: 'rgba(22, 59, 115, 0.07)',
-  borderRadius: 20,
-},
-
-documentContent: {
-  flex: 1,
-  height: 36,
-  justifyContent: 'center',
-},
-
-documentTitle: {
-  fontFamily: 'Inter_600SemiBold',
-  fontSize: 14,
-  lineHeight: 20,
-  color: '#1A2A3A',
-},
-
-documentDescription: {
-  fontFamily: 'Inter_400Regular',
-  fontSize: 12,
-  lineHeight: 16,
-  color: '#6B7FA3',
-},
-
-documentUploadButton: {
-  width: 36,
-  height: 36,
-
-  alignItems: 'center',
-  justifyContent: 'center',
-
-  backgroundColor: 'rgba(22, 59, 115, 0.07)',
-  borderRadius: 20,
-},
-pricingBody: {
-  width: '100%',
-},
-// ── Step 10 · Review ────────────────────────────────────────────────
-reviewBody: {
-  width: '100%',
-},
-
-reviewPropertyCard: {
-  width: '100%',
-  marginTop: 16,
-
-  backgroundColor: 'rgba(255, 255, 255, 0.85)',
-
-  borderWidth: 1,
-  borderColor: 'rgba(255, 255, 255, 0.6)',
-  borderRadius: 16,
-
-  overflow: 'hidden',
-
-  shadowColor: '#163B73',
-  shadowOffset: {
-    width: 0,
-    height: 8,
+  amenityCardInactive: {
+    backgroundColor:
+      'rgba(255, 255, 255, 0.85)',
+    borderColor:
+      'rgba(22, 59, 115, 0.1)',
   },
-  shadowOpacity: 0.12,
-  shadowRadius: 32,
 
-  elevation: 4,
-},
-
-reviewPropertyImage: {
-  width: '100%',
-  height: 140,
-},
-
-reviewPropertyImagePlaceholder: {
-  width: '100%',
-  height: 140,
-
-  alignItems: 'center',
-  justifyContent: 'center',
-
-  backgroundColor: '#EEF3FA',
-},
-
-reviewPropertyContent: {
-  padding: 16,
-},
-
-reviewPropertyTitle: {
-  fontFamily: 'Inter_700Bold',
-  fontSize: 16,
-  lineHeight: 24,
-  color: '#1A2A3A',
-},
-
-reviewPropertyMeta: {
-  marginTop: 2,
-
-  fontFamily: 'Inter_400Regular',
-  fontSize: 12,
-  lineHeight: 16,
-  color: '#6B7FA3',
-},
-
-reviewBadges: {
-  marginTop: 8,
-
-  flexDirection: 'row',
-  alignItems: 'center',
-  gap: 8,
-},
-
-verifiedBadge: {
-  height: 20,
-
-  paddingHorizontal: 8,
-  paddingVertical: 2,
-
-  justifyContent: 'center',
-
-  backgroundColor: 'rgba(34, 197, 94, 0.12)',
-  borderRadius: 20,
-},
-
-verifiedBadgeText: {
-  fontFamily: 'Inter_600SemiBold',
-  fontSize: 12,
-  lineHeight: 16,
-  color: '#16A34A',
-},
-
-availableBadge: {
-  height: 20,
-
-  paddingHorizontal: 8,
-  paddingVertical: 2,
-
-  justifyContent: 'center',
-
-  backgroundColor: 'rgba(39, 93, 173, 0.12)',
-  borderRadius: 20,
-},
-
-availableBadgeText: {
-  fontFamily: 'Inter_600SemiBold',
-  fontSize: 12,
-  lineHeight: 16,
-  color: '#275DAD',
-},
-
-reviewDetails: {
-  marginTop: 16,
-},
-
-reviewDetailRow: {
-  minHeight: 45,
-
-  flexDirection: 'row',
-  justifyContent: 'space-between',
-  alignItems: 'center',
-
-  paddingVertical: 12,
-
-  borderBottomWidth: 1,
-  borderBottomColor: 'rgba(22, 59, 115, 0.1)',
-},
-
-reviewDetailLabel: {
-  fontFamily: 'Inter_400Regular',
-  fontSize: 14,
-  lineHeight: 20,
-  color: '#6B7FA3',
-},
-
-reviewDetailValue: {
-  fontFamily: 'Inter_600SemiBold',
-  fontSize: 14,
-  lineHeight: 20,
-  color: '#1A2A3A',
-  textAlign: 'right',
-},
-
-reviewActions: {
-  marginTop: 24,
-
-  flexDirection: 'row',
-  alignItems: 'center',
-
-  gap: 12,
-},
-
-saveDraftButton: {
-  flex: 1,
-  height: 46,
-
-  alignItems: 'center',
-  justifyContent: 'center',
-
-  borderWidth: 1,
-  borderColor: '#163B73',
-  borderRadius: 20,
-},
-
-saveDraftText: {
-  fontFamily: 'Inter_600SemiBold',
-  fontSize: 14,
-  lineHeight: 20,
-  color: '#163B73',
-},
-
-publishButtonWrap: {
-  flex: 1,
-  height: 46,
-
-  borderRadius: 20,
-  overflow: 'hidden',
-
-  shadowColor: '#163B73',
-  shadowOffset: {
-    width: 0,
-    height: 4,
+  amenityCardActive: {
+    backgroundColor:
+      'rgba(22, 59, 115, 0.07)',
+    borderColor: '#163B73',
   },
-  shadowOpacity: 0.3,
-  shadowRadius: 16,
 
-  elevation: 5,
-},
+  amenityIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
 
-publishButton: {
-  flex: 1,
+  amenityIconInactive: {
+    backgroundColor: '#EEF3FA',
+  },
 
-  alignItems: 'center',
-  justifyContent: 'center',
+  amenityIconActive: {
+    backgroundColor: '#163B73',
+  },
 
-  borderRadius: 20,
-},
+  amenityCardText: {
+    flex: 1,
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 12,
+    lineHeight: 16,
+    color: '#1A2A3A',
+  },
 
-publishButtonText: {
-  fontFamily: 'Inter_600SemiBold',
-  fontSize: 14,
-  lineHeight: 20,
-  color: '#FFFFFF',
-},
-  // ── Error ─────────────────────────────────────────────────────────────────
+  amenityCardTextActive: {
+    color: '#163B73',
+  },
+
+  // Utilities
+  utilitiesBody: {
+    width: '100%',
+  },
+
+  utilityCards: {
+    marginTop: 16,
+    gap: 12,
+  },
+
+  utilityCard: {
+    width: '100%',
+    height: 74.34,
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 16,
+    gap: 12,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor:
+      'rgba(22, 59, 115, 0.1)',
+    borderRadius: 20,
+
+    shadowColor: '#163B73',
+    shadowOffset: {
+      width: 0,
+      height: 8,
+    },
+    shadowOpacity: 0.12,
+    shadowRadius: 32,
+    elevation: 4,
+  },
+
+  utilityCardActive: {
+    borderColor: '#163B73',
+  },
+
+  utilityIconWrap: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#EEF3FA',
+  },
+
+  utilityIconWrapActive: {
+    backgroundColor: '#163B73',
+  },
+
+  utilityCardText: {
+    flex: 1,
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 14,
+    lineHeight: 20,
+    color: '#1A2A3A',
+  },
+
+  utilitySelectCircle: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#EEF3FA',
+  },
+
+  utilitySelectCircleActive: {
+    backgroundColor: '#163B73',
+  },
+
+  // Providers
+  providersBody: {
+    width: '100%',
+  },
+
+  providerField: {
+    marginTop: 16,
+  },
+
+  // Images
+  imagesBody: {
+    width: '100%',
+  },
+
+  imageUploadZone: {
+    width: '100%',
+    minHeight: 222.34,
+    marginTop: 16,
+    padding: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 12,
+    backgroundColor:
+      'rgba(22, 59, 115, 0.024)',
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: '#275DAD',
+    borderRadius: 16,
+  },
+
+  imageUploadIcon: {
+    width: 56,
+    height: 56,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor:
+      'rgba(22, 59, 115, 0.07)',
+  },
+
+  imageUploadTitle: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 14,
+    lineHeight: 20,
+    color: '#1A2A3A',
+    textAlign: 'center',
+  },
+
+  imageUploadSub: {
+    fontFamily: 'Inter_400Regular',
+    fontSize: 12,
+    lineHeight: 16,
+    color: '#6B7FA3',
+    textAlign: 'center',
+  },
+
+  choosePhotosButton: {
+    width: 113,
+    height: 28,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+
+    shadowColor: '#163B73',
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 16,
+    elevation: 4,
+  },
+
+  choosePhotosText: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 12,
+    lineHeight: 16,
+    color: '#FFFFFF',
+    textAlign: 'center',
+  },
+
+  coverImageLabel: {
+    marginTop: 16,
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 12,
+    lineHeight: 16,
+    color: '#6B7FA3',
+  },
+
+  imagePreviewGrid: {
+    marginTop: 8,
+    width: '100%',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: 12,
+    rowGap: 12,
+  },
+
+  imagePreviewCard: {
+    width: '48.3%',
+    height: 100,
+    borderRadius: 20,
+    overflow: 'hidden',
+    position: 'relative',
+  },
+
+  imagePreview: {
+    width: '100%',
+    height: '100%',
+  },
+
+  coverBadge: {
+    position: 'absolute',
+    top: 8,
+    left: 8,
+    height: 24,
+    paddingHorizontal: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor:
+      'rgba(34, 197, 94, 0.12)',
+    borderRadius: 20,
+  },
+
+  coverBadgeText: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 12,
+    lineHeight: 16,
+    color: '#16A34A',
+  },
+
+  imageRemoveButton: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor:
+      'rgba(0, 0, 0, 0.5)',
+  },
+
+  addImageCard: {
+    width: '48.3%',
+    height: 100,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor:
+      'rgba(22, 59, 115, 0.1)',
+    borderRadius: 20,
+  },
+
+  // Documents
+  documentsBody: {
+    width: '100%',
+    paddingBottom: 12,
+  },
+
+  documentsList: {
+    marginTop: 16,
+    gap: 12,
+  },
+
+  documentCard: {
+    width: '100%',
+    minHeight: 82.33,
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 16,
+    gap: 12,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor:
+      'rgba(255, 255, 255, 0.6)',
+    borderRadius: 16,
+
+    shadowColor: '#163B73',
+    shadowOffset: {
+      width: 0,
+      height: 8,
+    },
+    shadowOpacity: 0.12,
+    shadowRadius: 32,
+    elevation: 4,
+  },
+
+  documentMainIcon: {
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor:
+      'rgba(22, 59, 115, 0.07)',
+    borderRadius: 20,
+  },
+
+  documentContent: {
+    flex: 1,
+    minHeight: 36,
+    justifyContent: 'center',
+  },
+
+  documentTitle: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 14,
+    lineHeight: 20,
+    color: '#1A2A3A',
+  },
+
+  documentDescription: {
+    fontFamily: 'Inter_400Regular',
+    fontSize: 12,
+    lineHeight: 16,
+    color: '#6B7FA3',
+  },
+
+  documentUploadButton: {
+    width: 36,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor:
+      'rgba(22, 59, 115, 0.07)',
+    borderRadius: 20,
+  },
+
+  // Pricing
+  pricingBody: {
+    width: '100%',
+  },
+
+  // Review
+  reviewBody: {
+    width: '100%',
+  },
+
+  reviewPropertyCard: {
+    width: '100%',
+    marginTop: 16,
+    backgroundColor:
+      'rgba(255, 255, 255, 0.85)',
+    borderWidth: 1,
+    borderColor:
+      'rgba(255, 255, 255, 0.6)',
+    borderRadius: 16,
+    overflow: 'hidden',
+
+    shadowColor: '#163B73',
+    shadowOffset: {
+      width: 0,
+      height: 8,
+    },
+    shadowOpacity: 0.12,
+    shadowRadius: 32,
+    elevation: 4,
+  },
+
+  reviewPropertyImage: {
+    width: '100%',
+    height: 140,
+  },
+
+  reviewPropertyImagePlaceholder: {
+    width: '100%',
+    height: 140,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#EEF3FA',
+  },
+
+  reviewPropertyContent: {
+    padding: 16,
+  },
+
+  reviewPropertyTitle: {
+    fontFamily: 'Inter_700Bold',
+    fontSize: 16,
+    lineHeight: 24,
+    color: '#1A2A3A',
+  },
+
+  reviewPropertyMeta: {
+    marginTop: 2,
+    fontFamily: 'Inter_400Regular',
+    fontSize: 12,
+    lineHeight: 16,
+    color: '#6B7FA3',
+  },
+
+  reviewBadges: {
+    marginTop: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+
+  verifiedBadge: {
+    height: 20,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    justifyContent: 'center',
+    backgroundColor:
+      'rgba(34, 197, 94, 0.12)',
+    borderRadius: 20,
+  },
+
+  verifiedBadgeText: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 12,
+    lineHeight: 16,
+    color: '#16A34A',
+  },
+
+  availableBadge: {
+    height: 20,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    justifyContent: 'center',
+    backgroundColor:
+      'rgba(39, 93, 173, 0.12)',
+    borderRadius: 20,
+  },
+
+  availableBadgeText: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 12,
+    lineHeight: 16,
+    color: '#275DAD',
+  },
+
+  reviewDetails: {
+    marginTop: 16,
+  },
+
+  reviewDetailRow: {
+    minHeight: 45,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor:
+      'rgba(22, 59, 115, 0.1)',
+  },
+
+  reviewDetailLabel: {
+    fontFamily: 'Inter_400Regular',
+    fontSize: 14,
+    lineHeight: 20,
+    color: '#6B7FA3',
+  },
+
+  reviewDetailValue: {
+    flex: 1,
+    marginLeft: 16,
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 14,
+    lineHeight: 20,
+    color: '#1A2A3A',
+    textAlign: 'right',
+  },
+
+  reviewActions: {
+    marginTop: 24,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+
+  saveDraftButton: {
+    flex: 1,
+    height: 46,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#163B73',
+    borderRadius: 20,
+  },
+
+  saveDraftText: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 14,
+    lineHeight: 20,
+    color: '#163B73',
+  },
+
+  publishButtonWrap: {
+    flex: 1,
+    height: 46,
+    borderRadius: 20,
+    overflow: 'hidden',
+
+    shadowColor: '#163B73',
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 16,
+    elevation: 5,
+  },
+
+  publishButton: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 20,
+  },
+
+  publishButtonText: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 14,
+    lineHeight: 20,
+    color: '#FFFFFF',
+  },
+
+  // Error
   errorBox: {
+    marginTop: 16,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
@@ -2156,33 +2588,40 @@ publishButtonText: {
     borderRadius: 10,
     padding: 12,
   },
+
   errorText: {
     flex: 1,
     fontSize: 13,
     color: colors.error,
   },
 
-  // ── Bottom bar ────────────────────────────────────────────────────────────
+  // Bottom CTA
   bottomBar: {
     paddingHorizontal: 20,
     paddingTop: 13,
   },
+
   ctaBtn: {
     borderRadius: 20,
     overflow: 'hidden',
-    // Shadow
+
     shadowColor: '#163B73',
-    shadowOffset: { width: 0, height: 4 },
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
     shadowOpacity: 0.3,
     shadowRadius: 16,
     elevation: 6,
   },
+
   ctaGradient: {
     height: 44,
     borderRadius: 20,
     justifyContent: 'center',
     alignItems: 'center',
   },
+
   ctaLabel: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 14,

@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, ScrollView, TextInput, Pressable, StyleSheet } from 'react-native';
-import { usePathname, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
 import { useFAQ } from '../hooks/useFAQ';
@@ -9,10 +9,9 @@ import { colors } from '@/shared/theme/colors';
 
 export default function FAQScreen() {
   const router = useRouter();
-  const pathname = usePathname();
-const handleBack = () => {
-  router.replace('/(military)/profile' as any);
-};
+  const handleBack = () => {
+    router.back();
+  };
   const { faqs, openItemId, searchQuery, setSearchQuery, toggleItem } = useFAQ();
 
   return (

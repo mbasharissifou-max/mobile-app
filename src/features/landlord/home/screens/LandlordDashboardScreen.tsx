@@ -1,42 +1,33 @@
+// LandlordDashboardScreen.tsx
+
 import React from 'react';
 
 import {
   Image,
   Pressable,
   ScrollView,
-  StatusBar,
   StyleSheet,
   Text,
   useWindowDimensions,
   View,
 } from 'react-native';
 
-import {
-  Ionicons,
-} from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 
-import {
-  LinearGradient,
-} from 'expo-linear-gradient';
+import { LinearGradient } from 'expo-linear-gradient';
 
-import {
-  useRouter,
-} from 'expo-router';
+import { useRouter } from 'expo-router';
 
-import {
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import LandlordQuickActions from '../components/LandlordQuickActions';
 
+import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
+
 /*
 |--------------------------------------------------------------------------
-| Exact Figma image asset
+| Exact Figma image assets
 |--------------------------------------------------------------------------
-|
-| This is the actual avatar returned
-| from the HouseOPS Figma file.
-|
 */
 
 const JOHN_AVATAR =
@@ -51,15 +42,13 @@ const MARCUS_AVATAR =
 |--------------------------------------------------------------------------
 */
 
-type IconName =
-  keyof typeof Ionicons.glyphMap;
+type IconName = keyof typeof Ionicons.glyphMap;
 
 interface StatItem {
   id: string;
   label: string;
   value: string;
 }
-
 
 interface ActivityItem {
   id: string;
@@ -99,63 +88,45 @@ const STATS: StatItem[] = [
     value: '1',
   },
 ];
-const ACTIVITIES:
-  ActivityItem[] = [
-    {
-      id: 'approved',
-      title:
-        'Property Approved',
-      subtitle:
-        'Sunset Ridge Apartments',
-      time: '2h ago',
-      icon:
-        'checkmark-circle-outline',
-      iconColor: '#22C55E',
-      iconBackground:
-        'rgba(34,197,94,0.08)',
-    },
 
-    {
-      id: 'inquiry',
-      title: 'New Inquiry',
-      subtitle:
-        'From Sgt. Marcus Williams',
-      time: '3h ago',
-      icon:
-        'chatbox-outline',
-      iconColor: '#275DAD',
-      iconBackground:
-        'rgba(39,93,173,0.08)',
-    },
-
-    {
-      id: 'viewed',
-      title:
-        'Property Viewed',
-      subtitle:
-        'Harbor View Studio • 12 views',
-      time: '5h ago',
-      icon:
-        'eye-outline',
-      iconColor: '#F59E0B',
-      iconBackground:
-        'rgba(245,158,11,0.08)',
-    },
-
-    {
-      id: 'verified',
-      title:
-        'Verification Done',
-      subtitle:
-        'Identity verified successfully',
-      time: '1d ago',
-      icon:
-        'shield-outline',
-      iconColor: '#22C55E',
-      iconBackground:
-        'rgba(34,197,94,0.08)',
-    },
-  ];
+const ACTIVITIES: ActivityItem[] = [
+  {
+    id: 'approved',
+    title: 'Property Approved',
+    subtitle: 'Sunset Ridge Apartments',
+    time: '2h ago',
+    icon: 'checkmark-circle-outline',
+    iconColor: '#22C55E',
+    iconBackground: 'rgba(34,197,94,0.08)',
+  },
+  {
+    id: 'inquiry',
+    title: 'New Inquiry',
+    subtitle: 'From Sgt. Marcus Williams',
+    time: '3h ago',
+    icon: 'chatbox-outline',
+    iconColor: '#275DAD',
+    iconBackground: 'rgba(39,93,173,0.08)',
+  },
+  {
+    id: 'viewed',
+    title: 'Property Viewed',
+    subtitle: 'Harbor View Studio • 12 views',
+    time: '5h ago',
+    icon: 'eye-outline',
+    iconColor: '#F59E0B',
+    iconBackground: 'rgba(245,158,11,0.08)',
+  },
+  {
+    id: 'verified',
+    title: 'Verification Done',
+    subtitle: 'Identity verified successfully',
+    time: '1d ago',
+    icon: 'shield-outline',
+    iconColor: '#22C55E',
+    iconBackground: 'rgba(34,197,94,0.08)',
+  },
+];
 
 /*
 |--------------------------------------------------------------------------
@@ -164,1182 +135,887 @@ const ACTIVITIES:
 */
 
 export default function LandlordDashboardScreen() {
-  const router =
-    useRouter();
+  const router = useRouter();
 
-  const insets =
-    useSafeAreaInsets();
+  const insets = useSafeAreaInsets();
 
-  const {
-    width,
-  } = useWindowDimensions();
+  const { width } = useWindowDimensions();
 
   /*
    * Figma base artboard is 393px.
    * Do not stretch the design beyond it.
    */
-  const screenWidth =
-    Math.min(
-      width,
-      393
-    );
+  const screenWidth = Math.min(width, 393);
 
-  const contentWidth =
-    screenWidth - 40;
+  const contentWidth = screenWidth - 40;
 
-  const statWidth =
-    (contentWidth - 12) / 2;
-
-
-  const headerTop =
-    Math.max(
-      insets.top,
-      48
-    );
+  const statWidth = (contentWidth - 12) / 2;
 
   return (
-    <View style={styles.root}>
-      <StatusBar
-        translucent
-        backgroundColor="transparent"
-        barStyle="dark-content"
-      />
-        <ScrollView
-          style={styles.scroll}
-          showsVerticalScrollIndicator={
-            false
-          }
-          contentContainerStyle={
-            styles.scrollContent
-          }
+    <ScreenWrapper
+      paddingHorizontal={0}
+      safeTop={false}
+    >
+      <ScrollView
+        style={styles.scroll}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+      >
+        {/* =====================================================
+            HEADER
+        ===================================================== */}
+
+        <View
+          style={[
+            styles.header,
+            {
+              paddingTop: insets.top + 12,
+            },
+          ]}
         >
-          {/* =====================================================
-              HEADER
-          ===================================================== */}
+          <View style={styles.headerIdentity}>
+            <Image
+              source={{
+                uri: JOHN_AVATAR,
+              }}
+              style={styles.headerAvatar}
+            />
 
-          <View
-            style={[
-              styles.header,
-              {
-                paddingTop:
-                  headerTop,
-              },
-            ]}
-          >
-            <View
-              style={
-                styles.headerIdentity
-              }
-            >
-              <Image
-                source={{
-                  uri:
-                    JOHN_AVATAR,
-                }}
-                style={
-                  styles.headerAvatar
-                }
-              />
+            <View style={styles.headerText}>
+              <Text style={styles.companyName}>
+                Mitchell Properties LLC
+              </Text>
 
-              <View
-                style={
-                  styles.headerText
-                }
-              >
-                <Text
-                  style={
-                    styles.companyName
-                  }
-                >
-                  Mitchell Properties LLC
-                </Text>
-
-                <Text
-                  style={
-                    styles.headerGreeting
-                  }
-                >
-                  Good morning, John
-                </Text>
-              </View>
+              <Text style={styles.headerGreeting}>
+                Good morning, John
+              </Text>
             </View>
-
-            <Pressable
-              hitSlop={8}
-              onPress={() =>
-                router.push(
-                  '/(landlord)/notifications' as any
-                )
-              }
-              style={({ pressed }) => [
-                styles.notificationButton,
-
-                pressed &&
-                  styles.pressed,
-              ]}
-            >
-              <Ionicons
-                name="notifications-outline"
-                size={26}
-                color="#163B73"
-              />
-
-              <View
-                style={
-                  styles.notificationDot
-                }
-              />
-            </Pressable>
           </View>
 
-          {/* =====================================================
-              MAIN CONTENT
-          ===================================================== */}
-
-          <View
-            style={
-              styles.mainContent
+          <Pressable
+            hitSlop={8}
+            onPress={() =>
+              router.push(
+                '/(landlord)/notifications' as any
+              )
             }
+            style={({ pressed }) => [
+              styles.notificationButton,
+              pressed && styles.pressed,
+            ]}
           >
-            {/* =================================================
-                HERO
-            ================================================= */}
+            <Ionicons
+              name="notifications-outline"
+              size={26}
+              color="#163B73"
+            />
 
-            <LinearGradient
-              colors={[
-                '#163B73',
-                '#275DAD',
-              ]}
-              start={{
-                x: 0.08,
-                y: 0.05,
-              }}
-              end={{
-                x: 0.92,
-                y: 0.95,
-              }}
-              style={
-                styles.heroCard
-              }
-            >
-              {/* Decorative Figma circles */}
+            <View style={styles.notificationDot} />
+          </Pressable>
+        </View>
 
-              <View
-                pointerEvents="none"
-                style={
-                  styles.heroCircleOne
-                }
-              />
+        {/* =====================================================
+            MAIN CONTENT
+        ===================================================== */}
 
-              <View
-                pointerEvents="none"
-                style={
-                  styles.heroCircleTwo
-                }
-              />
+        <View style={styles.mainContent}>
+          {/* =================================================
+              HERO
+          ================================================= */}
 
-              <Text
-                style={
-                  styles.heroSubtitle
-                }
-              >
-                Manage your properties efficiently.
-              </Text>
-
-              <Text
-                style={
-                  styles.heroTitle
-                }
-              >
-                Hello John 👋
-              </Text>
-
-              <View
-                style={
-                  styles.statsGrid
-                }
-              >
-                {STATS.map(
-                  (
-                    item
-                  ) => (
-                    <View
-                      key={
-                        item.id
-                      }
-                      style={[
-                        styles.statCard,
-
-                        {
-                          width:
-                            statWidth -
-                            20,
-                        },
-                      ]}
-                    >
-                      <Text
-                        style={
-                          styles.statLabel
-                        }
-                      >
-                        {
-                          item.label
-                        }
-                      </Text>
-
-                      <Text
-                        style={
-                          styles.statValue
-                        }
-                      >
-                        {
-                          item.value
-                        }
-                      </Text>
-                    </View>
-                  )
-                )}
-              </View>
-
-              <View
-                style={
-                  styles.revenueCard
-                }
-              >
-                <View>
-                  <Text
-                    style={
-                      styles.revenueLabel
-                    }
-                  >
-                    Monthly Revenue
-                  </Text>
-
-                  <Text
-                    style={
-                      styles.revenueValue
-                    }
-                  >
-                    $5,450
-                  </Text>
-                </View>
-
-                <View
-                  style={
-                    styles.revenueTrend
-                  }
-                >
-                  <Ionicons
-                    name="trending-up"
-                    size={14}
-                    color="rgba(255,255,255,0.80)"
-                  />
-
-                  <Text
-                    style={
-                      styles.revenueTrendText
-                    }
-                  >
-                    +12.4%
-                  </Text>
-                </View>
-              </View>
-            </LinearGradient>
-
-            {/* =================================================
-                QUICK ACTIONS
-            ================================================= */}
-
-            <LandlordQuickActions />
-
-            {/* =================================================
-                RECENT ACTIVITY
-            ================================================= */}
+          <LinearGradient
+            colors={['#163B73', '#275DAD']}
+            start={{
+              x: 0.08,
+              y: 0.05,
+            }}
+            end={{
+              x: 0.92,
+              y: 0.95,
+            }}
+            style={styles.heroCard}
+          >
+            {/* Decorative Figma circles */}
 
             <View
-              style={
-                styles.activitySection
-              }
-            >
-              <Text
-                style={
-                  styles.sectionTitle
-                }
-              >
-                Recent Activity
-              </Text>
+              pointerEvents="none"
+              style={styles.heroCircleOne}
+            />
 
-              <View
-                style={
-                  styles.activityCard
-                }
-              >
-                {ACTIVITIES.map(
-                  (
-                    activity,
-                    index
-                  ) => (
-                    <View
-                      key={
-                        activity.id
-                      }
-                      style={[
-                        styles.activityRow,
+            <View
+              pointerEvents="none"
+              style={styles.heroCircleTwo}
+            />
 
-                        index <
-                          ACTIVITIES.length -
-                            1 &&
-                          styles.activityDivider,
-                      ]}
-                    >
-                      <View
-                        style={[
-                          styles.activityIcon,
+            <Text style={styles.heroSubtitle}>
+              Manage your properties efficiently.
+            </Text>
 
-                          {
-                            backgroundColor:
-                              activity.iconBackground,
-                          },
-                        ]}
-                      >
-                        <Ionicons
-                          name={
-                            activity.icon
-                          }
-                          size={
-                            18
-                          }
-                          color={
-                            activity.iconColor
-                          }
-                        />
-                      </View>
+            <Text style={styles.heroTitle}>
+              Hello John 👋
+            </Text>
 
-                      <View
-                        style={
-                          styles.activityCopy
-                        }
-                      >
-                        <Text
-                          style={
-                            styles.activityTitle
-                          }
-                          numberOfLines={
-                            1
-                          }
-                        >
-                          {
-                            activity.title
-                          }
-                        </Text>
+            {/* Stats */}
 
-                        <Text
-                          style={
-                            styles.activitySubtitle
-                          }
-                          numberOfLines={
-                            1
-                          }
-                        >
-                          {
-                            activity.subtitle
-                          }
-                        </Text>
-                      </View>
+            <View style={styles.statsGrid}>
+              {STATS.map((item) => (
+                <View
+                  key={item.id}
+                  style={[
+                    styles.statCard,
+                    {
+                      width: statWidth - 20,
+                    },
+                  ]}
+                >
+                  <Text style={styles.statLabel}>
+                    {item.label}
+                  </Text>
 
-                      <Text
-                        style={
-                          styles.activityTime
-                        }
-                      >
-                        {
-                          activity.time
-                        }
-                      </Text>
-                    </View>
-                  )
-                )}
-              </View>
+                  <Text style={styles.statValue}>
+                    {item.value}
+                  </Text>
+                </View>
+              ))}
             </View>
 
-            {/* =================================================
-                LATEST MESSAGES
-            ================================================= */}
+            {/* Revenue */}
 
-            <View
-              style={
-                styles.messagesSection
-              }
-            >
-              <Text
-                style={
-                  styles.sectionTitle
-                }
-              >
-                Latest Messages
-              </Text>
+            <View style={styles.revenueCard}>
+              <View>
+                <Text style={styles.revenueLabel}>
+                  Monthly Revenue
+                </Text>
 
-              {/*
-               * Figma prototype wraps the
-               * latest-message container and
-               * navigates to Marcus' inquiry chat.
-               */}
+                <Text style={styles.revenueValue}>
+                  $5,450
+                </Text>
+              </View>
 
-              <Pressable
-                onPress={() =>
-                  router.push(
-                    '/(landlord)/inquiries/chat/conv-1' as any
-                  )
-                }
-                style={({ pressed }) => [
-                  styles.messageList,
+              <View style={styles.revenueTrend}>
+                <Ionicons
+                  name="trending-up"
+                  size={14}
+                  color="rgba(255,255,255,0.80)"
+                />
 
-                  pressed &&
-                    styles.pressed,
-                ]}
-              >
-                {/* Marcus */}
+                <Text style={styles.revenueTrendText}>
+                  +12.4%
+                </Text>
+              </View>
+            </View>
+          </LinearGradient>
 
+          {/* =================================================
+              QUICK ACTIONS
+          ================================================= */}
+
+          <LandlordQuickActions />
+
+          {/* =================================================
+              RECENT ACTIVITY
+          ================================================= */}
+
+          <View style={styles.activitySection}>
+            <Text style={styles.sectionTitle}>
+              Recent Activity
+            </Text>
+
+            <View style={styles.activityCard}>
+              {ACTIVITIES.map((activity, index) => (
                 <View
-                  style={
-                    styles.messageCard
-                  }
-                >
-                  <View
-                    style={
-                      styles.messageAvatarWrap
-                    }
-                  >
-                    <Image
-                      source={{
-                        uri:
-                          MARCUS_AVATAR,
-                      }}
-                      style={
-                        styles.messageAvatar
-                      }
-                    />
-
-                    <View
-                      style={
-                        styles.onlineDot
-                      }
-                    />
-                  </View>
-
-                  <View
-                    style={
-                      styles.messageCopy
-                    }
-                  >
-                    <View
-                      style={
-                        styles.messageTop
-                      }
-                    >
-                      <Text
-                        style={
-                          styles.messageName
-                        }
-                      >
-                        Sgt. Marcus Williams
-                      </Text>
-
-                      <Text
-                        style={
-                          styles.messageTime
-                        }
-                      >
-                        2 hours ago
-                      </Text>
-                    </View>
-
-                    <Text
-                      numberOfLines={
-                        1
-                      }
-                      style={
-                        styles.messagePreview
-                      }
-                    >
-                      Hello! I&apos;m relocating from Fort Hood with my family and...
-                    </Text>
-                  </View>
-                </View>
-
-                {/* Sarah */}
-
-                <View
+                  key={activity.id}
                   style={[
-                    styles.messageCard,
-
-                    styles.secondMessageCard,
+                    styles.activityRow,
+                    index < ACTIVITIES.length - 1 &&
+                      styles.activityDivider,
                   ]}
                 >
                   <View
-                    style={
-                      styles.messageAvatarWrap
-                    }
+                    style={[
+                      styles.activityIcon,
+                      {
+                        backgroundColor:
+                          activity.iconBackground,
+                      },
+                    ]}
                   >
-                    {/*
-                     * Figma has no image fill
-                     * on Sarah's avatar in this
-                     * dashboard state.
-                     */}
-                    <View
-                      style={
-                        styles.emptyMessageAvatar
-                      }
-                    />
-
-                    <View
-                      style={
-                        styles.onlineDot
-                      }
+                    <Ionicons
+                      name={activity.icon}
+                      size={18}
+                      color={activity.iconColor}
                     />
                   </View>
 
-                  <View
-                    style={
-                      styles.messageCopy
-                    }
-                  >
-                    <View
-                      style={
-                        styles.messageTop
-                      }
+                  <View style={styles.activityCopy}>
+                    <Text
+                      style={styles.activityTitle}
+                      numberOfLines={1}
                     >
-                      <Text
-                        style={
-                          styles.messageName
-                        }
-                      >
-                        Cpl. Sarah Chen
-                      </Text>
-
-                      <Text
-                        style={
-                          styles.messageTime
-                        }
-                      >
-                        Yesterday
-                      </Text>
-                    </View>
+                      {activity.title}
+                    </Text>
 
                     <Text
-                      numberOfLines={
-                        1
-                      }
-                      style={
-                        styles.messagePreview
-                      }
+                      style={styles.activitySubtitle}
+                      numberOfLines={1}
                     >
-                      We&apos;re a military family with one child, relocating...
+                      {activity.subtitle}
                     </Text>
                   </View>
+
+                  <Text style={styles.activityTime}>
+                    {activity.time}
+                  </Text>
                 </View>
-              </Pressable>
+              ))}
             </View>
           </View>
-        </ScrollView>
 
-    </View>
+          {/* =================================================
+              LATEST MESSAGES
+          ================================================= */}
+
+          <View style={styles.messagesSection}>
+            <Text style={styles.sectionTitle}>
+              Latest Messages
+            </Text>
+
+            <Pressable
+              onPress={() =>
+                router.push(
+                  '/(landlord)/inquiries/chat/conv-1' as any
+                )
+              }
+              style={({ pressed }) => [
+                styles.messageList,
+                pressed && styles.pressed,
+              ]}
+            >
+              {/* Marcus */}
+
+              <View style={styles.messageCard}>
+                <View style={styles.messageAvatarWrap}>
+                  <Image
+                    source={{
+                      uri: MARCUS_AVATAR,
+                    }}
+                    style={styles.messageAvatar}
+                  />
+
+                  <View style={styles.onlineDot} />
+                </View>
+
+                <View style={styles.messageCopy}>
+                  <View style={styles.messageTop}>
+                    <Text style={styles.messageName}>
+                      Sgt. Marcus Williams
+                    </Text>
+
+                    <Text style={styles.messageTime}>
+                      2 hours ago
+                    </Text>
+                  </View>
+
+                  <Text
+                    numberOfLines={1}
+                    style={styles.messagePreview}
+                  >
+                    Hello! I'm relocating from Fort Hood with
+                    my family and...
+                  </Text>
+                </View>
+              </View>
+
+              {/* Sarah */}
+
+              <View
+                style={[
+                  styles.messageCard,
+                  styles.secondMessageCard,
+                ]}
+              >
+                <View style={styles.messageAvatarWrap}>
+                  <View style={styles.emptyMessageAvatar} />
+
+                  <View style={styles.onlineDot} />
+                </View>
+
+                <View style={styles.messageCopy}>
+                  <View style={styles.messageTop}>
+                    <Text style={styles.messageName}>
+                      Cpl. Sarah Chen
+                    </Text>
+
+                    <Text style={styles.messageTime}>
+                      Yesterday
+                    </Text>
+                  </View>
+
+                  <Text
+                    numberOfLines={1}
+                    style={styles.messagePreview}
+                  >
+                    We're a military family with one child,
+                    relocating...
+                  </Text>
+                </View>
+              </View>
+            </Pressable>
+          </View>
+        </View>
+      </ScrollView>
+    </ScreenWrapper>
   );
 }
 
-const styles =
-  StyleSheet.create({
-    root: {
-      flex: 1,
+const styles = StyleSheet.create({
+  /*
+  |--------------------------------------------------------------------------
+  | Scroll
+  |--------------------------------------------------------------------------
+  */
 
-      alignItems: 'center',
-    },
+  scroll: {
+    flex: 1,
+  },
 
-    screen: {
-      flex: 1,
+  scrollContent: {
+    paddingBottom: 122,
+  },
 
-      maxWidth: 393,
+  /*
+  |--------------------------------------------------------------------------
+  | Header
+  |--------------------------------------------------------------------------
+  */
 
-      overflow: 'hidden',
-    },
+  header: {
+    minHeight: 102,
 
-    scroll: {
-      flex: 1,
-    },
+    paddingHorizontal: 20,
+    paddingBottom: 12,
 
-    scrollContent: {
-      paddingBottom: 122,
-    },
+    flexDirection: 'row',
 
-    /*
-    |--------------------------------------------------------------------------
-    | Header
-    |--------------------------------------------------------------------------
-    */
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
 
-    header: {
-      minHeight: 102,
+  headerIdentity: {
+    flexDirection: 'row',
 
-      paddingHorizontal: 20,
-      paddingBottom: 12,
+    alignItems: 'center',
 
-      flexDirection: 'row',
+    gap: 12,
+  },
 
-      alignItems: 'center',
-      justifyContent:
-        'space-between',
-    },
+  headerAvatar: {
+    width: 42,
+    height: 42,
 
-    headerIdentity: {
-      flexDirection: 'row',
+    borderRadius: 21,
+  },
 
-      alignItems: 'center',
+  headerText: {
+    height: 36,
 
-      gap: 12,
-    },
+    justifyContent: 'center',
+  },
 
-    headerAvatar: {
-      width: 42,
-      height: 42,
+  companyName: {
+    fontFamily: 'Inter_500Medium',
 
-      borderRadius: 21,
-    },
+    fontSize: 12,
+    lineHeight: 16,
 
-    headerText: {
-      height: 36,
+    color: '#6B7FA3',
+  },
 
-      justifyContent:
-        'center',
-    },
+  headerGreeting: {
+    fontFamily: 'Inter_700Bold',
 
-    companyName: {
-      fontFamily:
-        'Inter_500Medium',
+    fontSize: 14,
+    lineHeight: 20,
 
-      fontSize: 12,
-      lineHeight: 16,
+    color: '#1A2A3A',
+  },
 
-      color: '#6B7FA3',
-    },
+  notificationButton: {
+    width: 40,
+    height: 40,
 
-    headerGreeting: {
-      fontFamily:
-        'Inter_700Bold',
+    borderRadius: 20,
 
-      fontSize: 14,
-      lineHeight: 20,
+    backgroundColor: 'rgba(255,255,255,0.65)',
 
-      color: '#1A2A3A',
-    },
+    borderWidth: 1,
 
-    notificationButton: {
-      width: 40,
-      height: 40,
+    borderColor: 'rgba(22,59,115,0.10)',
 
-      borderRadius: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
 
-      backgroundColor:
-        'rgba(255,255,255,0.65)',
+    position: 'relative',
+  },
 
-      borderWidth: 1,
+  notificationDot: {
+    position: 'absolute',
 
-      borderColor:
-        'rgba(22,59,115,0.10)',
+    width: 10,
+    height: 10,
 
-      justifyContent: 'center',
-      alignItems: 'center',
+    borderRadius: 5,
 
-      position: 'relative',
-    },
+    right: 6,
+    top: 6,
 
-    notificationDot: {
-      position: 'absolute',
+    backgroundColor: '#EF4444',
 
-      width: 10,
-      height: 10,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+  },
 
-      borderRadius: 5,
+  /*
+  |--------------------------------------------------------------------------
+  | Main
+  |--------------------------------------------------------------------------
+  */
 
-      right: 6,
-      top: 6,
+  mainContent: {
+    paddingHorizontal: 20,
+  },
 
-      backgroundColor:
-        '#EF4444',
+  /*
+  |--------------------------------------------------------------------------
+  | Hero
+  |--------------------------------------------------------------------------
+  */
 
-      borderWidth: 2,
-      borderColor: '#FFFFFF',
-    },
+  heroCard: {
+    height: 345,
 
-    /*
-    |--------------------------------------------------------------------------
-    | Main
-    |--------------------------------------------------------------------------
-    */
+    borderRadius: 16,
 
-    mainContent: {
-      paddingHorizontal: 20,
-    },
+    padding: 20,
 
-    /*
-    |--------------------------------------------------------------------------
-    | Hero
-    |--------------------------------------------------------------------------
-    */
+    overflow: 'hidden',
 
-    heroCard: {
-      height: 345,
+    shadowColor: '#163B73',
 
-      borderRadius: 16,
-
-      padding: 20,
-
-      overflow: 'hidden',
-
-      shadowColor: '#163B73',
-
-      shadowOffset: {
-        width: 0,
-        height: 12,
-      },
-
-      shadowOpacity: 0.35,
-      shadowRadius: 40,
-
-      elevation: 12,
-    },
-
-    heroCircleOne: {
-      position: 'absolute',
-
-      width: 160,
-      height: 160,
-
-      borderRadius: 80,
-
-      right: -48,
-      top: -48,
-
-      backgroundColor:
-        'rgba(255,255,255,0.10)',
-    },
-
-    heroCircleTwo: {
-      position: 'absolute',
-
-      width: 96,
-      height: 96,
-
-      borderRadius: 48,
-
-      right: 40,
-      bottom: -29,
-
-      backgroundColor:
-        'rgba(255,255,255,0.05)',
-    },
-
-    heroSubtitle: {
-      fontFamily:
-        'Inter_500Medium',
-
-      fontSize: 12,
-      lineHeight: 16,
-
-      color:
-        'rgba(255,255,255,0.70)',
-    },
-
-    heroTitle: {
-      marginTop: 4,
-
-      fontFamily:
-        'Inter_700Bold',
-
-      fontSize: 20,
-      lineHeight: 28,
-
-      color: '#FFFFFF',
-    },
-
-    statsGrid: {
-      marginTop: 16,
-
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-
-      columnGap: 12,
-      rowGap: 12,
-    },
-
-    statCard: {
-      height: 75,
-
-      borderRadius: 20,
-
-      padding: 12,
-
-      backgroundColor:
-        'rgba(255,255,255,0.15)',
-    },
-
-    statLabel: {
-      fontFamily:
-        'Inter_500Medium',
-
-      fontSize: 10,
-      lineHeight: 15,
-
-      letterSpacing: 0.25,
-
-      textTransform:
-        'uppercase',
-
-      color:
-        'rgba(255,255,255,0.60)',
-    },
-
-    statValue: {
-      marginTop: 4,
-
-      fontFamily:
-        'Inter_700Bold',
-
-      fontSize: 24,
-      lineHeight: 32,
-
-      color: '#FFFFFF',
-    },
-
-    revenueCard: {
-      minHeight: 67,
-
-      marginTop: 12,
-
-      padding: 12,
-
-      borderRadius: 20,
-
-      backgroundColor:
-        'rgba(255,255,255,0.15)',
-
-      flexDirection: 'row',
-
-      alignItems: 'center',
-      justifyContent:
-        'space-between',
-    },
-
-    revenueLabel: {
-      fontFamily:
-        'Inter_500Medium',
-
-      fontSize: 10,
-      lineHeight: 15,
-
-      letterSpacing: 0.25,
-
-      textTransform:
-        'uppercase',
-
-      color:
-        'rgba(255,255,255,0.60)',
-    },
-
-    revenueValue: {
-      fontFamily:
-        'Inter_700Bold',
-
-      fontSize: 20,
-      lineHeight: 28,
-
-      color: '#FFFFFF',
-    },
-
-    revenueTrend: {
-      flexDirection: 'row',
-
-      alignItems: 'center',
-
-      gap: 4,
-    },
-
-    revenueTrendText: {
-      fontFamily:
-        'Inter_600SemiBold',
-
-      fontSize: 12,
-      lineHeight: 16,
-
-      color:
-        'rgba(255,255,255,0.80)',
-    },
-
-    /*
-    |--------------------------------------------------------------------------
-    | Common section
-    |--------------------------------------------------------------------------
-    */
-
-    sectionTitle: {
-      fontFamily:
-        'Inter_700Bold',
-      fontSize: 14,
-      lineHeight: 20,
-      paddingBottom: 12,
-      color: '#1A2A3A',
-    },
-
-    /*
-    |--------------------------------------------------------------------------
-    | Activity
-    |--------------------------------------------------------------------------
-    */
-
-    activitySection: {
-      paddingTop: 20,
-    },
-
-    activityCard: {
-      marginTop: 12,
-
-      borderRadius: 16,
-
-      overflow: 'hidden',
-
-      backgroundColor:
-        '#FFFFFF',
-
-      borderWidth: 1,
-
-      borderColor:
-        'rgba(22,59,115,0.10)',
-
-      shadowColor: '#163B73',
-
-      shadowOffset: {
-        width: 0,
-        height: 8,
-      },
-
-      shadowOpacity: 0.12,
-      shadowRadius: 32,
-
-      elevation: 5,
-    },
-
-    activityRow: {
-      height: 69,
-
-      paddingHorizontal: 14,
-
-      flexDirection: 'row',
-
-      alignItems: 'center',
-
-      gap: 12,
-    },
-
-    activityDivider: {
-      borderBottomWidth: 1,
-
-      borderBottomColor:
-        'rgba(22,59,115,0.10)',
-    },
-
-    activityIcon: {
-      width: 40,
-      height: 40,
-
-      borderRadius: 20,
-
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-
-    activityCopy: {
-      flex: 1,
-
-      minWidth: 0,
-    },
-
-    activityTitle: {
-      fontFamily:
-        'Inter_600SemiBold',
-
-      fontSize: 14,
-      lineHeight: 20,
-
-      color: '#1A2A3A',
-    },
-
-    activitySubtitle: {
-      fontFamily:
-        'Inter_400Regular',
-
-      fontSize: 12,
-      lineHeight: 16,
-
-      color: '#6B7FA3',
-    },
-
-    activityTime: {
-      fontFamily:
-        'Inter_400Regular',
-
-      fontSize: 10,
-      lineHeight: 15,
-
-      color: '#6B7FA3',
-    },
-
-    /*
-    |--------------------------------------------------------------------------
-    | Messages
-    |--------------------------------------------------------------------------
-    */
-
-    messagesSection: {
-      paddingTop: 20,
-    },
-
-    messageList: {
-      marginTop: 12,
-      marginBottom: 20,
-      gap: 12,
-    },
-
-    messageCard: {
-      minHeight: 74,
-marginBottom: 12,
-      padding: 15,
-
-      borderRadius: 16,
-
-      backgroundColor:
-        '#FFFFFF',
-
-      borderWidth: 1,
-
-      borderColor:
-        'rgba(255,255,255,0.60)',
-
-      flexDirection: 'row',
-
-      alignItems: 'center',
-
-      gap: 12,
-
-      shadowColor: '#163B73',
-
-      shadowOffset: {
-        width: 0,
-        height: 8,
-      },
-
-      shadowOpacity: 0.12,
-      shadowRadius: 32,
-
-      elevation: 5,
-    },
-
-    secondMessageCard: {
-      minHeight: 74,
-    },
-
-    messageAvatarWrap: {
-      width: 44,
-      height: 44,
-
-      position: 'relative',
-    },
-
-    messageAvatar: {
-      width: 44,
-      height: 44,
-
-      borderRadius: 22,
-    },
-
-    emptyMessageAvatar: {
-      width: 44,
-      height: 44,
-
-      borderRadius: 22,
-
-      backgroundColor:
-        'rgba(22,59,115,0.04)',
-    },
-
-    onlineDot: {
-      position: 'absolute',
-
-      width: 12,
+    shadowOffset: {
+      width: 0,
       height: 12,
-
-      right: 0,
-      bottom: 0,
-
-      borderRadius: 6,
-
-      backgroundColor:
-        '#22C55E',
-
-      borderWidth: 2,
-
-      borderColor:
-        '#FFFFFF',
     },
 
-    messageCopy: {
-      flex: 1,
+    shadowOpacity: 0.35,
+    shadowRadius: 40,
 
-      minWidth: 0,
+    elevation: 12,
+  },
+
+  heroCircleOne: {
+    position: 'absolute',
+
+    width: 160,
+    height: 160,
+
+    borderRadius: 80,
+
+    right: -48,
+    top: -48,
+
+    backgroundColor: 'rgba(255,255,255,0.10)',
+  },
+
+  heroCircleTwo: {
+    position: 'absolute',
+
+    width: 96,
+    height: 96,
+
+    borderRadius: 48,
+
+    right: 40,
+    bottom: -29,
+
+    backgroundColor: 'rgba(255,255,255,0.05)',
+  },
+
+  heroSubtitle: {
+    fontFamily: 'Inter_500Medium',
+
+    fontSize: 12,
+    lineHeight: 16,
+
+    color: 'rgba(255,255,255,0.70)',
+  },
+
+  heroTitle: {
+    marginTop: 4,
+
+    fontFamily: 'Inter_700Bold',
+
+    fontSize: 20,
+    lineHeight: 28,
+
+    color: '#FFFFFF',
+  },
+
+  statsGrid: {
+    marginTop: 16,
+
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+
+    columnGap: 12,
+    rowGap: 12,
+  },
+
+  statCard: {
+    height: 75,
+
+    borderRadius: 20,
+
+    padding: 12,
+
+    backgroundColor: 'rgba(255,255,255,0.15)',
+  },
+
+  statLabel: {
+    fontFamily: 'Inter_500Medium',
+
+    fontSize: 10,
+    lineHeight: 15,
+
+    letterSpacing: 0.25,
+
+    textTransform: 'uppercase',
+
+    color: 'rgba(255,255,255,0.60)',
+  },
+
+  statValue: {
+    marginTop: 4,
+
+    fontFamily: 'Inter_700Bold',
+
+    fontSize: 24,
+    lineHeight: 32,
+
+    color: '#FFFFFF',
+  },
+
+  revenueCard: {
+    minHeight: 67,
+
+    marginTop: 12,
+
+    padding: 12,
+
+    borderRadius: 20,
+
+    backgroundColor: 'rgba(255,255,255,0.15)',
+
+    flexDirection: 'row',
+
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+
+  revenueLabel: {
+    fontFamily: 'Inter_500Medium',
+
+    fontSize: 10,
+    lineHeight: 15,
+
+    letterSpacing: 0.25,
+
+    textTransform: 'uppercase',
+
+    color: 'rgba(255,255,255,0.60)',
+  },
+
+  revenueValue: {
+    fontFamily: 'Inter_700Bold',
+
+    fontSize: 20,
+    lineHeight: 28,
+
+    color: '#FFFFFF',
+  },
+
+  revenueTrend: {
+    flexDirection: 'row',
+
+    alignItems: 'center',
+
+    gap: 4,
+  },
+
+  revenueTrendText: {
+    fontFamily: 'Inter_600SemiBold',
+
+    fontSize: 12,
+    lineHeight: 16,
+
+    color: 'rgba(255,255,255,0.80)',
+  },
+
+  /*
+  |--------------------------------------------------------------------------
+  | Common section
+  |--------------------------------------------------------------------------
+  */
+
+  sectionTitle: {
+    fontFamily: 'Inter_700Bold',
+
+    fontSize: 14,
+    lineHeight: 20,
+
+    paddingBottom: 12,
+
+    color: '#1A2A3A',
+  },
+
+  /*
+  |--------------------------------------------------------------------------
+  | Activity
+  |--------------------------------------------------------------------------
+  */
+
+  activitySection: {
+    paddingTop: 20,
+  },
+
+  activityCard: {
+    marginTop: 12,
+
+    borderRadius: 16,
+
+    overflow: 'hidden',
+
+    backgroundColor: '#FFFFFF',
+
+    borderWidth: 1,
+
+    borderColor: 'rgba(22,59,115,0.10)',
+
+    shadowColor: '#163B73',
+
+    shadowOffset: {
+      width: 0,
+      height: 8,
     },
 
-    messageTop: {
-      flexDirection: 'row',
+    shadowOpacity: 0.12,
+    shadowRadius: 32,
 
-      justifyContent:
-        'space-between',
+    elevation: 5,
+  },
 
-      alignItems: 'center',
+  activityRow: {
+    height: 69,
+
+    paddingHorizontal: 14,
+
+    flexDirection: 'row',
+
+    alignItems: 'center',
+
+    gap: 12,
+  },
+
+  activityDivider: {
+    borderBottomWidth: 1,
+
+    borderBottomColor: 'rgba(22,59,115,0.10)',
+  },
+
+  activityIcon: {
+    width: 40,
+    height: 40,
+
+    borderRadius: 20,
+
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  activityCopy: {
+    flex: 1,
+
+    minWidth: 0,
+  },
+
+  activityTitle: {
+    fontFamily: 'Inter_600SemiBold',
+
+    fontSize: 14,
+    lineHeight: 20,
+
+    color: '#1A2A3A',
+  },
+
+  activitySubtitle: {
+    fontFamily: 'Inter_400Regular',
+
+    fontSize: 12,
+    lineHeight: 16,
+
+    color: '#6B7FA3',
+  },
+
+  activityTime: {
+    fontFamily: 'Inter_400Regular',
+
+    fontSize: 10,
+    lineHeight: 15,
+
+    color: '#6B7FA3',
+  },
+
+  /*
+  |--------------------------------------------------------------------------
+  | Messages
+  |--------------------------------------------------------------------------
+  */
+
+  messagesSection: {
+    paddingTop: 20,
+  },
+
+  messageList: {
+    marginTop: 12,
+    marginBottom: 10,
+
+    gap: 12,
+  },
+
+  messageCard: {
+    minHeight: 74,
+
+    padding: 15,
+    marginBottom: 20,
+
+    borderRadius: 16,
+
+    backgroundColor: '#FFFFFF',
+
+    borderWidth: 1,
+
+    borderColor: 'rgba(255,255,255,0.60)',
+
+    flexDirection: 'row',
+
+    alignItems: 'center',
+
+    gap: 12,
+
+    shadowColor: '#163B73',
+
+    shadowOffset: {
+      width: 0,
+      height: 8,
     },
 
-    messageName: {
-      flexShrink: 1,
+    shadowOpacity: 0.12,
+    shadowRadius: 32,
 
-      fontFamily:
-        'Inter_600SemiBold',
+    elevation: 5,
+  },
 
-      fontSize: 14,
-      lineHeight: 20,
+  secondMessageCard: {
+    minHeight: 74,
+  },
 
-      color: '#1A2A3A',
-    },
+  messageAvatarWrap: {
+    width: 44,
+    height: 44,
 
-    messageTime: {
-      fontFamily:
-        'Inter_400Regular',
+    position: 'relative',
+  },
 
-      fontSize: 10,
-      lineHeight: 15,
+  messageAvatar: {
+    width: 44,
+    height: 44,
 
-      color: '#6B7FA3',
-    },
+    borderRadius: 22,
+  },
 
-    messagePreview: {
-      marginTop: 0,
+  emptyMessageAvatar: {
+    width: 44,
+    height: 44,
 
-      fontFamily:
-        'Inter_400Regular',
+    borderRadius: 22,
 
-      fontSize: 12,
-      lineHeight: 16,
+    backgroundColor: 'rgba(22,59,115,0.04)',
+  },
 
-      color: '#6B7FA3',
-    },
+  onlineDot: {
+    position: 'absolute',
 
-    pressed: {
-      opacity: 0.72,
-    },
-  });
+    width: 12,
+    height: 12,
+
+    right: 0,
+    bottom: 0,
+
+    borderRadius: 6,
+
+    backgroundColor: '#22C55E',
+
+    borderWidth: 2,
+
+    borderColor: '#FFFFFF',
+  },
+
+  messageCopy: {
+    flex: 1,
+
+    minWidth: 0,
+  },
+
+  messageTop: {
+    flexDirection: 'row',
+
+    justifyContent: 'space-between',
+
+    alignItems: 'center',
+  },
+
+  messageName: {
+    flexShrink: 1,
+
+    fontFamily: 'Inter_600SemiBold',
+
+    fontSize: 14,
+    lineHeight: 20,
+
+    color: '#1A2A3A',
+  },
+
+  messageTime: {
+    fontFamily: 'Inter_400Regular',
+
+    fontSize: 10,
+    lineHeight: 15,
+
+    color: '#6B7FA3',
+  },
+
+  messagePreview: {
+    marginTop: 0,
+
+    fontFamily: 'Inter_400Regular',
+
+    fontSize: 12,
+    lineHeight: 16,
+
+    color: '#6B7FA3',
+  },
+
+  pressed: {
+    opacity: 0.72,
+  },
+});

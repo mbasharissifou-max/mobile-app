@@ -3,7 +3,6 @@ import React from 'react';
 import { Tabs, usePathname } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../../src/shared/theme';
-
 const TAB_BAR_STYLE = {
   backgroundColor: '#FFFFFF',
   borderTopWidth: 0,
@@ -20,22 +19,22 @@ const TAB_BAR_STYLE = {
   marginBottom: 16,
   position: 'absolute' as const,
 };
-
 // Chat screen: /(landlord)/messages/[id]
 // Inquiry chat: /(landlord)/inquiries/chat/[id]
 // Property detail: /(landlord)/properties/[id] — properties is a visible
 // tab, so its own static tabBarStyle only covers the index/list screen;
 // the [id] detail route needs the pathname check below.
+// Settings sub-routes: /(landlord)/profile/settings/* (faq, help-center,
+// about, terms, privacy, security) — nested under the profile tab.
 const HIDE_TAB_ON: string[] = [
   '/messages/',
   '/inquiries/chat/',
   '/properties/',
+  '/profile/settings/',
 ];
-
 export default function LandlordLayout() {
   const pathname = usePathname();
   const shouldHide = HIDE_TAB_ON.some((seg) => pathname.includes(seg));
-
   return (
     <Tabs
       screenOptions={{
@@ -75,8 +74,6 @@ export default function LandlordLayout() {
         }}
       />
       {/* Hidden routes — not tabs */}
-      <Tabs.Screen name="settings"         options={{ href: null, tabBarStyle: { display: 'none' } }} />
-      <Tabs.Screen name="membership"       options={{ href: null, tabBarStyle: { display: 'none' } }} />
       <Tabs.Screen name="business-profile" options={{ href: null, tabBarStyle: { display: 'none' } }} />
       <Tabs.Screen name="inquiries"        options={{ href: null, tabBarStyle: { display: 'none' } }} />
       <Tabs.Screen name="analytics"        options={{ href: null, tabBarStyle: { display: 'none' } }} />
