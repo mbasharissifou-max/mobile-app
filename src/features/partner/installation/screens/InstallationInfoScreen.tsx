@@ -346,8 +346,10 @@ export default function InstallationInfoScreen() {
 
   /* Helpful Information row tap — routes to a per-resource screen.
      Update the path below once the real destination screens exist. */
+   /* Helpful Information row tap — routes to the per-resource detail
+     screen (app/(partner)/installation/resources/[id].tsx). */
   const openHelpfulLink = (link: HelpfulLink) => {
-    router.push(`/(partner)/installation/resources/${link.id}` as any);
+    router.push(`/(partner)/profile/installation/resources/${link.id}` as any);
   };
 
   const viewRows = [
