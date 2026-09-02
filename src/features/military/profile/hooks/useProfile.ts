@@ -33,20 +33,21 @@ export function useProfile() {
   const handleSignOut = useCallback(async () => {
     try {
       await logout();
-      router.replace('/(auth)/login');
+      // AuthGuard (app/_layout.tsx) redirects to Login automatically once
+      // isAuthenticated flips to false — no manual navigation here.
     } catch {
       toast.error('Failed to sign out');
     }
-  }, [logout, router, toast]);
+  }, [logout, toast]);
 
   return {
     userName,
     userEmail,
     userPhone,
     userLocation,
-    userInitials,
     pcsStatus,
     reportDate,
+    userInitials,
     stats,
     handleSignOut,
   };

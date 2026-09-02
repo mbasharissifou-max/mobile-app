@@ -6,18 +6,28 @@ import { Button } from '../../../shared/components/ui/Button';
 import { Input } from '../../../shared/components/ui/Input';
 import { AuthWrapperContainer } from '../components/AuthWrapperContainer';
 import { Checkbox } from '../components/Checkbox';
-import { AvatarPicker } from '../components/AvatarPicker'; // Imported your AvatarPicker
+import { AvatarPicker } from '../components/AvatarPicker';
 import { useSignUp } from '../hooks/useSignUp';
 import { ROUTES } from '../../../constants/routes';
 import LogoIcon from '@assets/illustrations/houseops_logo.svg';
 
 export default function SignUpScreen() {
-  const { fullName, setFullName, email, setEmail, phone, setPhone, password, setPassword, confirmPassword, setConfirmPassword, acceptedTerms, setAcceptedTerms, optInUpdates, setOptInUpdates, isLoading, handleSignUp } = useSignUp();
+  const {
+    fullName, setFullName,
+    email, setEmail,
+    phone, setPhone,
+    password, setPassword,
+    confirmPassword, setConfirmPassword,
+    acceptedTerms, setAcceptedTerms,
+    optInUpdates, setOptInUpdates,
+    avatarUri, pickAvatar,
+    isLoading, handleSignUp,
+  } = useSignUp();
 
   return (
     <ScreenWrapper scrollable keyboardAware contentPadding={24} safeTop={false} safeBottom={false}>
       <View className="flex-1 justify-center items-center w-full py-10">
-        
+
         {/* --- TOP HEADER (Left Aligned) --- */}
         <View className="w-full flex-row items-center justify-start mb-8">
           <LogoIcon width={30} height={30} />
@@ -27,10 +37,10 @@ export default function SignUpScreen() {
         </View>
 
         <AuthWrapperContainer style={{ paddingHorizontal: 24, paddingVertical: 24 }}>
-          
+
           {/* --- AVATAR & HEADER SECTION (Centered) --- */}
           <View className="w-full items-center mb-6">
-            <AvatarPicker />
+            <AvatarPicker onPress={pickAvatar} imageUri={avatarUri} />
             <Text className="text-[26px] font-bold text-[#111827] tracking-[-0.5px] leading-[39px] mt-6">
               Create Account
             </Text>

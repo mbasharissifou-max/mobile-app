@@ -24,11 +24,12 @@ export interface User {
   name: string;
   email: string;
   phone?: string;
-  role: 'military_family' | 'landlord' | 'base_partner';
+  role: 'military_family' | 'landlord' | 'base_partner' | null;
   avatarUrl?: string;
   dutyStation?: string;
   pcsStatus?: string;
   reportDate?: string;
+  profileCompletedAt?: string | null;
 }
 
 export interface AuthState {

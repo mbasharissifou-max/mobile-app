@@ -11,12 +11,16 @@ import { colors } from '../../../shared/theme';
 import { BackButton } from '@/shared/components/ui/BackButton/BackButton';
 
 export default function VerifyOtpScreen() {
-  // 1. Get the flow parameter from the URL (?flow=signup or ?flow=reset)
-  const { flow } = useLocalSearchParams<{ flow: 'signup' | 'reset' }>();
-  
-  // 2. Pass the flow to the hook so it knows where to navigate next
-  const { otp, setOtp, isLoading, handleVerify, timer, resendCode } = useVerifyOtp(flow || 'reset');
-  
+  // 1. Get the flow + email params from the URL (?flow=signup&email=...)
+  const { flow, email } = useLocalSearchParams<{ flow: 'signup' | 'reset'; email: string }>();
+
+  // 2. Pass both to the hook — email tells the backend which account this
+  //    code belongs to; flow tells the hook which endpoint/next-screen to use.
+  const { otp, setOtp, isLoading, handleVerify, timer, resendCode } = useVerifyOtp(
+    flow || 'reset',
+    email || '',
+  );
+
   const inputs = useRef<(TextInput | null)[]>([]);
 
   // Handle individual box input and auto-advance
@@ -39,7 +43,7 @@ export default function VerifyOtpScreen() {
   return (
     <ScreenWrapper scrollable keyboardAware contentPadding={0} safeTop={false} safeBottom={false}>
       <View className="flex-1">
-        
+
         {/* --- EXACT FIGMA HEADER --- */}
         <View className="flex-row items-center pt-10 pb-5 px-5 gap-3">
        <BackButton />
@@ -48,7 +52,7 @@ export default function VerifyOtpScreen() {
 
         {/* --- EXACT FIGMA 80x80 ICON CONTAINER --- */}
         <View className="items-center pb-6">
-          <View 
+          <View
             className="w-20 h-20 rounded-full items-center justify-center"
             style={{ backgroundColor: 'rgba(36, 87, 162, 0.13)', borderWidth: 2, borderColor: 'rgba(35, 84, 157, 0.05)' }}
           >
@@ -70,7 +74,7 @@ export default function VerifyOtpScreen() {
 
         {/* --- GLASS CARD & OTP INPUTS --- */}
         <View className="px-5 mt-6">
-          <View 
+          <View
             className="p-5 rounded-3xl"
             style={{ backgroundColor: '#F9FAFC', borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.6)', shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 32, elevation: 4 }}
           >
@@ -94,7 +98,7 @@ export default function VerifyOtpScreen() {
                 />
               ))}
             </View>
-            
+
             {/* --- LINKS --- */}
             <View className="items-center mt-5 gap-3">
               <Pressable onPress={resendCode}>
@@ -108,7 +112,7 @@ export default function VerifyOtpScreen() {
                   </Text>
                 )}
               </Pressable>
-              
+
               {/* Navigate to Forgot Password screen to change email */}
                           {/* Navigate to the correct screen based on the flow to change email */}
               <Pressable onPress={() => router.replace(flow === 'signup' ? ROUTES.AUTH.SIGN_UP : ROUTES.AUTH.FORGOT_PASSWORD)}>

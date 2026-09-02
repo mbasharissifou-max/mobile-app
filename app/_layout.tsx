@@ -31,21 +31,37 @@ function AuthGuard() {
     if (!isAuthenticated && !inAuthGroup && !inOnboarding && !isSplashScreen) {
       // Unauthenticated users always go to onboarding (auth group included)
       router.replace(ROUTES.AUTH.LOGIN);
-    } else if (isAuthenticated && (inAuthGroup || inOnboarding)) {
-      // Authenticated users get kicked out of auth/onboarding to their dashboard
-      switch (user?.role) {
-        case UserRole.LANDLORD:
-          router.replace(ROUTES.LANDLORD.HOME);
-          break;
-        case UserRole.PARTNER:
-          router.replace(ROUTES.PARTNER.HOME);
-          break;
-        case UserRole.MILITARY:
-        default:
-          router.replace(ROUTES.MILITARY.HOME);
-          break;
-      }
+} else if (isAuthenticated && (inAuthGroup || inOnboarding)) {
+  if (!user?.role) {
+    router.replace(ROUTES.AUTH.ROLE_SELECTION);
+  } else if (!user.profileCompletedAt) {
+    // Role picked but onboarding not finished — send to the right step,
+    // not home.
+    switch (user.role) {
+      case UserRole.LANDLORD:
+        router.replace(ROUTES.AUTH.LANDLORD_VERIFICATION);
+        break;
+      case UserRole.PARTNER:
+        router.replace(ROUTES.AUTH.PARTNER_SETUP);
+        break;
+      case UserRole.MILITARY:
+        router.replace(ROUTES.AUTH.LOCATION_INFO);
+        break;
     }
+  } else {
+    switch (user.role) {
+      case UserRole.LANDLORD:
+        router.replace(ROUTES.LANDLORD.HOME);
+        break;
+      case UserRole.PARTNER:
+        router.replace(ROUTES.PARTNER.HOME);
+        break;
+      case UserRole.MILITARY:
+        router.replace(ROUTES.MILITARY.HOME);
+        break;
+    }
+  }
+}
   }, [isAuthenticated, isReady, user, segments]);
 
   return null;

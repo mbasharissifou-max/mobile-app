@@ -1,19 +1,40 @@
 import { useState, useEffect, useRef } from 'react';
 import { router } from 'expo-router';
-import { authService } from '../services/authService';
+import {
+  useVerifyRegistrationOtpMutation,
+  useResendRegistrationOtpMutation,
+  useVerifyForgotPasswordOtpMutation,
+  useForgotPasswordMutation,
+} from '../services/authApi';
+import { useAuth } from '../../../shared/context/AuthContext';
 import { ROUTES } from '../../../constants/routes';
 import { toastError, toastSuccess, toastInfo } from '../../../shared/utils/toast';
 
-export const useVerifyOtp = (flow: 'signup' | 'reset' = 'reset') => {
+function extractErrorMessage(error: unknown, fallback: string): string {
+  if (error && typeof error === 'object' && 'message' in error) {
+    return String((error as { message?: unknown }).message) || fallback;
+  }
+  return fallback;
+}
+
+export const useVerifyOtp = (flow: 'signup' | 'reset' = 'reset', email: string = '') => {
   const [otp, setOtp] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
   const [timer, setTimer] = useState(60); // 1 minute timer
-  
-  // Use a ref to always have the latest flow value, preventing stale closures
+  const { login } = useAuth();
+
+  const [verifyRegistrationOtp, { isLoading: isVerifyingSignup }] = useVerifyRegistrationOtpMutation();
+  const [resendRegistrationOtp] = useResendRegistrationOtpMutation();
+  const [verifyForgotPasswordOtp, { isLoading: isVerifyingReset }] = useVerifyForgotPasswordOtpMutation();
+  const [forgotPassword] = useForgotPasswordMutation();
+  const isLoading = isVerifyingSignup || isVerifyingReset;
+
+  // Use refs to always have the latest flow/email, preventing stale closures.
   const flowRef = useRef(flow);
+  const emailRef = useRef(email);
   useEffect(() => {
     flowRef.current = flow;
-  }, [flow]);
+    emailRef.current = email;
+  }, [flow, email]);
 
   // Countdown timer effect
   useEffect(() => {
@@ -27,23 +48,33 @@ export const useVerifyOtp = (flow: 'signup' | 'reset' = 'reset') => {
 
   const handleVerify = async (otpValue: string) => {
     if (otpValue.length !== 6 || isLoading) return;
-    
-    setIsLoading(true);
+    const currentEmail = emailRef.current;
+    if (!currentEmail) {
+      toastError('Missing Email', 'We lost track of which email to verify — please go back and try again.');
+      return;
+    }
+
     try {
-      await authService.verifyOtp(otpValue);
-      
-      // Read the flow from the ref
       if (flowRef.current === 'signup') {
-      router.replace(ROUTES.AUTH.ROLE_SELECTION);
+        // Completes registration and logs the user in in one step.
+        // Navigation after this is owned entirely by AuthGuard (app/_layout.tsx),
+        // which reacts to isAuthenticated flipping true and routes roleless
+        // users to ROLE_SELECTION. Calling router.replace here too raced
+        // AuthGuard's own redirect and intermittently sent users to
+        // MILITARY.HOME instead, and unmounted this screen mid-toast.
+        const result = await verifyRegistrationOtp({ email: currentEmail, otp: otpValue }).unwrap();
+        await login(result.user, result.accessToken, result.refreshToken);
+        toastSuccess(result.message);
       } else {
-        router.push(ROUTES.AUTH.CREATE_PASSWORD);
+        // Reset flow: verifying the OTP only unlocks change-password; it
+        // doesn't log the user in.
+        const result = await verifyForgotPasswordOtp({ email: currentEmail, otp: otpValue }).unwrap();
+        toastSuccess(result.message);
+        router.push(`${ROUTES.AUTH.CREATE_PASSWORD}?email=${encodeURIComponent(currentEmail)}`);
       }
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Verification failed.';
-      toastError('Invalid Code', message);
+      toastError(extractErrorMessage(error, 'Verification failed.'));
       setOtp(''); // Reset OTP on failure
-    } finally {
-      setIsLoading(false);
     }
   };
 
@@ -54,13 +85,32 @@ export const useVerifyOtp = (flow: 'signup' | 'reset' = 'reset') => {
     }
   }, [otp]);
 
-  const resendCode = () => {
-    if (timer === 0) {
-      setTimer(60); // Reset timer
-      setOtp(''); // Clear inputs
-      toastSuccess('Code Resent', 'A new OTP has been sent to your email.');
-    } else {
+  const resendCode = async () => {
+    if (timer !== 0) {
       toastInfo('Please Wait', `You can resend the code in ${timer}s`);
+      return;
+    }
+    const currentEmail = emailRef.current;
+    if (!currentEmail) {
+      toastError('Missing Email', 'We lost track of which email to resend to — please go back and try again.');
+      return;
+    }
+
+    try {
+      if (flowRef.current === 'signup') {
+        const result = await resendRegistrationOtp({ email: currentEmail }).unwrap();
+        setTimer(60);
+        setOtp('');
+        toastSuccess(result.message);
+      } else {
+        // Reuses the same OTP channel as the initial forgot-password call.
+        const result = await forgotPassword({ email: currentEmail }).unwrap();
+        setTimer(60);
+        setOtp('');
+        toastSuccess(result.message);
+      }
+    } catch (error) {
+      toastError(extractErrorMessage(error, 'Failed to resend code.'));
     }
   };
 
