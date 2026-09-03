@@ -59,6 +59,7 @@ export const useSignUp = () => {
             }
           : undefined,
       }).unwrap();
+      console.log('SIGNUP SUCCESS:', result);
       toast.success('Success', result.message);
       // Pass email through so the OTP screen knows which address to verify.
       router.replace(
