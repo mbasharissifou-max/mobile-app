@@ -1,15 +1,21 @@
 import { useState } from 'react';
-import { router } from 'expo-router';
-import { authService } from '../services/authService';
-import { useToast } from '../../../shared/hooks/useToast';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useChangePasswordMutation } from '../services/authApi';
 import { validatePassword } from '../../../shared/utils/validation';
 import { ROUTES } from '../../../constants/routes';
+import { toastError, toastSuccess } from '../../../shared/utils/toast';
+import { extractErrorMessage } from '../../../shared/utils/apiError';
 
 export const useCreatePassword = () => {
+  // Passed forward from ForgotPasswordScreen -> VerifyOtpScreen -> here.
+  // change-password on the backend requires a verified-but-unconsumed OTP
+  // ticket for this exact email (see AuthService.changePassword), so this
+  // has to be the same email the OTP was verified for.
+  const { email } = useLocalSearchParams<{ email: string }>();
+
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
-  const toast = useToast();
+  const [changePassword, { isLoading }] = useChangePasswordMutation();
 
   const getStrength = (): 'weak' | 'medium' | 'strong' => {
     if (password.length < 6) return 'weak';
@@ -18,19 +24,25 @@ export const useCreatePassword = () => {
   };
 
   const handleReset = async () => {
-    if (!validatePassword(password)) { toast.error('Weak Password', 'Min. 8 characters.'); return; }
-    if (password !== confirmPassword) { toast.error('Mismatch', 'Passwords do not match.'); return; }
+    if (!email) {
+      toastError('Missing Email', 'We lost track of which account this is for — please start over.');
+      return;
+    }
+    if (!validatePassword(password)) {
+      toastError('Weak Password', 'Min. 8 characters.');
+      return;
+    }
+    if (password !== confirmPassword) {
+      toastError('Mismatch', 'Passwords do not match.');
+      return;
+    }
 
-    setIsLoading(true);
     try {
-      await authService.resetPassword(password);
-      toast.success('Password Updated!', 'You can now sign in.');
+      await changePassword({ email, newPassword: password }).unwrap();
+      toastSuccess('Password Updated!', 'You can now sign in.');
       router.replace(ROUTES.AUTH.SUCCESS);
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Reset failed.';
-      toast.error('Error', message);
-    } finally {
-      setIsLoading(false);
+      toastError(extractErrorMessage(error, 'Reset failed.'));
     }
   };
 

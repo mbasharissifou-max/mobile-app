@@ -5,6 +5,7 @@ import { AuthWrapperContainer } from "../components/AuthWrapperContainer";
 import { Button } from "../../../shared/components/ui/Button";
 import { Ionicons } from "@expo/vector-icons";
 import { LocationInput } from "../components/LocationInput";
+import { PlaceAutocompleteInput } from "../components/PlaceAutocompleteInput";
 import { DatePickerInput } from "../components/DatePickerInput";
 import { useLocationInfo } from "../hooks/useLocationInfo";
 
@@ -14,6 +15,8 @@ export default function LocationInfoScreen() {
     setCurrentLocation,
     movingTo,
     setMovingTo,
+    handleSelectDestination,
+    isResolvingDestination,
     movingDate,
     rawMovingDate,
     showDatePicker,
@@ -44,8 +47,8 @@ export default function LocationInfoScreen() {
             leftIconBgColor="rgba(244, 180, 0, 0.12)"
             leftIconColor="#F4B400"
             rightIcon={
-              <Pressable 
-                onPress={handleUseCurrentLocation} 
+              <Pressable
+                onPress={handleUseCurrentLocation}
                 className="w-9 h-9 rounded-full items-center justify-center"
                 style={{ backgroundColor: 'rgba(30, 58, 95, 0.07)' }}
               >
@@ -57,8 +60,8 @@ export default function LocationInfoScreen() {
               </Pressable>
             }
             footer={
-              <Pressable 
-                onPress={handleUseCurrentLocation} 
+              <Pressable
+                onPress={handleUseCurrentLocation}
                 className="flex-row items-center py-3 px-4"
                 style={{ gap: 8 }}
               >
@@ -71,12 +74,18 @@ export default function LocationInfoScreen() {
           />
 
           <View className="mt-5">
-            <LocationInput
+            <PlaceAutocompleteInput
               label="Moving To"
               value={movingTo}
               onChangeText={setMovingTo}
+              onSelectPlace={handleSelectDestination}
               placeholder="Search destination city"
               leftIconName="search-outline"
+              rightIcon={
+                isResolvingDestination ? (
+                  <ActivityIndicator size="small" color="#1E3A5F" />
+                ) : undefined
+              }
             />
           </View>
 

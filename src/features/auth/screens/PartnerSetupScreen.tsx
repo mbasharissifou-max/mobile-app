@@ -1,5 +1,5 @@
 // src/features/auth/screens/PartnerSetupScreen.tsx
-import React, { useState } from 'react';
+import React from 'react';
 import {
   View,
   Text,
@@ -14,8 +14,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import HouseOpsLogo from '@/assets/illustrations/houseops_logo.svg';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
-import { useToast } from '@/shared/hooks/useToast';
-import { ROUTES } from '@/constants/routes';
+import { usePartnerSetup } from '../hooks/usePartnerSetup';
 
 // ─── Field ───────────────────────────────────────────────────────────────────
 
@@ -121,41 +120,30 @@ function OfficeRow({ label, iconName, phone, onPhoneChange, building, onBuilding
 export default function PartnerSetupScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const toast = useToast();
 
-  const [installationName, setInstallationName] = useState('');
-  const [address, setAddress] = useState('');
-  const [gpsLocation, setGpsLocation] = useState('');
-  const [baseType, setBaseType] = useState('');
-  const [hoursFrom, setHoursFrom] = useState('');
-  const [hoursTo, setHoursTo] = useState('');
-  const [emergencyNumber, setEmergencyNumber] = useState('');
-  const [housingPhone, setHousingPhone] = useState('');
-  const [housingBuilding, setHousingBuilding] = useState('');
-  const [transportPhone, setTransportPhone] = useState('');
-  const [transportBuilding, setTransportBuilding] = useState('');
-  const [familyPhone, setFamilyPhone] = useState('');
-  const [familyBuilding, setFamilyBuilding] = useState('');
-  const [website, setWebsite] = useState('');
-  const [notes, setNotes] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const handleSubmit = () => {
-    if (!installationName || !address || !baseType) {
-      toast.error('Missing Info', 'Please fill in the required fields.');
-      return;
-    }
-    setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
-      toast.success('Setup Complete', 'Your installation info has been saved.');
-      router.replace(ROUTES.PARTNER.HOME);
-    }, 900);
-  };
+  const {
+    installationName, setInstallationName,
+    address, setAddress,
+    gpsLocation, setGpsLocation,
+    baseType, setBaseType,
+    hoursFrom, setHoursFrom,
+    hoursTo, setHoursTo,
+    emergencyNumber, setEmergencyNumber,
+    housingPhone, setHousingPhone,
+    housingBuilding, setHousingBuilding,
+    transportPhone, setTransportPhone,
+    transportBuilding, setTransportBuilding,
+    familyPhone, setFamilyPhone,
+    familyBuilding, setFamilyBuilding,
+    website, setWebsite,
+    notes, setNotes,
+    isSubmitting,
+    handleSubmit,
+  } = usePartnerSetup();
 
   return (
     <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
-    
+
         {/* Header */}
         <View style={[styles.header, { paddingTop: Math.max(insets.top, 20) }]}>
           <View style={styles.logoRow}>

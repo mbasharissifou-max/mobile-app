@@ -1,9 +1,10 @@
 // src/features/auth/services/authApi.ts
 //
-// RTK Query slice for /auth endpoints. Replaces the old imperative
-// authService — screens now use the generated hooks (useRegisterMutation,
-// useLoginMutation, etc). See auth.controller.ts / auth.service.ts on the
-// backend for the source of truth on each endpoint's contract.
+// RTK Query slice for /auth and /users/me endpoints. Replaces the old
+// imperative authService — screens now use the generated hooks
+// (useRegisterMutation, useLoginMutation, etc). See auth.controller.ts /
+// auth.service.ts / users.controller.ts / partner-self-setup.controller.ts
+// on the backend for the source of truth on each endpoint's contract.
 //
 // Endpoints that return tokens (verifyRegistrationOtp, login, refresh)
 // persist them to SecureStore in their queryFn/onQueryStarted before
@@ -27,7 +28,6 @@ export interface RegisterInput {
   email: string;
   password: string;
   phone?: string;
-  /** From an image picker — { uri, name, type } — omit if no photo chosen. */
   image?: { uri: string; name: string; type: string };
 }
 
@@ -51,10 +51,73 @@ export interface MessageResult {
   message: string;
 }
 
-// Since Expo SDK 56+, global.fetch is replaced by expo/fetch (a native
-// OkHttp/URLSession implementation). It does not accept RN's classic
-// { uri, name, type } FormData part shape — it requires a real File
-// object from expo-file-system's new API instead.
+export interface CompleteMilitaryProfileInput {
+  currentLatitude: number;
+  currentLongitude: number;
+  destinationLatitude: number;
+  destinationLongitude: number;
+  movingDate: string;
+}
+
+export interface MilitaryProfileResult {
+  userId: string;
+  currentLatitude: number;
+  currentLongitude: number;
+  destinationLatitude: number;
+  destinationLongitude: number;
+  movingDate: string;
+}
+
+export interface PickedFile {
+  uri: string;
+  name: string;
+  type: string;
+}
+
+export interface CompleteLandlordProfileDocumentsInput {
+  businessLicense?: PickedFile;
+  taxCertificate?: PickedFile;
+  companyRegistration?: PickedFile;
+  governmentId?: PickedFile;
+  passport?: PickedFile;
+  drivingLicense?: PickedFile;
+}
+
+export interface LandlordProfileResult {
+  userId: string;
+  businessLicenseUrl?: string;
+  taxCertificateUrl?: string;
+  companyRegistrationUrl?: string;
+  governmentIdUrl?: string;
+  passportUrl?: string;
+  drivingLicenseUrl?: string;
+}
+
+export interface PartnerSelfSetupInput {
+  installationName: string;
+  address: string;
+  gpsLocation?: string;
+  baseType: string;
+  hoursFrom?: string;
+  hoursTo?: string;
+  emergencyNumber?: string;
+  housingPhone?: string;
+  housingBuilding?: string;
+  transportPhone?: string;
+  transportBuilding?: string;
+  familyPhone?: string;
+  familyBuilding?: string;
+  website?: string;
+  notes?: string;
+}
+
+export interface PartnerSelfSetupResult {
+  id: string;
+  installationName: string;
+  address: string;
+  [key: string]: unknown;
+}
+
 async function buildRegisterForm(input: RegisterInput): Promise<FormData> {
   const form = new FormData();
   form.append('name', input.name);
@@ -68,15 +131,29 @@ async function buildRegisterForm(input: RegisterInput): Promise<FormData> {
   return form;
 }
 
+function buildLandlordDocumentsForm(input: CompleteLandlordProfileDocumentsInput): FormData {
+  const form = new FormData();
+  const fields: (keyof CompleteLandlordProfileDocumentsInput)[] = [
+    'businessLicense',
+    'taxCertificate',
+    'companyRegistration',
+    'governmentId',
+    'passport',
+    'drivingLicense',
+  ];
+  for (const field of fields) {
+    const picked = input[field];
+    if (!picked) continue;
+    const file = new File(picked.uri);
+    form.append(field, file, picked.name);
+  }
+  return form;
+}
+
 export const authApi = createApi({
   reducerPath: 'authApi',
   baseQuery: apiBaseQuery,
   endpoints: (builder) => ({
-    /**
-     * POST /auth/register — multipart/form-data because `image` is an
-     * optional file upload. No tokens are returned here; the account is
-     * unverified until verifyRegistrationOtp succeeds.
-     */
     register: builder.mutation<RegisterResult, RegisterInput>({
       queryFn: async (input, _api, _extraOptions, baseQuery) => {
         const body = await buildRegisterForm(input);
@@ -90,14 +167,7 @@ export const authApi = createApi({
       },
     }),
 
-    /**
-     * POST /auth/verify-registration-otp — completes registration and
-     * logs the user in. Persists tokens on success.
-     */
-    verifyRegistrationOtp: builder.mutation<
-      VerifyRegistrationOtpResult,
-      { email: string; otp: string }
-    >({
+    verifyRegistrationOtp: builder.mutation<VerifyRegistrationOtpResult, { email: string; otp: string }>({
       query: (body) => ({ url: '/auth/verify-registration-otp', method: 'POST', body }),
       onQueryStarted: async (_arg, { queryFulfilled }) => {
         const { data } = await queryFulfilled;
@@ -105,16 +175,11 @@ export const authApi = createApi({
       },
     }),
 
-    /** POST /auth/resend-registration-otp */
     resendRegistrationOtp: builder.mutation<MessageResult, { email: string }>({
       query: (body) => ({ url: '/auth/resend-registration-otp', method: 'POST', body }),
     }),
 
-    /** POST /auth/login */
-    login: builder.mutation<
-      LoginResult,
-      { email: string; password: string; rememberMe?: boolean }
-    >({
+    login: builder.mutation<LoginResult, { email: string; password: string; rememberMe?: boolean }>({
       query: (body) => ({ url: '/auth/login', method: 'POST', body }),
       onQueryStarted: async (_arg, { queryFulfilled }) => {
         const { data } = await queryFulfilled;
@@ -122,38 +187,45 @@ export const authApi = createApi({
       },
     }),
 
-    /** POST /auth/logout — invalidates the refresh token server-side. */
     logout: builder.mutation<void, void>({
       query: () => ({ url: '/auth/logout', method: 'POST' }),
     }),
 
-    /** POST /auth/forgot-password — always responds the same way, whether or not the email exists. */
     forgotPassword: builder.mutation<MessageResult, { email: string }>({
       query: (body) => ({ url: '/auth/forgot-password', method: 'POST', body }),
     }),
 
-    /**
-     * POST /auth/verify-forgot-password-otp — verifies the OTP and issues
-     * a short-lived server-side "verified ticket" for this email. The
-     * actual password change happens in changePassword, which consumes
-     * that ticket.
-     */
     verifyForgotPasswordOtp: builder.mutation<MessageResult, { email: string; otp: string }>({
       query: (body) => ({ url: '/auth/verify-forgot-password-otp', method: 'POST', body }),
     }),
 
-    /**
-     * POST /auth/change-password — requires a verified-but-unconsumed OTP
-     * ticket from verifyForgotPasswordOtp for this email; fails if called
-     * without going through that step first.
-     */
     changePassword: builder.mutation<MessageResult, { email: string; newPassword: string }>({
       query: (body) => ({ url: '/auth/change-password', method: 'POST', body }),
     }),
 
-    /** POST /users/me/select-role */
     selectRole: builder.mutation<User, { role: UserRole }>({
       query: (body) => ({ url: '/users/me/select-role', method: 'POST', body }),
+    }),
+
+    completeMilitaryProfile: builder.mutation<MilitaryProfileResult, CompleteMilitaryProfileInput>({
+      query: (body) => ({ url: '/users/me/military-profile', method: 'POST', body }),
+    }),
+
+    completeLandlordProfileDocuments: builder.mutation<LandlordProfileResult, CompleteLandlordProfileDocumentsInput>({
+      queryFn: async (input, _api, _extraOptions, baseQuery) => {
+        const body = buildLandlordDocumentsForm(input);
+        const result = await baseQuery({
+          url: '/users/me/landlord-profile/documents',
+          method: 'POST',
+          body,
+        });
+        if (result.error) return { error: result.error };
+        return { data: result.data as LandlordProfileResult };
+      },
+    }),
+
+    partnerSelfSetup: builder.mutation<PartnerSelfSetupResult, PartnerSelfSetupInput>({
+      query: (body) => ({ url: '/partner/installations/self-setup', method: 'POST', body }),
     }),
   }),
 });
@@ -168,4 +240,7 @@ export const {
   useVerifyForgotPasswordOtpMutation,
   useChangePasswordMutation,
   useSelectRoleMutation,
+  useCompleteMilitaryProfileMutation,
+  useCompleteLandlordProfileDocumentsMutation,
+  usePartnerSelfSetupMutation,
 } = authApi;

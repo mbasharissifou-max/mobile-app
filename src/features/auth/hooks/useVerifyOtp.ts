@@ -9,13 +9,7 @@ import {
 import { useAuth } from '../../../shared/context/AuthContext';
 import { ROUTES } from '../../../constants/routes';
 import { toastError, toastSuccess, toastInfo } from '../../../shared/utils/toast';
-
-function extractErrorMessage(error: unknown, fallback: string): string {
-  if (error && typeof error === 'object' && 'message' in error) {
-    return String((error as { message?: unknown }).message) || fallback;
-  }
-  return fallback;
-}
+import { extractErrorMessage } from '../../../shared/utils/apiError';
 
 export const useVerifyOtp = (flow: 'signup' | 'reset' = 'reset', email: string = '') => {
   const [otp, setOtp] = useState('');
@@ -73,6 +67,11 @@ export const useVerifyOtp = (flow: 'signup' | 'reset' = 'reset', email: string =
         router.push(`${ROUTES.AUTH.CREATE_PASSWORD}?email=${encodeURIComponent(currentEmail)}`);
       }
     } catch (error) {
+      // For an email that was never registered, forgotPassword never issues
+      // an OTP (by design — see AuthService.forgotPassword), so this always
+      // fails here with "No active code found. Request a new one." — that
+      // specific reason lives in error.fieldErrors, not error.message,
+      // which is why extractErrorMessage checks fieldErrors first.
       toastError(extractErrorMessage(error, 'Verification failed.'));
       setOtp(''); // Reset OTP on failure
     }

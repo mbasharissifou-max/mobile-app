@@ -1,9 +1,6 @@
 // src/features/auth/screens/LandlordVerificationScreen.tsx
 
-import React, {
-  useMemo,
-  useState,
-} from 'react';
+import React from 'react';
 
 import {
   Pressable,
@@ -36,13 +33,7 @@ import {
   ScreenWrapper,
 } from '@/shared/components/layout/ScreenWrapper';
 
-import {
-  useToast,
-} from '@/shared/hooks/useToast';
-
-import {
-  ROUTES,
-} from '@/constants/routes';
+import { useLandlordVerification } from '../hooks/useLandlordVerification';
 
 interface VerificationDocument {
   id: string;
@@ -249,180 +240,17 @@ function VerificationSection({
 export default function LandlordVerificationScreen() {
   const router = useRouter();
 
-  const toast = useToast();
-
   const insets =
     useSafeAreaInsets();
 
-  /*
-   * Matches your Figma starting state:
-   *
-   * Business License = Uploaded
-   * Tax Certificate = Upload
-   * Company Registration = Upload
-   *
-   * Government ID = Uploaded
-   * Passport = Upload
-   * Driving License = Upload
-   */
-
-  const [
+  const {
     businessDocuments,
-    setBusinessDocuments,
-  ] = useState<
-    VerificationDocument[]
-  >([
-    {
-      id: 'business-license',
-      label: 'Business License',
-      uploaded: true,
-    },
-
-    {
-      id: 'tax-certificate',
-      label: 'Tax Certificate',
-      uploaded: false,
-    },
-
-    {
-      id: 'company-registration',
-      label: 'Company Registration',
-      uploaded: false,
-    },
-  ]);
-
-  const [
     identityDocuments,
-    setIdentityDocuments,
-  ] = useState<
-    VerificationDocument[]
-  >([
-    {
-      id: 'government-id',
-      label: 'Government ID',
-      uploaded: true,
-    },
-
-    {
-      id: 'passport',
-      label: 'Passport',
-      uploaded: false,
-    },
-
-    {
-      id: 'driving-license',
-      label: 'Driving License',
-      uploaded: false,
-    },
-  ]);
-
-  const [
     isSubmitting,
-    setIsSubmitting,
-  ] = useState(false);
-
-  /*
-  |--------------------------------------------------------------------------
-  | Progress
-  |--------------------------------------------------------------------------
-  */
-
-  const totalUploaded =
-    useMemo(
-      () =>
-        [
-          ...businessDocuments,
-          ...identityDocuments,
-        ].filter(
-          (document) =>
-            document.uploaded
-        ).length,
-      [
-        businessDocuments,
-        identityDocuments,
-      ]
-    );
-
-  /*
-  |--------------------------------------------------------------------------
-  | Upload handlers
-  |--------------------------------------------------------------------------
-  */
-
-  const handleBusinessUpload = (
-    id: string
-  ) => {
-    setBusinessDocuments(
-      (current) =>
-        current.map(
-          (document) =>
-            document.id === id
-              ? {
-                  ...document,
-                  uploaded: true,
-                }
-              : document
-        )
-    );
-
-    toast.success(
-      'Document Uploaded',
-      'Your business document has been added.'
-    );
-  };
-
-  const handleIdentityUpload = (
-    id: string
-  ) => {
-    setIdentityDocuments(
-      (current) =>
-        current.map(
-          (document) =>
-            document.id === id
-              ? {
-                  ...document,
-                  uploaded: true,
-                }
-              : document
-        )
-    );
-
-    toast.success(
-      'Document Uploaded',
-      'Your identity document has been added.'
-    );
-  };
-
-  /*
-  |--------------------------------------------------------------------------
-  | Submit
-  |--------------------------------------------------------------------------
-  */
-
-  const handleSubmit = () => {
-    if (isSubmitting) {
-      return;
-    }
-
-    setIsSubmitting(true);
-
-    /*
-     * Mock submit for now.
-     * Replace this with API later.
-     */
-    setTimeout(() => {
-      setIsSubmitting(false);
-
-      toast.success(
-        'Verification Submitted',
-        `${totalUploaded} documents submitted for review.`
-      );
-
-      router.replace(
-        ROUTES.LANDLORD.HOME
-      );
-    }, 900);
-  };
+    handleBusinessUpload,
+    handleIdentityUpload,
+    handleSubmit,
+  } = useLandlordVerification();
 
   return (
     <ScreenWrapper
