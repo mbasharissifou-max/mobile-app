@@ -12,7 +12,6 @@
 // the time the mutation promise settles.
 
 import { createApi } from '@reduxjs/toolkit/query/react';
-import { File } from 'expo-file-system';
 import { apiBaseQuery } from '../../../store/baseQuery';
 import { setStoredTokens } from '../../../services/tokenStorage';
 import { User } from '../../../types';
@@ -118,15 +117,26 @@ export interface PartnerSelfSetupResult {
   [key: string]: unknown;
 }
 
-async function buildRegisterForm(input: RegisterInput): Promise<FormData> {
+// React Native's FormData does NOT accept `new File(uri)` (that's a web/
+// expo-file-system filesystem API, not a multipart-upload primitive) —
+// either it throws, or on some SDK versions the import/construction hangs
+// silently with no error and no resolved response, which left the register
+// button stuck on "loading" forever even when no image was picked, because
+// the broken import ran at module load time regardless. RN's FormData wants
+// the plain { uri, name, type } object appended directly — no File/Blob
+// wrapper needed.
+function buildRegisterForm(input: RegisterInput): FormData {
   const form = new FormData();
   form.append('name', input.name);
   form.append('email', input.email);
   form.append('password', input.password);
   if (input.phone) form.append('phone', input.phone);
   if (input.image) {
-    const file = new File(input.image.uri);
-    form.append('image', file, input.image.name);
+    form.append('image', {
+      uri: input.image.uri,
+      name: input.image.name,
+      type: input.image.type,
+    } as unknown as Blob);
   }
   return form;
 }
@@ -144,8 +154,11 @@ function buildLandlordDocumentsForm(input: CompleteLandlordProfileDocumentsInput
   for (const field of fields) {
     const picked = input[field];
     if (!picked) continue;
-    const file = new File(picked.uri);
-    form.append(field, file, picked.name);
+    form.append(field, {
+      uri: picked.uri,
+      name: picked.name,
+      type: picked.type,
+    } as unknown as Blob);
   }
   return form;
 }
@@ -156,7 +169,7 @@ export const authApi = createApi({
   endpoints: (builder) => ({
     register: builder.mutation<RegisterResult, RegisterInput>({
       queryFn: async (input, _api, _extraOptions, baseQuery) => {
-        const body = await buildRegisterForm(input);
+        const body = buildRegisterForm(input);
         const result = await baseQuery({
           url: '/auth/register',
           method: 'POST',

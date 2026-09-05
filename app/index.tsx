@@ -5,7 +5,7 @@ import { ScreenWrapper } from '../src/shared/components/layout/ScreenWrapper';
 import Logo from '@assets/illustrations/houseops_logo.svg';
 import { useAuth } from '../src/shared/context/AuthContext';
 import { ROUTES } from '../src/constants/routes';
-import { UserRole } from '../src/constants/enums';
+import { getPostAuthRoute } from '@/shared/utils/postAuthRoutes';
 
 export default function SplashScreen() {
   const { isAuthenticated, isReady, user } = useAuth();
@@ -19,18 +19,14 @@ export default function SplashScreen() {
         return;
       }
 
-      switch (user?.role) {
-        case UserRole.LANDLORD:
-          router.replace(ROUTES.LANDLORD.HOME);
-          break;
-        case UserRole.PARTNER:
-          router.replace(ROUTES.PARTNER.HOME);
-          break;
-        case UserRole.MILITARY:
-        default:
-          router.replace(ROUTES.MILITARY.HOME);
-          break;
-      }
+      // Was: a switch on user?.role that fell through to
+      // ROUTES.MILITARY.HOME for a null/undefined role (the "default"
+      // case). That's exactly why a user who signed up, verified OTP, and
+      // never selected a role was landing inside the military home tab
+      // instead of role-selection. getPostAuthRoute is the single shared
+      // check for role + profileCompletedAt — also used by AuthGuard in
+      // app/_layout.tsx — so this can't drift out of sync again.
+      router.replace(getPostAuthRoute(user));
     }, 3000);
 
     return () => clearTimeout(timer);

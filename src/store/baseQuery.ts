@@ -19,6 +19,9 @@
 //     POST /auth/refresh once, retries the original request, and clears the
 //     stored session + notifies the app if the refresh itself fails
 //   - supports both JSON bodies and FormData (multipart) bodies
+//   - times out any request after REQUEST_TIMEOUT_MS so a hung native
+//     fetch (e.g. a malformed multipart body) can't leave a mutation's
+//     isLoading stuck true forever with no error ever surfacing
 
 import { fetchBaseQuery, FetchBaseQueryError } from '@reduxjs/toolkit/query';
 import type { BaseQueryFn } from '@reduxjs/toolkit/query';
@@ -34,6 +37,8 @@ import {
 // for a physical device on the same network as your dev machine; NOT
 // localhost, since the device isn't the host running the backend).
 const BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000/api/v1';
+
+const REQUEST_TIMEOUT_MS = 20_000;
 
 export interface ApiFieldError {
   field: string;
@@ -92,6 +97,7 @@ export function registerSessionExpiredHandler(handler: () => void) {
 
 const rawBaseQuery = fetchBaseQuery({
   baseUrl: BASE_URL,
+  timeout: REQUEST_TIMEOUT_MS,
   prepareHeaders: async (headers) => {
     const token = await getStoredAccessToken();
     if (token) headers.set('Authorization', `Bearer ${token}`);
@@ -107,11 +113,21 @@ async function refreshAccessToken(): Promise<string> {
   const refreshToken = await getStoredRefreshToken();
   if (!refreshToken) throw new Error('No refresh token available.');
 
-  const response = await fetch(`${BASE_URL}/auth/refresh`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ refreshToken }),
-  });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+  let response: Response;
+  try {
+    response = await fetch(`${BASE_URL}/auth/refresh`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refreshToken }),
+      signal: controller.signal,
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+
   const json = (await response.json()) as
     | BackendSuccessEnvelope<{ accessToken: string; refreshToken: string }>
     | BackendErrorEnvelope;
@@ -134,6 +150,22 @@ export const apiBaseQuery: BaseQueryFn<
   if (result.error) {
     const fetchError = result.error as FetchBaseQueryError;
     const status = fetchError.status;
+
+    // A timed-out or network-level failure reports status 'FETCH_ERROR' or
+    // 'TIMEOUT_ERROR' (no numeric HTTP status) — surface that plainly
+    // instead of falling through with an undefined message.
+    if (status === 'TIMEOUT_ERROR' || status === 'FETCH_ERROR') {
+      return {
+        error: {
+          message:
+            status === 'TIMEOUT_ERROR'
+              ? 'The request took too long. Please check your connection and try again.'
+              : 'Could not reach the server. Please check your connection and try again.',
+          code: status,
+        },
+      };
+    }
+
     const url = typeof args === 'string' ? args : args.url;
     const isAuthEndpoint =
       url.includes('/auth/login') || url.includes('/auth/refresh') || url.includes('/auth/register');

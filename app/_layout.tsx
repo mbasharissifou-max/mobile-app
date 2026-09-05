@@ -3,8 +3,8 @@ import { useEffect } from 'react';
 import { SplashScreen, Stack, useRouter, useSegments } from 'expo-router';
 import { AppProviders } from '../src/providers/AppProviders';
 import { useAuth } from '../src/shared/context/AuthContext';
-import { UserRole } from '../src/constants/enums';
 import { ROUTES } from '../src/constants/routes';
+import { getPostAuthRoute } from '@/shared/utils/postAuthRoutes';
 import {
   Inter_400Regular,
   Inter_500Medium,
@@ -29,39 +29,13 @@ function AuthGuard() {
     const isSplashScreen = !segments[0] || segments[0] === 'index';
 
     if (!isAuthenticated && !inAuthGroup && !inOnboarding && !isSplashScreen) {
-      // Unauthenticated users always go to onboarding (auth group included)
       router.replace(ROUTES.AUTH.LOGIN);
-} else if (isAuthenticated && (inAuthGroup || inOnboarding)) {
-  if (!user?.role) {
-    router.replace(ROUTES.AUTH.ROLE_SELECTION);
-  } else if (!user.profileCompletedAt) {
-    // Role picked but onboarding not finished — send to the right step,
-    // not home.
-    switch (user.role) {
-      case UserRole.LANDLORD:
-        router.replace(ROUTES.AUTH.LANDLORD_VERIFICATION);
-        break;
-      case UserRole.PARTNER:
-        router.replace(ROUTES.AUTH.PARTNER_SETUP);
-        break;
-      case UserRole.MILITARY:
-        router.replace(ROUTES.AUTH.LOCATION_INFO);
-        break;
+    } else if (isAuthenticated && (inAuthGroup || inOnboarding)) {
+      // Same role/profileCompletedAt logic as app/index.tsx (splash) —
+      // kept in one shared helper (getPostAuthRoute) so the two guards
+      // can never disagree with each other again.
+      router.replace(getPostAuthRoute(user));
     }
-  } else {
-    switch (user.role) {
-      case UserRole.LANDLORD:
-        router.replace(ROUTES.LANDLORD.HOME);
-        break;
-      case UserRole.PARTNER:
-        router.replace(ROUTES.PARTNER.HOME);
-        break;
-      case UserRole.MILITARY:
-        router.replace(ROUTES.MILITARY.HOME);
-        break;
-    }
-  }
-}
   }, [isAuthenticated, isReady, user, segments]);
 
   return null;
