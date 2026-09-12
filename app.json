@@ -34,7 +34,8 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "package": "com.ayonghosh.HouseOPS",
-      "backgroundColor": "#F2F4F8"
+      "backgroundColor": "#F2F4F8",
+      "usesCleartextTraffic": true
     },
     "web": {
       "favicon": "./assets/favicon.png"

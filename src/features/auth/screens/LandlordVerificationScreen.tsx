@@ -32,9 +32,9 @@ import HouseOpsLogo from
 import {
   ScreenWrapper,
 } from '@/shared/components/layout/ScreenWrapper';
-
+import { ROUTES } from '@/constants/routes';
 import { useLandlordVerification } from '../hooks/useLandlordVerification';
-
+import { useChangeRole } from '../hooks/useChangeRole';
 interface VerificationDocument {
   id: string;
   label: string;
@@ -211,7 +211,7 @@ function VerificationSection({
                   <Ionicons
                     name="cloud-upload-outline"
                     size={11}
-                    color="#FFFFFF"
+                    color="#000000"
                   />
 
                   <Text
@@ -251,7 +251,7 @@ export default function LandlordVerificationScreen() {
     handleIdentityUpload,
     handleSubmit,
   } = useLandlordVerification();
-
+const { handleChangeRole, isChangingRole } = useChangeRole();
   return (
     <ScreenWrapper
       paddingHorizontal={0}
@@ -434,8 +434,19 @@ export default function LandlordVerificationScreen() {
               </Text>
             </LinearGradient>
           </Pressable>
+                          <Pressable
+          onPress={handleChangeRole}
+          disabled={isChangingRole}
+          style={{ alignItems: 'center', paddingVertical: 16 }}
+          hitSlop={8}
+        >
+          <Text style={{ fontSize: 13, fontWeight: '500', color: '#6B7280', textDecorationLine: 'underline' }}>
+            {isChangingRole ? 'Changing...' : 'Change Role'}
+          </Text>
+        </Pressable>
         </View>
       </LinearGradient>
+
     </ScreenWrapper>
   );
 }
@@ -591,7 +602,7 @@ const styles =
       borderRadius: 16,
 
       backgroundColor:
-        'rgba(255,255,255,0.85)',
+        '#FFFFFF',
 
       borderWidth: 1.17,
 
@@ -806,7 +817,7 @@ const styles =
       fontSize: 12,
       lineHeight: 16,
 
-      color: '#FFFFFF',
+      color: '#000000',
     },
 
     /*

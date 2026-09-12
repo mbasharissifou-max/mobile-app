@@ -15,7 +15,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import HouseOpsLogo from '@/assets/illustrations/houseops_logo.svg';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
 import { usePartnerSetup } from '../hooks/usePartnerSetup';
-
+import { ROUTES } from '@/constants/routes';
+import { useChangeRole } from '../hooks/useChangeRole';
 // ─── Field ───────────────────────────────────────────────────────────────────
 
 interface FieldProps {
@@ -140,11 +141,18 @@ export default function PartnerSetupScreen() {
     isSubmitting,
     handleSubmit,
   } = usePartnerSetup();
-
+const { handleChangeRole, isChangingRole } = useChangeRole();
   return (
     <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
 
-        {/* Header */}
+        {/* Scrollable content */}
+        <ScrollView
+          style={styles.scroll}
+          contentContainerStyle={[styles.scrollContent, { paddingBottom: Math.max(insets.bottom + 100, 120) }]}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
+                  {/* Header */}
         <View style={[styles.header, { paddingTop: Math.max(insets.top, 20) }]}>
           <View style={styles.logoRow}>
             <HouseOpsLogo width={28} height={28} />
@@ -155,13 +163,6 @@ export default function PartnerSetupScreen() {
           </Pressable>
         </View>
 
-        {/* Scrollable content */}
-        <ScrollView
-          style={styles.scroll}
-          contentContainerStyle={[styles.scrollContent, { paddingBottom: Math.max(insets.bottom + 100, 120) }]}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-        >
           {/* Step label */}
           <Text style={styles.stepLabel}>STEP 2 OF 2</Text>
           <Text style={styles.screenTitle}>Installation Setup</Text>
@@ -323,10 +324,8 @@ export default function PartnerSetupScreen() {
               maxLength={250}
             />
           </View>
-        </ScrollView>
-
-        {/* Footer CTA */}
-        <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom + 12, 20) }]}>
+                  {/* Footer CTA */}
+        <View style={[styles.footer]}>
           <Pressable
             onPress={handleSubmit}
             disabled={isSubmitting}
@@ -345,6 +344,17 @@ export default function PartnerSetupScreen() {
             </LinearGradient>
           </Pressable>
         </View>
+        <Pressable
+          onPress={handleChangeRole}
+          disabled={isChangingRole}
+          style={{ alignItems: 'center', paddingVertical: 16 }}
+          hitSlop={8}
+        >
+          <Text style={{ fontSize: 13, fontWeight: '500', color: '#6B7280', textDecorationLine: 'underline' }}>
+            {isChangingRole ? 'Changing...' : 'Change Role'}
+          </Text>
+        </Pressable>
+        </ScrollView>
     </ScreenWrapper>
   );
 }
@@ -374,7 +384,7 @@ const styles = StyleSheet.create({
   // header
   header: {
     flexDirection: 'row', justifyContent: 'space-between',
-    alignItems: 'center', paddingHorizontal: 20, paddingBottom: 8,
+    alignItems: 'center', paddingBottom: 8,
   },
   logoRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   logoText: { fontSize: 20, fontWeight: '700', color: '#163B73', letterSpacing: -0.5 },

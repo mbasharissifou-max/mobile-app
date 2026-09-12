@@ -59,6 +59,9 @@ export const useLandlordVerification = () => {
       if (result.canceled || !result.assets?.length) return;
       const file = result.assets[0];
 
+      // TEMP DEBUG — remove after diagnosing upload issue
+      console.log('📄 PICKED FILE:', JSON.stringify(file, null, 2));
+
       setDocuments((prev) => ({
         ...prev,
         [field]: {
@@ -68,7 +71,9 @@ export const useLandlordVerification = () => {
         },
       }));
       toastSuccess('Document Selected', `${label} ready to submit.`);
-    } catch {
+    } catch (err) {
+      // TEMP DEBUG — remove after diagnosing upload issue
+      console.log('🔴 PICK ERROR:', err);
       toastError('Upload Failed', 'Could not select that file. Please try again.');
     }
   };
@@ -90,11 +95,40 @@ export const useLandlordVerification = () => {
       return;
     }
 
+    // TEMP DEBUG — remove after diagnosing upload issue
+    console.log('📤 SUBMITTING DOCUMENTS:', JSON.stringify(documents, null, 2));
+    // TEMP DEBUG — raw fetch test, bypass RTK Query entirely
+    try {
+      const testForm = new FormData();
+      const first = Object.values(documents)[0]!;
+      testForm.append('businessLicense', {
+        uri: first.uri,
+        name: first.name,
+        type: first.type,
+      } as any);
+
+      const token = await (await import('../../../services/tokenStorage')).getStoredAccessToken();
+
+      const rawRes = await fetch('http://localhost:3000/api/v1/users/me/landlord-profile/documents', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: testForm,
+      });
+      const rawText = await rawRes.text();
+      console.log('🧪 RAW UPLOAD STATUS:', rawRes.status);
+      console.log('🧪 RAW UPLOAD BODY:', rawText);
+    } catch (err: any) {
+      console.log('🧪 RAW UPLOAD THREW:', err?.name, err?.message);
+    }
     try {
       await completeLandlordProfileDocuments(documents).unwrap();
       toastSuccess('Verification Submitted', `${totalUploaded} document${totalUploaded === 1 ? '' : 's'} submitted for review.`);
       router.replace(ROUTES.LANDLORD.HOME);
     } catch (error) {
+      // TEMP DEBUG — remove after diagnosing upload issue
+      console.log('🔴 SUBMIT ERROR RAW:', JSON.stringify(error, null, 2));
       toastError(extractErrorMessage(error, 'Could not submit your documents. Try again.'));
     }
   };

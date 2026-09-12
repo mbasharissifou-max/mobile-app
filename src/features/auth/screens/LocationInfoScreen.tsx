@@ -4,15 +4,17 @@ import { ScreenWrapper } from "../../../shared/components/layout/ScreenWrapper";
 import { AuthWrapperContainer } from "../components/AuthWrapperContainer";
 import { Button } from "../../../shared/components/ui/Button";
 import { Ionicons } from "@expo/vector-icons";
-import { LocationInput } from "../components/LocationInput";
 import { PlaceAutocompleteInput } from "../components/PlaceAutocompleteInput";
 import { DatePickerInput } from "../components/DatePickerInput";
 import { useLocationInfo } from "../hooks/useLocationInfo";
+import { useChangeRole } from "../hooks/useChangeRole";
 
 export default function LocationInfoScreen() {
   const {
     currentLocation,
     setCurrentLocation,
+    handleSelectCurrent,
+    isResolvingCurrent,
     movingTo,
     setMovingTo,
     handleSelectDestination,
@@ -28,6 +30,8 @@ export default function LocationInfoScreen() {
     handleFinish,
   } = useLocationInfo();
 
+  const { handleChangeRole, isChangingRole } = useChangeRole();
+
   return (
     <ScreenWrapper scrollable contentPadding={24} safeTop={false} safeBottom={false}>
       <View className="w-full py-10">
@@ -38,10 +42,11 @@ export default function LocationInfoScreen() {
         </View>
 
         <AuthWrapperContainer style={{ backgroundColor: "#F5F7FA", paddingHorizontal: 20, paddingVertical: 24 }}>
-          <LocationInput
+          <PlaceAutocompleteInput
             label="Current Location"
             value={currentLocation}
             onChangeText={setCurrentLocation}
+            onSelectPlace={handleSelectCurrent}
             placeholder="Enter your current city"
             leftIconName="location-outline"
             leftIconBgColor="rgba(244, 180, 0, 0.12)"
@@ -52,7 +57,7 @@ export default function LocationInfoScreen() {
                 className="w-9 h-9 rounded-full items-center justify-center"
                 style={{ backgroundColor: 'rgba(30, 58, 95, 0.07)' }}
               >
-                {isLocating ? (
+                {isLocating || isResolvingCurrent ? (
                   <ActivityIndicator size="small" color="#1E3A5F" />
                 ) : (
                   <Ionicons name="navigate" size={15} color="#1E3A5F" />
@@ -110,6 +115,17 @@ export default function LocationInfoScreen() {
             />
           </View>
         </AuthWrapperContainer>
+
+        <Pressable
+          onPress={handleChangeRole}
+          disabled={isChangingRole}
+          className="mt-6 items-center"
+          hitSlop={8}
+        >
+          <Text className="text-[13px] font-medium text-[#6B7280] underline">
+            {isChangingRole ? 'Changing...' : 'Change Role'}
+          </Text>
+        </Pressable>
       </View>
     </ScreenWrapper>
   );

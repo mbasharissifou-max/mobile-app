@@ -220,6 +220,9 @@ export const authApi = createApi({
       query: (body) => ({ url: '/users/me/select-role', method: 'POST', body }),
     }),
 
+    clearRole: builder.mutation<User, void>({
+  query: () => ({ url: '/users/me/clear-role', method: 'POST' }),
+}),
     completeMilitaryProfile: builder.mutation<MilitaryProfileResult, CompleteMilitaryProfileInput>({
       query: (body) => ({ url: '/users/me/military-profile', method: 'POST', body }),
     }),
@@ -227,6 +230,7 @@ export const authApi = createApi({
     completeLandlordProfileDocuments: builder.mutation<LandlordProfileResult, CompleteLandlordProfileDocumentsInput>({
       queryFn: async (input, _api, _extraOptions, baseQuery) => {
         const body = buildLandlordDocumentsForm(input);
+
         const result = await baseQuery({
           url: '/users/me/landlord-profile/documents',
           method: 'POST',
@@ -256,4 +260,5 @@ export const {
   useCompleteMilitaryProfileMutation,
   useCompleteLandlordProfileDocumentsMutation,
   usePartnerSelfSetupMutation,
+  useClearRoleMutation,
 } = authApi;

@@ -20,6 +20,7 @@ export const useLocationInfo = () => {
 
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
+  const [isResolvingCurrent, setIsResolvingCurrent] = useState(false);
   const [isResolvingDestination, setIsResolvingDestination] = useState(false);
 
   const [completeMilitaryProfile, { isLoading }] = useCompleteMilitaryProfileMutation();
@@ -45,6 +46,31 @@ export const useLocationInfo = () => {
     } finally {
       setIsLocating(false);
     }
+  };
+
+  // Fired when the user picks a suggestion from the autocomplete dropdown
+  // on the Current Location field (typed search, not the GPS button).
+  const handleSelectCurrent = async (suggestion: PlaceSuggestion) => {
+    setCurrentCity(suggestion.description);
+    setIsResolvingCurrent(true);
+    try {
+      const details = await fetchPlaceDetails(suggestion.placeId);
+      setCurrentCoords({ lat: details.lat, lng: details.lng });
+    } catch {
+      setCurrentCoords(null);
+      toastError('Location Error', "Couldn't resolve that location. Please pick it from the list again.");
+    } finally {
+      setIsResolvingCurrent(false);
+    }
+  };
+
+  // Typing manually (without picking a suggestion) invalidates any
+  // previously-resolved coordinates — same pattern as the destination
+  // field, so handleFinish's currentCoords check stays a reliable signal
+  // that the text and the coordinates actually match.
+  const handleChangeCurrent = (text: string) => {
+    setCurrentCity(text);
+    setCurrentCoords(null);
   };
 
   const handleSelectDestination = async (suggestion: PlaceSuggestion) => {
@@ -83,7 +109,7 @@ export const useLocationInfo = () => {
       return;
     }
     if (!currentCoords) {
-      toastError('Missing Info', 'Use "Use Current Location" to set your current position.');
+      toastError('Missing Info', 'Please pick your current location from the suggestions list, or use the location icon.');
       return;
     }
     if (!destinationCoords) {
@@ -113,7 +139,9 @@ export const useLocationInfo = () => {
 
   return {
     currentLocation: currentCity,
-    setCurrentLocation: setCurrentCity,
+    setCurrentLocation: handleChangeCurrent,
+    handleSelectCurrent,
+    isResolvingCurrent,
     movingTo: destinationCity,
     setMovingTo: handleChangeDestination,
     handleSelectDestination,
