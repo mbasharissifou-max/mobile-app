@@ -1,11 +1,12 @@
 // src/features/auth/screens/PartnerSetupScreen.tsx
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
   ScrollView,
   TextInput,
   Pressable,
+  ActivityIndicator,
   StyleSheet,
 } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -14,9 +15,13 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import HouseOpsLogo from '@/assets/illustrations/houseops_logo.svg';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
+import { PlaceAutocompleteInput } from '../components/PlaceAutocompleteInput';
+import { TimePickerInput } from '../components/TimePickerInput';
 import { usePartnerSetup } from '../hooks/usePartnerSetup';
+import { useGetMilitaryBranchesQuery } from '../services/authApi';
 import { ROUTES } from '@/constants/routes';
 import { useChangeRole } from '../hooks/useChangeRole';
+
 // ─── Field ───────────────────────────────────────────────────────────────────
 
 interface FieldProps {
@@ -66,6 +71,64 @@ function Field({
       </View>
       {multiline && maxLength && (
         <Text style={styles.charCount}>{value.length}/{maxLength}</Text>
+      )}
+    </View>
+  );
+}
+
+// ─── Branch dropdown — options come from GET /reference-data/military-branches ──
+
+function BranchDropdown({
+  value,
+  onSelect,
+}: {
+  value: string;
+  onSelect: (v: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const { data: branches = [], isLoading, isError } = useGetMilitaryBranchesQuery();
+
+  const selectedLabel = branches.find((b) => b.value === value)?.label ?? '';
+
+  return (
+    <View style={styles.fieldWrap}>
+      <View style={styles.labelRow}>
+        <Text style={styles.label}>Branch of Service</Text>
+        <Text style={styles.required}> *</Text>
+      </View>
+      <Pressable
+        style={styles.inputBox}
+        onPress={() => !isLoading && !isError && setOpen((o) => !o)}
+      >
+        <Ionicons name="shield-outline" size={18} color="#A7B0C2" style={styles.inputIcon} />
+        {isLoading ? (
+          <ActivityIndicator size="small" color="#1E3A5F" />
+        ) : (
+          <Text
+            style={[styles.input, { flex: 1 }, !selectedLabel && { color: 'rgba(30,58,95,0.5)' }]}
+            numberOfLines={1}
+          >
+            {isError ? 'Could not load branches' : (selectedLabel || 'Select branch of service')}
+          </Text>
+        )}
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color="#A7B0C2" />
+      </Pressable>
+
+      {open && !isLoading && !isError && (
+        <View style={styles.dropdownList}>
+          {branches.map((opt) => (
+            <Pressable
+              key={opt.value}
+              style={styles.dropdownOption}
+              onPress={() => {
+                onSelect(opt.value);
+                setOpen(false);
+              }}
+            >
+              <Text style={styles.dropdownOptionText}>{opt.label}</Text>
+            </Pressable>
+          ))}
+        </View>
       )}
     </View>
   );
@@ -125,10 +188,15 @@ export default function PartnerSetupScreen() {
   const {
     installationName, setInstallationName,
     address, setAddress,
-    gpsLocation, setGpsLocation,
-    baseType, setBaseType,
-    hoursFrom, setHoursFrom,
-    hoursTo, setHoursTo,
+    handleSelectAddress,
+    gpsLocation,
+    handleUseCurrentLocation,
+    isLocating,
+    branch, setBranch,
+    hoursFromDate, setHoursFromDate,
+    hoursToDate, setHoursToDate,
+    hoursFromLabel,
+    hoursToLabel,
     emergencyNumber, setEmergencyNumber,
     housingPhone, setHousingPhone,
     housingBuilding, setHousingBuilding,
@@ -141,18 +209,17 @@ export default function PartnerSetupScreen() {
     isSubmitting,
     handleSubmit,
   } = usePartnerSetup();
-const { handleChangeRole, isChangingRole } = useChangeRole();
+  const { handleChangeRole, isChangingRole } = useChangeRole();
+
   return (
     <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
-
-        {/* Scrollable content */}
-        <ScrollView
-          style={styles.scroll}
-          contentContainerStyle={[styles.scrollContent, { paddingBottom: Math.max(insets.bottom + 100, 120) }]}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-        >
-                  {/* Header */}
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: Math.max(insets.bottom + 100, 120) }]}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        {/* Header */}
         <View style={[styles.header, { paddingTop: Math.max(insets.top, 20) }]}>
           <View style={styles.logoRow}>
             <HouseOpsLogo width={28} height={28} />
@@ -163,168 +230,148 @@ const { handleChangeRole, isChangingRole } = useChangeRole();
           </Pressable>
         </View>
 
-          {/* Step label */}
-          <Text style={styles.stepLabel}>STEP 2 OF 2</Text>
-          <Text style={styles.screenTitle}>Installation Setup</Text>
-          <Text style={styles.screenSubtitle}>
-            Provide your base information to help military families find and connect with your installation.
-          </Text>
+        {/* Step label */}
+        <Text style={styles.stepLabel}>STEP 2 OF 2</Text>
+        <Text style={styles.screenTitle}>Installation Setup</Text>
+        <Text style={styles.screenSubtitle}>
+          Provide your base information to help military families find and connect with your installation.
+        </Text>
 
-          {/* ── Basic Information ─────────────────────────────── */}
-          <View style={styles.card}>
-            <Text style={styles.sectionLabel}>Basic Information</Text>
+        {/* ── Basic Information ─────────────────────────────── */}
+        <View style={styles.card}>
+          <Text style={styles.sectionLabel}>Basic Information</Text>
 
-            <Field
-              label="Installation Name"
-              required
-              placeholder="e.g. Fort Liberty (formerly Fort Bragg)"
-              iconName="business-outline"
-              value={installationName}
-              onChangeText={setInstallationName}
-            />
-            <Field
-              label="Address"
-              required
-              placeholder="Enter full address"
-              iconName="location-outline"
-              value={address}
-              onChangeText={setAddress}
-            />
-            <View style={styles.fieldWrap}>
-              <View style={styles.labelRow}>
-                <Text style={styles.label}>GPS Location</Text>
-                <Text style={styles.required}> *</Text>
-              </View>
-              <View style={styles.inputBox}>
-                <Ionicons name="navigate-outline" size={18} color="#A7B0C2" style={styles.inputIcon} />
-                <TextInput
-                  value={gpsLocation}
-                  onChangeText={setGpsLocation}
-                  placeholder="Latitude, Longitude"
-                  placeholderTextColor="rgba(30,58,95,0.5)"
-                  keyboardType="decimal-pad"
-                  style={[styles.input, { flex: 1 }]}
-                />
-                <Pressable style={styles.gpsButton}>
-                  <Ionicons name="navigate" size={16} color="#1E3A5F" />
-                </Pressable>
-              </View>
+          <Field
+            label="Installation Name"
+            required
+            placeholder="e.g. Fort Liberty (formerly Fort Bragg)"
+            iconName="business-outline"
+            value={installationName}
+            onChangeText={setInstallationName}
+          />
+
+          <PlaceAutocompleteInput
+            label="Address"
+            value={address}
+            onChangeText={setAddress}
+            onSelectPlace={handleSelectAddress}
+            placeholder="Search installation address"
+            leftIconName="location-outline"
+            rightIcon={
+              <Pressable onPress={handleUseCurrentLocation} style={styles.gpsButton}>
+                {isLocating ? (
+                  <ActivityIndicator size="small" color="#1E3A5F" />
+                ) : (
+                  <Ionicons name="navigate" size={15} color="#1E3A5F" />
+                )}
+              </Pressable>
+            }
+          />
+
+          {!!gpsLocation && (
+            <View style={styles.gpsPreview}>
+              <Ionicons name="navigate-outline" size={14} color="#6B7C93" />
+              <Text style={styles.gpsPreviewText}>{gpsLocation}</Text>
             </View>
-            <Field
-              label="Base Type"
-              required
-              placeholder="Select branch of service"
-              iconName="shield-outline"
-              value={baseType}
-              onChangeText={setBaseType}
-            />
-          </View>
+          )}
 
-          {/* ── Operations ────────────────────────────────────── */}
-          <View style={styles.card}>
-            <Text style={styles.sectionLabel}>Operations</Text>
+          <BranchDropdown value={branch} onSelect={setBranch} />
+        </View>
 
-            <View style={styles.fieldWrap}>
-              <Text style={styles.label}>Operating Hours *</Text>
-              <View style={styles.labelRow}>
-                <Text style={[styles.label, { marginRight: 8 }]}>From</Text>
-                <Text style={styles.label}>To</Text>
-              </View>
-              <View style={styles.hoursRow}>
-                <View style={[styles.inputBox, { flex: 1 }]}>
-                  <Ionicons name="time-outline" size={18} color="#A7B0C2" style={styles.inputIcon} />
-                  <TextInput
-                    value={hoursFrom}
-                    onChangeText={setHoursFrom}
-                    placeholder="6:00 AM"
-                    placeholderTextColor="#65748B"
-                    style={styles.input}
-                  />
-                </View>
-                <View style={[styles.inputBox, { flex: 1 }]}>
-                  <Ionicons name="time-outline" size={18} color="#A7B0C2" style={styles.inputIcon} />
-                  <TextInput
-                    value={hoursTo}
-                    onChangeText={setHoursTo}
-                    placeholder="6:00 PM"
-                    placeholderTextColor="#65748B"
-                    style={styles.input}
-                  />
-                </View>
-              </View>
+        {/* ── Operations ────────────────────────────────────── */}
+        <View style={styles.card}>
+          <Text style={styles.sectionLabel}>Operations</Text>
+
+          <View style={styles.fieldWrap}>
+            <Text style={styles.label}>Operating Hours *</Text>
+            <View style={styles.hoursRow}>
+              <TimePickerInput
+                label="From"
+                value={hoursFromLabel}
+                selectedTime={hoursFromDate}
+                onSelectTime={setHoursFromDate}
+              />
+              <TimePickerInput
+                label="To"
+                value={hoursToLabel}
+                selectedTime={hoursToDate}
+                onSelectTime={setHoursToDate}
+              />
             </View>
-
-            <Field
-              label="Emergency Number"
-              required
-              placeholder="+1 (910) 396-0000"
-              iconName="call-outline"
-              value={emergencyNumber}
-              onChangeText={setEmergencyNumber}
-              keyboardType="phone-pad"
-            />
           </View>
 
-          {/* ── Key Offices ───────────────────────────────────── */}
-          <View style={styles.card}>
-            <Text style={styles.sectionLabel}>Key Offices</Text>
+          <Field
+            label="Emergency Number"
+            required
+            placeholder="+1 (910) 396-0000"
+            iconName="call-outline"
+            value={emergencyNumber}
+            onChangeText={setEmergencyNumber}
+            keyboardType="phone-pad"
+          />
+        </View>
 
-            <OfficeRow
-              label="Housing Office"
-              iconName="home-outline"
-              phone={housingPhone}
-              onPhoneChange={setHousingPhone}
-              building={housingBuilding}
-              onBuildingChange={setHousingBuilding}
-            />
+        {/* ── Key Offices ───────────────────────────────────── */}
+        <View style={styles.card}>
+          <Text style={styles.sectionLabel}>Key Offices</Text>
 
-            <View style={styles.divider} />
+          <OfficeRow
+            label="Housing Office"
+            iconName="home-outline"
+            phone={housingPhone}
+            onPhoneChange={setHousingPhone}
+            building={housingBuilding}
+            onBuildingChange={setHousingBuilding}
+          />
 
-            <OfficeRow
-              label="Transportation Office"
-              iconName="car-outline"
-              phone={transportPhone}
-              onPhoneChange={setTransportPhone}
-              building={transportBuilding}
-              onBuildingChange={setTransportBuilding}
-            />
+          <View style={styles.divider} />
 
-            <View style={styles.divider} />
+          <OfficeRow
+            label="Transportation Office"
+            iconName="car-outline"
+            phone={transportPhone}
+            onPhoneChange={setTransportPhone}
+            building={transportBuilding}
+            onBuildingChange={setTransportBuilding}
+          />
 
-            <OfficeRow
-              label="Family Support Center"
-              iconName="people-outline"
-              phone={familyPhone}
-              onPhoneChange={setFamilyPhone}
-              building={familyBuilding}
-              onBuildingChange={setFamilyBuilding}
-            />
-          </View>
+          <View style={styles.divider} />
 
-          {/* ── Additional Details ────────────────────────────── */}
-          <View style={styles.card}>
-            <Text style={styles.sectionLabel}>Additional Details</Text>
+          <OfficeRow
+            label="Family Support Center"
+            iconName="people-outline"
+            phone={familyPhone}
+            onPhoneChange={setFamilyPhone}
+            building={familyBuilding}
+            onBuildingChange={setFamilyBuilding}
+          />
+        </View>
 
-            <Field
-              label="Official Website"
-              placeholder="https://website.mil"
-              iconName="globe-outline"
-              value={website}
-              onChangeText={setWebsite}
-              keyboardType="url"
-            />
+        {/* ── Additional Details ────────────────────────────── */}
+        <View style={styles.card}>
+          <Text style={styles.sectionLabel}>Additional Details</Text>
 
-            <Field
-              label="Additional Notes"
-              placeholder="Add any additional information..."
-              iconName="document-text-outline"
-              value={notes}
-              onChangeText={setNotes}
-              multiline
-              maxLength={250}
-            />
-          </View>
-                  {/* Footer CTA */}
+          <Field
+            label="Official Website"
+            placeholder="https://website.mil"
+            iconName="globe-outline"
+            value={website}
+            onChangeText={setWebsite}
+            keyboardType="url"
+          />
+
+          <Field
+            label="Additional Notes"
+            placeholder="Add any additional information..."
+            iconName="document-text-outline"
+            value={notes}
+            onChangeText={setNotes}
+            multiline
+            maxLength={250}
+          />
+        </View>
+
+        {/* Footer CTA */}
         <View style={[styles.footer]}>
           <Pressable
             onPress={handleSubmit}
@@ -354,7 +401,7 @@ const { handleChangeRole, isChangingRole } = useChangeRole();
             {isChangingRole ? 'Changing...' : 'Change Role'}
           </Text>
         </Pressable>
-        </ScrollView>
+      </ScrollView>
     </ScreenWrapper>
   );
 }
@@ -363,25 +410,6 @@ const { handleChangeRole, isChangingRole } = useChangeRole();
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-
-  // blobs
-  blueBlobTop: {
-    position: 'absolute', width: 260, height: 260,
-    borderRadius: 130, top: -60, right: -30,
-    backgroundColor: 'rgba(39,93,173,0.10)',
-  },
-  blueBlobBottom: {
-    position: 'absolute', width: 300, height: 300,
-    borderRadius: 150, top: 400, left: -70,
-    backgroundColor: 'rgba(22,59,115,0.07)',
-  },
-  goldBlob: {
-    position: 'absolute', width: 180, height: 180,
-    borderRadius: 90, top: 300, right: -20,
-    backgroundColor: 'rgba(244,197,66,0.06)',
-  },
-
-  // header
   header: {
     flexDirection: 'row', justifyContent: 'space-between',
     alignItems: 'center', paddingBottom: 8,
@@ -390,11 +418,9 @@ const styles = StyleSheet.create({
   logoText: { fontSize: 20, fontWeight: '700', color: '#163B73', letterSpacing: -0.5 },
   backText: { fontSize: 14, fontWeight: '600', color: '#275DAD' },
 
-  // scroll
   scroll: { flex: 1 },
   scrollContent: { paddingHorizontal: 20, paddingTop: 8, gap: 16 },
 
-  // step
   stepLabel: {
     fontSize: 11, fontWeight: '700', color: '#275DAD',
     letterSpacing: 1.1, textTransform: 'uppercase', marginBottom: 2,
@@ -407,7 +433,6 @@ const styles = StyleSheet.create({
     fontSize: 13, color: '#6B7280', lineHeight: 20, marginBottom: 4,
   },
 
-  // card
   card: {
     backgroundColor: '#FFFFFF',
     borderRadius: 24,
@@ -424,7 +449,6 @@ const styles = StyleSheet.create({
     letterSpacing: 0.88, textTransform: 'uppercase',
   },
 
-  // field
   fieldWrap: { gap: 8 },
   labelRow: { flexDirection: 'row', alignItems: 'center' },
   label: { fontSize: 13, fontWeight: '500', color: '#65748B', lineHeight: 20 },
@@ -442,17 +466,27 @@ const styles = StyleSheet.create({
   inputMulti: { textAlignVertical: 'top', minHeight: 96 },
   charCount: { fontSize: 12, color: '#A7B0C2', alignSelf: 'flex-end' },
 
-  // GPS button
   gpsButton: {
-    width: 40, height: 40, borderRadius: 999,
-    borderWidth: 1.18, borderColor: '#1E3A5F',
+    width: 36, height: 36, borderRadius: 999,
     justifyContent: 'center', alignItems: 'center',
+    backgroundColor: 'rgba(30, 58, 95, 0.07)',
   },
+  gpsPreview: {
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    marginTop: -8,
+  },
+  gpsPreviewText: { fontSize: 12, color: '#6B7C93' },
 
-  // hours row
+  dropdownList: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1.18, borderColor: '#E8EDF5',
+    borderRadius: 16, marginTop: 4, overflow: 'hidden',
+  },
+  dropdownOption: { paddingVertical: 12, paddingHorizontal: 16 },
+  dropdownOptionText: { fontSize: 14, fontWeight: '500', color: '#1E3A5F' },
+
   hoursRow: { flexDirection: 'row', gap: 8 },
 
-  // office
   officeWrap: { gap: 8 },
   officeLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   officeLabel: { fontSize: 13, fontWeight: '500', color: '#65748B' },
@@ -468,7 +502,6 @@ const styles = StyleSheet.create({
 
   divider: { height: 1, backgroundColor: '#E8EDF5' },
 
-  // footer
   footer: {
     paddingHorizontal: 20, paddingTop: 12,
     backgroundColor: 'transparent',

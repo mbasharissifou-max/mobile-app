@@ -1,6 +1,6 @@
 // src/features/auth/components/PlaceAutocompleteInput.tsx
 import React, { useEffect, useState } from 'react';
-import { View, Text, TextInput, ActivityIndicator, Pressable, FlatList } from 'react-native';
+import { View, Text, TextInput, ActivityIndicator, Pressable, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useDebounce } from '../../../shared/hooks/useDebounce';
 import { fetchPlaceSuggestions, PlaceSuggestion } from '../../../services/googlePlaces';
@@ -129,29 +129,32 @@ export const PlaceAutocompleteInput = ({
             maxHeight: 220,
           }}
         >
-          <FlatList
-            data={suggestions}
-            keyExtractor={(item) => item.placeId}
-            keyboardShouldPersistTaps="handled"
-            renderItem={({ item }) => (
-              <Pressable onPress={() => handleSelect(item)} className="flex-row items-center px-4 py-3">
-                <Ionicons name="location-outline" size={16} color="#6B7C93" />
-                <View className="ml-3 flex-1">
-                  <Text className="text-[14px] font-semibold text-[#1E3A5F]" numberOfLines={1}>
-                    {item.mainText}
-                  </Text>
-                  {!!item.secondaryText && (
-                    <Text className="text-[12px] text-[#6B7C93]" numberOfLines={1}>
-                      {item.secondaryText}
+          {/* Small, bounded list (a handful of city suggestions) — a plain
+              ScrollView + map avoids nesting a VirtualizedList inside the
+              screen's outer ScrollView, which RN warns about and which can
+              break windowing/scroll behavior. */}
+          <ScrollView keyboardShouldPersistTaps="handled" nestedScrollEnabled>
+            {suggestions.map((item, index) => (
+              <React.Fragment key={item.placeId}>
+                {index > 0 && (
+                  <View className="h-px mx-4" style={{ backgroundColor: 'rgba(30, 58, 95, 0.06)' }} />
+                )}
+                <Pressable onPress={() => handleSelect(item)} className="flex-row items-center px-4 py-3">
+                  <Ionicons name="location-outline" size={16} color="#6B7C93" />
+                  <View className="ml-3 flex-1">
+                    <Text className="text-[14px] font-semibold text-[#1E3A5F]" numberOfLines={1}>
+                      {item.mainText}
                     </Text>
-                  )}
-                </View>
-              </Pressable>
-            )}
-            ItemSeparatorComponent={() => (
-              <View className="h-px mx-4" style={{ backgroundColor: 'rgba(30, 58, 95, 0.06)' }} />
-            )}
-          />
+                    {!!item.secondaryText && (
+                      <Text className="text-[12px] text-[#6B7C93]" numberOfLines={1}>
+                        {item.secondaryText}
+                      </Text>
+                    )}
+                  </View>
+                </Pressable>
+              </React.Fragment>
+            ))}
+          </ScrollView>
         </View>
       )}
     </View>

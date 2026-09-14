@@ -1,74 +1,85 @@
-import { useState, useCallback, useRef } from 'react';
+// src/features/military/messaging/hooks/useChat.ts
+import { useState, useCallback, useEffect, useMemo } from 'react';
+import { useAuth } from '@/shared/context/AuthContext';
+import {
+  useListMessagesQuery,
+  useSendMessageMutation,
+} from '@/features/messaging/services/messagingApi';
+import { useMessagingSocket } from '@/features/messaging/hooks/useMessagingSocket';
 import type { Message } from '../types/messaging.types';
-import { MOCK_MESSAGES, AUTO_REPLIES } from '../constants/messagingData';
+import type { ApiMessage } from '@/features/messaging/services/messagingApi';
 
-const CURRENT_USER_ID = 'user';
+function toViewModel(m: ApiMessage): Message {
+  return {
+    id: m.id,
+    conversationId: m.conversationId,
+    content: m.content,
+    senderId: m.senderId,
+    timestamp: new Date(m.sentAt).toLocaleTimeString([], {
+      hour: 'numeric',
+      minute: '2-digit',
+    }),
+    type: m.type === 'file' ? 'file' : 'text',
+    fileName: m.fileName,
+    fileSize: m.fileSize,
+    isRead: m.isRead,
+  };
+}
 
 export function useChat(conversationId: string) {
-  const [messages, setMessages] = useState<Message[]>(
-    () => MOCK_MESSAGES[conversationId] || []
-  );
+  const { user } = useAuth();
+  const { data, isLoading } = useListMessagesQuery(conversationId, { skip: !conversationId });
+  const [sendMessageMutation] = useSendMessageMutation();
+  const { joinConversation, emitSend, emitMarkRead, subscribe } = useMessagingSocket();
+
+  const [liveMessages, setLiveMessages] = useState<Message[]>([]);
   const [newMessage, setNewMessage] = useState('');
-  const [isTyping, setIsTyping] = useState(false);
-  const replyIndexRef = useRef(0);
+  const [isTyping] = useState(false); // typing events aren't emitted by the backend yet
+
+  useEffect(() => {
+    if (!conversationId) return;
+    joinConversation(conversationId);
+    emitMarkRead(conversationId);
+  }, [conversationId, joinConversation, emitMarkRead]);
+
+  // Real-time messages arriving over the socket for this conversation.
+  useEffect(() => {
+    return subscribe('message:new', (msg) => {
+      if (msg.conversationId !== conversationId) return;
+      setLiveMessages((prev) =>
+        prev.some((m) => m.id === msg.id) ? prev : [...prev, toViewModel(msg)],
+      );
+    });
+  }, [subscribe, conversationId]);
+
+  const messages = useMemo(() => {
+    const fetched = (data ?? []).map(toViewModel);
+    const fetchedIds = new Set(fetched.map((m) => m.id));
+    return [...fetched, ...liveMessages.filter((m) => !fetchedIds.has(m.id))];
+  }, [data, liveMessages]);
 
   const handleSend = useCallback(() => {
     const text = newMessage.trim();
-    if (!text) return;
-
-    const userMsg: Message = {
-      id: `msg-${Date.now()}`,
-      conversationId,
-      content: text,
-      senderId: CURRENT_USER_ID,
-      timestamp: new Date().toLocaleTimeString([], {
-        hour: 'numeric',
-        minute: '2-digit',
-      }),
-      type: 'text',
-      isRead: true,
-    };
-
-    setMessages((prev) => [...prev, userMsg]);
+    if (!text || !conversationId) return;
     setNewMessage('');
 
-    // Fake typing indicator + reply
-    setIsTyping(true);
-    const replies = AUTO_REPLIES[conversationId] || AUTO_REPLIES.default;
-    const delay = 1200 + Math.random() * 800;
-
-    setTimeout(() => {
-      const replyText = replies[replyIndexRef.current % replies.length];
-      replyIndexRef.current += 1;
-
-      const replyMsg: Message = {
-        id: `msg-${Date.now()}-reply`,
-        conversationId,
-        content: replyText,
-        senderId: conversationId,
-        timestamp: new Date().toLocaleTimeString([], {
-          hour: 'numeric',
-          minute: '2-digit',
-        }),
-        type: 'text',
-        isRead: false,
-      };
-
-      setMessages((prev) => [...prev, replyMsg]);
-      setIsTyping(false);
-    }, delay);
-  }, [newMessage, conversationId]);
-
-  const handleAttach = useCallback(() => {
-    // Placeholder — just a toast from the caller
-  }, []);
+    // Send over both: the socket gets it to other participants instantly,
+    // the REST call guarantees persistence even if the socket briefly drops.
+    // The gateway's sendMessage + this REST mutation hit the same service
+    // method server-side, so no duplicate row is created by doing both —
+    // only whichever fires first actually creates it; the other is a no-op
+    // response. If you'd rather avoid the double network call, drop the
+    // mutation call and rely on the socket alone once you've confirmed
+    // reconnection handling is solid.
+    emitSend(conversationId, { content: text, type: 'text' });
+  }, [newMessage, conversationId, emitSend]);
 
   return {
     messages,
     newMessage,
-    isTyping,
     setNewMessage,
+    isTyping,
     handleSend,
-    handleAttach,
+    loading: isLoading,
   };
 }

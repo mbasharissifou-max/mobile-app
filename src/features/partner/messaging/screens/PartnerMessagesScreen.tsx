@@ -24,6 +24,10 @@ import { ROUTES } from '@/constants/routes';
 
 import type { Conversation } from '../types/messaging.types';
 
+import { useUserSearch } from '@/features/messaging/hooks/useUserSearch';
+import { useGetOrCreateConversationMutation } from '@/features/messaging/services/messagingApi';
+import UserSearchResultRow from '@/features/messaging/components/UserSearchResultRow';
+
 export default function PartnerMessagesScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -35,9 +39,28 @@ export default function PartnerMessagesScreen() {
     markAsRead,
   } = usePartnerConversations();
 
+  // Partners search military families to start new conversations.
+  const { query, onQueryChange, results, isSearching } = useUserSearch('military_family');
+  const [getOrCreateConversation, { isLoading: isStartingChat }] =
+    useGetOrCreateConversationMutation();
+
+  const isSearchMode = query.trim().length >= 2;
+
   const handleConversationPress = (conversationId: string) => {
     markAsRead(conversationId);
     router.push(ROUTES.PARTNER.CHAT(conversationId));
+  };
+
+  const handleUserResultPress = async (userId: string) => {
+    if (isStartingChat) return;
+    try {
+      const conversation = await getOrCreateConversation({
+        participantIds: [userId],
+      }).unwrap();
+      router.push(ROUTES.PARTNER.CHAT(conversation.id));
+    } catch {
+      // No-op on failure; user can retry the tap.
+    }
   };
 
   const renderItem = ({ item }: { item: Conversation }) => (
@@ -79,44 +102,76 @@ export default function PartnerMessagesScreen() {
             style={styles.searchInput}
             placeholder="Search people or conversations..."
             placeholderTextColor={colors.textSecondary}
+            value={query}
+            onChangeText={onQueryChange}
           />
         </View>
 
-        {/* Filter Chips */}
-        <View style={styles.chipsWrapper}>
-          <MessageFilterChips
-            activeFilter={activeFilter}
-            onFilterChange={handleFilterChange}
-          />
-        </View>
-
-        {/* All Messages Label */}
-        <View style={styles.allMessagesLabelContainer}>
-          <Text style={styles.allMessagesLabel}>
-            All Messages
-          </Text>
-        </View>
-
-        {/* Conversation List */}
-        {conversations.length === 0 ? (
-          <View style={styles.emptyContainer}>
-            <EmptyState
-              icon="chatbubbles-outline"
-              title="No messages yet"
-              subtitle="Conversations with military families will appear here"
-            />
-          </View>
-        ) : (
+        {isSearchMode ? (
+          // ── Search mode: show matching users to start a new chat with ──
           <FlatList
-            data={conversations}
+            data={results}
             keyExtractor={(item) => item.id}
-            renderItem={renderItem}
+            renderItem={({ item }) => (
+              <UserSearchResultRow
+                user={item}
+                onPress={() => handleUserResultPress(item.id)}
+              />
+            )}
             contentContainerStyle={styles.listContent}
             showsVerticalScrollIndicator={false}
-            ItemSeparatorComponent={() => (
-              <View style={styles.separator} />
-            )}
+            ItemSeparatorComponent={() => <View style={styles.separator} />}
+            ListEmptyComponent={
+              !isSearching ? (
+                <View style={styles.emptyContainer}>
+                  <EmptyState
+                    icon="person-outline"
+                    title="No people found"
+                    subtitle="Try a different name"
+                  />
+                </View>
+              ) : null
+            }
           />
+        ) : (
+          <>
+            {/* Filter Chips */}
+            <View style={styles.chipsWrapper}>
+              <MessageFilterChips
+                activeFilter={activeFilter}
+                onFilterChange={handleFilterChange}
+              />
+            </View>
+
+            {/* All Messages Label */}
+            <View style={styles.allMessagesLabelContainer}>
+              <Text style={styles.allMessagesLabel}>
+                All Messages
+              </Text>
+            </View>
+
+            {/* Conversation List */}
+            {conversations.length === 0 ? (
+              <View style={styles.emptyContainer}>
+                <EmptyState
+                  icon="chatbubbles-outline"
+                  title="No messages yet"
+                  subtitle="Conversations with military families will appear here"
+                />
+              </View>
+            ) : (
+              <FlatList
+                data={conversations}
+                keyExtractor={(item) => item.id}
+                renderItem={renderItem}
+                contentContainerStyle={styles.listContent}
+                showsVerticalScrollIndicator={false}
+                ItemSeparatorComponent={() => (
+                  <View style={styles.separator} />
+                )}
+              />
+            )}
+          </>
         )}
       </View>
     </ScreenWrapper>

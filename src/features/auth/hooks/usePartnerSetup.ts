@@ -1,7 +1,11 @@
 // src/features/auth/hooks/usePartnerSetup.ts
 import { useState } from 'react';
 import { router } from 'expo-router';
-import { usePartnerSelfSetupMutation } from '../services/authApi';
+import * as Location from 'expo-location';
+import { usePartnerSelfSetupMutation, useLazyGetMeQuery } from '../services/authApi';
+import { reverseGeocode, PlaceSuggestion } from '../../../services/googlePlaces';
+import { formatTime } from '../components/TimePickerInput';
+import { useAuth } from '../../../shared/context/AuthContext';
 import { ROUTES } from '../../../constants/routes';
 import { toastError, toastSuccess } from '../../../shared/utils/toast';
 import { extractErrorMessage } from '../../../shared/utils/apiError';
@@ -9,10 +13,13 @@ import { extractErrorMessage } from '../../../shared/utils/apiError';
 export const usePartnerSetup = () => {
   const [installationName, setInstallationName] = useState('');
   const [address, setAddress] = useState('');
+  const [addressCoords, setAddressCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [gpsLocation, setGpsLocation] = useState('');
-  const [baseType, setBaseType] = useState('');
-  const [hoursFrom, setHoursFrom] = useState('');
-  const [hoursTo, setHoursTo] = useState('');
+  const [branch, setBranch] = useState('');
+
+  const [hoursFromDate, setHoursFromDate] = useState<Date | null>(null);
+  const [hoursToDate, setHoursToDate] = useState<Date | null>(null);
+
   const [emergencyNumber, setEmergencyNumber] = useState('');
   const [housingPhone, setHousingPhone] = useState('');
   const [housingBuilding, setHousingBuilding] = useState('');
@@ -22,12 +29,55 @@ export const usePartnerSetup = () => {
   const [familyBuilding, setFamilyBuilding] = useState('');
   const [website, setWebsite] = useState('');
   const [notes, setNotes] = useState('');
+  const [isLocating, setIsLocating] = useState(false);
 
   const [partnerSelfSetup, { isLoading: isSubmitting }] = usePartnerSelfSetupMutation();
+  const [triggerGetMe] = useLazyGetMeQuery();
+  const { updateUser } = useAuth();
+
+  const handleSelectAddress = (suggestion: PlaceSuggestion) => {
+    setAddress(suggestion.description);
+    setAddressCoords({ lat: suggestion.lat, lng: suggestion.lng });
+    setGpsLocation(`${suggestion.lat.toFixed(6)}, ${suggestion.lng.toFixed(6)}`);
+  };
+
+  const handleChangeAddress = (text: string) => {
+    setAddress(text);
+    setAddressCoords(null);
+    setGpsLocation('');
+  };
+
+  const handleUseCurrentLocation = async () => {
+    setIsLocating(true);
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') {
+        toastError('Permission Needed', 'Enable location access to use this.');
+        return;
+      }
+
+      const position = await Location.getCurrentPositionAsync({});
+      const { latitude, longitude } = position.coords;
+      setAddressCoords({ lat: latitude, lng: longitude });
+      setGpsLocation(`${latitude.toFixed(6)}, ${longitude.toFixed(6)}`);
+
+      const resolvedAddress = await reverseGeocode(latitude, longitude);
+      setAddress(resolvedAddress);
+      toastSuccess('Location Found', 'We filled in your address and GPS location.');
+    } catch {
+      toastError('Location Error', "Couldn't find your current location. Try entering the address manually.");
+    } finally {
+      setIsLocating(false);
+    }
+  };
 
   const handleSubmit = async () => {
-    if (!installationName || !address || !baseType) {
+    if (!installationName || !address || !branch) {
       toastError('Missing Info', 'Please fill in the required fields.');
+      return;
+    }
+    if (!addressCoords) {
+      toastError('Missing Info', 'Please pick your address from the suggestions list, or use the location icon.');
       return;
     }
 
@@ -35,10 +85,10 @@ export const usePartnerSetup = () => {
       await partnerSelfSetup({
         installationName,
         address,
-        gpsLocation: gpsLocation || undefined,
-        baseType,
-        hoursFrom: hoursFrom || undefined,
-        hoursTo: hoursTo || undefined,
+        gpsLocation,
+        branch,
+        hoursFrom: hoursFromDate ? formatTime(hoursFromDate) : undefined,
+        hoursTo: hoursToDate ? formatTime(hoursToDate) : undefined,
         emergencyNumber: emergencyNumber || undefined,
         housingPhone: housingPhone || undefined,
         housingBuilding: housingBuilding || undefined,
@@ -50,6 +100,9 @@ export const usePartnerSetup = () => {
         notes: notes || undefined,
       }).unwrap();
 
+      const freshUser = await triggerGetMe().unwrap();
+      await updateUser(freshUser);
+
       toastSuccess('Setup Complete', 'Your installation info has been saved.');
       router.replace(ROUTES.PARTNER.HOME);
     } catch (error) {
@@ -59,11 +112,16 @@ export const usePartnerSetup = () => {
 
   return {
     installationName, setInstallationName,
-    address, setAddress,
-    gpsLocation, setGpsLocation,
-    baseType, setBaseType,
-    hoursFrom, setHoursFrom,
-    hoursTo, setHoursTo,
+    address, setAddress: handleChangeAddress,
+    handleSelectAddress,
+    gpsLocation,
+    handleUseCurrentLocation,
+    isLocating,
+    branch, setBranch,
+    hoursFromDate, setHoursFromDate,
+    hoursToDate, setHoursToDate,
+    hoursFromLabel: hoursFromDate ? formatTime(hoursFromDate) : '',
+    hoursToLabel: hoursToDate ? formatTime(hoursToDate) : '',
     emergencyNumber, setEmergencyNumber,
     housingPhone, setHousingPhone,
     housingBuilding, setHousingBuilding,

@@ -9,8 +9,9 @@ import {
   clearStoredTokens,
 } from '../../services/tokenStorage';
 import { registerSessionExpiredHandler } from '../../store/baseQuery';
-import { useLogoutMutation } from '../../features/auth/services/authApi';
+import { useLogoutMutation, useLazyGetMeQuery } from '../../features/auth/services/authApi';
 import { ROUTES } from '../../constants/routes';
+import { disconnectMessagingSocket } from '@/features/messaging/hooks/useMessagingSocket';
 
 const USER_CACHE_KEY = 'houseops_user';
 
@@ -28,6 +29,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [isReady, setIsReady] = useState(false);
   const [logoutMutation] = useLogoutMutation();
+  const [triggerGetMe] = useLazyGetMeQuery();
 
   useEffect(() => {
     (async () => {
@@ -42,10 +44,36 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
       } catch {
       } finally {
+        // Cached data (if any) is already in state at this point — this
+        // unblocks navigation/splash immediately. The effect below then
+        // reconciles against the server in the background so a stale
+        // cache (e.g. profileCompletedAt set server-side by a flow that
+        // hasn't synced back yet, or state changed from another device)
+        // self-heals on the next app open without the user noticing.
         setIsReady(true);
       }
     })();
   }, []);
+
+  // Stale-while-revalidate: once we have a token, silently refetch the
+  // canonical user from GET /users/me and patch the cache if it differs.
+  // Runs after isReady so it never blocks the splash/first paint. Network
+  // or auth failures here are intentionally swallowed — a real 401 is
+  // already handled by registerSessionExpiredHandler below, and a plain
+  // network hiccup just means we keep using the cached user until the
+  // next successful reconciliation.
+  useEffect(() => {
+    if (!isReady || !token) return;
+    (async () => {
+      try {
+        const freshUser = await triggerGetMe().unwrap();
+        await updateUser(freshUser);
+      } catch {
+        // ignore — keep cached user, try again next cold start
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isReady, token]);
 
   useEffect(() => {
     registerSessionExpiredHandler(() => {
@@ -87,6 +115,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     } catch {
       // ignore — we're logging out locally regardless
     }
+    disconnectMessagingSocket();
     await Promise.all([clearStoredTokens(), AsyncStorage.removeItem(USER_CACHE_KEY)]);
     setUser(null);
     setToken(null);
@@ -100,8 +129,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     </AuthContext.Provider>
   );
 };
+
 export const useAuth = (): AuthContextType => {
   const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth must be used within AuthProvider');
+  if (!ctx) throw new Error('useAuth must be used within an AuthProvider');
   return ctx;
 };

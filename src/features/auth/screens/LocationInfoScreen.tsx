@@ -14,11 +14,9 @@ export default function LocationInfoScreen() {
     currentLocation,
     setCurrentLocation,
     handleSelectCurrent,
-    isResolvingCurrent,
     movingTo,
     setMovingTo,
     handleSelectDestination,
-    isResolvingDestination,
     movingDate,
     rawMovingDate,
     showDatePicker,
@@ -57,7 +55,7 @@ export default function LocationInfoScreen() {
                 className="w-9 h-9 rounded-full items-center justify-center"
                 style={{ backgroundColor: 'rgba(30, 58, 95, 0.07)' }}
               >
-                {isLocating || isResolvingCurrent ? (
+                {isLocating ? (
                   <ActivityIndicator size="small" color="#1E3A5F" />
                 ) : (
                   <Ionicons name="navigate" size={15} color="#1E3A5F" />
@@ -86,11 +84,6 @@ export default function LocationInfoScreen() {
               onSelectPlace={handleSelectDestination}
               placeholder="Search destination city"
               leftIconName="search-outline"
-              rightIcon={
-                isResolvingDestination ? (
-                  <ActivityIndicator size="small" color="#1E3A5F" />
-                ) : undefined
-              }
             />
           </View>
 

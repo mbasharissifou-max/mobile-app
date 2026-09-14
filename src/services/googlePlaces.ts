@@ -1,15 +1,16 @@
-// src/services/googlePlaces.ts
-const PLACES_API_KEY = process.env.EXPO_PUBLIC_GOOGLE_PLACES_API_KEY;
+// src/services/geoapifyPlaces.ts
+const GEOAPIFY_API_KEY = process.env.EXPO_PUBLIC_GEOAPIFY_API_KEY;
 
-const AUTOCOMPLETE_URL = 'https://maps.googleapis.com/maps/api/place/autocomplete/json';
-const DETAILS_URL = 'https://maps.googleapis.com/maps/api/place/details/json';
-const GEOCODE_URL = 'https://maps.googleapis.com/maps/api/geocode/json';
+const AUTOCOMPLETE_URL = 'https://api.geoapify.com/v1/geocode/autocomplete';
+const REVERSE_URL = 'https://api.geoapify.com/v1/geocode/reverse';
 
 export interface PlaceSuggestion {
   placeId: string;
   description: string;
   mainText: string;
   secondaryText: string;
+  lat: number;
+  lng: number;
 }
 
 export interface PlaceLocation {
@@ -18,37 +19,26 @@ export interface PlaceLocation {
   formattedAddress: string;
 }
 
-interface AutocompletePrediction {
-  place_id: string;
-  description: string;
-  structured_formatting?: {
-    main_text?: string;
-    secondary_text?: string;
+interface GeoapifyFeature {
+  properties: {
+    place_id: string;
+    formatted: string;
+    city?: string;
+    state?: string;
+    country?: string;
+    lat: number;
+    lon: number;
   };
 }
 
-interface AutocompleteResponse {
-  status: string;
-  predictions: AutocompletePrediction[];
-}
-
-interface DetailsResponse {
-  status: string;
-  result?: {
-    formatted_address: string;
-    geometry: { location: { lat: number; lng: number } };
-  };
-}
-
-interface GeocodeResponse {
-  status: string;
-  results: Array<{ formatted_address: string }>;
+interface GeoapifyResponse {
+  features: GeoapifyFeature[];
 }
 
 function assertApiKey() {
-  if (!PLACES_API_KEY) {
+  if (!GEOAPIFY_API_KEY) {
     throw new Error(
-      'EXPO_PUBLIC_GOOGLE_PLACES_API_KEY is not set — add it to your .env to use place search.'
+      'EXPO_PUBLIC_GEOAPIFY_API_KEY is not set — add it to your .env to use place search.'
     );
   }
 }
@@ -58,50 +48,78 @@ export async function fetchPlaceSuggestions(input: string): Promise<PlaceSuggest
   if (!query) return [];
   assertApiKey();
 
-  const url = `${AUTOCOMPLETE_URL}?input=${encodeURIComponent(query)}&types=(cities)&key=${PLACES_API_KEY}`;
+  // type=city matches your Google (cities) filter constraint
+  const url = `${AUTOCOMPLETE_URL}?text=${encodeURIComponent(query)}&type=city&apiKey=${GEOAPIFY_API_KEY}`;
   const response = await fetch(url);
-  const data: AutocompleteResponse = await response.json();
 
-  if (data.status !== 'OK' && data.status !== 'ZERO_RESULTS') {
-    throw new Error(`Places autocomplete failed: ${data.status}`);
+  if (!response.ok) {
+    throw new Error(`Geoapify autocomplete failed: ${response.statusText}`);
   }
 
-  return (data.predictions ?? []).map((p) => ({
-    placeId: p.place_id,
-    description: p.description,
-    mainText: p.structured_formatting?.main_text ?? p.description,
-    secondaryText: p.structured_formatting?.secondary_text ?? '',
-  }));
+  const data: GeoapifyResponse = await response.json();
+
+  return (data.features ?? []).map((f) => {
+    const mainText = f.properties.city ?? f.properties.formatted.split(',')[0];
+    const secondaryText = [f.properties.state, f.properties.country].filter(Boolean).join(', ');
+
+    return {
+      placeId: f.properties.place_id,
+      description: f.properties.formatted,
+      mainText: mainText,
+      secondaryText: secondaryText || f.properties.formatted,
+      lat: f.properties.lat,
+      lng: f.properties.lon,
+    };
+  });
 }
 
+/**
+ * Geoapify returns full geometry directly inside the autocomplete response,
+ * so most callers should just use the lat/lng already on the picked
+ * PlaceSuggestion instead of firing a second request. This is kept only
+ * as a fallback for callers that only have a placeId in hand.
+ */
 export async function fetchPlaceDetails(placeId: string): Promise<PlaceLocation> {
   assertApiKey();
 
-  const url = `${DETAILS_URL}?place_id=${encodeURIComponent(placeId)}&fields=formatted_address,geometry&key=${PLACES_API_KEY}`;
+  const url = `https://api.geoapify.com/v1/place-details?id=${encodeURIComponent(placeId)}&apiKey=${GEOAPIFY_API_KEY}`;
   const response = await fetch(url);
-  const data: DetailsResponse = await response.json();
 
-  if (data.status !== 'OK' || !data.result) {
-    throw new Error(`Place details failed: ${data.status}`);
+  if (!response.ok) {
+    throw new Error(`Geoapify details failed: ${response.statusText}`);
+  }
+
+  const data: GeoapifyResponse = await response.json();
+  const feature = data.features?.[0];
+
+  if (!feature) {
+    throw new Error('Place details not found');
   }
 
   return {
-    lat: data.result.geometry.location.lat,
-    lng: data.result.geometry.location.lng,
-    formattedAddress: data.result.formatted_address,
+    lat: feature.properties.lat,
+    lng: feature.properties.lon,
+    formattedAddress: feature.properties.formatted,
   };
 }
 
 export async function reverseGeocode(lat: number, lng: number): Promise<string> {
   assertApiKey();
 
-  const url = `${GEOCODE_URL}?latlng=${lat},${lng}&result_type=locality&key=${PLACES_API_KEY}`;
+  // type=city restricts it to city/locality level matching your original code
+  const url = `${REVERSE_URL}?lat=${lat}&lon=${lng}&type=city&apiKey=${GEOAPIFY_API_KEY}`;
   const response = await fetch(url);
-  const data: GeocodeResponse = await response.json();
 
-  if (data.status !== 'OK' || !data.results.length) {
-    throw new Error(`Reverse geocode failed: ${data.status}`);
+  if (!response.ok) {
+    throw new Error(`Geoapify reverse geocode failed: ${response.statusText}`);
   }
 
-  return data.results[0].formatted_address;
+  const data: GeoapifyResponse = await response.json();
+  const feature = data.features?.[0];
+
+  if (!feature) {
+    throw new Error('Reverse geocode failed: No results');
+  }
+
+  return feature.properties.formatted;
 }

@@ -72,6 +72,10 @@ export interface PickedFile {
   name: string;
   type: string;
 }
+export interface MilitaryBranchOption {
+  value: string;
+  label: string;
+}
 
 export interface CompleteLandlordProfileDocumentsInput {
   businessLicense?: PickedFile;
@@ -96,7 +100,7 @@ export interface PartnerSelfSetupInput {
   installationName: string;
   address: string;
   gpsLocation?: string;
-  baseType: string;
+  branch: string;
   hoursFrom?: string;
   hoursTo?: string;
   emergencyNumber?: string;
@@ -244,6 +248,12 @@ export const authApi = createApi({
     partnerSelfSetup: builder.mutation<PartnerSelfSetupResult, PartnerSelfSetupInput>({
       query: (body) => ({ url: '/partner/installations/self-setup', method: 'POST', body }),
     }),
+    getMe: builder.query<User, void>({
+  query: () => ({ url: '/users/me', method: 'GET' }),
+}),
+getMilitaryBranches: builder.query<MilitaryBranchOption[], void>({
+  query: () => ({ url: '/reference-data/military-branches', method: 'GET' }),
+}),
   }),
 });
 
@@ -261,4 +271,6 @@ export const {
   useCompleteLandlordProfileDocumentsMutation,
   usePartnerSelfSetupMutation,
   useClearRoleMutation,
+    useLazyGetMeQuery, 
+      useGetMilitaryBranchesQuery,
 } = authApi;

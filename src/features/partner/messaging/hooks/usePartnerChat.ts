@@ -1,16 +1,71 @@
-import { useState } from 'react';
-import { MOCK_CHAT_MESSAGES } from '../constants/messagingData';
-import { ChatMessage } from '../types/messaging.types';
-export function usePartnerChat(conversationId: string) {
-  const [messages, setMessages] = useState<ChatMessage[]>(MOCK_CHAT_MESSAGES[conversationId] || []);
-  const [input, setInput] = useState('');
-  const [isTyping, setIsTyping] = useState(false);
-  const sendMessage = () => {
-    if (!input.trim()) return;
-    setMessages((prev) => [...prev, { id: 'm' + Date.now(), text: input.trim(), sender: 'me' as const, time: new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) }]);
-    setInput('');
-    setIsTyping(true);
-    setTimeout(() => { setMessages((prev) => [...prev, { id: 'm' + Date.now(), text: 'Got it, thank you!', sender: 'them' as const, time: new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) }]); setIsTyping(false); }, 1500);
+// src/features/partner/messaging/hooks/usePartnerChat.ts
+import { useState, useCallback, useEffect, useMemo } from 'react';
+import { useAuth } from '@/shared/context/AuthContext';
+import {
+  useListMessagesQuery,
+  useSendMessageMutation,
+} from '@/features/messaging/services/messagingApi';
+import { useMessagingSocket } from '@/features/messaging/hooks/useMessagingSocket';
+import type { ChatMessage } from '../types/messaging.types';
+import type { ApiMessage } from '@/features/messaging/services/messagingApi';
+
+function toViewModel(m: ApiMessage, myUserId: string): ChatMessage {
+  return {
+    id: m.id,
+    text: m.content,
+    sender: m.senderId === myUserId ? 'me' : 'them',
+    time: new Date(m.sentAt).toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+    }),
   };
-  return { messages, input, setInput, isTyping, sendMessage, loading: false, error: null as string | null };
+}
+
+export function usePartnerChat(conversationId: string) {
+  const { user } = useAuth();
+  const { data, isLoading } = useListMessagesQuery(conversationId, { skip: !conversationId });
+  useSendMessageMutation();
+  const { joinConversation, emitSend, emitMarkRead, subscribe } = useMessagingSocket();
+
+  const [liveMessages, setLiveMessages] = useState<ChatMessage[]>([]);
+  const [input, setInput] = useState('');
+  const [isTyping] = useState(false);
+
+  useEffect(() => {
+    if (!conversationId) return;
+    joinConversation(conversationId);
+    emitMarkRead(conversationId);
+  }, [conversationId, joinConversation, emitMarkRead]);
+
+  useEffect(() => {
+    return subscribe('message:new', (msg) => {
+      if (msg.conversationId !== conversationId) return;
+      setLiveMessages((prev) =>
+        prev.some((m) => m.id === msg.id) ? prev : [...prev, toViewModel(msg, user?.id ?? '')],
+      );
+    });
+  }, [subscribe, conversationId, user?.id]);
+
+  const messages = useMemo(() => {
+    const fetched = (data ?? []).map((m) => toViewModel(m, user?.id ?? ''));
+    const fetchedIds = new Set(fetched.map((m) => m.id));
+    return [...fetched, ...liveMessages.filter((m) => !fetchedIds.has(m.id))];
+  }, [data, liveMessages, user?.id]);
+
+  const sendMessage = useCallback(() => {
+    const text = input.trim();
+    if (!text || !conversationId) return;
+    setInput('');
+    emitSend(conversationId, { content: text, type: 'text' });
+  }, [input, conversationId, emitSend]);
+
+  return {
+    messages,
+    input,
+    setInput,
+    isTyping,
+    sendMessage,
+    loading: isLoading,
+    error: null as string | null,
+  };
 }

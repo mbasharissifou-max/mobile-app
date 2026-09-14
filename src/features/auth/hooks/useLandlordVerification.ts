@@ -6,7 +6,8 @@ import { useCompleteLandlordProfileDocumentsMutation } from '../services/authApi
 import { ROUTES } from '../../../constants/routes';
 import { toastError, toastSuccess } from '../../../shared/utils/toast';
 import { extractErrorMessage } from '../../../shared/utils/apiError';
-
+import { useAuth } from '../../../shared/context/AuthContext';
+import { useLazyGetMeQuery } from '../services/authApi';
 export type LandlordDocField =
   | 'businessLicense'
   | 'taxCertificate'
@@ -34,9 +35,11 @@ const IDENTITY_FIELDS: { id: LandlordDocField; label: string }[] = [
 ];
 
 export const useLandlordVerification = () => {
-  const [documents, setDocuments] = useState<Partial<Record<LandlordDocField, PickedDoc>>>({});
+   const [documents, setDocuments] = useState<Partial<Record<LandlordDocField, PickedDoc>>>({});
   const [completeLandlordProfileDocuments, { isLoading: isSubmitting }] =
     useCompleteLandlordProfileDocumentsMutation();
+  const [triggerGetMe] = useLazyGetMeQuery();
+  const { updateUser } = useAuth();
 
   const businessDocuments = BUSINESS_FIELDS.map((f) => ({
     ...f,
@@ -94,10 +97,6 @@ export const useLandlordVerification = () => {
       toastError('No Documents', 'Please upload at least one document before submitting.');
       return;
     }
-
-    // TEMP DEBUG — remove after diagnosing upload issue
-    console.log('📤 SUBMITTING DOCUMENTS:', JSON.stringify(documents, null, 2));
-    // TEMP DEBUG — raw fetch test, bypass RTK Query entirely
     try {
       const testForm = new FormData();
       const first = Object.values(documents)[0]!;
@@ -124,6 +123,8 @@ export const useLandlordVerification = () => {
     }
     try {
       await completeLandlordProfileDocuments(documents).unwrap();
+      const freshUser = await triggerGetMe().unwrap();
+      await updateUser(freshUser);
       toastSuccess('Verification Submitted', `${totalUploaded} document${totalUploaded === 1 ? '' : 's'} submitted for review.`);
       router.replace(ROUTES.LANDLORD.HOME);
     } catch (error) {

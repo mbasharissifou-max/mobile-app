@@ -6,11 +6,14 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { usePartnerProfile } from '../hooks/usePartnerProfile';
-
+import { ConfirmModal } from '@/shared/components/ui/ConfirmModal';
+import { useState } from 'react';
 export default function PartnerProfileScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { user, handleSignOut } = usePartnerProfile();
+  const [showSignOutConfirm, setShowSignOutConfirm] = useState(false);
+
 
   const initials = user.name
     .split(' ')
@@ -101,9 +104,27 @@ export default function PartnerProfileScreen() {
           <MenuRow icon="information-circle-outline" label="About HouseOps" onPress={() => router.push('/(partner)/profile/settings/about' as any)} />
           <MenuRow icon="document-text-outline" label="Terms & Conditions" onPress={() => router.push('/(partner)/profile/settings/terms' as any)} />
           <MenuRow icon="shield-outline" label="Privacy Policy" onPress={() => router.push('/(partner)/profile/settings/privacy' as any)} />
-          <MenuRow icon="log-out-outline" label="Sign Out" destructive last onPress={handleSignOut} />
+          <MenuRow
+            icon="log-out-outline"
+            label="Sign Out"
+            destructive
+            last
+            onPress={() => setShowSignOutConfirm(true)}
+          />
         </Section>
       </ScrollView>
+        <ConfirmModal
+        visible={showSignOutConfirm}
+        title="Sign Out?"
+        message="Are you sure you want to sign out?"
+        confirmLabel="Sign Out"
+        variant="danger"
+        onCancel={() => setShowSignOutConfirm(false)}
+        onConfirm={() => {
+          setShowSignOutConfirm(false);
+          handleSignOut();
+        }}
+      />
     </View>
   );
 }

@@ -2,8 +2,9 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
 import * as Location from 'expo-location';
-import { useCompleteMilitaryProfileMutation } from '../services/authApi';
-import { fetchPlaceDetails, reverseGeocode, PlaceSuggestion } from '../../../services/googlePlaces';
+import { useCompleteMilitaryProfileMutation, useLazyGetMeQuery } from '../services/authApi';
+import { fetchPlaceSuggestions, reverseGeocode, PlaceSuggestion } from '../../../services/googlePlaces';
+import { useAuth } from '../../../shared/context/AuthContext';
 import { ROUTES } from '../../../constants/routes';
 import { toastError, toastSuccess } from '../../../shared/utils/toast';
 import { extractErrorMessage } from '../../../shared/utils/apiError';
@@ -20,10 +21,10 @@ export const useLocationInfo = () => {
 
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
-  const [isResolvingCurrent, setIsResolvingCurrent] = useState(false);
-  const [isResolvingDestination, setIsResolvingDestination] = useState(false);
 
   const [completeMilitaryProfile, { isLoading }] = useCompleteMilitaryProfileMutation();
+  const [triggerGetMe] = useLazyGetMeQuery();
+  const { updateUser } = useAuth();
 
   const handleUseCurrentLocation = async () => {
     setIsLocating(true);
@@ -50,18 +51,11 @@ export const useLocationInfo = () => {
 
   // Fired when the user picks a suggestion from the autocomplete dropdown
   // on the Current Location field (typed search, not the GPS button).
-  const handleSelectCurrent = async (suggestion: PlaceSuggestion) => {
+  // Geoapify's autocomplete response already includes lat/lng per feature,
+  // so no second "place details" round-trip is needed here.
+  const handleSelectCurrent = (suggestion: PlaceSuggestion) => {
     setCurrentCity(suggestion.description);
-    setIsResolvingCurrent(true);
-    try {
-      const details = await fetchPlaceDetails(suggestion.placeId);
-      setCurrentCoords({ lat: details.lat, lng: details.lng });
-    } catch {
-      setCurrentCoords(null);
-      toastError('Location Error', "Couldn't resolve that location. Please pick it from the list again.");
-    } finally {
-      setIsResolvingCurrent(false);
-    }
+    setCurrentCoords({ lat: suggestion.lat, lng: suggestion.lng });
   };
 
   // Typing manually (without picking a suggestion) invalidates any
@@ -73,18 +67,9 @@ export const useLocationInfo = () => {
     setCurrentCoords(null);
   };
 
-  const handleSelectDestination = async (suggestion: PlaceSuggestion) => {
+  const handleSelectDestination = (suggestion: PlaceSuggestion) => {
     setDestinationCity(suggestion.description);
-    setIsResolvingDestination(true);
-    try {
-      const details = await fetchPlaceDetails(suggestion.placeId);
-      setDestinationCoords({ lat: details.lat, lng: details.lng });
-    } catch {
-      setDestinationCoords(null);
-      toastError('Location Error', "Couldn't resolve that destination. Please pick it from the list again.");
-    } finally {
-      setIsResolvingDestination(false);
-    }
+    setDestinationCoords({ lat: suggestion.lat, lng: suggestion.lng });
   };
 
   const handleChangeDestination = (text: string) => {
@@ -130,6 +115,13 @@ export const useLocationInfo = () => {
         movingDate,
       }).unwrap();
 
+      // Backend has set profileCompletedAt on the User row, but the
+      // mutation above returns the MilitaryProfile, not User — refetch
+      // the canonical user so AuthContext/AsyncStorage aren't stale on
+      // next launch. Never hand-construct profileCompletedAt client-side.
+      const freshUser = await triggerGetMe().unwrap();
+      await updateUser(freshUser);
+
       toastSuccess('Setup Complete', "You're all set.");
       router.replace(ROUTES.MILITARY.HOME);
     } catch (error) {
@@ -141,11 +133,9 @@ export const useLocationInfo = () => {
     currentLocation: currentCity,
     setCurrentLocation: handleChangeCurrent,
     handleSelectCurrent,
-    isResolvingCurrent,
     movingTo: destinationCity,
     setMovingTo: handleChangeDestination,
     handleSelectDestination,
-    isResolvingDestination,
     movingDate: rawMovingDate
       ? rawMovingDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
       : '',
