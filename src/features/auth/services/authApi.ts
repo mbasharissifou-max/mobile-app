@@ -56,6 +56,12 @@ export interface CompleteMilitaryProfileInput {
   destinationLatitude: number;
   destinationLongitude: number;
   movingDate: string;
+  // --- ADDED --- city names, already resolved by useLocationInfo's
+  // autocomplete/reverse-geocode picker. Required: the backend uses these
+  // to create the user's PCS Move (fromLocation/toLocation), which is what
+  // the Home tab's MovePlanCard/MovingChecklist/UpcomingReminders read.
+  currentCity: string;
+  destinationCity: string;
 }
 
 export interface MilitaryProfileResult {
@@ -65,6 +71,8 @@ export interface MilitaryProfileResult {
   destinationLatitude: number;
   destinationLongitude: number;
   movingDate: string;
+  currentCity?: string;
+  destinationCity?: string;
 }
 
 export interface PickedFile {

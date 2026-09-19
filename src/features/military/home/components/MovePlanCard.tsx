@@ -3,8 +3,14 @@ import { View, Text, StyleSheet, useWindowDimensions } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { colors } from '../../../../shared/theme';
+import type { MovePlan } from '../types/home.types';
 
-export const MovePlanCard = () => {
+interface MovePlanCardProps {
+  /** null when GET /pcs/dashboard reports no move yet. */
+  movePlan: MovePlan | null;
+}
+
+export const MovePlanCard = ({ movePlan }: MovePlanCardProps) => {
   const { width } = useWindowDimensions();
 
   // Dynamic Scaling Multiplier (Base screen width = 375px)
@@ -24,6 +30,13 @@ export const MovePlanCard = () => {
     iconSize: Math.round(24 * scale),
     trackHeight: Math.round(8 * scale),
   };
+
+  // Same card, same layout — only the values come from the server now.
+  const from = movePlan?.from ?? '—';
+  const to = movePlan?.to ?? '—';
+  const status = movePlan?.status ?? 'Planning';
+  const moveDateLabel = movePlan?.moveDateLabel ?? '—';
+  const progressPercent = movePlan?.progressPercent ?? 0;
 
   return (
     <View style={styles.outerContainer}>
@@ -71,7 +84,7 @@ export const MovePlanCard = () => {
       ]}
       numberOfLines={1}
     >
-      Chicago
+      {from}
     </Text>
 
     <Ionicons
@@ -88,7 +101,7 @@ export const MovePlanCard = () => {
       ]}
       numberOfLines={1}
     >
-      Texas
+      {to}
     </Text>
   </View>
 </View>
@@ -101,7 +114,7 @@ export const MovePlanCard = () => {
                 { fontSize: fontSize.badge, lineHeight: fontSize.badge * 1.4 },
               ]}
             >
-              Planning
+              {status}
             </Text>
           </View>
         </View>
@@ -123,7 +136,7 @@ export const MovePlanCard = () => {
                 { fontSize: fontSize.label, lineHeight: fontSize.label * 1.4 },
               ]}
             >
-              Move Date: Aug 15
+              Move Date: {moveDateLabel}
             </Text>
           </View>
 
@@ -138,7 +151,7 @@ export const MovePlanCard = () => {
               colors={[colors.accent, colors.accentXLight]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
-              style={styles.progressFill}
+              style={[styles.progressFill, { width: `${progressPercent}%` }]}
             />
           </View>
         </View>
@@ -196,10 +209,20 @@ subTitle: {
 mainTitle: {
   fontWeight: "700",
   color: "#FFFFFF",
+  // Real city names ("Colorado Springs, CO") run much longer than the
+  // old mock values ("Texas"). Without flexShrink, RN Text doesn't
+  // shrink inside a row by default — numberOfLines={1} alone doesn't
+  // stop it from pushing past the card's edge, only from wrapping to
+  // a second line. flexShrink lets it actually truncate with "…"
+  // instead of overflowing.
+  flexShrink: 1,
   // REMOVE 'marginTop: 2' here since titleRow handles it
 },
 arrowIcon: {
   marginHorizontal: 6,
+  // Also needs flexShrink: 0 so the arrow itself never gets squeezed —
+  // only the two city names should shrink, never the icon between them.
+  flexShrink: 0,
 },
   badge: {
     backgroundColor: "rgba(244, 197, 66, 0.25)",
@@ -235,7 +258,6 @@ arrowIcon: {
   },
   progressFill: {
     height: "100%",
-    width: "38%",
     borderRadius: 999,
   },
 });

@@ -113,6 +113,12 @@ export const useLocationInfo = () => {
         destinationLatitude: destinationCoords.lat,
         destinationLongitude: destinationCoords.lng,
         movingDate,
+        // --- ADDED --- currentCity/destinationCity were already resolved
+        // above (autocomplete selection or reverseGeocode()) and held in
+        // state, but were never sent — only the coordinates were. The
+        // backend needs these two strings to create the user's PCS Move.
+        currentCity,
+        destinationCity,
       }).unwrap();
 
       // Backend has set profileCompletedAt on the User row, but the

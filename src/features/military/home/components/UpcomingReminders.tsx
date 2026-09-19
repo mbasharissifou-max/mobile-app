@@ -2,8 +2,8 @@
 import { View, Text, useWindowDimensions, StyleSheet, Platform, TouchableOpacity } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { useRouter } from "expo-router";
-import { UPCOMING_REMINDERS } from "../constants/dashboardData";
 import { colors } from '../../../../shared/theme';
+import type { Reminder } from '../types/home.types';
 
 // Chevron Right Icon vector from Figma
 const ChevronRightIcon = ({ size }: { size: number }) => (
@@ -18,7 +18,12 @@ const ChevronRightIcon = ({ size }: { size: number }) => (
   </Svg>
 );
 
-export const UpcomingReminders = () => {
+interface UpcomingRemindersProps {
+  /** Incomplete PCS tasks from GET /pcs/dashboard, soonest due first. */
+  reminders: Reminder[];
+}
+
+export const UpcomingReminders = ({ reminders }: UpcomingRemindersProps) => {
   const { width } = useWindowDimensions();
   const sc = width / 393;
   const router = useRouter();
@@ -52,8 +57,8 @@ export const UpcomingReminders = () => {
         ]}
       >
         <View style={styles.listContainer}>
-          {UPCOMING_REMINDERS.map((rem, index) => {
-            const isLast = index === UPCOMING_REMINDERS.length - 1;
+          {reminders.map((rem, index) => {
+            const isLast = index === reminders.length - 1;
 
             return (
               <TouchableOpacity

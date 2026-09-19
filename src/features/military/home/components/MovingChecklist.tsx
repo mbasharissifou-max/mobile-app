@@ -3,6 +3,7 @@ import { View, Text, useWindowDimensions, StyleSheet, Platform } from "react-nat
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Path } from "react-native-svg";
 import { colors } from "@/shared/theme/colors";
+import type { ChecklistSummary } from "../types/home.types";
 // --- Checkmark Icon inside the step circles ---
 const CheckIcon = () => (
   <Svg width={14} height={14} viewBox="0 0 14 14" fill="none">
@@ -16,23 +17,24 @@ const CheckIcon = () => (
   </Svg>
 );
 
-export const MovingChecklist = () => {
+interface MovingChecklistProps {
+  /** From GET /pcs/dashboard — completedCount / totalCount / task badges. */
+  checklist: ChecklistSummary;
+}
+
+export const MovingChecklist = ({ checklist }: MovingChecklistProps) => {
   const { width } = useWindowDimensions();
   const sc = width / 393;
 
-  const completedSteps = 8;
-  const totalSteps = 14;
-  const progressPercent = (completedSteps / totalSteps) * 100; // ~57% matching 177.05px / 310.63px
+  const completedSteps = checklist.completedCount;
+  const totalSteps = checklist.totalCount;
+  const progressPercent = checklist.progressPercent;
 
-  // Badge list representing progress indicators
-  const badges = [
-    { completed: true },
-    { completed: true },
-    { completed: true },
-    { completed: true },
-    { completed: false },
-    { completed: false },
-  ];
+  // Still exactly six badge slots as designed. Real task statuses fill
+  // them left-to-right; any remaining slots render as inactive.
+  const badges = Array.from({ length: 6 }, (_, index) => ({
+    completed: checklist.badges[index]?.completed ?? false,
+  }));
 
   return (
     <View style={[styles.outerContainer, { paddingHorizontal: 20 * sc }]}>
