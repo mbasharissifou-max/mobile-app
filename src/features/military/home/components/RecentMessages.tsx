@@ -1,11 +1,16 @@
 ﻿import React from "react";
 import { View, Text, Image, Pressable, useWindowDimensions, StyleSheet, Platform } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { RECENT_MESSAGES } from "../constants/dashboardData";
 import { colors } from '../../../../shared/theme';
 import { useRouter } from 'expo-router';
+import type { Message } from '../types/home.types';
 
-export const RecentMessages = () => {
+interface RecentMessagesProps {
+  /** Mapped from GET /conversations, newest first (capped in the hook). */
+  messages: Message[];
+}
+
+export const RecentMessages = ({ messages }: RecentMessagesProps) => {
   const { width } = useWindowDimensions();
   const router = useRouter();
   const sc = width / 393;
@@ -24,10 +29,10 @@ export const RecentMessages = () => {
 
       {/* Glass Card List */}
       <View style={[styles.cardsList, { marginTop: 12 * sc, gap: 12 * sc }]}>
-        {RECENT_MESSAGES.map((msg) => (
+        {messages.map((msg) => (
           <Pressable
             key={msg.id}
-            onPress={() => router.push(`/(military)/messages/${msg.id}` as any)}
+            onPress={() => router.push(`/(military)/messages/${msg.conversationId}` as any)}
             style={[
               styles.glassCard,
               {

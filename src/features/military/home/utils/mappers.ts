@@ -2,12 +2,15 @@
 //
 // STEP 1: mapMovePlan.
 // STEP 2: mapChecklist.
-// STEP 3: mapReminders. Mappers for properties/messages get added here in
-// later steps.
+// STEP 3: mapReminders.
+// STEP 4: mapProperty.
+// STEP 5: mapConversation.
 
 import { colors } from '../../../../shared/theme';
-import type { ApiPcsDashboard, ApiPcsTask } from '../services/homeApi';
-import type { ChecklistSummary, MovePlan, Reminder } from '../types/home.types';
+import { formatDistance, formatRelativeTime, getInitials } from '../../../../shared/utils/formatters';
+import type { ApiPcsDashboard, ApiPcsTask, ApiProperty } from '../services/homeApi';
+import type { ApiConversation } from '../../../messaging/services/messagingApi';
+import type { ChecklistSummary, Message, MovePlan, Property, Reminder } from '../types/home.types';
 
 export function mapMovePlan(dashboard: ApiPcsDashboard | undefined): MovePlan | null {
   const move = dashboard?.move;
@@ -111,14 +114,21 @@ function reminderColor(task: ApiPcsTask): string {
   return colors.primary;
 }
 
+/** True when the task actually has a reminder set — not unset/empty and
+ * not the 'None' placeholder used by the New Task form's reminder picker. */
+function hasReminder(task: ApiPcsTask): boolean {
+  const r = task.reminder?.trim();
+  return !!r && r !== 'None';
+}
+
 /**
- * Incomplete tasks only, soonest due first, capped to `limit` — same 4-item
- * card design as the mock, real data underneath.
+ * Incomplete tasks that have a reminder set, soonest due first, capped to
+ * `limit` — same 4-item card design as the mock, real data underneath.
  */
 export function mapReminders(dashboard: ApiPcsDashboard | undefined, limit = 4): Reminder[] {
   const tasks = dashboard?.tasks ?? [];
   return tasks
-    .filter((task) => task.status !== 'completed')
+    .filter((task) => task.status !== 'completed' && hasReminder(task))
     .sort(sortByDueDate)
     .slice(0, limit)
     .map((task) => {
@@ -132,4 +142,116 @@ export function mapReminders(dashboard: ApiPcsDashboard | undefined, limit = 4):
         taskId: task.id,
       };
     });
+}
+
+/* ------------------------------------------------------------------ */
+/* STEP 4 — FeaturedProperties                                         */
+/* ------------------------------------------------------------------ */
+
+/** TypeORM `numeric` columns arrive as strings over JSON. */
+function toNumber(value: number | string | null | undefined): number | null {
+  if (value === null || value === undefined || value === '') return null;
+  const n = typeof value === 'number' ? value : Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
+/** Great-circle distance in miles between two lat/lng pairs. */
+function haversineMiles(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const R = 3958.8; // Earth radius, miles
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+
+export interface MapPropertyOrigin {
+  /** The user's PCS destination — from militaryProfile.destinationLatitude
+   * / destinationLongitude (GET /users/me). Either can be null/undefined
+   * if the user hasn't completed military onboarding. */
+  lat: number | null | undefined;
+  lng: number | null | undefined;
+}
+
+export function mapProperty(
+  property: ApiProperty,
+  savedIds: Set<string>,
+  origin?: MapPropertyOrigin,
+): Property {
+  const images = [...(property.images ?? [])].sort((a, b) => a.sortOrder - b.sortOrder);
+
+  // TypeORM `numeric` columns deserialize as strings over JSON.
+  const baths = typeof property.baths === 'number' ? property.baths : Number(property.baths ?? 0);
+
+  const propertyLat = toNumber(property.lat);
+  const propertyLng = toNumber(property.lng);
+  const originLat = toNumber(origin?.lat);
+  const originLng = toNumber(origin?.lng);
+
+  // "—" (not a fabricated number) when either side is missing coordinates
+  // — the user hasn't finished onboarding, or this particular listing has
+  // no lat/lng set.
+  const distance =
+    originLat !== null && originLng !== null && propertyLat !== null && propertyLng !== null
+      ? formatDistance(haversineMiles(originLat, originLng, propertyLat, propertyLng))
+      : '—';
+
+  return {
+    id: property.id,
+    name: property.title,
+    image: images[0]?.url,
+    // Stored in CENTS server-side — dividing by 100 is required, not
+    // decoration, or a $2,450 rental renders as $245,000.
+    price: `$${Math.round(property.baseRent / 100).toLocaleString('en-US')}`,
+    location: `${property.city}, ${property.state}`,
+    beds: `${property.beds} bd`,
+    baths: `${Number.isFinite(baths) ? baths : 0} ba`,
+    distance,
+    // GET /properties only ever returns approved listings, so anything
+    // reaching this carousel has already cleared admin review.
+    verified: property.approvalStatus === 'approved',
+    isSaved: savedIds.has(property.id),
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* STEP 5 — RecentMessages                                             */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Reuses the shared `messagingApi`'s conversation shape — same
+ * `/conversations` table every flow (military/landlord/partner) reads
+ * from, so there's nothing new to fetch here, only to reshape for this
+ * card's `Message` view model.
+ */
+export function mapConversation(
+  conversation: ApiConversation,
+  currentUserId: string | undefined,
+): Message {
+  // A 1:1 conversation has two participants; show whichever one isn't me.
+  // A group thread (if this app ever has one) falls back to listing every
+  // other participant's name.
+  const others = (conversation.participants ?? []).filter(
+    (participant) => participant.userId !== currentUserId,
+  );
+  const names = others.map((participant) => participant.user?.name).filter(Boolean) as string[];
+  const sender = names.length ? names.join(', ') : 'Unknown';
+  // Only show an avatar image for a genuine 1:1 — a group thread has no
+  // single face to represent it, so it falls back to initials instead.
+  const avatar = others.length === 1 ? (others[0].user?.avatar ?? null) : null;
+
+  const last = conversation.lastMessage;
+
+  return {
+    id: conversation.id,
+    conversationId: conversation.id,
+    sender,
+    message: last?.content ?? 'No messages yet',
+    time: formatRelativeTime(last?.sentAt ?? conversation.updatedAt),
+    initials: names.length ? getInitials(sender) : '?',
+    avatar,
+    unreadCount: conversation.unreadCount || undefined,
+  };
 }

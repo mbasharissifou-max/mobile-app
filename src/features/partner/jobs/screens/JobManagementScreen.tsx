@@ -1,7 +1,10 @@
 // src/features/partner/jobs/screens/JobManagementScreen.tsx
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
+  ActivityIndicator,
+  Alert,
   Pressable,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -12,8 +15,20 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenWrapper } from '../../../../shared/components/layout/ScreenWrapper';
-import { JOB_FILTERS, JOB_STATS, MOCK_JOBS } from '../constants/jobsData';
-import type { JobStatus, PartnerJob } from '../types/job.types';
+import { JOB_FILTERS } from '../constants/jobsData';
+import type { JobStatus } from '../types/job.types';
+import {
+  useCreateJobMutation,
+  useDeleteJobMutation,
+  useGetMyJobStatsQuery,
+  useGetMyJobsQuery,
+} from '../../../jobs/services/jobsApi';
+import type { ApiJobListing } from '../../../jobs/services/jobsApi';
+import {
+  toPartnerJob,
+  type PartnerJobView,
+} from '../../../jobs/utils/jobMappers';
+import { useToast } from '@/shared/hooks/useToast';
 
 // ─────────────────────────────────────────────────────────────
 // STATUS BADGE COLORS (Figma)
@@ -25,6 +40,7 @@ const STATUS_STYLES: Record<JobStatus, { bg: string; color: string; label: strin
   active: { bg: '#DCFCE7', color: '#008236', label: 'Active' },
   expired: { bg: '#FFE2E2', color: '#E7000B', label: 'Expired' },
   draft: { bg: '#F1F5F9', color: '#62748E', label: 'Draft' },
+  pending: { bg: '#FEF3C7', color: '#B45309', label: 'Pending Approval' },
 };
 
 // ─────────────────────────────────────────────────────────────
@@ -88,12 +104,14 @@ function JobCard({
   onEdit,
   onDuplicate,
   onDelete,
+  onViewApplications,
 }: {
-  job: PartnerJob;
+  job: PartnerJobView;
   first: boolean;
   onEdit: (id: string) => void;
   onDuplicate: (id: string) => void;
   onDelete: (id: string) => void;
+  onViewApplications: (id: string) => void;
 }) {
   const status = STATUS_STYLES[job.status];
 
@@ -144,6 +162,31 @@ function JobCard({
           </View>
         </View>
 
+        {/* ── ADMIN REJECTION NOTE (only when a listing was sent back) ── */}
+        {job.status === 'draft' && job.rejectionReason ? (
+          <View style={styles.rejectionBox}>
+            <Ionicons name="alert-circle-outline" size={12} color="#B91C1C" />
+            <Text style={styles.rejectionText}>
+              Needs changes: {job.rejectionReason}
+            </Text>
+          </View>
+        ) : null}
+
+        {/* ── APPLICATIONS ── */}
+        <Pressable
+          style={styles.applicationsRow}
+          onPress={() => onViewApplications(job.id)}
+          accessibilityRole="button"
+          accessibilityLabel={`View applications for ${job.title}`}
+        >
+          <Ionicons name="people-outline" size={12} color="#163B73" />
+          <Text style={styles.applicationsText}>
+            {job.applicationCount}{' '}
+            {job.applicationCount === 1 ? 'Application' : 'Applications'}
+          </Text>
+          <Ionicons name="chevron-forward" size={12} color="#90A1B9" />
+        </Pressable>
+
         {/* ── ACTION ROW ── */}
         <View style={styles.actionsRow}>
           <Pressable style={styles.actionBtn} onPress={() => onEdit(job.id)}>
@@ -174,13 +217,33 @@ function JobCard({
 export default function JobManagementScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const toast = useToast();
   const [activeFilter, setActiveFilter] = useState<string>('All');
-  const [jobs, setJobs] = useState<PartnerJob[]>(MOCK_JOBS);
+
+  const {
+    data: jobsPage,
+    isLoading,
+    isFetching,
+    error: loadError,
+    refetch,
+  } = useGetMyJobsQuery();
+  const { data: stats } = useGetMyJobStatsQuery();
+  const [createJob] = useCreateJobMutation();
+  const [deleteJob] = useDeleteJobMutation();
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  const rawJobs: ApiJobListing[] = jobsPage?.items ?? [];
+
+  const jobs: PartnerJobView[] = useMemo(
+    () => rawJobs.map(toPartnerJob),
+    [rawJobs],
+  );
 
   const filteredJobs = jobs.filter((job) => {
     switch (activeFilter) {
       case 'Active': return job.status === 'active';
       case 'Draft': return job.status === 'draft';
+      case 'Pending': return job.status === 'pending';
       case 'Expired': return job.status === 'expired';
       case 'Remote': return job.workMode === 'Remote';
       case 'Hybrid': return job.workMode === 'Hybrid';
@@ -188,21 +251,78 @@ export default function JobManagementScreen() {
     }
   });
 
-  const handleDelete = (id: string) =>
-    setJobs((prev) => prev.filter((j) => j.id !== id));
+  const handleDelete = (id: string) => {
+    const job = jobs.find((j) => j.id === id);
+    Alert.alert(
+      'Delete job?',
+      `"${job?.title ?? 'This job'}" and its applications will be permanently removed.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              setBusyId(id);
+              await deleteJob(id).unwrap();
+              toast.success('Job deleted');
+            } catch (e) {
+              toast.error('Could not delete job', (e as { message?: string })?.message);
+            } finally {
+              setBusyId(null);
+            }
+          },
+        },
+      ],
+    );
+  };
 
-  const handleDuplicate = (id: string) =>
-    setJobs((prev) => {
-      const idx = prev.findIndex((j) => j.id === id);
-      if (idx === -1) return prev;
-      const copy: PartnerJob = { ...prev[idx], id: `${id}-copy`, title: `${prev[idx].title} (Copy)` };
-      return [...prev.slice(0, idx + 1), copy, ...prev.slice(idx + 1)];
+  // Duplicate = create a NEW draft copy from the original's fields.
+  // A draft needs no admin approval; the partner reviews it and presses Publish.
+  const handleDuplicate = async (id: string) => {
+    const src = rawJobs.find((j) => j.id === id);
+    if (!src) return;
+    try {
+      setBusyId(id);
+      await createJob({
+        position: `${src.position} (Copy)`,
+        company: src.company,
+        companyWebsite: src.companyWebsite ?? undefined,
+        industry: src.industry ?? undefined,
+        location: src.location ?? undefined,
+        workMode: src.workMode,
+        employmentType: src.employmentType,
+        salaryMin: src.salaryMin ?? undefined,
+        salaryMax: src.salaryMax ?? undefined,
+        experience: src.experience ?? undefined,
+        qualification: src.qualification ?? undefined,
+        about: src.about ?? undefined,
+        isMilitaryFriendly: src.isMilitaryFriendly,
+        benefits: src.benefits.map((b) => b.benefit),
+        applyLink: src.applyLink ?? undefined,
+        // Dates are intentionally NOT copied: an old deadline would expire the copy instantly.
+        publish: false,
+      }).unwrap();
+      toast.success('Job duplicated', 'A draft copy was created.');
+    } catch (e) {
+      toast.error('Could not duplicate job', (e as { message?: string })?.message);
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleEdit = (id: string) =>
+    router.push({
+      pathname: '/(partner)/jobs/create' as any,
+      params: { id },
     });
 
-const handleEdit = (id: string) => router.push({
-  pathname: '/(partner)/jobs/create' as any,
-  params: { id },
-});
+  const handleViewApplications = (id: string) =>
+    router.push({
+      pathname: '/(partner)/jobs/applications' as any,
+      params: { id },
+    });
+
   return (
     <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
 
@@ -211,6 +331,13 @@ const handleEdit = (id: string) => router.push({
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+        refreshControl={
+          <RefreshControl
+            refreshing={isFetching && !isLoading}
+            onRefresh={refetch}
+            tintColor="#163B73"
+          />
+        }
       >
               {/* ── HEADER ── */}
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
@@ -241,9 +368,9 @@ const handleEdit = (id: string) => router.push({
         {/* ── STATS ROW ── */}
         <View style={styles.statsRowMargin}>
           <View style={styles.statsRow}>
-            <StatCard value={JOB_STATS.activeJobs} label="Active Jobs" color="#22C55E" />
-            <StatCard value={JOB_STATS.expiredJobs} label="Expired Jobs" color="#EF4444" />
-            <StatCard value={JOB_STATS.applications} label="Applications" color="#163B73" />
+            <StatCard value={String(stats?.activeJobs ?? 0)} label="Active Jobs" color="#22C55E" />
+            <StatCard value={String(stats?.expiredJobs ?? 0)} label="Expired Jobs" color="#EF4444" />
+            <StatCard value={String(stats?.applications ?? 0)} label="Applications" color="#163B73" />
           </View>
         </View>
 
@@ -267,20 +394,39 @@ const handleEdit = (id: string) => router.push({
 
         {/* ── JOB CARDS ── */}
         <View style={styles.listMargin}>
-          {filteredJobs.length > 0 ? (
+          {isLoading ? (
+            <View style={styles.emptyState}>
+              <ActivityIndicator color="#163B73" />
+            </View>
+          ) : loadError && jobs.length === 0 ? (
+            <View style={styles.emptyState}>
+              <Text style={styles.emptyStateText}>
+                {(loadError as { message?: string }).message ?? 'Could not load your jobs.'}
+              </Text>
+              <Pressable onPress={refetch} style={styles.retryBtn}>
+                <Text style={styles.retryText}>Try again</Text>
+              </Pressable>
+            </View>
+          ) : filteredJobs.length > 0 ? (
             filteredJobs.map((job, idx) => (
-              <JobCard
-                key={job.id}
-                job={job}
-                first={idx === 0}
-                onEdit={handleEdit}
-                onDuplicate={handleDuplicate}
-                onDelete={handleDelete}
-              />
+              <View key={job.id} style={busyId === job.id ? styles.busyCard : undefined}>
+                <JobCard
+                  job={job}
+                  first={idx === 0}
+                  onEdit={handleEdit}
+                  onDuplicate={handleDuplicate}
+                  onDelete={handleDelete}
+                  onViewApplications={handleViewApplications}
+                />
+              </View>
             ))
           ) : (
             <View style={styles.emptyState}>
-              <Text style={styles.emptyStateText}>No jobs found</Text>
+              <Text style={styles.emptyStateText}>
+                {jobs.length === 0
+                  ? 'You have not posted any jobs yet. Tap Create to add one.'
+                  : 'No jobs match this filter'}
+              </Text>
             </View>
           )}
         </View>
@@ -538,6 +684,48 @@ header: {
     color: '#EF4444',
   },
   actionSpacer: { flex: 1 },
+
+  // ── Rejection note / applications row / states (added) ──
+  rejectionBox: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 6,
+    marginTop: 10,
+    padding: 8,
+    borderRadius: 10,
+    backgroundColor: '#FEF2F2',
+  },
+  rejectionText: {
+    flex: 1,
+    fontSize: 11,
+    lineHeight: 16,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#B91C1C',
+  },
+  applicationsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: 10,
+    backgroundColor: '#F8FAFC',
+  },
+  applicationsText: {
+    flex: 1,
+    fontSize: 11,
+    lineHeight: 16,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#163B73',
+  },
+  busyCard: { opacity: 0.5 },
+  retryBtn: { marginTop: 12, paddingHorizontal: 14, paddingVertical: 8 },
+  retryText: {
+    fontSize: 12,
+    fontFamily: 'Inter_700Bold',
+    color: '#163B73',
+  },
 
   // ── Empty state ──
   emptyState: { alignItems: 'center', paddingVertical: 32 },

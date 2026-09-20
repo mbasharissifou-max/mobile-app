@@ -6,6 +6,9 @@ import { useDashboard } from '../hooks/useDashboard';
 import { useMovePlan } from '../hooks/useMovePlan'; // STEP 1: real PCS data
 import { useMovingChecklist } from '../hooks/useMovingChecklist'; // STEP 2: real PCS data
 import { useUpcomingReminders } from '../hooks/useUpcomingReminders'; // STEP 3: real PCS data
+import { useFeaturedProperties } from '../hooks/useFeaturedProperties'; // STEP 4: real properties data
+import { useRecentMessages } from '../hooks/useRecentMessages'; // STEP 5: real conversations data
+import { useUnreadNotificationCount } from '../hooks/useUnreadNotificationCount'; // STEP 6: real bell dot
 import { GreetingHeader } from '../components/GreetingHeader';
 import { GreetingHeaderSkeleton } from '../components/GreetingHeader.skeleton';
 import { QuickActions } from '../components/QuickActions';
@@ -40,6 +43,23 @@ export default function HomeScreen() {
   // as the two hooks above — still one network call total.
   const { reminders, loading: remindersLoading } = useUpcomingReminders();
 
+  // STEP 4: FeaturedProperties is real. Own hook/skeleton, own endpoints
+  // (GET /properties + GET /properties/saved/mine), separate from the PCS
+  // requests above.
+  const { properties, toggleSave, loading: propertiesLoading } = useFeaturedProperties();
+
+  // STEP 5: RecentMessages is real too, and this is the last mock section
+  // on this screen. Reuses the shared messagingApi — no new endpoint.
+  const { messages, loading: messagesLoading } = useRecentMessages();
+
+  // STEP 6: GreetingHeader's bell dot is real too. Deliberately NOT given
+  // its own skeleton branch — the greeting text itself already renders
+  // immediately from useAuth() (no fetch needed for the name), so gating
+  // the whole header behind this one small count would delay content
+  // that doesn't need to wait. The dot just pops in silently once this
+  // resolves — same UX as the badge on a native app icon.
+  const { unreadCount } = useUnreadNotificationCount();
+
   return (
     <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false} >
       <ScrollView
@@ -50,18 +70,25 @@ export default function HomeScreen() {
           paddingBottom: insets.bottom,
         }}
       >
-        {loading ? <GreetingHeaderSkeleton /> : <GreetingHeader />}
+        {loading ? <GreetingHeaderSkeleton /> : <GreetingHeader unreadCount={unreadCount} />}
 
         {/* --- WIRED TO THE BACKEND: MovePlanCard (step 1) --- */}
         {movePlanLoading ? <MovePlanCardSkeleton /> : <MovePlanCard movePlan={movePlan} />}
 
         {loading ? <QuickActionsSkeleton /> : <QuickActions />}
-        {loading ? <FeaturedPropertiesSkeleton /> : <FeaturedProperties />}
+
+        {/* --- WIRED TO THE BACKEND: FeaturedProperties (step 4) --- */}
+        {propertiesLoading ? (
+          <FeaturedPropertiesSkeleton />
+        ) : (
+          <FeaturedProperties properties={properties} onToggleSave={toggleSave} />
+        )}
 
         {/* --- WIRED TO THE BACKEND: MovingChecklist (step 2) --- */}
         {checklistLoading ? <MovingChecklistSkeleton /> : <MovingChecklist checklist={checklist} />}
 
-        {loading ? <RecentMessagesSkeleton /> : <RecentMessages />}
+        {/* --- WIRED TO THE BACKEND: RecentMessages (step 5) --- */}
+        {messagesLoading ? <RecentMessagesSkeleton /> : <RecentMessages messages={messages} />}
 
         {/* --- WIRED TO THE BACKEND: UpcomingReminders (step 3) --- */}
         {remindersLoading ? <UpcomingRemindersSkeleton /> : <UpcomingReminders reminders={reminders} />}

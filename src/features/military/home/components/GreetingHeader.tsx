@@ -6,7 +6,7 @@ import { useAuth } from '../../../../shared/context/AuthContext';
 import { ROUTES } from '../../../../constants/routes';
 import { Avatar } from '../../../../shared/components/ui/Avatar';
 import { colors } from '@/shared/theme/colors';
-export const GreetingHeader = () => {
+export const GreetingHeader = ({ unreadCount = 0 }: { unreadCount?: number }) => {
   const { user } = useAuth();
   const firstName = user?.name?.split(' ')[0] ?? 'There';
 
@@ -36,8 +36,12 @@ export const GreetingHeader = () => {
           style={{ shadowColor: colors.primary, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 3 }}
         >
           <Ionicons name="notifications-outline" size={22} color={colors.primary} />
-          {/* Red dot for unread notifications */}
-          <View className="absolute top-2 right-2 w-2 h-2 bg-[#FB2C36] rounded-full border border-white" />
+          {/* Red dot for unread notifications — only when the server
+              actually reports unread items (STEP 6: GET
+              /notifications/unread-count) */}
+          {unreadCount > 0 && (
+            <View className="absolute top-2 right-2 w-2 h-2 bg-[#FB2C36] rounded-full border border-white" />
+          )}
         </Pressable>
 
         <Pressable

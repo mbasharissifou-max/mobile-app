@@ -19,6 +19,20 @@ export interface PaginatedResponse<T> {
   hasNextPage: boolean;
 }
 
+// FeaturedProperties distance calc: GET /users/me already returns this
+// nested object for military_family users (backend: UsersService.findOne
+// loads the `militaryProfile` relation) — it just wasn't declared here
+// yet, so callers had no typed way to read it.
+export interface MilitaryProfileSummary {
+  currentLatitude: number;
+  currentLongitude: number;
+  destinationLatitude: number;
+  destinationLongitude: number;
+  movingDate: string;
+  currentCity?: string;
+  destinationCity?: string;
+}
+
 export interface User {
   id: string;
   name: string;
@@ -30,6 +44,8 @@ export interface User {
   pcsStatus?: string;
   reportDate?: string;
   profileCompletedAt?: string | null;
+  /** Present only for role === 'military_family'. */
+  militaryProfile?: MilitaryProfileSummary;
 }
 
 export interface AuthState {

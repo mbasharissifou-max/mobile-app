@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '@/shared/theme/colors';
 import { WorkModeBadge } from './WorkModeBadge';
@@ -22,9 +22,14 @@ export function JobCard({ job, onSave, onPress }: JobCardProps) {
     <View style={styles.card}>
       {/* Top Row: Company + Badge */}
       <View style={styles.topRow}>
-        <Text style={styles.company} numberOfLines={1}>
-          {job.company}
-        </Text>
+        <View style={styles.companyRow}>
+          {job.companyLogoUrl ? (
+            <Image source={{ uri: job.companyLogoUrl }} style={styles.logo} />
+          ) : null}
+          <Text style={styles.company} numberOfLines={1}>
+            {job.company}
+          </Text>
+        </View>
         {job.isMilitaryFriendly && (
           <View style={styles.milBadge}>
             <Ionicons name="shield-checkmark" size={12} color="#FFFFFF" />
@@ -96,6 +101,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
+  },
+  companyRow: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  logo: {
+    width: 28,
+    height: 28,
+    borderRadius: 6,
+    backgroundColor: '#F1F5F9',
   },
   company: {
     fontSize: 13,

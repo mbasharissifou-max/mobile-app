@@ -170,8 +170,7 @@ const styles =
   StyleSheet.create({
     container: {
       paddingHorizontal: 20,
-    
-
+      paddingBottom:14,
       backgroundColor:
         'transparent',
     },

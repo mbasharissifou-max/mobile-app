@@ -8,6 +8,8 @@ import {
   Pressable,
   StyleSheet,
   Linking,
+  ActivityIndicator,
+  Image,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -16,6 +18,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useJobDetails } from '../hooks/useJobDetails';
 import { colors } from '@/shared/theme/colors';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
+import { ErrorState } from '@/shared/components/ui/ErrorState';
 
 const JOB_TYPE_LABELS: Record<string, string> = {
   full_time: 'Full-time',
@@ -100,10 +103,40 @@ export default function JobDetailsScreen() {
 
   const {
     job,
+    isLoading,
+    error,
+    refetch,
     isSaved,
     toggleSave,
+    hasApplied,
+    isApplying,
     handleApply,
   } = useJobDetails(id);
+
+  // ── Loading ─────────────────────────────────────────────────
+  if (isLoading) {
+    return (
+      <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
+        <View style={styles.notFoundContainer}>
+          <ActivityIndicator size="large" color={colors.primary} />
+        </View>
+      </ScreenWrapper>
+    );
+  }
+
+  // ── Load error (network etc.) ───────────────────────────────
+  if (error && !job) {
+    return (
+      <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
+        <View style={styles.notFoundContainer}>
+          <ErrorState message={error} onRetry={refetch} />
+          <Pressable onPress={() => router.back()}>
+            <Text style={styles.goBack}>Go Back</Text>
+          </Pressable>
+        </View>
+      </ScreenWrapper>
+    );
+  }
 
   if (!job) {
     return (
@@ -114,7 +147,7 @@ export default function JobDetailsScreen() {
       >
         <View style={styles.notFoundContainer}>
           <Text style={styles.notFoundText}>
-            Job not found
+            This job is no longer available
           </Text>
 
           <Pressable onPress={() => router.back()}>
@@ -134,9 +167,12 @@ export default function JobDetailsScreen() {
     .slice(0, 2)
     .toUpperCase();
 
-  const applyUrl = `https://careers.${job.company
-    .toLowerCase()
-    .replace(/\s+/g, '')}.com`;
+  // Real link from the partner. No fake URL is invented when there isn't one.
+  const applyUrl = job.applyLink
+    ? /^https?:\/\//i.test(job.applyLink)
+      ? job.applyLink
+      : `https://${job.applyLink}`
+    : null;
 
   return (
     <ScreenWrapper
@@ -186,16 +222,23 @@ export default function JobDetailsScreen() {
         <GlassCard>
           <View style={styles.companyRow}>
             {/* Gradient Avatar */}
-            <LinearGradient
-              colors={['#163B73', '#275DAD']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.companyAvatar}
-            >
-              <Text style={styles.companyInitials}>
-                {initials}
-              </Text>
-            </LinearGradient>
+            {job.companyLogoUrl ? (
+              <Image
+                source={{ uri: job.companyLogoUrl }}
+                style={[styles.companyAvatar, styles.companyLogoImage]}
+              />
+            ) : (
+              <LinearGradient
+                colors={['#163B73', '#275DAD']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.companyAvatar}
+              >
+                <Text style={styles.companyInitials}>
+                  {initials}
+                </Text>
+              </LinearGradient>
+            )}
 
             {/* Company Info */}
             <View style={styles.companyInfoCol}>
@@ -298,9 +341,11 @@ export default function JobDetailsScreen() {
             icon="location-outline"
             label="Location"
             value={
-              job.workMode === 'remote'
-                ? 'Remote (Anywhere)'
-                : `${job.industry} (${WORK_MODE_LABELS[job.workMode]})`
+              job.location
+                ? job.location
+                : job.workMode === 'remote'
+                  ? 'Remote (Anywhere)'
+                  : 'Not specified'
             }
           />
 
@@ -313,7 +358,7 @@ export default function JobDetailsScreen() {
           <InfoRow
             icon="ribbon-outline"
             label="Experience"
-            value="2+ years relevant experience"
+            value={job.experience ?? 'Not specified'}
             last
           />
         </GlassCard>
@@ -363,48 +408,59 @@ export default function JobDetailsScreen() {
 
                 <Text style={styles.deadlineText}>
                   Deadline:{' '}
-                  {job.postedDate
-                    ? 'Open — Apply Soon'
-                    : 'See listing'}
+                  {job.applicationDeadline ?? 'Open until filled'}
                 </Text>
               </View>
             </View>
 
-            {/* Apply Link */}
-            <Pressable
-              style={styles.linkPill}
-              onPress={() =>
-                Linking.openURL(applyUrl).catch(() => {})
-              }
-            >
-              <Ionicons
-                name="link-outline"
-                size={13}
-                color={colors.primaryLight}
-              />
-
-              <Text
-                style={styles.linkText}
-                numberOfLines={1}
+            {/* Apply Link (only when the partner provided one) */}
+            {applyUrl && (
+              <Pressable
+                style={styles.linkPill}
+                onPress={() =>
+                  Linking.openURL(applyUrl).catch(() => {})
+                }
               >
-                {applyUrl.replace('https://', '')}
-              </Text>
-            </Pressable>
+                <Ionicons
+                  name="link-outline"
+                  size={13}
+                  color={colors.primaryLight}
+                />
+
+                <Text
+                  style={styles.linkText}
+                  numberOfLines={1}
+                >
+                  {applyUrl.replace(/^https?:\/\//i, '')}
+                </Text>
+              </Pressable>
+            )}
 
             {/* Apply Button */}
             <Pressable
               onPress={handleApply}
-              style={styles.applyBtnWrap}
+              disabled={hasApplied || isApplying}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: hasApplied || isApplying }}
+              style={[styles.applyBtnWrap, hasApplied && styles.applyBtnDone]}
             >
               <LinearGradient
-                colors={['#163B73', '#275DAD']}
+                colors={
+                  hasApplied
+                    ? ['#00A63E', '#008236']
+                    : ['#163B73', '#275DAD']
+                }
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={styles.applyBtn}
               >
-                <Text style={styles.applyBtnText}>
-                  Apply Now →
-                </Text>
+                {isApplying ? (
+                  <ActivityIndicator color="#FFFFFF" />
+                ) : (
+                  <Text style={styles.applyBtnText}>
+                    {hasApplied ? '✓ Applied' : 'Apply Now →'}
+                  </Text>
+                )}
               </LinearGradient>
             </Pressable>
           </GlassCard>
@@ -506,6 +562,9 @@ const styles = StyleSheet.create({
     gap: 16,
   },
 
+  companyLogoImage: {
+    backgroundColor: '#F1F5F9',
+  },
   companyAvatar: {
     width: 62,
     height: 64,
@@ -771,6 +830,10 @@ const styles = StyleSheet.create({
     shadowRadius: 15,
 
     elevation: 4,
+  },
+
+  applyBtnDone: {
+    opacity: 0.92,
   },
 
   applyBtn: {

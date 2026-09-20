@@ -778,7 +778,7 @@ const styles =
       borderRadius: 28,
 
       backgroundColor:
-        'rgba(255,255,255,0.70)',
+        '#FFFFFF',
 
       borderWidth: 1.17,
 

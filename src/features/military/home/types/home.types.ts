@@ -1,9 +1,10 @@
 // src/features/military/home/types/home.types.ts
 //
-// STEP 1: added `MovePlan` for the real MovePlanCard integration.
-// Everything else here (QuickAction, Property, Message, Reminder,
-// IoniconName) is UNCHANGED from the original file — those sections
-// are still mock-driven and get their own step later.
+// STEP 1: added `MovePlan`.
+// STEP 2: added `ChecklistSummary`.
+// STEP 3: (Reminder unchanged, reused as-is).
+// STEP 4: added `isSaved` to `Property` for the real save-toggle heart
+// button. Message is UNCHANGED — still mock, gets its own step later.
 
 import { Ionicons } from "@expo/vector-icons";
 import { Href } from "expo-router";
@@ -28,10 +29,15 @@ export interface Property {
   baths: string;
   distance: string;
   verified?: boolean;
+  /** STEP 4: from GET /properties/saved/mine. Drives the heart icon. */
+  isSaved: boolean;
 }
 
 export interface Message {
   id: string;
+  /** STEP 5: same as `id` (both are the conversation's id) — the card's
+   * navigation reads this name specifically, kept distinct for clarity. */
+  conversationId: string;
   sender: string;
   message: string;
   time: string;

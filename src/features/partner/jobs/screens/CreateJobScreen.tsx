@@ -1,6 +1,8 @@
 // src/features/partner/jobs/screens/CreateJobScreen.tsx
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
+  ActivityIndicator,
+  Image,
   Modal,
   Pressable,
   ScrollView,
@@ -10,11 +12,31 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { WorkMode } from '../types/job.types';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
+import DateField from '../components/DateField';
+import {
+  useCreateJobMutation,
+  useGetMyJobQuery,
+  useUpdateJobMutation,
+  useUploadCompanyLogoMutation,
+} from '../../../jobs/services/jobsApi';
+import type { JobWriteBody } from '../../../jobs/services/jobsApi';
+import {
+  EMPLOYMENT_OPTIONS,
+  fromApiEmploymentType,
+  isoToDateInput,
+  parseSalary,
+  salaryToInput,
+  toApiEmploymentType,
+  toApiWorkMode,
+  type EmploymentDisplay,
+} from '../../../jobs/utils/jobMappers';
+import { useToast } from '@/shared/hooks/useToast';
 // ─────────────────────────────────────────────────────────────
 // Dropdown option lists (not specified in Figma data — sensible defaults)
 // ─────────────────────────────────────────────────────────────
@@ -40,20 +62,52 @@ const EXPERIENCE_OPTIONS = [
 
 const WORK_MODES: WorkMode[] = ['Remote', 'Hybrid', 'On-site'];
 
+const WORK_MODE_FROM_API: Record<string, WorkMode> = {
+  remote: 'Remote',
+  hybrid: 'Hybrid',
+  onsite: 'On-site',
+};
+
+// Backend messages / field names -> friendly text for the form.
+type FormErrors = Partial<Record<
+  'employerName' | 'positionTitle' | 'applyLink' | 'listingExpiration' | 'applicationDeadline' | 'salary',
+  string
+>>;
+
+const isHttpUrl = (v: string) => /^https?:\/\/\S+\.\S+/i.test(v.trim());
+
+const MAX_LOGO_BYTES = 5 * 1024 * 1024;
+const ALLOWED_LOGO_EXT = ['png', 'jpg', 'jpeg'];
+
 export default function CreateJobScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const toast = useToast();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const isEditMode = Boolean(id);
+
+  const { data: existing, isLoading: loadingExisting, error: loadError } =
+    useGetMyJobQuery(id as string, { skip: !isEditMode });
+  const [createJob, { isLoading: creating }] = useCreateJobMutation();
+  const [updateJob, { isLoading: updating }] = useUpdateJobMutation();
+  const [uploadLogo, { isLoading: uploadingLogo }] = useUploadCompanyLogoMutation();
+  const saving = creating || updating || uploadingLogo;
+  const [errors, setErrors] = useState<FormErrors>({});
 
   // Employer Information
   const [employerName, setEmployerName] = useState('');
   const [companyWebsite, setCompanyWebsite] = useState('');
+  // A freshly picked (not yet uploaded) image, and the already-uploaded URL.
+  const [logoLocal, setLogoLocal] = useState<{ uri: string; name: string } | null>(null);
+  const [logoUrl, setLogoUrl] = useState('');
 
   // Job Information
   const [positionTitle, setPositionTitle] = useState('');
   const [industry, setIndustry] = useState('');
-  const [employmentType, setEmploymentType] = useState<WorkMode>('Remote');
+  // Two DIFFERENT things: where the job is done (Remote/Hybrid/On-site)
+  // and the contract (Full-time/Part-time/Contract).
+  const [workMode, setWorkMode] = useState<WorkMode>('Remote');
+  const [employmentType, setEmploymentType] = useState<EmploymentDisplay>('Full-time');
   const [location, setLocation] = useState('');
   const [salary, setSalary] = useState('');
   const [militaryFriendly, setMilitaryFriendly] = useState(true);
@@ -72,19 +126,201 @@ export default function CreateJobScreen() {
   const [industryPickerOpen, setIndustryPickerOpen] = useState(false);
   const [experiencePickerOpen, setExperiencePickerOpen] = useState(false);
 
-  const handleSaveDraft = () => {
-    // TODO: wire to API — save job as draft (or update if isEditMode)
-    router.back();
+  // Fill the form once when editing an existing job.
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => {
+    if (!existing || hydrated) return;
+    setEmployerName(existing.company ?? '');
+    setCompanyWebsite(existing.companyWebsite ?? '');
+    setLogoUrl(existing.companyLogoUrl ?? '');
+    setPositionTitle(existing.position ?? '');
+    setIndustry(existing.industry ?? '');
+    setWorkMode(WORK_MODE_FROM_API[existing.workMode] ?? 'Remote');
+    setEmploymentType(fromApiEmploymentType(existing.employmentType));
+    setLocation(existing.location ?? '');
+    setSalary(salaryToInput(existing.salaryMin, existing.salaryMax));
+    setMilitaryFriendly(existing.isMilitaryFriendly);
+    setQualifications(existing.qualification ?? '');
+    setExperienceRequired(existing.experience ?? '');
+    setDescription(existing.about ?? '');
+    setApplyLink(existing.applyLink ?? '');
+    setApplicationDeadline(isoToDateInput(existing.applicationDeadline));
+    setListingExpiration(isoToDateInput(existing.expiresAt));
+    setHydrated(true);
+  }, [existing, hydrated]);
+
+  const pickLogo = async () => {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (permission.status !== 'granted') {
+      toast.error('Permission needed', 'Allow photo library access to add a logo.');
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
+    });
+    if (result.canceled || !result.assets?.length) return;
+
+    const asset = result.assets[0];
+    if (asset.fileSize && asset.fileSize > MAX_LOGO_BYTES) {
+      toast.error('Logo too large', 'Please choose an image under 5MB.');
+      return;
+    }
+    const ext = (asset.uri.split('.').pop() ?? 'jpg').toLowerCase();
+    if (!ALLOWED_LOGO_EXT.includes(ext)) {
+      toast.error('Unsupported file', 'Logo must be a PNG or JPG.');
+      return;
+    }
+    setLogoLocal({ uri: asset.uri, name: asset.fileName ?? `logo.${ext}` });
   };
 
-  const handlePublish = () => {
-    // TODO: wire to API — publish job listing (or update if isEditMode)
-    router.back();
+  const removeLogo = () => {
+    setLogoLocal(null);
+    setLogoUrl('');
   };
+
+  // Draft only needs the two fields the backend requires.
+  // Publish additionally needs everything the form marks with *.
+  const validate = (forPublish: boolean): boolean => {
+    const next: FormErrors = {};
+    if (!employerName.trim()) next.employerName = 'Employer name is required.';
+    if (!positionTitle.trim()) next.positionTitle = 'Position title is required.';
+
+    if (salary.trim()) {
+      const { salaryMin } = parseSalary(salary);
+      if (salaryMin === undefined) next.salary = 'Enter a number, e.g. $60,000 – $80,000.';
+    }
+
+    if (forPublish) {
+      if (!applyLink.trim()) next.applyLink = 'Apply link is required to publish.';
+      else if (!isHttpUrl(applyLink)) next.applyLink = 'Enter a valid link starting with https://';
+      if (!listingExpiration) next.listingExpiration = 'Listing expiration date is required to publish.';
+    } else if (applyLink.trim() && !isHttpUrl(applyLink)) {
+      next.applyLink = 'Enter a valid link starting with https://';
+    }
+
+    if (
+      applicationDeadline &&
+      listingExpiration &&
+      applicationDeadline > listingExpiration
+    ) {
+      next.applicationDeadline = 'Deadline must be on or before the listing expiration.';
+    }
+
+    setErrors(next);
+    return Object.keys(next).length === 0;
+  };
+
+  const buildBody = (publish: boolean, uploadedLogoUrl: string): JobWriteBody => {
+    const { salaryMin, salaryMax } = parseSalary(salary);
+    const clean = (v: string) => (v.trim() ? v.trim() : undefined);
+    return {
+      position: positionTitle.trim(),
+      company: employerName.trim(),
+      companyWebsite: clean(companyWebsite),
+      companyLogoUrl: clean(uploadedLogoUrl),
+      industry: clean(industry),
+      location: clean(location),
+      workMode: toApiWorkMode(workMode),
+      employmentType: toApiEmploymentType(employmentType),
+      salaryMin,
+      salaryMax,
+      experience: clean(experienceRequired),
+      qualification: clean(qualifications),
+      about: clean(description),
+      isMilitaryFriendly: militaryFriendly,
+      applyLink: clean(applyLink),
+      applicationDeadline: applicationDeadline || undefined,
+      expiresAt: listingExpiration || undefined,
+      publish,
+    };
+  };
+
+  const submit = async (publish: boolean) => {
+    if (saving) return;
+    if (!validate(publish)) {
+      toast.error('Please fix the highlighted fields');
+      return;
+    }
+    try {
+      // Upload the picked logo first (if any) so we can send its URL.
+      let finalLogoUrl = logoUrl;
+      if (logoLocal) {
+        const uploaded = await uploadLogo(logoLocal).unwrap();
+        finalLogoUrl = uploaded.url;
+        setLogoUrl(uploaded.url);
+        setLogoLocal(null);
+      }
+      const body = buildBody(publish, finalLogoUrl);
+      if (isEditMode && id) {
+        const result = await updateJob({ id, body }).unwrap();
+        toast.success(
+          publish && result.status === 'pending'
+            ? 'Submitted for approval'
+            : 'Job updated',
+        );
+      } else {
+        await createJob(body).unwrap();
+        toast.success(
+          publish ? 'Submitted for approval' : 'Draft saved',
+          publish
+            ? 'It will show for military families once an admin approves it.'
+            : undefined,
+        );
+      }
+      router.back();
+    } catch (e) {
+      const err = e as {
+        message?: string;
+        fieldErrors?: { field: string; message: string }[];
+      };
+      // Show server-side field errors next to the right input when we can.
+      if (err.fieldErrors?.length) {
+        const mapped: FormErrors = {};
+        err.fieldErrors.forEach((fe) => {
+          if (fe.field === 'position') mapped.positionTitle = fe.message;
+          if (fe.field === 'company') mapped.employerName = fe.message;
+          if (fe.field === 'applyLink') mapped.applyLink = fe.message;
+        });
+        setErrors((prev) => ({ ...prev, ...mapped }));
+      }
+      toast.error('Could not save job', err.message ?? 'Please try again.');
+    }
+  };
+
+  const handleSaveDraft = () => submit(false);
+  const handlePublish = () => submit(true);
 
   const handlePreview = () => {
     // TODO: navigate to a preview screen once available
   };
+
+  // ── Edit mode: loading / not found ──
+  if (isEditMode && loadingExisting) {
+    return (
+      <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
+        <View style={styles.centerState}>
+          <ActivityIndicator color="#163B73" />
+        </View>
+      </ScreenWrapper>
+    );
+  }
+  if (isEditMode && loadError && !existing) {
+    return (
+      <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
+        <View style={styles.centerState}>
+          <Text style={styles.centerText}>
+            {(loadError as { message?: string }).message ?? 'Could not load this job.'}
+          </Text>
+          <Pressable onPress={() => router.back()}>
+            <Text style={styles.centerLink}>Go Back</Text>
+          </Pressable>
+        </View>
+      </ScreenWrapper>
+    );
+  }
 
   return (
    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
@@ -112,6 +348,22 @@ export default function CreateJobScreen() {
           <Text style={styles.headerTitle}>{isEditMode ? 'Edit Job' : 'Create Job'}</Text>
         </View>
       </View>
+
+      {/* Rejected by an admin: tell the partner exactly what to fix. */}
+      {existing?.status === 'draft' && existing.rejectionReason ? (
+        <View style={styles.rejectionBanner}>
+          <Ionicons name="alert-circle-outline" size={14} color="#B91C1C" />
+          <Text style={styles.rejectionBannerText}>
+            Needs changes: {existing.rejectionReason}
+          </Text>
+        </View>
+      ) : null}
+      <View style={styles.noticeBanner}>
+        <Text style={styles.noticeText}>
+          Save Draft keeps this private. Publish sends a new job for admin approval;
+          once approved, later edits go live right away.
+        </Text>
+      </View>
         {/* ═══════════════════════════════════════════
             SECTION: EMPLOYER INFORMATION
             ═══════════════════════════════════════════ */}
@@ -123,10 +375,16 @@ export default function CreateJobScreen() {
               onChangeText={setEmployerName}
               placeholder="e.g., Booz Allen Hamilton"
             />
+            <FieldError message={errors.employerName} />
           </FieldWrap>
 
           <FieldWrap>
-            <LogoUploadField />
+            <LogoUploadField
+              previewUri={logoLocal?.uri ?? (logoUrl || null)}
+              onPick={pickLogo}
+              onRemove={removeLogo}
+              busy={uploadingLogo}
+            />
           </FieldWrap>
 
           <FieldWrap>
@@ -152,6 +410,7 @@ export default function CreateJobScreen() {
               onChangeText={setPositionTitle}
               placeholder="e.g., Project Manager"
             />
+            <FieldError message={errors.positionTitle} />
           </FieldWrap>
 
           <FieldWrap>
@@ -166,8 +425,41 @@ export default function CreateJobScreen() {
           <FieldWrap>
             <FieldLabel>Employment Type *</FieldLabel>
             <View style={styles.segmentedRow}>
+              {EMPLOYMENT_OPTIONS.map((opt) => {
+                const isActive = opt === employmentType;
+                return isActive ? (
+                  <LinearGradient
+                    key={opt}
+                    colors={['#163B73', '#275DAD']}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={styles.segmentActive}
+                  >
+                    <Pressable
+                      style={styles.segmentPressable}
+                      onPress={() => setEmploymentType(opt)}
+                    >
+                      <Text style={styles.segmentTextActive}>{opt}</Text>
+                    </Pressable>
+                  </LinearGradient>
+                ) : (
+                  <Pressable
+                    key={opt}
+                    style={styles.segment}
+                    onPress={() => setEmploymentType(opt)}
+                  >
+                    <Text style={styles.segmentText}>{opt}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </FieldWrap>
+
+          <FieldWrap>
+            <FieldLabel>Work Mode *</FieldLabel>
+            <View style={styles.segmentedRow}>
               {WORK_MODES.map((mode) => {
-                const isActive = mode === employmentType;
+                const isActive = mode === workMode;
                 return isActive ? (
                   <LinearGradient
                     key={mode}
@@ -178,7 +470,7 @@ export default function CreateJobScreen() {
                   >
                     <Pressable
                       style={styles.segmentPressable}
-                      onPress={() => setEmploymentType(mode)}
+                      onPress={() => setWorkMode(mode)}
                     >
                       <Text style={styles.segmentTextActive}>{mode}</Text>
                     </Pressable>
@@ -187,7 +479,7 @@ export default function CreateJobScreen() {
                   <Pressable
                     key={mode}
                     style={styles.segment}
-                    onPress={() => setEmploymentType(mode)}
+                    onPress={() => setWorkMode(mode)}
                   >
                     <Text style={styles.segmentText}>{mode}</Text>
                   </Pressable>
@@ -213,6 +505,7 @@ export default function CreateJobScreen() {
               placeholder="e.g., $60,000 – $80,000"
               keyboardType="default"
             />
+            <FieldError message={errors.salary} />
           </FieldWrap>
 
           {/* Military Friendly toggle */}
@@ -296,27 +589,27 @@ export default function CreateJobScreen() {
               placeholder="https://apply.company.com/..."
               keyboardType="url"
               autoCapitalize="none"
+              autoCorrect={false}
             />
+            <FieldError message={errors.applyLink} />
           </FieldWrap>
 
           <FieldWrap>
             <FieldLabel>Application Deadline</FieldLabel>
-            <DatePickerField
+            <DateField
               value={applicationDeadline}
-              onPress={() => {
-                // TODO: wire to a real date picker (e.g. @react-native-community/datetimepicker)
-              }}
+              onChange={setApplicationDeadline}
             />
+            <FieldError message={errors.applicationDeadline} />
           </FieldWrap>
 
           <FieldWrap last>
             <FieldLabel>Listing Expiration Date *</FieldLabel>
-            <DatePickerField
+            <DateField
               value={listingExpiration}
-              onPress={() => {
-                // TODO: wire to a real date picker
-              }}
+              onChange={setListingExpiration}
             />
+            <FieldError message={errors.listingExpiration} />
           </FieldWrap>
         </Section>
 
@@ -329,18 +622,32 @@ export default function CreateJobScreen() {
           </Pressable>
 
           <View style={styles.actionsRow}>
-            <Pressable style={styles.saveDraftButton} onPress={handleSaveDraft}>
+            <Pressable
+              style={[styles.saveDraftButton, saving && styles.btnDisabled]}
+              onPress={handleSaveDraft}
+              disabled={saving}
+            >
               <Text style={styles.saveDraftText}>Save Draft</Text>
             </Pressable>
 
-            <Pressable onPress={handlePublish} style={styles.publishButtonWrap}>
+            <Pressable
+              onPress={handlePublish}
+              disabled={saving}
+              style={[styles.publishButtonWrap, saving && styles.btnDisabled]}
+            >
               <LinearGradient
                 colors={['#163B73', '#275DAD']}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.publishButton}
               >
-                <Text style={styles.publishText}>Publish</Text>
+                {saving ? (
+                  <ActivityIndicator color="#FFFFFF" />
+                ) : (
+                  <Text style={styles.publishText}>
+                    {isEditMode ? 'Save & Publish' : 'Publish'}
+                  </Text>
+                )}
               </LinearGradient>
             </Pressable>
           </View>
@@ -424,6 +731,11 @@ function FieldLabel({ children }: { children: React.ReactNode }) {
   return <Text style={styles.fieldLabel}>{children}</Text>;
 }
 
+function FieldError({ message }: { message?: string }) {
+  if (!message) return null;
+  return <Text style={styles.fieldError}>{message}</Text>;
+}
+
 function TextField(props: React.ComponentProps<typeof TextInput>) {
   return (
     <TextInput
@@ -459,43 +771,41 @@ function DropdownField({
   );
 }
 
-function DatePickerField({
-  value,
-  onPress,
+function LogoUploadField({
+  previewUri,
+  onPick,
+  onRemove,
+  busy,
 }: {
-  value: string;
-  onPress: () => void;
+  previewUri: string | null;
+  onPick: () => void;
+  onRemove: () => void;
+  busy: boolean;
 }) {
   return (
-    <Pressable style={styles.dropdown} onPress={onPress}>
-      <Text
-        style={[
-          styles.dropdownText,
-          !value && styles.dropdownPlaceholder,
-        ]}
-      >
-        {value || 'Select date'}
-      </Text>
-      <Ionicons name="calendar-outline" size={14} color="#90A1B9" />
-    </Pressable>
-  );
-}
-
-function LogoUploadField() {
-  return (
-    <Pressable
-      style={styles.uploadBox}
-      onPress={() => {
-        // TODO: wire to expo-image-picker once added to the project
-      }}
-    >
-      <View style={styles.uploadIconCircle}>
-        <Ionicons name="cloud-upload-outline" size={18} color="#90A1B9" />
-      </View>
+    <Pressable style={styles.uploadBox} onPress={onPick} disabled={busy}>
+      {previewUri ? (
+        <Image source={{ uri: previewUri }} style={styles.logoPreview} />
+      ) : (
+        <View style={styles.uploadIconCircle}>
+          {busy ? (
+            <ActivityIndicator size="small" color="#90A1B9" />
+          ) : (
+            <Ionicons name="cloud-upload-outline" size={18} color="#90A1B9" />
+          )}
+        </View>
+      )}
       <View style={styles.uploadTextCol}>
-        <Text style={styles.uploadTitle}>Upload Company Logo</Text>
+        <Text style={styles.uploadTitle}>
+          {previewUri ? 'Change Company Logo' : 'Upload Company Logo'}
+        </Text>
         <Text style={styles.uploadSubtitle}>PNG, JPG up to 5MB</Text>
       </View>
+      {previewUri ? (
+        <Pressable onPress={onRemove} hitSlop={8}>
+          <Ionicons name="close-circle" size={20} color="#90A1B9" />
+        </Pressable>
+      ) : null}
     </Pressable>
   );
 }
@@ -741,6 +1051,49 @@ const styles = StyleSheet.create({
     color: 'rgba(29, 41, 61, 0.5)',
   },
 
+  fieldError: {
+    marginTop: 4,
+    marginLeft: 4,
+    fontSize: 11,
+    lineHeight: 16,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#DC2626',
+  },
+  btnDisabled: { opacity: 0.6 },
+  centerState: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
+  centerText: { fontSize: 13, fontFamily: 'Inter_400Regular', color: '#62748E' },
+  centerLink: { fontSize: 14, fontFamily: 'Inter_700Bold', color: '#163B73' },
+  rejectionBanner: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+    marginHorizontal: 20,
+    marginBottom: 8,
+    padding: 10,
+    borderRadius: 12,
+    backgroundColor: '#FEF2F2',
+  },
+  rejectionBannerText: {
+    flex: 1,
+    fontSize: 12,
+    lineHeight: 18,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#B91C1C',
+  },
+  noticeBanner: {
+    marginHorizontal: 20,
+    marginBottom: 4,
+    padding: 10,
+    borderRadius: 12,
+    backgroundColor: '#EFF6FF',
+  },
+  noticeText: {
+    fontSize: 11,
+    lineHeight: 16,
+    fontFamily: 'Inter_400Regular',
+    color: '#1E40AF',
+  },
+
   segmentedRow: {
     flexDirection: 'row',
     gap: 8,
@@ -793,6 +1146,12 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
     borderStyle: 'dashed',
     borderRadius: 20,
+  },
+  logoPreview: {
+    width: 40,
+    height: 40,
+    borderRadius: 8,
+    backgroundColor: '#F1F5F9',
   },
   uploadIconCircle: {
     width: 48,

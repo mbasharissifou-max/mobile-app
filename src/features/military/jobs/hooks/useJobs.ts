@@ -1,30 +1,51 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useFocusEffect } from 'expo-router';
 import type { Job, JobFilter } from '../types/job.types';
-import { MOCK_JOBS } from '../constants/jobsData';
+import {
+  useBrowseJobsQuery,
+  useGetSavedJobIdsQuery,
+  useToggleSaveJobMutation,
+} from '../../../jobs/services/jobsApi';
+import { toMilitaryJob } from '../../../jobs/utils/jobMappers';
+import { useToast } from '@/shared/hooks/useToast';
+
+/** Wait this long after the last keystroke before asking the server. */
+const SEARCH_DEBOUNCE_MS = 350;
 
 export function useJobs() {
-  const [jobs, setJobs] = useState<Job[]>(MOCK_JOBS);
+  const toast = useToast();
   const [activeFilter, setActiveFilter] = useState<JobFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [savedIds, setSavedIds] = useState<Set<string>>(
-    () => new Set(MOCK_JOBS.filter((j) => j.isSaved).map((j) => j.id))
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(searchQuery.trim()), SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(t);
+  }, [searchQuery]);
+
+  const {
+    data,
+    isLoading,
+    isFetching,
+    error,
+    refetch,
+  } = useBrowseJobsQuery(debouncedSearch ? { search: debouncedSearch } : undefined);
+
+  // Re-check every time the screen comes into focus, so a job an admin
+  // approved after the first load appears without a manual pull-to-refresh.
+  useFocusEffect(
+    useCallback(() => {
+      refetch();
+    }, [refetch]),
   );
 
-  const filteredJobs = useMemo(() => {
-    let result = jobs.map((j) => ({
-      ...j,
-      isSaved: savedIds.has(j.id),
-    }));
+  const { data: savedIdList = [] } = useGetSavedJobIdsQuery();
+  const [toggleSave] = useToggleSaveJobMutation();
 
-    if (searchQuery.trim()) {
-      const query = searchQuery.toLowerCase();
-      result = result.filter(
-        (j) =>
-          j.title.toLowerCase().includes(query) ||
-          j.company.toLowerCase().includes(query) ||
-          j.tags.some((t) => t.toLowerCase().includes(query))
-      );
-    }
+  const savedIds = useMemo(() => new Set(savedIdList), [savedIdList]);
+
+  const filteredJobs = useMemo<Job[]>(() => {
+    let result = (data?.items ?? []).map((j) => toMilitaryJob(j, savedIds.has(j.id)));
 
     switch (activeFilter) {
       case 'remote':
@@ -42,21 +63,20 @@ export function useJobs() {
       default:
         break;
     }
-
     return result;
-  }, [jobs, activeFilter, searchQuery, savedIds]);
+  }, [data, activeFilter, savedIds]);
 
-  const handleToggleSave = useCallback((id: string) => {
-    setSavedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) {
-        next.delete(id);
-      } else {
-        next.add(id);
+  const handleToggleSave = useCallback(
+    async (id: string) => {
+      try {
+        // Optimistic update lives in jobsApi.toggleSaveJob, so the bookmark flips instantly.
+        await toggleSave(id).unwrap();
+      } catch (e) {
+        toast.error('Could not update bookmark', (e as { message?: string })?.message);
       }
-      return next;
-    });
-  }, []);
+    },
+    [toggleSave, toast],
+  );
 
   const handleFilterChange = useCallback((filter: JobFilter) => {
     setActiveFilter(filter);
@@ -67,6 +87,10 @@ export function useJobs() {
     activeFilter,
     searchQuery,
     savedIds,
+    isLoading,
+    isFetching,
+    error: error ? ((error as { message?: string }).message ?? 'Could not load jobs.') : null,
+    refetch,
     handleToggleSave,
     handleFilterChange,
     setSearchQuery,

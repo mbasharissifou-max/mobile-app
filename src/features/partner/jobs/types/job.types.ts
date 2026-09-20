@@ -1,5 +1,7 @@
 // src/features/partner/jobs/types/job.types.ts
-export type JobStatus = 'active' | 'draft' | 'expired';
+
+// 'pending' = published, waiting for admin approval (new).
+export type JobStatus = 'active' | 'draft' | 'expired' | 'pending';
 export type WorkMode = 'Remote' | 'Hybrid' | 'On-site';
 
 export interface PartnerJob {

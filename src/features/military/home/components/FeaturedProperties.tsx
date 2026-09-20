@@ -1,9 +1,8 @@
-﻿import React, { useState } from 'react';
+﻿import React from 'react';
 import { View, Text, Pressable, FlatList, Dimensions, Image, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Property, IoniconName } from '../types/home.types';
-import { FEATURED_PROPERTIES } from '../constants/dashboardData';
 import { colors } from '../../../../shared/theme';
 import { useRouter } from 'expo-router';
 
@@ -128,22 +127,15 @@ const PropertyCard = ({
   );
 };
 
-export const FeaturedProperties = () => {
+interface FeaturedPropertiesProps {
+  /** From GET /properties. `isSaved` comes from GET /properties/saved/mine. */
+  properties: Property[];
+  /** Calls POST /properties/:id/save — replaces the old local useState. */
+  onToggleSave: (id: string) => void;
+}
+
+export const FeaturedProperties = ({ properties, onToggleSave }: FeaturedPropertiesProps) => {
   const router = useRouter();
-
-  const [favorites, setFavorites] = useState<Set<string>>(new Set());
-
-  const toggleFavorite = (id: string) => {
-    setFavorites((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) {
-        next.delete(id);
-      } else {
-        next.add(id);
-      }
-      return next;
-    });
-  };
 
   return (
     <View style={{ marginTop: 20 }}>
@@ -159,13 +151,13 @@ export const FeaturedProperties = () => {
 
       {/* --- HORIZONTAL CAROUSEL --- */}
       <FlatList
-        data={FEATURED_PROPERTIES}
+        data={properties}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <PropertyCard
             item={item}
-            isFavorited={favorites.has(item.id)}
-            onToggleFavorite={toggleFavorite}
+            isFavorited={item.isSaved}
+            onToggleFavorite={onToggleSave}
           />
         )}
         horizontal

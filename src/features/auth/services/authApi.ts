@@ -16,6 +16,7 @@ import { apiBaseQuery } from '../../../store/baseQuery';
 import { setStoredTokens } from '../../../services/tokenStorage';
 import { User } from '../../../types';
 import { UserRole } from '../../../constants/enums';
+import { File } from 'expo-file-system';
 
 export interface RegisterResult {
   message: string;
@@ -129,14 +130,24 @@ export interface PartnerSelfSetupResult {
   [key: string]: unknown;
 }
 
-// React Native's FormData does NOT accept `new File(uri)` (that's a web/
-// expo-file-system filesystem API, not a multipart-upload primitive) —
-// either it throws, or on some SDK versions the import/construction hangs
-// silently with no error and no resolved response, which left the register
-// button stuck on "loading" forever even when no image was picked, because
-// the broken import ran at module load time regardless. RN's FormData wants
-// the plain { uri, name, type } object appended directly — no File/Blob
-// wrapper needed.
+// SDK 57 replaced the global `fetch` with Expo's WinterCG-compliant
+// `expo/fetch`, whose multipart encoder only accepts a `string`, a
+// `Blob`, or an object exposing `bytes()` for each FormData part. It does
+// NOT understand the classic React Native `{ uri, name, type }` shape —
+// passing that throws "Unsupported FormDataPart implementation" at
+// serialization time, before the request ever reaches the network (the
+// bug this file's outdated comment used to warn against is the opposite,
+// older-SDK problem; on the SDK this app is on now, `{ uri, name, type }`
+// is what's broken, not `File`).
+//
+// expo-file-system's `File` wraps a local file URI and exposes the
+// Blob-like interface (`bytes()`, `type`, etc.) the new fetch expects, so
+// wrapping the picker's uri in `new File(uri)` and appending that
+// directly is the fix — no manual `{ uri, name, type }` object.
+function toFormDataPart(picked: { uri: string; name: string; type: string }): File {
+  return new File(picked.uri);
+}
+
 function buildRegisterForm(input: RegisterInput): FormData {
   const form = new FormData();
   form.append('name', input.name);
@@ -144,11 +155,7 @@ function buildRegisterForm(input: RegisterInput): FormData {
   form.append('password', input.password);
   if (input.phone) form.append('phone', input.phone);
   if (input.image) {
-    form.append('image', {
-      uri: input.image.uri,
-      name: input.image.name,
-      type: input.image.type,
-    } as unknown as Blob);
+    form.append('image', toFormDataPart(input.image), input.image.name);
   }
   return form;
 }
@@ -166,11 +173,7 @@ function buildLandlordDocumentsForm(input: CompleteLandlordProfileDocumentsInput
   for (const field of fields) {
     const picked = input[field];
     if (!picked) continue;
-    form.append(field, {
-      uri: picked.uri,
-      name: picked.name,
-      type: picked.type,
-    } as unknown as Blob);
+    form.append(field, toFormDataPart(picked), picked.name);
   }
   return form;
 }

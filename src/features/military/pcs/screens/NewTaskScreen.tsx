@@ -15,6 +15,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '@/shared/theme/colors';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
+import { DatePickerInput } from '@/features/auth/components/DatePickerInput';
 import { useNewTask } from '../hooks/useNewTask';
 import { usePCSDashboard } from '../hooks/usePCSDashboard';
 import { useToast } from '@/shared/hooks/useToast';
@@ -23,6 +24,20 @@ import PrioritySelector from '../components/PrioritySelector';
 import { REMINDER_OPTIONS } from '../constants/pcsData';
 import { TaskStatus } from '../types/pcs.types';
 
+/** 'YYYY-MM-DD', matching what the rest of the app (backend dueDate,
+ * TaskCard/TaskDetailsScreen's `new Date(iso)` parsing) expects. */
+function toIsoDate(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+/** Display label for the picker button, e.g. "Jul 25, 2025". */
+function formatDateLabel(date: Date): string {
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
 export default function NewTaskScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -30,6 +45,17 @@ export default function NewTaskScreen() {
   const { form, setField, toggleCategory, selectPriority, reset, isValid } = useNewTask();
   const toast = useToast();
   const [reminderOpen, setReminderOpen] = useState(false);
+  const [showDatePicker, setShowDatePicker] = useState(false);
+
+  // form.dueDate only stores the ISO string; DatePickerInput/CustomCalendar
+  // work in terms of a Date object plus a separate display label, same
+  // pattern as useLocationInfo's movingDate/rawMovingDate.
+  const selectedDate = form.dueDate ? new Date(`${form.dueDate}T00:00:00`) : null;
+  const dueDateLabel = selectedDate ? formatDateLabel(selectedDate) : '';
+
+  const handleSelectDate = (date: Date) => {
+    setField('dueDate', toIsoDate(date));
+  };
 
   const handleSave = () => {
     if (!isValid || !form.category || !form.priority) return;
@@ -49,7 +75,7 @@ export default function NewTaskScreen() {
   };
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
+    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false} keyboardAware>
       {/* Fixed header — sits below status bar using insets */}
 
 
@@ -107,15 +133,17 @@ export default function NewTaskScreen() {
             <PrioritySelector selected={form.priority} onSelect={selectPriority} />
           </View>
 
-          {/* Due Date */}
+          {/* Due Date — same CustomCalendar bottom-sheet used in the
+              military profile's Location Info step, via DatePickerInput. */}
           <View style={styles.fieldGroup}>
-            <Text style={styles.label}>DUE DATE</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="YYYY-MM-DD"
-              placeholderTextColor="#99A1AF"
-              value={form.dueDate}
-              onChangeText={(v) => setField('dueDate', v)}
+            <DatePickerInput
+              label="DUE DATE"
+              value={dueDateLabel}
+              showPicker={showDatePicker}
+              onOpenPicker={() => setShowDatePicker(true)}
+              onClosePicker={() => setShowDatePicker(false)}
+              selectedDate={selectedDate}
+              onSelectDate={handleSelectDate}
             />
           </View>
 

@@ -5,16 +5,34 @@ import {
   FlatList,
   TextInput,
   StyleSheet,
+  RefreshControl,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { ErrorState } from '@/shared/components/ui/ErrorState';
+import { Skeleton } from '@/shared/components/ui/Skeleton';
 import { useJobs } from '../hooks/useJobs';
 import { JobCard } from '../components/JobCard';
 import { JobFilterChips } from '../components/JobFilterChips';
 import { colors } from '@/shared/theme/colors';
 import type { Job } from '../types/job.types';
+
+function JobListSkeleton() {
+  return (
+    <View style={styles.listContent}>
+      {[0, 1, 2].map((i) => (
+        <View key={i} style={styles.skeletonCard}>
+          <Skeleton width="40%" height={13} borderRadius={4} />
+          <Skeleton width="80%" height={18} borderRadius={4} />
+          <Skeleton width="55%" height={13} borderRadius={4} />
+          <Skeleton width="35%" height={16} borderRadius={4} />
+        </View>
+      ))}
+    </View>
+  );
+}
 
 export default function JobsScreen() {
   const router = useRouter();
@@ -22,6 +40,10 @@ export default function JobsScreen() {
     jobs,
     activeFilter,
     searchQuery,
+    isLoading,
+    isFetching,
+    error,
+    refetch,
     handleToggleSave,
     handleFilterChange,
     setSearchQuery,
@@ -38,6 +60,52 @@ export default function JobsScreen() {
       onPress={() => handleJobPress(item)}
     />
   );
+
+  const renderBody = () => {
+    if (isLoading) return <JobListSkeleton />;
+
+    if (error && jobs.length === 0) {
+      return (
+        <View style={styles.emptyContainer}>
+          <ErrorState message={error} onRetry={refetch} />
+        </View>
+      );
+    }
+
+    if (jobs.length === 0) {
+      return (
+        <View style={styles.emptyContainer}>
+          <EmptyState
+            icon="briefcase-outline"
+            title="No jobs found"
+            subtitle={
+              searchQuery || activeFilter !== 'all'
+                ? 'Try adjusting your search or filters'
+                : 'New spouse jobs will show up here once they are approved'
+            }
+          />
+        </View>
+      );
+    }
+
+    return (
+      <FlatList
+        data={jobs}
+        keyExtractor={(item) => item.id}
+        renderItem={renderItem}
+        contentContainerStyle={styles.listContent}
+        showsVerticalScrollIndicator={false}
+        ItemSeparatorComponent={() => <View style={styles.separator} />}
+        refreshControl={
+          <RefreshControl
+            refreshing={isFetching && !isLoading}
+            onRefresh={refetch}
+            tintColor={colors.primary}
+          />
+        }
+      />
+    );
+  };
 
   return (
     <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
@@ -59,6 +127,8 @@ export default function JobsScreen() {
             placeholderTextColor={colors.textSecondary}
             value={searchQuery}
             onChangeText={setSearchQuery}
+            autoCorrect={false}
+            returnKeyType="search"
           />
         </View>
       </View>
@@ -70,24 +140,7 @@ export default function JobsScreen() {
       />
 
       {/* Job List */}
-      {jobs.length === 0 ? (
-        <View style={styles.emptyContainer}>
-          <EmptyState
-            icon="briefcase-outline"
-            title="No jobs found"
-            subtitle="Try adjusting your filters"
-          />
-        </View>
-      ) : (
-        <FlatList
-          data={jobs}
-          keyExtractor={(item) => item.id}
-          renderItem={renderItem}
-          contentContainerStyle={styles.listContent}
-          showsVerticalScrollIndicator={false}
-          ItemSeparatorComponent={() => <View style={styles.separator} />}
-        />
-      )}
+      {renderBody()}
     </ScreenWrapper>
   );
 }
@@ -136,6 +189,15 @@ const styles = StyleSheet.create({
   },
   separator: {
     height: 12,
+  },
+  skeletonCard: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#F3F4F6',
+    borderRadius: 16,
+    padding: 16,
+    gap: 10,
+    marginBottom: 16,
   },
   emptyContainer: {
     flex: 1,
