@@ -1,0 +1,105 @@
+import { useMemo } from 'react';
+import { useRouter } from 'expo-router';
+import * as DocumentPicker from 'expo-document-picker';
+import { useToast } from '@/shared/hooks/useToast';
+import { VERIFICATION_DOCUMENTS } from '../constants/verificationData';
+import type { VerificationDocument, VerificationStep, VerificationStepStatus } from '../types/verification.types';
+import {
+  useGetMyVerificationQuery,
+  useSubmitVerificationMutation,
+  useUploadVerificationDocMutation,
+} from '../services/verificationApi';
+
+const shortDate = (iso?: string | null) =>
+  iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : undefined;
+
+export function useVerification() {
+  const toast = useToast();
+  const router = useRouter();
+  const { data, isLoading, refetch } = useGetMyVerificationQuery();
+  const [uploadDoc] = useUploadVerificationDocMutation();
+  const [submit] = useSubmitVerificationMutation();
+
+  const uploaded = data?.documents ?? [];
+  const approved = data?.status === 'approved';
+  const hasDocs = uploaded.length > 0;
+  const reviewed = Boolean(data?.reviewedAt);
+
+  const documents = useMemo<VerificationDocument[]>(
+    () =>
+      VERIFICATION_DOCUMENTS.map((doc) => ({
+        ...doc,
+        isUploaded: uploaded.some((u) => u.label === doc.label),
+      })),
+    [uploaded],
+  );
+
+  const steps = useMemo<VerificationStep[]>(() => {
+    const s = (status: VerificationStepStatus, date?: string) => ({ status, date });
+    const submitted = hasDocs ? s('completed', shortDate(data?.submittedAt)) : s('in_progress');
+    const review = approved || reviewed ? s('completed', shortDate(data?.reviewedAt)) : hasDocs ? s('in_progress') : s('locked');
+    const identity = approved ? s('completed', shortDate(data?.reviewedAt)) : hasDocs ? s('pending') : s('locked');
+    const business = approved ? s('completed', shortDate(data?.reviewedAt)) : hasDocs && !reviewed ? s('in_progress') : s('locked');
+    const full = approved ? s('completed', shortDate(data?.reviewedAt)) : s('locked');
+    return [
+      { id: 'vs-1', label: 'Documents Submitted', ...submitted },
+      { id: 'vs-2', label: 'Under Review', ...review },
+      { id: 'vs-3', label: 'Identity Verified', ...identity },
+      { id: 'vs-4', label: 'Business Review', ...business },
+      { id: 'vs-5', label: 'Fully Verified', ...full },
+    ];
+  }, [data, hasDocs, approved, reviewed]);
+
+  const overallProgress = approved
+    ? 100
+    : hasDocs
+      ? Math.min(90, 50 + Math.round((documents.filter((d) => d.isUploaded).length / documents.length) * 30))
+      : 10;
+
+  const handleUpload = async (docId: string) => {
+    const doc = VERIFICATION_DOCUMENTS.find((d) => d.id === docId);
+    if (!doc) return;
+    try {
+      const picked = await DocumentPicker.getDocumentAsync({
+        type: ['application/pdf', 'image/*'],
+        copyToCacheDirectory: true,
+      });
+      if (picked.canceled || !picked.assets?.[0]) return;
+      const file = picked.assets[0];
+      await uploadDoc({
+        uri: file.uri,
+        name: file.name,
+        mimeType: file.mimeType ?? undefined,
+        label: doc.label,
+      }).unwrap();
+      toast.success('Document Uploaded', 'Your verification document has been added.');
+    } catch {
+      toast.error('Upload failed', 'Please try again.');
+    }
+  };
+
+  const handleSubmitVerification = async () => {
+    if (!documents.every((d) => d.isUploaded)) {
+      toast.warning('Documents Required', 'Please upload all property verification documents first.');
+      return;
+    }
+    try {
+      await submit().unwrap();
+      toast.success('Verification Submitted', 'Your documents have been submitted for review.');
+      router.replace('/(landlord)/properties' as any);
+    } catch {
+      toast.error('Could not submit', 'Please try again.');
+    }
+  };
+
+  return {
+    steps,
+    documents,
+    overallProgress,
+    handleUpload,
+    handleSubmitVerification,
+    loading: isLoading,
+    error: null as string | null,
+    refetch: () => void refetch(),
+  };
+}

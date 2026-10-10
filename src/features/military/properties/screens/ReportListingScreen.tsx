@@ -16,6 +16,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useToast } from '@/shared/hooks/useToast';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
+import { useReportPropertyMutation } from '../services/propertiesApi';
 
 const REPORT_TYPES = [
   { id: 'scam', label: 'Scam Listing', emoji: '🚨' },
@@ -34,6 +35,7 @@ export default function ReportListingScreen() {
   const toast = useToast();
 
   const {
+    propertyId,
     propertyName,
     propertyAddress,
     landlordName,
@@ -49,10 +51,20 @@ export default function ReportListingScreen() {
   const [selectedType, setSelectedType] = useState<string>('scam');
   const [description, setDescription] = useState('');
   const MAX_CHARS = 500;
+  const [reportProperty] = useReportPropertyMutation();
 
-  const handleSubmit = () => {
-    toast.success('Report Submitted', 'Thank you. We will review your report shortly.');
-    router.back();
+  const handleSubmit = async () => {
+    const label = REPORT_TYPES.find((t) => t.id === selectedType)?.label ?? 'Other';
+    try {
+      await reportProperty({
+        propertyId: propertyId ?? '',
+        description: `${label}${description.trim() ? `: ${description.trim()}` : ''}`,
+      }).unwrap();
+      toast.success('Report Submitted', 'Thank you. We will review your report shortly.');
+      router.back();
+    } catch (e: any) {
+      toast.error('Could not submit report', e?.message ?? 'Please try again.');
+    }
   };
 
   return (

@@ -1,5 +1,6 @@
 // src/features/partner/events/screens/CreateEventScreen.tsx
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { apiErrorMessage } from '@/store/apiError';
 import {
   Pressable,
   ScrollView,
@@ -14,7 +15,13 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenWrapper } from '../../../../shared/components/layout/ScreenWrapper';
 import { useToast } from '../../../../shared/hooks/useToast';
-import { MOCK_EVENTS } from '../constants/eventsData';
+import {
+  useCreatePartnerEventMutation,
+  useGetPartnerEventQuery,
+  usePublishPartnerEventMutation,
+  useUpdatePartnerEventMutation,
+} from '../services/partnerEventsApi';
+import { mapEvent, parseEventDate } from '../hooks/eventMappers';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Local types
@@ -118,10 +125,14 @@ export default function CreateEventScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
 
   const isEditMode = !!id;
+  const { data: existingData } = useGetPartnerEventQuery(String(id ?? ''), { skip: !id });
   const existingEvent = useMemo(
-    () => (id ? MOCK_EVENTS.find((e) => e.id === id) : undefined),
-    [id],
+    () => (existingData ? mapEvent(existingData) : undefined),
+    [existingData],
   );
+  const [createEvent] = useCreatePartnerEventMutation();
+  const [updateEvent] = useUpdatePartnerEventMutation();
+  const [publishEvent] = usePublishPartnerEventMutation();
 
   const [title, setTitle] = useState(existingEvent?.title ?? '');
   const [category, setCategory] = useState<CategoryOption>('Event');
@@ -131,23 +142,69 @@ export default function CreateEventScreen() {
   const [location, setLocation] = useState(existingEvent?.location ?? '');
   const [maxParticipants, setMaxParticipants] = useState('');
   const [description, setDescription] = useState('');
+  const filledFromServer = useRef(false);
+  useEffect(() => {
+    if (!existingData || filledFromServer.current) return;
+    filledFromServer.current = true;
+    const start = new Date(existingData.startsAt);
+    const end = existingData.endsAt ? new Date(existingData.endsAt) : null;
+    setTitle(existingData.title);
+    setCategory(existingData.type === 'announcement' ? 'Announcement' : 'Event');
+    setDate(start.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }));
+    setStartTime(start.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }));
+    setEndTime(end ? end.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '');
+    setLocation(existingData.location ?? '');
+    setDescription(existingData.description ?? '');
+  }, [existingData]);
+
+  const save = async (publish: boolean) => {
+    const start = parseEventDate(date, startTime);
+    if (!title.trim() || !start) {
+      toast.error('Missing details', 'Add a title and a date like "Aug 15, 2026".');
+      return;
+    }
+    const end = endTime.trim() ? parseEventDate(date, endTime) : null;
+    const body = {
+      title: title.trim(),
+      type: (category === 'Announcement' ? 'announcement' : 'event') as 'event' | 'announcement',
+      startsAt: start.toISOString(),
+      endsAt: end ? end.toISOString() : undefined,
+      location: location.trim() || undefined,
+      description: description.trim() || undefined,
+    };
+    try {
+      let eventId = id ? String(id) : '';
+      if (isEditMode && eventId) {
+        await updateEvent({ id: eventId, body }).unwrap();
+      } else {
+        eventId = (await createEvent(body).unwrap()).id;
+      }
+      if (publish) await publishEvent(eventId).unwrap();
+      if (publish) {
+        toast.success(
+          isEditMode ? 'Event updated' : 'Event published',
+          isEditMode ? 'Your event changes are now live.' : 'Your event is now live.',
+        );
+      } else {
+        toast.success(
+          isEditMode ? 'Draft updated' : 'Draft saved',
+          isEditMode
+            ? 'Your changes have been saved as a draft.'
+            : 'Your event has been saved as a draft.',
+        );
+      }
+      router.back();
+    } catch (e: any) {
+      toast.error('Could not save event', apiErrorMessage(e, 'Please try again.'));
+    }
+  };
 
   const handleSaveDraft = () => {
-    toast.success(
-      isEditMode ? 'Draft updated' : 'Draft saved',
-      isEditMode
-        ? 'Your changes have been saved as a draft.'
-        : 'Your event has been saved as a draft.',
-    );
-    router.back();
+    void save(false);
   };
 
   const handlePublish = () => {
-    toast.success(
-      isEditMode ? 'Event updated' : 'Event published',
-      isEditMode ? 'Your event changes are now live.' : 'Your event is now live.',
-    );
-    router.back();
+    void save(true);
   };
 
   return (

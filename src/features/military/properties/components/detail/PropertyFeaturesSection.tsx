@@ -30,7 +30,7 @@ export function PropertyFeaturesSection({ features }: PropertyFeaturesSectionPro
     <SectionBlock label="Property Features" noPadding>
       {features.map((feature, index) => (
         <View
-          key={feature.label}
+          key={`${feature.label}-${feature.value}-${index}`}
           style={[
             styles.row,
             index < features.length - 1 && styles.rowBorder,

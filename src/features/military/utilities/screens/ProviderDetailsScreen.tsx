@@ -34,9 +34,7 @@ import {
   GlassCard,
 } from '../components/GlassCard';
 
-import {
-  MOCK_PROVIDERS,
-} from '../constants/utilitiesData';
+import { useUtilityData } from '../hooks/useUtilityData';
 
 import type {
   UtilityCategory,
@@ -189,13 +187,10 @@ export default function ProviderDetailsScreen() {
       ? params.connected[0]
       : params.connected;
 
+  const { providers: allProviders, connect } = useUtilityData();
   const provider = useMemo(
-    () =>
-      MOCK_PROVIDERS.find(
-        (item) =>
-          item.id === providerId
-      ),
-    [providerId]
+    () => allProviders.find((item) => item.id === providerId),
+    [allProviders, providerId]
   );
 
   const isConnected =
@@ -258,9 +253,15 @@ export default function ProviderDetailsScreen() {
     getInitials(provider.name);
 
   const handleConnect = () => {
-    toast.success(
-      `Connection request started for ${provider.name}`
-    );
+    connect(provider.id)
+      .then(() => {
+        toast.success(
+          `Connected to ${provider.name}`
+        );
+      })
+      .catch(() => {
+        toast.error('Could not connect', 'Please try again.');
+      });
   };
 
   return (

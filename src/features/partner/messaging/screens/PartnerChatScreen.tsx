@@ -25,7 +25,8 @@ import MessageBubble from '../components/MessageBubble';
 import MessageInput from '../components/MessageInput';
 import TypingIndicator from '../components/TypingIndicator';
 
-import { MOCK_CONVERSATIONS } from '../constants/messagingData';
+import { useListConversationsQuery } from '../../../messaging/services/messagingApi';
+import { useAuth } from '@/shared/context/AuthContext';
 
 import type { ChatMessage } from '../types/messaging.types';
 
@@ -39,10 +40,19 @@ export default function PartnerChatScreen() {
   const flatListRef =
     useRef<FlatList<ChatMessage>>(null);
 
-  const conversation =
-    MOCK_CONVERSATIONS.find(
-      (c) => c.id === id,
-    );
+  const { user: currentUser } = useAuth();
+  const { data: conversationList } = useListConversationsQuery();
+  const otherParticipant = conversationList
+    ?.find((c) => c.id === id)
+    ?.participants.find((p) => p.userId !== currentUser?.id);
+  const conversation = otherParticipant
+    ? {
+        participant: {
+          name: otherParticipant.user?.name ?? '',
+          isOnline: otherParticipant.isOnline,
+        },
+      }
+    : undefined;
 
   const {
     messages,

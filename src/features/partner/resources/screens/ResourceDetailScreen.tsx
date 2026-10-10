@@ -16,7 +16,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenWrapper } from '../../../../shared/components/layout/ScreenWrapper';
-import { MOCK_RESOURCES } from '../constants/resourcesData';
+import { useDeletePartnerResourceMutation, useListPartnerResourcesQuery } from '../services/partnerResourcesApi';
+import { mapPartnerResource } from '../hooks/resourceMappers';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -88,7 +89,10 @@ export default function ResourceDetailScreen() {
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
 
-  const resource = MOCK_RESOURCES.find((r) => r.id === id) as DetailResource | undefined;
+  const { data: listData } = useListPartnerResourcesQuery();
+  const apiResource = (listData?.items ?? []).find((r) => r.id === id);
+  const resource = (apiResource ? mapPartnerResource(apiResource) : undefined) as DetailResource | undefined;
+  const [deleteResource] = useDeletePartnerResourceMutation();
 
   if (!resource) {
     return (
@@ -179,7 +183,13 @@ const contactRows: ContactRowData[] = [
       `Are you sure you want to delete "${resource.title}"? This action cannot be undone.`,
       [
         { text: 'Cancel', style: 'cancel' },
-        { text: 'Delete', style: 'destructive', onPress: () => router.back() },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: () => {
+            void deleteResource(resource.id).finally(() => router.back());
+          },
+        },
       ],
     );
   };

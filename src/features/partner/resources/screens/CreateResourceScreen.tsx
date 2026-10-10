@@ -1,5 +1,6 @@
 // src/features/partner/resources/screens/CreateResourceScreen.tsx
 import React, { useState } from 'react';
+import { apiErrorMessage } from '@/store/apiError';
 import {
   View,
   Text,
@@ -12,6 +13,9 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
+import { useToast } from '@/shared/hooks/useToast';
+import { useCreatePartnerResourceMutation } from '../services/partnerResourcesApi';
+import { buildHours, categoryToBackend } from '../hooks/resourceMappers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenWrapper } from '../../../../shared/components/layout/ScreenWrapper';
 import { RESOURCE_CATEGORIES } from '../constants/resourcesData';
@@ -169,6 +173,31 @@ export default function CreateResourceScreen() {
   const [satClose, setSatClose] = useState('');
   const [description, setDescription] = useState('');
   const [isVerified, setIsVerified] = useState(false);
+  const toast = useToast();
+  const [createResource, { isLoading: saving }] = useCreatePartnerResourceMutation();
+
+  const handleSave = async () => {
+    if (!name.trim() || !category) {
+      toast.error('Missing details', 'Choose a category and enter a name.');
+      return;
+    }
+    try {
+      await createResource({
+        category: categoryToBackend(category),
+        name: name.trim(),
+        description: description.trim() || undefined,
+        address: address.trim() || undefined,
+        phone: phone.trim() || undefined,
+        website: website.trim() || undefined,
+        hours: buildHours(weekdayOpen, weekdayClose, satOpen, satClose),
+        isPublished: true,
+      }).unwrap();
+      toast.success('Resource saved', 'It is now visible to military families.');
+      router.replace('/(partner)/resources' as any);
+    } catch (e: any) {
+      toast.error('Could not save resource', apiErrorMessage(e, 'Please try again.'));
+    }
+  };
 
   // Category chips (exclude 'All' from create form)
   const categoryChips = RESOURCE_CATEGORIES.filter((c) => c !== 'All');
@@ -376,7 +405,8 @@ export default function CreateResourceScreen() {
           >
             <Pressable
               style={styles.saveBtnPressable}
-              onPress={() => router.replace("/(partner)/resources" as any)}
+              onPress={handleSave}
+              disabled={saving}
             >
               <Text style={styles.saveBtnText}>Save Resource</Text>
             </Pressable>

@@ -3,27 +3,40 @@ import { useRouter } from 'expo-router';
 import type { ProfileStats } from '../types/profile.types';
 import { useAuth } from '@/shared/context/AuthContext';
 import { useToast } from '@/shared/hooks/useToast';
+import { useGetPcsDashboardQuery } from '../../home/services/homeApi';
+import { useSavedIds } from '../../properties/hooks/useSaveIds';
+import { useGetMyMovesQuery } from '../services/profileApi';
+
+function formatDate(value?: string | null): string {
+  if (!value) return '—';
+  const d = new Date(value);
+  return Number.isNaN(d.getTime())
+    ? value
+    : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
 
 export function useProfile() {
   const router = useRouter();
   const { user, logout } = useAuth();
   const toast = useToast();
+  const { savedIds } = useSavedIds();
+  const { data: pcs } = useGetPcsDashboardQuery();
+  const { data: moves } = useGetMyMovesQuery();
 
   const stats: ProfileStats = {
-    propertiesSaved: 12,
-    completedMoves: 3,
-    activeChecklist: 24,
+    propertiesSaved: savedIds.size,
+    completedMoves: (moves ?? []).filter((m) => new Date(m.moveDate).getTime() < Date.now()).length,
+    activeChecklist: Math.max(0, (pcs?.totalCount ?? 0) - (pcs?.completedCount ?? 0)),
   };
 
-  const userName = user?.name || 'MSgt. James Rivera';
-  const userEmail = user?.email || 'james.rivera@army.mil';
-  const userPhone = user?.phone || '(910) 555-0184';
-  const userLocation = user?.dutyStation || 'Fort Campbell, KY';
-  const pcsStatus = user?.pcsStatus || 'Orders Received';
-  const reportDate = user?.reportDate || 'Aug 15, 2024';
+  const userName = user?.name || '';
+  const userEmail = user?.email || '';
+  const userPhone = user?.phone || '—';
+  const userLocation = user?.dutyStation || '—';
+  const pcsStatus = user?.pcsStatus || '—';
+  const reportDate = formatDate(user?.reportDate);
 
   const userInitials = userName
-    .replace(/^[A-Za-z]+\.\s*/, '')
     .split(' ')
     .map((n: string) => n[0])
     .join('')

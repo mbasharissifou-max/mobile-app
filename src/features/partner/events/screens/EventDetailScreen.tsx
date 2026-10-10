@@ -6,7 +6,12 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AttendeeRow from '../components/AttendeeRow';
 import StatusBadge from '../components/StatusBadge';
-import { MOCK_EVENTS } from '../constants/eventsData';
+import {
+  useGetPartnerEventQuery,
+  usePublishPartnerEventMutation,
+  useUnpublishPartnerEventMutation,
+} from '../services/partnerEventsApi';
+import { mapEvent } from '../hooks/eventMappers';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -41,8 +46,16 @@ export default function EventDetailScreen() {
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
 
-  const event = MOCK_EVENTS.find((e) => e.id === id);
-  const [status, setStatus] = useState(event?.status ?? 'Published');
+  const { data: eventData } = useGetPartnerEventQuery(String(id ?? ''), { skip: !id });
+  const event = eventData ? mapEvent(eventData) : undefined;
+  const [publishEvent] = usePublishPartnerEventMutation();
+  const [unpublishEvent] = useUnpublishPartnerEventMutation();
+  const status = event?.status ?? 'Published';
+  const setStatus = (update: (prev: string) => string) => {
+    if (!event) return;
+    if (update(status) === 'Published') void publishEvent(event.id);
+    else void unpublishEvent(event.id);
+  };
 
   if (!event) {
     return (

@@ -7,9 +7,7 @@ import type {
   BAHResult,
 } from '../types/bah.types';
 
-import {
-  calculateBAH,
-} from '../constants/bahData';
+import { useLazyLookupBahQuery } from '../services/bahApi';
 
 import {
   useToast,
@@ -18,6 +16,7 @@ import {
 export function useBAHCalculator() {
   const toast =
     useToast();
+  const [lookupBah] = useLazyLookupBahQuery();
 
   const [
     rank,
@@ -86,55 +85,41 @@ export function useBAHCalculator() {
         return;
       }
 
-      const calculation =
-        calculateBAH(
-          rank,
-          zipCode,
-          withDependents,
-        );
-
-      const bahResult:
-        BAHResult = {
-        monthlyRate:
-          calculation.monthlyRate,
-
-        /*
-         * User-selected duty station
-         * is what should be displayed.
-         */
-        location: dutyStation,
-
-        rateType:
-          withDependents
-            ? 'With Dependents'
-            : 'Without Dependents',
-
-        breakdown: {
-          housingRate:
-            calculation.monthlyRate,
-
-          partialBAH:
-            withDependents
-              ? 0
-              : Math.round(
-                  calculation.monthlyRate *
-                    0.05,
-                ),
-
-          yourRate:
-            calculation.monthlyRate,
-        },
-      };
-
-      setResult(bahResult);
-
-      setShowResult(true);
+      lookupBah({ rank, zipCode, withDependents })
+        .unwrap()
+        .then((rate) => {
+          const monthlyRate = Math.round(rate.monthlyRate / 100);
+          const bahResult: BAHResult = {
+            monthlyRate,
+            /*
+             * User-selected duty station
+             * is what should be displayed.
+             */
+            location: dutyStation,
+            rateType: withDependents ? 'With Dependents' : 'Without Dependents',
+            breakdown: {
+              housingRate: monthlyRate,
+              partialBAH: 0,
+              yourRate: monthlyRate,
+            },
+          };
+          setResult(bahResult);
+          setShowResult(true);
+        })
+        .catch((e: { status?: number; data?: { message?: string }; message?: string }) => {
+          toast.error(
+            'No BAH rate found',
+            e?.data?.message ?? e?.message ?? 'We could not find a rate for that rank and ZIP code.',
+          );
+        });
+      return;
     }, [
       rank,
       dutyStation,
       zipCode,
       withDependents,
       toast,
+      lookupBah,
     ]);
 
   const reset =

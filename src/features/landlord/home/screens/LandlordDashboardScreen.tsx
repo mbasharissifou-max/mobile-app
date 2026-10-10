@@ -24,14 +24,15 @@ import LandlordQuickActions from '../components/LandlordQuickActions';
 
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
 
+import { useAuth } from '@/shared/context/AuthContext';
+
+import { useGetMeQuery } from '@/features/landlord/profile/services/landlordProfileApi';
+
 /*
 |--------------------------------------------------------------------------
 | Exact Figma image assets
 |--------------------------------------------------------------------------
 */
-
-const JOHN_AVATAR =
-  'https://www.figma.com/api/mcp/asset/035c95cf-0c82-40ad-952b-7c26be3f85be.png';
 
 const MARCUS_AVATAR =
   'https://www.figma.com/api/mcp/asset/62b5b0e5-578d-4a11-9329-721112a4866b.png';
@@ -151,6 +152,51 @@ export default function LandlordDashboardScreen() {
 
   const statWidth = (contentWidth - 12) / 2;
 
+  /*
+   * Header identity — real data for the signed-in landlord.
+   */
+  const { user } = useAuth();
+
+  const { data: me } = useGetMeQuery();
+
+  const [avatarFailed, setAvatarFailed] = React.useState(false);
+
+  const fullName = (me?.name ?? user?.name ?? '').trim();
+
+  const firstName = fullName.split(/\s+/)[0] ?? '';
+
+  const companyName =
+    me?.landlordProfile?.companyName?.trim() || 'Landlord';
+
+  const avatarUrl = me?.avatarUrl ?? null;
+
+  const initials = fullName
+    ? fullName
+        .split(/\s+/)
+        .map((word) => word.charAt(0))
+        .join('')
+        .slice(0, 2)
+        .toUpperCase()
+    : 'L';
+
+  const hour = new Date().getHours();
+
+  const timeGreeting =
+    hour < 12
+      ? 'Good morning'
+      : hour < 17
+        ? 'Good afternoon'
+        : 'Good evening';
+
+  const greetingLine = firstName
+    ? `${timeGreeting}, ${firstName}`
+    : timeGreeting;
+
+  // A new avatar URL deserves a fresh attempt after an earlier load failure.
+  React.useEffect(() => {
+    setAvatarFailed(false);
+  }, [avatarUrl]);
+
   return (
     <ScreenWrapper
       paddingHorizontal={0}
@@ -175,20 +221,42 @@ export default function LandlordDashboardScreen() {
           ]}
         >
           <View style={styles.headerIdentity}>
-            <Image
-              source={{
-                uri: JOHN_AVATAR,
-              }}
-              style={styles.headerAvatar}
-            />
+            <Pressable
+              hitSlop={8}
+              onPress={() =>
+                router.push('/(landlord)/profile' as any)
+              }
+              accessibilityRole="button"
+              accessibilityLabel="Open profile"
+              style={({ pressed }) => pressed && styles.pressed}
+            >
+              {avatarUrl && !avatarFailed ? (
+                <Image
+                  source={{ uri: avatarUrl }}
+                  style={styles.headerAvatar}
+                  onError={() => setAvatarFailed(true)}
+                />
+              ) : (
+                <View
+                  style={[
+                    styles.headerAvatar,
+                    styles.headerAvatarFallback,
+                  ]}
+                >
+                  <Text style={styles.headerAvatarInitials}>
+                    {initials}
+                  </Text>
+                </View>
+              )}
+            </Pressable>
 
             <View style={styles.headerText}>
-              <Text style={styles.companyName}>
-                Mitchell Properties LLC
+              <Text style={styles.companyName} numberOfLines={1}>
+                {companyName}
               </Text>
 
-              <Text style={styles.headerGreeting}>
-                Good morning, John
+              <Text style={styles.headerGreeting} numberOfLines={1}>
+                {greetingLine}
               </Text>
             </View>
           </View>
@@ -253,7 +321,7 @@ export default function LandlordDashboardScreen() {
             </Text>
 
             <Text style={styles.heroTitle}>
-              Hello John 👋
+              {firstName ? `Hello ${firstName} 👋` : 'Hello 👋'}
             </Text>
 
             {/* Stats */}
@@ -503,11 +571,17 @@ const styles = StyleSheet.create({
   },
 
   headerIdentity: {
+    flex: 1,
+
+    minWidth: 0,
+
     flexDirection: 'row',
 
     alignItems: 'center',
 
     gap: 12,
+
+    marginRight: 12,
   },
 
   headerAvatar: {
@@ -517,7 +591,27 @@ const styles = StyleSheet.create({
     borderRadius: 21,
   },
 
+  headerAvatarFallback: {
+    backgroundColor: '#275DAD',
+
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  headerAvatarInitials: {
+    fontFamily: 'Inter_700Bold',
+
+    fontSize: 15,
+    lineHeight: 20,
+
+    color: '#FFFFFF',
+  },
+
   headerText: {
+    flex: 1,
+
+    minWidth: 0,
+
     height: 36,
 
     justifyContent: 'center',

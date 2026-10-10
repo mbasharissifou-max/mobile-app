@@ -9,9 +9,7 @@ import type {
   UtilityCategory,
 } from '../types/utility.types';
 
-import {
-  MOCK_PROVIDERS,
-} from '../constants/utilitiesData';
+import { useUtilityData } from './useUtilityData';
 
 import {
   utilityConnectionStore,
@@ -28,6 +26,7 @@ export function useProviders(
 
   const [searchQuery, setSearchQuery] =
     useState('');
+  const { providers: allProviders, connect } = useUtilityData();
 
   /*
   |--------------------------------------------------------------------------
@@ -49,7 +48,7 @@ export function useProviders(
   */
 
   const providers = useMemo(() => {
-    return MOCK_PROVIDERS
+    return allProviders
       .filter(
         (provider) =>
           provider.category === category
@@ -60,7 +59,7 @@ export function useProviders(
         isConnected:
           connectedIds.has(provider.id),
       }));
-  }, [category, connectedIds]);
+  }, [allProviders, category, connectedIds]);
 
   /*
   |--------------------------------------------------------------------------
@@ -118,17 +117,15 @@ export function useProviders(
           'Connecting...'
         );
 
-        setTimeout(() => {
-          utilityConnectionStore.connect(
-            providerId
-          );
-
-          toast.success(
-            'Service connected!'
-          );
-        }, 1500);
+        connect(providerId)
+          .then(() => {
+            toast.success('Service connected!');
+          })
+          .catch(() => {
+            toast.error('Could not connect', 'Please try again.');
+          });
       },
-      [toast]
+      [toast, connect]
     );
 
   return {

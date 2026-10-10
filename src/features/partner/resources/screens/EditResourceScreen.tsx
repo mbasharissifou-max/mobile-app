@@ -1,5 +1,6 @@
 // src/features/partner/resources/screens/EditResourceScreen.tsx
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { apiErrorMessage } from '@/store/apiError';
 import {
   View,
   Text,
@@ -15,7 +16,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenWrapper } from '../../../../shared/components/layout/ScreenWrapper';
-import { MOCK_RESOURCES, RESOURCE_CATEGORIES } from '../constants/resourcesData';
+import { RESOURCE_CATEGORIES } from '../constants/resourcesData';
+import { useToast } from '@/shared/hooks/useToast';
+import { useListPartnerResourcesQuery, useUpdatePartnerResourceMutation } from '../services/partnerResourcesApi';
+import { buildHours, categoryToBackend, mapPartnerResource, splitRange } from '../hooks/resourceMappers';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Shared sub-components (identical to CreateResourceScreen)
@@ -145,7 +149,11 @@ export default function EditResourceScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
 
   // Load existing resource
-  const resource = MOCK_RESOURCES.find((r) => r.id === id);
+  const { data: listData } = useListPartnerResourcesQuery();
+  const apiResource = (listData?.items ?? []).find((r) => r.id === id);
+  const resource = apiResource ? mapPartnerResource(apiResource) : undefined;
+  const toast = useToast();
+  const [updateResource, { isLoading: saving }] = useUpdatePartnerResourceMutation();
 
   // Pre-fill form state from resource
   const [category, setCategory] = useState(resource?.category ?? '');
@@ -159,6 +167,44 @@ export default function EditResourceScreen() {
   const [satClose, setSatClose] = useState('1:00 PM');
   const [description, setDescription] = useState(resource?.description ?? '');
   const [isVerified, setIsVerified] = useState(resource?.isVerified ?? false);
+  const filled = useRef(false);
+  useEffect(() => {
+    if (!resource || filled.current) return;
+    filled.current = true;
+    setCategory(resource.category);
+    setName(resource.title);
+    setAddress(resource.address);
+    setPhone(resource.phone);
+    setWebsite(resource.website);
+    setDescription(resource.description);
+    const [wo, wc] = splitRange(resource.hours?.weekdays);
+    const [so, sc] = splitRange(resource.hours?.saturday);
+    setWeekdayOpen(wo || '8:00 AM');
+    setWeekdayClose(wc || '5:00 PM');
+    setSatOpen(so);
+    setSatClose(sc);
+  }, [resource]);
+
+  const handleUpdate = async () => {
+    try {
+      await updateResource({
+        id: String(id),
+        body: {
+          category: categoryToBackend(category),
+          name: name.trim(),
+          description: description.trim() || undefined,
+          address: address.trim() || undefined,
+          phone: phone.trim() || undefined,
+          website: website.trim() || undefined,
+          hours: buildHours(weekdayOpen, weekdayClose, satOpen, satClose),
+        },
+      }).unwrap();
+      toast.success('Resource updated');
+      router.back();
+    } catch (e: any) {
+      toast.error('Could not update resource', apiErrorMessage(e, 'Please try again.'));
+    }
+  };
 
   const categoryChips = RESOURCE_CATEGORIES.filter((c) => c !== 'All');
 
@@ -371,7 +417,8 @@ export default function EditResourceScreen() {
           >
             <Pressable
               style={styles.saveBtnPressable}
-              onPress={() => router.back()}
+              onPress={handleUpdate}
+              disabled={saving}
             >
               {/* Edit mode: "Update Resource" */}
               <Text style={styles.saveBtnText}>Update Resource</Text>

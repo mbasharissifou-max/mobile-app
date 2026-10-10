@@ -6,7 +6,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useReports } from '../hooks/useReports';
-import { REPORT_FILTERS, REPORT_STATS } from '../constants/reportsData';
+import { REPORT_FILTERS } from '../constants/reportsData';
 import {
   PartnerReport,
   ReportPriority,
@@ -35,7 +35,7 @@ type FilterValue = 'All' | ReportType;
 export default function ReportsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { reports } = useReports();
+  const { reports, stats: REPORT_STATS, resolveReport } = useReports();
 
   const [activeFilter, setActiveFilter] = useState<FilterValue>('All');
 
@@ -146,6 +146,7 @@ export default function ReportsScreen() {
                 onOpen={() =>
                   router.push(`/(partner)/reports/${report.id}` as any)
                 }
+                onResolve={() => resolveReport(report.id)}
               />
             </View>
           ))}
@@ -183,9 +184,11 @@ function StatCard({
 function ReportCard({
   report,
   onOpen,
+  onResolve,
 }: {
   report: PartnerReport;
   onOpen: () => void;
+  onResolve: () => void;
 }) {
   const priority = PRIORITY_BADGE[report.priority];
   const status = STATUS_BADGE[report.status];
@@ -261,9 +264,7 @@ function ReportCard({
                 </Pressable>
                 <Pressable
                   style={[styles.actionBtn, styles.actionBtnResolveRow]}
-                  onPress={() => {
-                    // TODO: wire to resolve action
-                  }}
+                  onPress={onResolve}
                 >
                   <Ionicons name="checkmark-outline" size={11} color="#22C55E" />
                   <Text style={styles.actionTextResolve}>Resolve</Text>

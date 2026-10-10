@@ -1,33 +1,51 @@
-// src/features/landlord/profile/hooks/useLandlordProfile.ts
-import { useCallback } from 'react';
-import { useRouter } from 'expo-router';
+import { useCallback, useMemo } from 'react';
 import { useAuth } from '@/shared/context/AuthContext';
 import { useToast } from '@/shared/hooks/useToast';
-
-import { PROFILE_STATS } from '../constants/profileData';
-import { MOCK_LANDLORD_USER } from '../../home/constants/landlordData';
+import type { LandlordProfileStats } from '../types/profile.types';
+import { useGetMeQuery } from '../services/landlordProfileApi';
+import { useListMyPropertiesQuery } from '../../properties/services/landlordPropertiesApi';
 
 export function useLandlordProfile() {
-  const router = useRouter();
   const { logout } = useAuth();
   const toast = useToast();
+  const { data: me, isLoading, refetch } = useGetMeQuery();
+  const { data: props } = useListMyPropertiesQuery();
 
   const handleSignOut = useCallback(async () => {
     try {
       await logout();
-      // AuthGuard (app/_layout.tsx) redirects to Login automatically once
-      // isAuthenticated flips to false — no manual navigation here.
     } catch {
       toast.error('Failed to sign out');
     }
   }, [logout, toast]);
 
+  const user = useMemo(
+    () => ({
+      id: me?.id ?? '',
+      name: me?.name ?? '',
+      companyName: me?.landlordProfile?.companyName ?? '',
+      email: me?.email ?? '',
+      isVerified: Boolean(me?.idVerified),
+    }),
+    [me],
+  );
+
+  const stats = useMemo<LandlordProfileStats>(
+    () => ({
+      totalListings: props?.total ?? 0,
+      completedRentals: (props?.items ?? []).filter((p) => p.listingStatus === 'occupied').length,
+      rating: Number(me?.landlordProfile?.rating) || 0,
+      reviews: me?.landlordProfile?.reviewCount ?? 0,
+    }),
+    [props, me],
+  );
+
   return {
-    user: MOCK_LANDLORD_USER,
-    stats: PROFILE_STATS,
+    user,
+    stats,
     handleSignOut,
-    loading: false,
+    loading: isLoading,
     error: null as string | null,
-    refetch: () => {},
+    refetch: () => void refetch(),
   };
 }

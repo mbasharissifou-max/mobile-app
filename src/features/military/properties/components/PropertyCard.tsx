@@ -35,11 +35,15 @@ export function PropertyCard({ property, onSave, onPress }: PropertyCardProps) {
     <View style={styles.card}>
       {/* ── IMAGE ── */}
       <View style={styles.imageContainer}>
-        <Image
-          source={{ uri: property.images[0] }}
-          style={styles.image}
-          resizeMode="cover"
-        />
+        {property.images[0] ? (
+          <Image
+            source={{ uri: property.images[0] }}
+            style={styles.image}
+            resizeMode="cover"
+          />
+        ) : (
+          <View style={[styles.image, { backgroundColor: '#E2E8F0' }]} />
+        )}
 
         {/* Dark gradient at bottom */}
         <LinearGradient

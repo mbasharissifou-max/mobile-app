@@ -16,27 +16,30 @@ import { PropertyCard } from '../components/PropertyCard';
 import { PropertyCardSkeleton } from '../components/PropertyCard.skeleton';
 import { PropertySearchBar } from '../components/PropertySearchBar';
 import { useSavedIds } from '../hooks/useSaveIds';
-import { MOCK_PROPERTIES } from '../constants/propertyData';
+import { useBrowsePropertiesQuery } from '../services/propertiesApi';
+import { mapProperty } from '../utils/propertyMappers';
 import type { Property } from '../types/property.types';
 
 export default function SavedPropertiesScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { savedIds, toggleSave } = useSavedIds();
+  const { data: browseData } = useBrowsePropertiesQuery();
   const [searchQuery, setSearchQuery] = useState('');
 
   // Derive saved properties from the shared store — live, no stale data
   const savedProperties = useMemo(() => {
     const query = searchQuery.toLowerCase().trim();
-    return MOCK_PROPERTIES.filter((p) => savedIds.has(p.id))
-      .map((p) => ({ ...p, isSaved: true }))
+    return (browseData?.items ?? [])
+      .filter((p) => savedIds.has(p.id))
+      .map((p) => mapProperty(p, true))
       .filter((p) =>
         query
           ? p.name.toLowerCase().includes(query) ||
             p.location.toLowerCase().includes(query)
           : true
       );
-  }, [savedIds, searchQuery]);
+  }, [browseData, savedIds, searchQuery]);
 
   const handleSearch = useCallback((text: string) => setSearchQuery(text), []);
 

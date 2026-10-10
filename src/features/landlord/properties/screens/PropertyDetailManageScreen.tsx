@@ -18,7 +18,8 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { MOCK_LANDLORD_PROPERTIES } from '../constants/propertyData';
+import { useGetMyPropertyQuery } from '../services/landlordPropertiesApi';
+import { mapLandlordProperty } from '../utils/landlordPropertyMappers';
 
 import { useToast } from '../../../../shared/hooks/useToast';
 import { colors } from '../../../../shared/theme';
@@ -56,10 +57,8 @@ export default function PropertyDetailManageScreen() {
   const toast =
     useToast();
 
-  const property =
-    MOCK_LANDLORD_PROPERTIES.find(
-      (p) => p.id === id,
-    );
+  const { data: propertyData } = useGetMyPropertyQuery(String(id ?? ''), { skip: !id });
+  const property = propertyData ? mapLandlordProperty(propertyData) : undefined;
 
   // ------------------------------------------------------------------------
   // Not found

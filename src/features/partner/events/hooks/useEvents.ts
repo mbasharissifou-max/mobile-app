@@ -1,12 +1,21 @@
 import { useMemo, useState } from 'react';
-import { MOCK_EVENTS } from '../constants/eventsData';
-import type { EventTimeframe, EventType, PartnerEvent } from '../types/event.types';
+import type { EventTimeframe, EventType } from '../types/event.types';
+import {
+  useCreatePartnerEventMutation,
+  useDeletePartnerEventMutation,
+  useListPartnerEventsQuery,
+} from '../services/partnerEventsApi';
+import { mapEvent } from './eventMappers';
 
 export function useEvents() {
-  const [events, setEvents] = useState<PartnerEvent[]>(MOCK_EVENTS);
+  const { data } = useListPartnerEventsQuery();
+  const [removeEvent] = useDeletePartnerEventMutation();
+  const [createEvent] = useCreatePartnerEventMutation();
   const [search, setSearch] = useState('');
   const [type, setType] = useState<EventType>('Events');
   const [timeframe, setTimeframe] = useState<EventTimeframe>('Upcoming');
+
+  const events = useMemo(() => (data?.items ?? []).map(mapEvent), [data]);
 
   const filteredEvents = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -22,19 +31,20 @@ export function useEvents() {
   }, [events, search, type, timeframe]);
 
   const deleteEvent = (id: string) => {
-    setEvents((prev) => prev.filter((event) => event.id !== id));
+    void removeEvent(id);
   };
 
+  /** A copy is created as a draft with the same details. */
   const duplicateEvent = (id: string) => {
-    setEvents((prev) => {
-      const original = prev.find((event) => event.id === id);
-      if (!original) return prev;
-      const copy: PartnerEvent = {
-        ...original,
-        id: `${original.id}-copy-${Date.now()}`,
-        title: `${original.title} (Copy)`,
-      };
-      return [...prev, copy];
+    const original = (data?.items ?? []).find((e) => e.id === id);
+    if (!original) return;
+    void createEvent({
+      title: `${original.title} (Copy)`,
+      type: original.type,
+      startsAt: original.startsAt,
+      endsAt: original.endsAt ?? undefined,
+      location: original.location ?? undefined,
+      description: original.description ?? undefined,
     });
   };
 

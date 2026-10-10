@@ -1,26 +1,63 @@
 import { useState, useMemo } from 'react';
 import { useRouter } from 'expo-router';
-import { MOCK_INQUIRIES } from '../constants/inquiryData';
 import { Inquiry, InquiryStatus } from '../types/inquiry.types';
+import {
+  useAcceptInquiryMutation,
+  useListMyInquiriesQuery,
+  useRejectInquiryMutation,
+  type ApiInquiry,
+} from '../services/inquiriesApi';
+import { timeAgo } from '../../../notifications/notificationsApi';
+
+const initialsOf = (name: string) =>
+  name
+    .split(' ')
+    .map((w) => w.charAt(0))
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+function mapInquiry(i: ApiInquiry): Inquiry {
+  const name = i.tenant?.name ?? 'Tenant';
+  return {
+    id: i.id,
+    tenantName: name,
+    tenantRank: 'Military family',
+    tenantInitials: initialsOf(name),
+    propertyId: i.propertyId,
+    propertyName: i.property?.title ?? 'Property',
+    moveInDate: i.moveInDate
+      ? new Date(i.moveInDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+      : 'Flexible',
+    budgetMin: i.budgetMin ?? 0,
+    budgetMax: i.budgetMax ?? 0,
+    familySize: i.familySize ?? 1,
+    message: i.message ?? '',
+    status: i.status,
+    conversationId: i.conversationId ?? '',
+    submittedAt: timeAgo(i.submittedAt),
+  };
+}
 
 export function useInquiries() {
   const router = useRouter();
-  const [inquiries, setInquiries] = useState<Inquiry[]>(MOCK_INQUIRIES);
+  const { data, isLoading, error, refetch } = useListMyInquiriesQuery();
+  const [accept] = useAcceptInquiryMutation();
+  const [reject] = useRejectInquiryMutation();
   const [activeTab, setActiveTab] = useState<InquiryStatus>('new');
 
+  const inquiries = useMemo(() => (data ?? []).map(mapInquiry), [data]);
   const filteredInquiries = useMemo(
     () => inquiries.filter((i) => i.status === activeTab),
-    [inquiries, activeTab]
+    [inquiries, activeTab],
   );
 
   const handleAccept = (id: string) => {
-    setInquiries((prev) => prev.map((i) => i.id === id ? { ...i, status: 'accepted' as const } : i));
+    void accept(id);
   };
-
   const handleReject = (id: string) => {
-    setInquiries((prev) => prev.map((i) => i.id === id ? { ...i, status: 'rejected' as const } : i));
+    void reject(id);
   };
-
   const handleChat = (inquiry: Inquiry) => {
     router.push(`/(landlord)/inquiries/chat/${inquiry.conversationId}` as any);
   };
@@ -33,8 +70,8 @@ export function useInquiries() {
     handleAccept,
     handleReject,
     handleChat,
-    loading: false,
-    error: null as string | null,
-    refetch: () => {},
+    loading: isLoading,
+    error: error ? 'Could not load inquiries' : (null as string | null),
+    refetch: () => void refetch(),
   };
 }

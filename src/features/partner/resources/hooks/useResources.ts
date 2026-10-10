@@ -1,12 +1,13 @@
-// src/features/partner/resources/hooks/useResources.ts
 import { useState, useMemo } from 'react';
-import { MOCK_RESOURCES } from '../constants/resourcesData';
-import { PartnerResource } from '../types/resource.types';
+import { useListPartnerResourcesQuery } from '../services/partnerResourcesApi';
+import { mapPartnerResource } from './resourceMappers';
 
 export function useResources() {
-  const [resources] = useState<PartnerResource[]>(MOCK_RESOURCES);
+  const { data, isLoading, error, refetch } = useListPartnerResourcesQuery();
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
+
+  const resources = useMemo(() => (data?.items ?? []).map(mapPartnerResource), [data]);
 
   const filteredResources = useMemo(() => {
     let list = resources;
@@ -31,8 +32,8 @@ export function useResources() {
     setActiveCategory,
     searchQuery,
     setSearchQuery,
-    loading: false,
-    error: null as string | null,
-    refetch: () => {},
+    loading: isLoading,
+    error: error ? 'Could not load resources' : (null as string | null),
+    refetch: () => void refetch(),
   };
 }

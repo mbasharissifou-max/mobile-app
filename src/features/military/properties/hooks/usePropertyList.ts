@@ -1,34 +1,28 @@
-// src/features/military/properties/hooks/usePropertyList.ts
 import { useState, useMemo, useCallback } from 'react';
 import type { PropertyFilter } from '../types/property.types';
-import { MOCK_PROPERTIES } from '../constants/propertyData';
 import { useDebounce } from '@/shared/hooks/useDebounce';
 import { useSavedIds } from './useSaveIds';
+import { useBrowsePropertiesQuery } from '../services/propertiesApi';
+import { mapProperty } from '../utils/propertyMappers';
+
 export function usePropertyList() {
-  const { savedIds, toggleSave } = useSavedIds(); // ← shared across all screens
+  const { savedIds, toggleSave } = useSavedIds();
   const [activeFilter, setActiveFilter] = useState<PropertyFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [loading] = useState(false);
-
   const debouncedSearch = useDebounce(searchQuery, 300);
 
-  const filteredProperties = useMemo(() => {
-    let result = MOCK_PROPERTIES.map((p) => ({
-      ...p,
-      isSaved: savedIds.has(p.id),
-    }));
+  const { data, isLoading } = useBrowsePropertiesQuery();
 
-    // Search filter
+  const filteredProperties = useMemo(() => {
+    let result = (data?.items ?? []).map((p) => mapProperty(p, savedIds.has(p.id)));
+
     if (debouncedSearch.trim()) {
       const query = debouncedSearch.toLowerCase();
       result = result.filter(
-        (p) =>
-          p.name.toLowerCase().includes(query) ||
-          p.location.toLowerCase().includes(query)
+        (p) => p.name.toLowerCase().includes(query) || p.location.toLowerCase().includes(query),
       );
     }
 
-    // Category filter
     switch (activeFilter) {
       case 'verified':
         result = result.filter((p) => p.verified);
@@ -45,28 +39,18 @@ export function usePropertyList() {
       default:
         break;
     }
-
     return result;
-  }, [savedIds, activeFilter, debouncedSearch]);
+  }, [data, savedIds, activeFilter, debouncedSearch]);
 
-  const handleToggleSave = useCallback(
-    (id: string) => toggleSave(id),
-    [toggleSave]
-  );
-
-  const handleFilterChange = useCallback((filter: PropertyFilter) => {
-    setActiveFilter(filter);
-  }, []);
-
-  const handleSearch = useCallback((query: string) => {
-    setSearchQuery(query);
-  }, []);
+  const handleToggleSave = useCallback((id: string) => toggleSave(id), [toggleSave]);
+  const handleFilterChange = useCallback((filter: PropertyFilter) => setActiveFilter(filter), []);
+  const handleSearch = useCallback((query: string) => setSearchQuery(query), []);
 
   return {
     properties: filteredProperties,
     activeFilter,
     searchQuery,
-    loading,
+    loading: isLoading,
     handleToggleSave,
     handleFilterChange,
     handleSearch,

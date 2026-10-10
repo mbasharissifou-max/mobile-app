@@ -14,6 +14,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 
 import { ScreenWrapper } from '../../../../shared/components/layout/ScreenWrapper';
 import { usePropertyDetails } from '../hooks/usePropertyDetails';
+import { useCreateInquiryMutation } from '../services/propertiesApi';
 import { useToast } from '@/shared/hooks/useToast';
 
 // ── Detail sub-components ──────────────────────────────────────────────────
@@ -26,6 +27,7 @@ import { PropertyLocationSection } from '../components/detail/PropertyLocationSe
 import { NearbyResourcesSection } from '../components/detail/NearbyResourcesSection';
 import { MonthlyCostSection } from '../components/detail/MonthlyCostSection';
 import { TenantReviewsSection } from '../components/detail/TenantReviewsSection';
+import { PropertyDetailsSkeleton } from '../components/detail/PropertyDetailsSkeleton';
 // Removed PropertyDetailCTA import to fix overlap and white background issues
 
 export default function PropertyDetailsScreen() {
@@ -36,13 +38,19 @@ export default function PropertyDetailsScreen() {
 
   const {
     property,
+    loading,
     isSaved,
     toggleSave,
     isExpanded,
     toggleExpanded,
   } = usePropertyDetails(id || '');
+  const [createInquiry] = useCreateInquiryMutation();
 
   // ── Not found ──────────────────────────────────────────────────────────────
+  if (loading) {
+    return <PropertyDetailsSkeleton onBack={() => router.back()} />;
+  }
+
   if (!property) {
     return (
       <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
@@ -57,9 +65,14 @@ export default function PropertyDetailsScreen() {
     );
   }
 
-  const handleApply = () => {
-    toast.success('Application Submitted!', 'The landlord will be in touch soon.');
-    router.push('/(military)/profile' as any);
+  const handleApply = async () => {
+    try {
+      await createInquiry({ propertyId: id || '' }).unwrap();
+      toast.success('Application Submitted!', 'The landlord will be in touch soon.');
+      router.push('/(military)/profile' as any);
+    } catch (e: any) {
+      toast.error('Could not submit', e?.message ?? 'Please try again.');
+    }
   };
 
   const handleReport = () => {

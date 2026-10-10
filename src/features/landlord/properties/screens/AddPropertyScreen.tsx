@@ -35,20 +35,20 @@ const PROPERTY_TYPES = [
 const DOCUMENT_TYPES = [
   {
     id: 'lease',
-    label: 'Lease Sample',
-    description: 'Upload lease agreement template',
+    label: 'Utility Bill',
+    description: 'Recent electricity, water or gas bill',
     icon: 'document-text-outline',
   },
   {
     id: 'ownership',
-    label: 'Ownership Proof',
+    label: 'Ownership Documents',
     description: 'Deed or title document',
     icon: 'document-outline',
   },
   {
     id: 'other',
-    label: 'Other Files',
-    description: 'Any additional documents',
+    label: 'Address Proof',
+    description: 'Document showing the property address',
     icon: 'cloud-upload-outline',
   },
 ] as const;

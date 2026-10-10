@@ -1,104 +1,70 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import type { ChatMessage } from '../types/ai.types';
-import { MOCK_AI_RESPONSES, DEFAULT_AI_RESPONSE } from '../constants/aiData';
+import { useGetAiHistoryQuery, useSendAiMessageMutation } from '../services/aiChatApi';
+
+const clock = (iso?: string) =>
+  (iso ? new Date(iso) : new Date()).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
 export function useAIChat() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputText, setInputText] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  const [sendAiMessage] = useSendAiMessageMutation();
+  const { data: history } = useGetAiHistoryQuery();
+  const loadedHistory = useRef(false);
 
-  const getAIResponse = useCallback((userMessage: string): string => {
-    const lower = userMessage.toLowerCase();
-    if (lower.includes('bah') || lower.includes('rate') || lower.includes('allowance')) {
-      return MOCK_AI_RESPONSES.bah;
-    }
-    if (lower.includes('checklist') || lower.includes('pcs') || lower.includes('timeline')) {
-      return MOCK_AI_RESPONSES.checklist;
-    }
-    if (lower.includes('neighborhood') || lower.includes('area') || lower.includes('near') || lower.includes('best')) {
-      return MOCK_AI_RESPONSES.neighborhood;
-    }
-    if (lower.includes('job') || lower.includes('spouse') || lower.includes('employ')) {
-      return MOCK_AI_RESPONSES.job;
-    }
-    return DEFAULT_AI_RESPONSE;
-  }, []);
+  // Show the conversation the user already had.
+  useEffect(() => {
+    if (!history || loadedHistory.current) return;
+    loadedHistory.current = true;
+    setMessages((current) =>
+      current.length > 0
+        ? current
+        : history.map((m) => ({ id: m.id, role: m.role, content: m.content, timestamp: clock(m.createdAt) })),
+    );
+  }, [history]);
+
+  const send = useCallback(
+    async (text: string) => {
+      const userMsg: ChatMessage = {
+        id: `ai-msg-${Date.now()}`,
+        role: 'user',
+        content: text,
+        timestamp: clock(),
+      };
+      setMessages((prev) => [...prev, userMsg]);
+      setInputText('');
+      setIsTyping(true);
+      try {
+        const reply = await sendAiMessage({ content: text }).unwrap();
+        setMessages((prev) => [
+          ...prev,
+          { id: reply.id, role: 'assistant', content: reply.content, timestamp: clock(reply.createdAt) },
+        ]);
+      } catch {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `ai-msg-${Date.now()}-err`,
+            role: 'assistant',
+            content: "Sorry, I couldn't reach the assistant right now. Please try again in a moment.",
+            timestamp: clock(),
+          },
+        ]);
+      } finally {
+        setIsTyping(false);
+      }
+    },
+    [sendAiMessage],
+  );
 
   const handleSend = useCallback(() => {
     const text = inputText.trim();
     if (!text) return;
+    void send(text);
+  }, [inputText, send]);
 
-    const now = new Date().toLocaleTimeString([], {
-      hour: 'numeric',
-      minute: '2-digit',
-    });
-
-    const userMsg: ChatMessage = {
-      id: `ai-msg-${Date.now()}`,
-      role: 'user',
-      content: text,
-      timestamp: now,
-    };
-
-    setMessages((prev) => [...prev, userMsg]);
-    setInputText('');
-    setIsTyping(true);
-
-    const delay = 1200 + Math.random() * 800;
-    setTimeout(() => {
-      const response = getAIResponse(text);
-      const aiMsg: ChatMessage = {
-        id: `ai-msg-${Date.now()}-ai`,
-        role: 'assistant',
-        content: response,
-        timestamp: new Date().toLocaleTimeString([], {
-          hour: 'numeric',
-          minute: '2-digit',
-        }),
-      };
-
-      setMessages((prev) => [...prev, aiMsg]);
-      setIsTyping(false);
-    }, delay);
-  }, [inputText, getAIResponse]);
-
-  const handleSuggestedPrompt = useCallback(
-    (promptText: string) => {
-      const now = new Date().toLocaleTimeString([], {
-        hour: 'numeric',
-        minute: '2-digit',
-      });
-
-      const userMsg: ChatMessage = {
-        id: `ai-msg-${Date.now()}`,
-        role: 'user',
-        content: promptText,
-        timestamp: now,
-      };
-
-      setMessages((prev) => [...prev, userMsg]);
-      setInputText('');
-      setIsTyping(true);
-
-      const delay = 1200 + Math.random() * 800;
-      setTimeout(() => {
-        const response = getAIResponse(promptText);
-        const aiMsg: ChatMessage = {
-          id: `ai-msg-${Date.now()}-ai`,
-          role: 'assistant',
-          content: response,
-          timestamp: new Date().toLocaleTimeString([], {
-            hour: 'numeric',
-            minute: '2-digit',
-          }),
-        };
-
-        setMessages((prev) => [...prev, aiMsg]);
-        setIsTyping(false);
-      }, delay);
-    },
-    [getAIResponse]
-  );
+  const handleSuggestedPrompt = useCallback((promptText: string) => void send(promptText), [send]);
 
   const isEmpty = messages.length === 0;
 

@@ -1,5 +1,6 @@
 // src/features/partner/installation/screens/InstallationInfoScreen.tsx
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { apiErrorMessage } from '@/store/apiError';
 import {
   Pressable,
   ScrollView,
@@ -11,6 +12,12 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
+import {
+  useGetMyInstallationQuery,
+  useUpdateMyInstallationMutation,
+  useUpsertMyOfficeMutation,
+} from '../services/partnerInstallationApi';
+import { branchFromBaseType, mapInstallation, officeKeyToBackend } from '../hooks/installationMappers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenWrapper } from '../../../../shared/components/layout/ScreenWrapper';
 import { useToast } from '../../../../shared/hooks/useToast';
@@ -294,6 +301,47 @@ export default function InstallationInfoScreen() {
   const [mode, setMode] = useState<InstallationMode>('view');
   const [saved, setSaved] = useState<InstallationData>(INITIAL_INSTALLATION);
   const [form, setForm] = useState<InstallationData>(INITIAL_INSTALLATION);
+  const { data: installationData } = useGetMyInstallationQuery();
+  const [updateInstallation] = useUpdateMyInstallationMutation();
+  const [upsertOffice] = useUpsertMyOfficeMutation();
+  const loadedKey = useRef('');
+  useEffect(() => {
+    if (!installationData) return;
+    const key = JSON.stringify(installationData);
+    if (loadedKey.current === key) return;
+    loadedKey.current = key;
+    const mapped = mapInstallation(installationData);
+    setSaved(mapped);
+    setForm(mapped);
+  }, [installationData]);
+
+  /** Sends the form to the server; returns true when everything saved. */
+  const persist = async (values: InstallationData): Promise<boolean> => {
+    try {
+      await updateInstallation({
+        name: values.name,
+        address: values.address,
+        gpsCoordinates: values.gps,
+        branch: branchFromBaseType(values.baseType),
+        hoursFrom: values.hoursFrom,
+        hoursTo: values.hoursTo,
+        emergencyNumber: values.emergencyNumber,
+        website: values.website,
+        notes: values.notes,
+      }).unwrap();
+      for (const [id, office] of Object.entries(values.offices)) {
+        await upsertOffice({
+          officeKey: officeKeyToBackend(id),
+          phone: office.phone,
+          building: office.building,
+        }).unwrap();
+      }
+      return true;
+    } catch (e: any) {
+      toast.error('Could not save', apiErrorMessage(e, 'Please try again.'));
+      return false;
+    }
+  };
 
   const setField = <K extends keyof InstallationData>(
     key: K,
@@ -328,7 +376,8 @@ export default function InstallationInfoScreen() {
 
   /* "Save Changes" — persist current values, drop back to summary,
      show a confirmation toast, and return the user to the dashboard tab. */
-  const saveChanges = () => {
+  const saveChanges = async () => {
+    if (!(await persist(form))) return;
     setSaved(form);
     setMode('view');
     toast.success('Saved', 'Installation info has been updated.');
@@ -337,7 +386,8 @@ export default function InstallationInfoScreen() {
 
   /* "Preview" — persist current values (same as Save Changes), show a
      confirmation toast, and route to the dashboard tab. */
-  const openPreview = () => {
+  const openPreview = async () => {
+    if (!(await persist(form))) return;
     setSaved(form);
     setMode('view');
     toast.success('Saved', 'Installation info has been updated.');

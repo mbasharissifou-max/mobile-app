@@ -1,81 +1,72 @@
-// src/features/landlord/properties/hooks/useMyProperties.ts
-
 import { useState, useMemo, useCallback } from 'react';
-
+import type { LandlordProperty, PropertyStatus, UseMyPropertiesReturn } from '../types/property.types';
 import {
-  MOCK_LANDLORD_PROPERTIES,
-} from '../constants/propertyData';
-
-import type {
-  LandlordProperty,
-  PropertyStatus,
-  UseMyPropertiesReturn,
-} from '../types/property.types';
+  useCreateMyPropertyMutation,
+  useDeleteMyPropertyMutation,
+  useListMyPropertiesQuery,
+} from '../services/landlordPropertiesApi';
+import { mapLandlordProperty } from '../utils/landlordPropertyMappers';
 
 export function useMyProperties(): UseMyPropertiesReturn {
-  const [properties, setProperties] =
-    useState<LandlordProperty[]>(MOCK_LANDLORD_PROPERTIES);
+  const { data, isLoading, error, refetch } = useListMyPropertiesQuery();
+  const [deleteProperty] = useDeleteMyPropertyMutation();
+  const [createProperty] = useCreateMyPropertyMutation();
+  const [activeTab, setActiveTab] = useState<PropertyStatus>('all');
 
-  const [activeTab, setActiveTab] =
-    useState<PropertyStatus>('all');
+  const properties = useMemo<LandlordProperty[]>(
+    () => (data?.items ?? []).map(mapLandlordProperty),
+    [data],
+  );
 
-  // -------------------------------------------------------------------------
-  // Derived list — 'all' shows everything, otherwise filter by status
-  // -------------------------------------------------------------------------
   const filteredProperties = useMemo(
-    () =>
-      activeTab === 'all'
-        ? properties
-        : properties.filter((p) => p.status === activeTab),
+    () => (activeTab === 'all' ? properties : properties.filter((p) => p.status === activeTab)),
     [properties, activeTab],
   );
 
-  // -------------------------------------------------------------------------
-  // Actions
-  // -------------------------------------------------------------------------
-  const handleTabChange = useCallback(
-    (tab: PropertyStatus) => setActiveTab(tab),
-    [],
+  const handleTabChange = useCallback((tab: PropertyStatus) => setActiveTab(tab), []);
+
+  const handleDelete = useCallback(
+    (id: string) => {
+      void deleteProperty(id);
+    },
+    [deleteProperty],
   );
 
-  const handleDelete = useCallback((id: string) => {
-    setProperties((prev) => prev.filter((p) => p.id !== id));
-  }, []);
+  /** A copy is created as a draft with the same details. */
+  const handleDuplicate = useCallback(
+    (id: string) => {
+      const source = (data?.items ?? []).find((p) => p.id === id);
+      if (!source) return;
+      void createProperty({
+        title: `${source.title} (Copy)`,
+        description: source.description ?? undefined,
+        propertyType: source.propertyType,
+        address: source.address,
+        city: source.city,
+        state: source.state,
+        zip: source.zip ?? '',
+        baseRent: source.baseRent,
+        beds: source.beds,
+        baths: Number(source.baths) || 0,
+        sqft: source.sqft ?? undefined,
+        amenities: (source.amenities ?? []).map((a) => a.amenity),
+      });
+    },
+    [data, createProperty],
+  );
 
-  const handleDuplicate = useCallback((id: string) => {
-    setProperties((prev) => {
-      const source = prev.find((p) => p.id === id);
-      if (!source) return prev;
-
-      const copy: LandlordProperty = {
-        ...source,
-        id:     `${source.id}-copy-${Date.now()}`,
-        title:  `${source.title} (Copy)`,
-        status: 'draft',
-      };
-
-      return [...prev, copy];
-    });
-  }, []);
-
-  /**
-   * In a real app this would open the OS share sheet or copy a deep-link.
-   * Here we just expose the handler so the screen can call toast.
-   */
-  const handleShare = useCallback((_id: string) => {
-    // noop — caller decides what to show
-  }, []);
+  const handleShare = useCallback((_id: string) => {}, []);
 
   return {
     properties,
     filteredProperties,
     activeTab,
-    loading: false,
-    error: null,
+    loading: isLoading,
+    error: error ? 'Could not load your properties' : null,
     handleTabChange,
     handleDelete,
     handleDuplicate,
     handleShare,
-    refetch: () => {},
+    refetch: () => void refetch(),
   };
 }

@@ -1,24 +1,40 @@
-import { useState } from 'react';
-import { MOCK_LANDLORD_NOTIFICATIONS } from '../constants/notificationData';
+import { useMemo } from 'react';
 import { LandlordNotification } from '../types/notification.types';
+import {
+  timeAgo,
+  useListNotificationsQuery,
+  useMarkAllNotificationsReadMutation,
+  useMarkNotificationReadMutation,
+} from '../../../notifications/notificationsApi';
+
+const LANDLORD_TYPES = ['inquiry', 'property', 'verification', 'payment', 'message'] as const;
 
 export function useNotifications() {
-  const [notifications, setNotifications] = useState<LandlordNotification[]>(MOCK_LANDLORD_NOTIFICATIONS);
+  const { data, isLoading, error, refetch } = useListNotificationsQuery();
+  const [markRead] = useMarkNotificationReadMutation();
+  const [markAll] = useMarkAllNotificationsReadMutation();
 
-  const markAsRead = (id: string) => {
-    setNotifications((prev) => prev.map((n) => n.id === id ? { ...n, isRead: true } : n));
-  };
-
-  const markAllRead = () => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
-  };
+  const notifications = useMemo<LandlordNotification[]>(
+    () =>
+      (data?.items ?? []).map((n) => ({
+        id: n.id,
+        title: n.title,
+        description: n.description ?? '',
+        timestamp: timeAgo(n.createdAt),
+        isRead: n.isRead,
+        type: (LANDLORD_TYPES as readonly string[]).includes(n.type)
+          ? (n.type as LandlordNotification['type'])
+          : 'message',
+      })),
+    [data],
+  );
 
   return {
     notifications,
-    markAsRead,
-    markAllRead,
-    loading: false,
-    error: null as string | null,
-    refetch: () => {},
+    markAsRead: (id: string) => void markRead(id),
+    markAllRead: () => void markAll(),
+    loading: isLoading,
+    error: error ? 'Could not load notifications' : (null as string | null),
+    refetch: () => void refetch(),
   };
 }

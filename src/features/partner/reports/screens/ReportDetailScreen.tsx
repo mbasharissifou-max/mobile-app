@@ -13,7 +13,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenWrapper } from '../../../../shared/components/layout/ScreenWrapper';
-import { MOCK_REPORTS } from '../constants/reportsData';
+import { useGetPartnerReportQuery, useRespondToReportMutation } from '../services/partnerReportsApi';
+import { mapReport } from '../hooks/reportMappers';
 import {
   ReportPriority,
   ReportStatus,
@@ -41,30 +42,20 @@ export default function ReportDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
 
   // Same lookup pattern as EditResourceScreen
-  const report = MOCK_REPORTS.find((r) => r.id === id);
-
+  const { data: reportData } = useGetPartnerReportQuery(String(id ?? ''), { skip: !id });
+  const report = reportData ? mapReport(reportData) : undefined;
+  const [respond] = useRespondToReportMutation();
   const [response, setResponse] = useState('');
-  const [timeline, setTimeline] = useState<ReportTimelineEntry[]>(
-    report?.timeline ?? [],
-  );
+  const timeline: ReportTimelineEntry[] = report?.timeline ?? [];
 
   const canSend = response.trim().length > 0;
 
   const handleSend = () => {
-    if (!canSend) return;
-
-    // TODO: wire to API — deliver response to the reporter
-    setTimeline((prev) => [
-      ...prev,
-      {
-        id: `local-${Date.now()}`,
-        title: 'Response sent to reporter',
-        actor: 'Base Partner',
-        timestamp: 'Just now',
-        dotColor: '#275DAD',
-      },
-    ]);
-    setResponse('');
+    if (!canSend || !report) return;
+    void respond({ id: report.id, message: response.trim() })
+      .unwrap()
+      .then(() => setResponse(''))
+      .catch(() => {});
   };
 
   // ── Not found guard ──

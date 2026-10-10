@@ -1,28 +1,18 @@
-// src/features/military/properties/hooks/useSavedIds.ts
-import { useState, useEffect, useCallback } from 'react';
-import { savedStore } from '../store/saveStore';
+import { useCallback, useMemo } from 'react';
+import {
+  useGetSavedPropertyIdsQuery,
+  useTogglePropertySaveMutation,
+} from '../../home/services/homeApi';
 
 /**
- * Returns the shared set of saved property IDs and a stable toggle function.
- * Every component using this hook re-renders when any screen toggles a save,
- * because they all share the same savedStore singleton.
+ * The signed-in user's saved property ids (server-backed) and a toggle.
+ * Shares homeApi's cache, so the home screen, the list, the detail screen
+ * and the Saved screen always agree.
  */
 export function useSavedIds() {
-  const [savedIds, setSavedIds] = useState<Set<string>>(() =>
-    savedStore.getIds()
-  );
-
-  useEffect(() => {
-    // Re-render this component whenever the store changes.
-    const unsubscribe = savedStore.subscribe(() => {
-      setSavedIds(new Set(savedStore.getIds()));
-    });
-    return unsubscribe;
-  }, []);
-
-  const toggleSave = useCallback((id: string) => {
-    savedStore.toggle(id);
-  }, []);
-
+  const { data } = useGetSavedPropertyIdsQuery();
+  const [toggle] = useTogglePropertySaveMutation();
+  const savedIds = useMemo(() => new Set<string>(data ?? []), [data]);
+  const toggleSave = useCallback((id: string) => void toggle(id), [toggle]);
   return { savedIds, toggleSave };
 }

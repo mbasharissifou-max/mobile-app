@@ -1,12 +1,22 @@
 // src/features/landlord/properties/hooks/useAddProperty.ts
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
+import { apiErrorMessage } from '@/store/apiError';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
 
 import { useToast } from '@/shared/hooks/useToast';
-import { MOCK_LANDLORD_PROPERTIES } from '../constants/propertyData';
+import {
+  useCreateMyPropertyMutation,
+  useGetMyPropertyQuery,
+  useUpdateMyPropertyMutation,
+  useUploadPropertyImageMutation,
+  useUploadPropertyDocumentMutation,
+  useSubmitMyPropertyMutation,
+  type SavePropertyPayload,
+} from '../services/landlordPropertiesApi';
+import { mapLandlordProperty, toUiStatus } from '../utils/landlordPropertyMappers';
 import type { AddPropertyForm } from '../../../landlord/properties/types/property.types';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -40,6 +50,13 @@ const NEXT_DESTINATION = [
 ] as const;
 
 const TOTAL_STEPS = STEP_SECTION_LABELS.length;
+
+// What the admin sees on the property page for each document slot of the wizard.
+const PROPERTY_DOC_LABELS: Record<string, string> = {
+  ownership: 'Ownership Documents',
+  lease: 'Utility Bill',
+  other: 'Address Proof',
+};
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Empty form
@@ -104,6 +121,26 @@ const parseFormDate = (value?: string | null): Date | null => {
 // Hook
 // ─────────────────────────────────────────────────────────────────────────────
 
+const TYPE_NAMES: Record<string, string> = {
+  apartment: 'Apartment',
+  house: 'House',
+  condo: 'Condo',
+  townhouse: 'Townhome',
+  townhome: 'Townhome',
+  studio: 'Studio',
+};
+
+/**
+ * The form has no title field, so the listing title is built from the details
+ * the landlord does enter, e.g. "3 BR Apartment – 12 Oak St".
+ */
+function makeTitle(f: { propertyType: string; beds: string; address: string; city: string }): string {
+  const type = TYPE_NAMES[f.propertyType] ?? 'Property';
+  const beds = f.beds.trim() ? `${f.beds.trim()} BR ` : '';
+  const place = (f.address.trim() || f.city.trim()).slice(0, 60);
+  return `${beds}${type}${place ? ` – ${place}` : ''}`.trim();
+}
+
 export function useAddProperty() {
   const router = useRouter();
   const toast = useToast();
@@ -123,6 +160,19 @@ export function useAddProperty() {
   // State
   // ─────────────────────────────────────────────────────────────────────────
 
+  const { data: existingData } = useGetMyPropertyQuery(propertyId ?? '', {
+    skip: !isEditMode || !propertyId,
+  });
+  const [createProperty] = useCreateMyPropertyMutation();
+  const [updateProperty] = useUpdateMyPropertyMutation();
+  const [uploadImage] = useUploadPropertyImageMutation();
+  const [uploadDocument] = useUploadPropertyDocumentMutation();
+  const [submitProperty] = useSubmitMyPropertyMutation();
+
+  // A brand-new listing, or a draft / rejected listing opened for editing, is sent to
+  // admin review when the landlord publishes it. Other edits just save.
+  const existingStatus = existingData ? toUiStatus(existingData) : undefined;
+  const publishesOnSave = !isEditMode || existingStatus === 'draft' || existingStatus === 'rejected';
   const [currentStep, setCurrentStep] = useState(1);
 
   const [form, setForm] = useState<AddPropertyForm>(() => ({
@@ -158,14 +208,14 @@ export function useAddProperty() {
     : 'Add Property';
 
   const ctaLabel = isLastStep
-    ? isEditMode
-      ? 'Save Changes'
-      : 'Publish Listing'
+    ? publishesOnSave
+      ? 'Publish Listing'
+      : 'Save Changes'
     : `Continue → ${nextDestination}`;
 
-  const publishButtonLabel = isEditMode
-    ? 'Save Changes'
-    : 'Publish';
+  const publishButtonLabel = publishesOnSave
+    ? 'Publish'
+    : 'Save Changes';
 
   // ─────────────────────────────────────────────────────────────────────────
   // Prefill form when editing
@@ -176,14 +226,11 @@ export function useAddProperty() {
       return;
     }
 
-    const existing = MOCK_LANDLORD_PROPERTIES.find(
-      (property) => property.id === propertyId
-    );
-
-    if (!existing) {
-      setError('Property not found.');
+    if (!existingData) {
       return;
     }
+
+    const existing = mapLandlordProperty(existingData);
 
     const existingAvailableDate = parseFormDate(
       existing.availableFrom
@@ -233,7 +280,7 @@ export function useAddProperty() {
     setAvailabilityDate(existingAvailableDate);
     setCurrentStep(1);
     setError(null);
-  }, [isEditMode, propertyId]);
+  }, [isEditMode, propertyId, existingData]);
 
   // ─────────────────────────────────────────────────────────────────────────
   // Form helpers
@@ -341,7 +388,7 @@ export function useAddProperty() {
         await ImagePicker.launchImageLibraryAsync({
           mediaTypes: ['images'],
           allowsMultipleSelection: true,
-          quality: 0.8,
+          quality: 0.7,
         });
 
       if (result.canceled || !result.assets?.length) {
@@ -462,55 +509,177 @@ export function useAddProperty() {
     setAvailabilityDate(null);
     setShowAvailabilityPicker(false);
     setError(null);
+
+    // Forget the property from the finished attempt, so the next "Add" creates
+    // a new listing instead of editing the previous one.
+    createdIdRef.current = null;
+    uploadedUrisRef.current = new Set();
+    uploadedDocsRef.current = new Set();
   };
 
   // ─────────────────────────────────────────────────────────────────────────
   // Publish / Save
   // ─────────────────────────────────────────────────────────────────────────
 
-  const handlePublish = () => {
-    setError(null);
-
-    if (isEditMode) {
-      toast.success(
-        'Property Updated',
-        'Your changes have been saved.'
-      );
-
-      resetWizard();
-
-      router.replace(
-        '/(landlord)/properties' as never
-      );
-
-      return;
-    }
-
-    toast.success(
-      'Property Submitted',
-      'Your property has been submitted for verification.'
-    );
-
-    resetWizard();
-
-    router.replace(
-      '/(landlord)/verification' as never
-    );
+  const toNumber = (value: string): number | undefined => {
+    const cleaned = value.replace(/[^0-9.]/g, '');
+    if (!cleaned) return undefined;
+    const parsed = Number(cleaned);
+    return Number.isFinite(parsed) ? parsed : undefined;
+  };
+  const toCents = (value: string): number | undefined => {
+    const n = toNumber(value);
+    return n === undefined ? undefined : Math.round(n * 100);
   };
 
-  const handleSaveDraft = () => {
+  const buildPayload = (): SavePropertyPayload => {
+    const date = parseFormDate(form.availableFrom) ?? availabilityDate;
+    const payload: SavePropertyPayload = {
+      title: form.title.trim() || makeTitle(form),
+      description: form.description.trim() || undefined,
+      propertyType: form.propertyType === 'townhouse' ? 'townhome' : form.propertyType,
+      address: form.address.trim(),
+      city: form.city.trim(),
+      state: form.state.trim(),
+      zip: form.zip.trim(),
+      baseRent: toCents(form.price),
+      deposit: toCents(form.deposit),
+      beds: toNumber(form.beds),
+      baths: toNumber(form.baths),
+      sqft: toNumber(form.sqft),
+      leaseMonths: toNumber(form.leaseDuration),
+      availableFrom: date ? date.toISOString().slice(0, 10) : undefined,
+      amenities: form.amenities,
+      militaryDiscountPct: form.militaryDiscount ? toNumber(form.militaryDiscountPercent) : undefined,
+    };
+    return payload;
+  };
+
+  const isLocalImage = (uri: string) => /^(file|content|ph|assets-library):/i.test(uri);
+
+  /** Names of required details that are still empty (the server needs these even for a draft). */
+  const missingDetails = (): string[] => {
+    const missing: string[] = [];
+    if (!form.address.trim()) missing.push('the street address');
+    if (!form.city.trim()) missing.push('the city');
+    if (!form.state.trim()) missing.push('the state');
+    if (toNumber(form.price) === undefined) missing.push('the monthly rent');
+    if (toNumber(form.beds) === undefined) missing.push('the number of bedrooms');
+    if (toNumber(form.baths) === undefined) missing.push('the number of bathrooms');
+    return missing;
+  };
+
+  // Remembers a property that was created but not finished, so pressing the
+  // button again updates it instead of creating a duplicate.
+  const createdIdRef = useRef<string | null>(null);
+
+  // Photos already uploaded for that property, so a retry sends only the ones
+  // that are still missing (no duplicates).
+  const uploadedUrisRef = useRef<Set<string>>(new Set());
+  const uploadedDocsRef = useRef<Set<string>>(new Set());
+
+  const save = async (submitForReview: boolean): Promise<boolean> => {
     setError(null);
+    const missing = missingDetails();
+    if (missing.length > 0) {
+      const message = `Please add ${missing.join(', ')} first.`;
+      setError(message);
+      toast.error('A few details are missing', message);
+      return false;
+    }
+    try {
+      const existingId = (isEditMode && propertyId ? propertyId : createdIdRef.current) ?? '';
+      let id = existingId;
+      if (existingId) {
+        await updateProperty({ id: existingId, body: buildPayload() }).unwrap();
+      } else {
+        const created = await createProperty(buildPayload()).unwrap();
+        id = created.id;
+        createdIdRef.current = id;
+      }
+      // Photos: retry each one once, remember which made it, and never report
+      // success (or submit for review) while a photo is still missing.
+      const photoFailures: string[] = [];
+      for (const uri of form.images.filter(isLocalImage)) {
+        if (uploadedUrisRef.current.has(uri)) continue;
+        let lastError: unknown = null;
+        for (let attempt = 0; attempt < 2; attempt += 1) {
+          try {
+            await uploadImage({ id, uri }).unwrap();
+            uploadedUrisRef.current.add(uri);
+            lastError = null;
+            break;
+          } catch (photoError) {
+            lastError = photoError;
+          }
+        }
+        if (lastError) {
+          photoFailures.push(apiErrorMessage(lastError, 'A photo could not be uploaded.'));
+        }
+      }
+      if (photoFailures.length > 0) {
+        const count = photoFailures.length;
+        const message = `${count} photo${count > 1 ? 's' : ''} could not be uploaded (${photoFailures[0]}) Tap again to retry.`;
+        setError(message);
+        toast.error('Photos not uploaded', message);
+        return false;
+      }
+      // Property documents (ownership, utility bill, address proof).
+      const docFailures: string[] = [];
+      for (const [docType, picked] of Object.entries(form.documents)) {
+        if (!picked) continue;
+        const key = `${docType}:${picked.uri}`;
+        if (uploadedDocsRef.current.has(key)) continue;
+        try {
+          await uploadDocument({
+            id,
+            uri: picked.uri,
+            name: picked.name,
+            label: PROPERTY_DOC_LABELS[docType] ?? 'Document',
+          }).unwrap();
+          uploadedDocsRef.current.add(key);
+        } catch (docError) {
+          docFailures.push(apiErrorMessage(docError, 'A document could not be uploaded.'));
+        }
+      }
+      if (docFailures.length > 0) {
+        const count = docFailures.length;
+        const message = `${count} document${count > 1 ? 's' : ''} could not be uploaded (${docFailures[0]}) Tap again to retry.`;
+        setError(message);
+        toast.error('Documents not uploaded', message);
+        return false;
+      }
+      if (submitForReview) await submitProperty(id).unwrap();
+      return true;
+    } catch (e) {
+      const message = apiErrorMessage(e, 'Could not save the property. Please try again.');
+      setError(message);
+      toast.error('Could not save property', message);
+      return false;
+    }
+  };
 
-    toast.success(
-      'Draft Saved',
-      'Your property has been saved as a draft.'
-    );
-
+  const handlePublish = async () => {
+    // New listings (and drafts / rejected listings being published) go to admin review.
+    const ok = await save(publishesOnSave);
+    if (!ok) return;
+    if (!publishesOnSave) {
+      toast.success('Property Updated', 'Your changes have been saved.');
+      resetWizard();
+      router.replace('/(landlord)/properties' as never);
+      return;
+    }
+    toast.success('Property Submitted', 'Your property has been submitted for verification.');
     resetWizard();
+    router.replace('/(landlord)/verification' as never);
+  };
 
-    router.replace(
-      '/(landlord)/properties' as never
-    );
+  const handleSaveDraft = async () => {
+    const ok = await save(false);
+    if (!ok) return;
+    toast.success('Draft Saved', 'Your property has been saved as a draft.');
+    resetWizard();
+    router.replace('/(landlord)/properties' as never);
   };
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -525,8 +694,8 @@ export function useAddProperty() {
     ctaLabel,
     isLastStep,
 
-    // Form
-    form,
+    // Form (the title is filled in for the review step when the landlord hasn't typed one)
+    form: { ...form, title: form.title.trim() || makeTitle(form) },
     error,
     updateForm,
     toggleAmenity,

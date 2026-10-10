@@ -1,5 +1,6 @@
 // src/features/military/bah/components/BudgetProperties.tsx
 import React from 'react';
+import { useBrowsePropertiesQuery } from '../../properties/services/propertiesApi';
 import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -11,11 +12,6 @@ interface MiniProperty {
   location: string;
 }
 
-const MOCK_MINI_PROPERTIES: MiniProperty[] = [
-  { id: 'prop-1', name: 'Sunset Ridge Apts', price: 2450, location: 'Fort Sam Houston, TX' },
-  { id: 'prop-2', name: 'Lakewood Family Home', price: 1850, location: 'Fort Bragg, NC' },
-  { id: 'prop-3', name: 'Cedar Park Townhome', price: 2100, location: 'Fort Hood, TX' },
-];
 
 interface BudgetPropertiesProps {
   bahRate: number;
@@ -24,7 +20,16 @@ interface BudgetPropertiesProps {
 export function BudgetProperties({ bahRate }: BudgetPropertiesProps) {
   const router = useRouter();
 
-  const affordable = MOCK_MINI_PROPERTIES.filter((p) => p.price <= bahRate);
+  const { data } = useBrowsePropertiesQuery();
+  const affordable: MiniProperty[] = (data?.items ?? [])
+    .map((p) => ({
+      id: p.id,
+      name: p.title,
+      price: Math.round(p.baseRent / 100),
+      location: `${p.city}, ${p.state}`,
+    }))
+    .filter((p) => p.price <= bahRate)
+    .slice(0, 10);
 
   if (affordable.length === 0) return null;
 
@@ -37,7 +42,7 @@ export function BudgetProperties({ bahRate }: BudgetPropertiesProps) {
           <Pressable
             key={prop.id}
             style={styles.card}
-            onPress={() => router.push(`/(military)/pcs/${prop.id}` as any)}
+            onPress={() => router.push(`/(military)/properties/property-detail/${prop.id}` as any)}
           >
             <View style={styles.cardIcon}>
               <Ionicons name="home-outline" size={18} color="#163B73" />

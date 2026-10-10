@@ -1,39 +1,27 @@
 import { useState, useMemo } from 'react';
-import { MOCK_PROPERTIES } from '../constants/propertyData';
+import { useSavedIds } from './useSaveIds';
+import { useGetPropertyQuery } from '../services/propertiesApi';
+import { mapProperty } from '../utils/propertyMappers';
+
 export function usePropertyDetails(id: string) {
-  const [savedIds, setSavedIds] = useState<Set<string>>(
-    () => new Set(MOCK_PROPERTIES.filter((p) => p.isSaved).map((p) => p.id))
-  );
+  const { savedIds, toggleSave: toggleSaved } = useSavedIds();
   const [isExpanded, setIsExpanded] = useState(false);
+  const { data, isError } = useGetPropertyQuery(id, { skip: !id });
+  // True until the first response (or error) arrives, so the screen can show a
+  // skeleton instead of "Property not found" while the request is in flight.
+  const loading = Boolean(id) && !data && !isError;
 
-  const property = useMemo(() => {
-    return MOCK_PROPERTIES.find((p) => p.id === id) || null;
-  }, [id]);
-
+  const property = useMemo(
+    () => (data ? mapProperty(data, savedIds.has(data.id)) : null),
+    [data, savedIds],
+  );
   const isSaved = property ? savedIds.has(property.id) : false;
 
   const toggleSave = () => {
     if (!property) return;
-    setSavedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(property.id)) {
-        next.delete(property.id);
-      } else {
-        next.add(property.id);
-      }
-      return next;
-    });
+    toggleSaved(property.id);
   };
+  const toggleExpanded = () => setIsExpanded((prev) => !prev);
 
-  const toggleExpanded = () => {
-    setIsExpanded((prev) => !prev);
-  };
-
-  return {
-    property,
-    isSaved,
-    toggleSave,
-    isExpanded,
-    toggleExpanded,
-  };
+  return { property, loading, isSaved, toggleSave, isExpanded, toggleExpanded };
 }
