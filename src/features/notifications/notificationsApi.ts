@@ -25,6 +25,7 @@ export const notificationsApi = createApi({
     listNotifications: builder.query<ApiPage<ApiNotification>, void>({
       query: () => ({ url: '/notifications', method: 'GET', params: { pageSize: 100 } }),
       providesTags: ['Notifications'],
+      keepUnusedDataFor: 5,
     }),
     markNotificationRead: builder.mutation<unknown, string>({
       query: (id) => ({ url: `/notifications/${id}/read`, method: 'PATCH' }),

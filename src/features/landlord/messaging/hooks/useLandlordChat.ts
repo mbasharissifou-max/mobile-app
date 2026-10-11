@@ -24,7 +24,7 @@ function toViewModel(m: ApiMessage, myUserId: string): ChatMessage {
 export function useLandlordChat(conversationId: string) {
   const { user } = useAuth();
   const { data, isLoading } = useListMessagesQuery(conversationId, { skip: !conversationId });
-  useSendMessageMutation(); // kept for parity/future use; sending goes over the socket below
+  const [sendMessageMutation] = useSendMessageMutation();
   const { joinConversation, emitSend, emitMarkRead, subscribe } = useMessagingSocket();
 
   const [liveMessages, setLiveMessages] = useState<ChatMessage[]>([]);
@@ -43,8 +43,9 @@ export function useLandlordChat(conversationId: string) {
       setLiveMessages((prev) =>
         prev.some((m) => m.id === msg.id) ? prev : [...prev, toViewModel(msg, user?.id ?? '')],
       );
+      emitMarkRead(conversationId);
     });
-  }, [subscribe, conversationId, user?.id]);
+  }, [subscribe, conversationId, user?.id, emitMarkRead]);
 
   const messages = useMemo(() => {
     const fetched = (data ?? []).map((m) => toViewModel(m, user?.id ?? ''));
@@ -52,12 +53,23 @@ export function useLandlordChat(conversationId: string) {
     return [...fetched, ...liveMessages.filter((m) => !fetchedIds.has(m.id))];
   }, [data, liveMessages, user?.id]);
 
-  const sendMessage = useCallback(() => {
+  const sendMessage = useCallback(async () => {
     const text = input.trim();
     if (!text || !conversationId) return;
     setInput('');
-    emitSend(conversationId, { content: text, type: 'text' });
-  }, [input, conversationId, emitSend]);
+    if (emitSend(conversationId, { content: text, type: 'text' })) return;
+    try {
+      const sent = await sendMessageMutation({
+        conversationId,
+        body: { content: text, type: 'text' },
+      }).unwrap();
+      setLiveMessages((prev) =>
+        prev.some((m) => m.id === sent.id) ? prev : [...prev, toViewModel(sent, user?.id ?? '')],
+      );
+    } catch {
+      setInput(text);
+    }
+  }, [input, conversationId, emitSend, sendMessageMutation, user?.id]);
 
   return {
     messages,

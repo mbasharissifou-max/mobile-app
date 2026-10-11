@@ -10,7 +10,7 @@ import {
 const LANDLORD_TYPES = ['inquiry', 'property', 'verification', 'payment', 'message'] as const;
 
 export function useNotifications() {
-  const { data, isLoading, error, refetch } = useListNotificationsQuery();
+  const { data, isLoading, error, refetch } = useListNotificationsQuery(undefined, { pollingInterval: 20000, refetchOnMountOrArgChange: true });
   const [markRead] = useMarkNotificationReadMutation();
   const [markAll] = useMarkAllNotificationsReadMutation();
 

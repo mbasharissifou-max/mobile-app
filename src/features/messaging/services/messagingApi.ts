@@ -1,24 +1,21 @@
 // src/features/messaging/services/messagingApi.ts
 //
-// Single shared RTK Query slice for the real messaging backend
-// (POST/GET /conversations, /conversations/:id/messages, /conversations/:id/read).
-// All three flows (military, landlord, partner) use this — there is only
-// ever one conversations/messages table server-side, so there is no
-// reason to fork this per flow. Flow-specific UI shaping happens in each
-// flow's own hook (see src/features/*/messaging/hooks/*), which maps the
-// shared DTOs below into that flow's existing `Conversation`/`ChatMessage`
-// view types so screens/components require zero changes.
+// Single shared RTK Query slice for the messaging backend, used by all three
+// flows (military, landlord, partner).
 
 import { createApi } from '@reduxjs/toolkit/query/react';
+import { File } from 'expo-file-system';
 import { apiBaseQuery } from '../../../store/baseQuery';
 
-export type MessageType = 'text' | 'file' | 'image';
+export type MessageType = 'text' | 'file' | 'image' | 'audio' | 'call';
+export type MessageStatus = 'sent' | 'delivered' | 'read';
 
 export interface ApiUserSummary {
   id: string;
   name: string;
   role: string;
   avatar?: string | null;
+  avatarUrl?: string | null;
 }
 
 export interface ApiMessage {
@@ -31,6 +28,11 @@ export interface ApiMessage {
   fileName?: string;
   fileSize?: string;
   isRead: boolean;
+  status?: MessageStatus;
+  clientId?: string | null;
+  attachmentUrl?: string | null;
+  durationSec?: number | null;
+  meta?: { status?: 'completed' | 'missed' | 'declined'; durationSec?: number } | null;
   sentAt: string;
   createdAt: string;
 }
@@ -63,6 +65,17 @@ export interface SendMessageBody {
   type?: MessageType;
   fileName?: string;
   fileSize?: string;
+  clientId?: string;
+}
+
+export interface SendAttachmentArgs {
+  conversationId: string;
+  uri: string;
+  name: string;
+  kind: 'image' | 'audio' | 'file';
+  clientId: string;
+  durationSec?: number;
+  fileSize?: string;
 }
 
 export const messagingApi = createApi({
@@ -73,6 +86,11 @@ export const messagingApi = createApi({
     listConversations: builder.query<ApiConversation[], void>({
       query: () => ({ url: '/conversations', method: 'GET' }),
       providesTags: ['Conversation'],
+    }),
+
+    getConversation: builder.query<ApiConversation, string>({
+      query: (id) => ({ url: `/conversations/${id}`, method: 'GET' }),
+      providesTags: (_r, _e, id) => [{ type: 'Conversation' as const, id }, 'Conversation'],
     }),
 
     getOrCreateConversation: builder.mutation<ApiConversation, { participantIds: string[] }>({
@@ -99,10 +117,21 @@ export const messagingApi = createApi({
         method: 'POST',
         body,
       }),
-      // No invalidation here on purpose — the socket's `message:new` event
-      // (or the optimistic cache update in useMessagingSocket) is what
-      // actually appends the sent message everywhere it needs to show up.
-      // Invalidating here too would cause a redundant refetch race.
+    }),
+
+    // Photos, documents and voice notes (multipart).
+    // SDK 57's fetch only accepts Blob-like parts, so the local uri is wrapped
+    // in expo-file-system's File (same pattern as the other upload endpoints).
+    sendAttachment: builder.mutation<ApiMessage, SendAttachmentArgs>({
+      query: ({ conversationId, uri, name, kind, clientId, durationSec, fileSize }) => {
+        const form = new FormData();
+        form.append('file', new File(uri), name);
+        form.append('kind', kind);
+        form.append('clientId', clientId);
+        if (durationSec !== undefined) form.append('durationSec', String(Math.round(durationSec)));
+        if (fileSize) form.append('fileSize', fileSize);
+        return { url: `/conversations/${conversationId}/attachments`, method: 'POST', body: form };
+      },
     }),
 
     markConversationRead: builder.mutation<{ message: string }, string>({
@@ -112,21 +141,29 @@ export const messagingApi = createApi({
       }),
       invalidatesTags: ['Conversation'],
     }),
+
     searchUsers: builder.query<ApiUserSearchResult[], { query: string; role?: string }>({
-  query: ({ query, role }) => ({
-    url: '/users/search',
-    method: 'GET',
-    params: role ? { query, role } : { query },
-  }),
-}),
+      query: ({ query, role }) => ({
+        url: '/users/search',
+        method: 'GET',
+        params: role ? { query, role } : { query },
+      }),
+    }),
+
+    registerPushToken: builder.mutation<unknown, { token: string }>({
+      query: (body) => ({ url: '/push/token', method: 'POST', body }),
+    }),
   }),
 });
 
 export const {
   useListConversationsQuery,
+  useGetConversationQuery,
   useGetOrCreateConversationMutation,
   useListMessagesQuery,
   useSendMessageMutation,
+  useSendAttachmentMutation,
   useMarkConversationReadMutation,
-  useLazySearchUsersQuery
+  useLazySearchUsersQuery,
+  useRegisterPushTokenMutation,
 } = messagingApi;

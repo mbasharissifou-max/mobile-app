@@ -10,7 +10,7 @@ import {
 const PARTNER_TYPES = ['report', 'event', 'job', 'resource', 'message'] as const;
 
 export function useNotifications() {
-  const { data, isLoading, error, refetch } = useListNotificationsQuery();
+  const { data, isLoading, error, refetch } = useListNotificationsQuery(undefined, { pollingInterval: 20000, refetchOnMountOrArgChange: true });
   const [markRead] = useMarkNotificationReadMutation();
   const [markAll] = useMarkAllNotificationsReadMutation();
 

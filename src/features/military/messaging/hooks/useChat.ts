@@ -1,6 +1,5 @@
 // src/features/military/messaging/hooks/useChat.ts
 import { useState, useCallback, useEffect, useMemo } from 'react';
-import { useAuth } from '@/shared/context/AuthContext';
 import {
   useListMessagesQuery,
   useSendMessageMutation,
@@ -27,7 +26,6 @@ function toViewModel(m: ApiMessage): Message {
 }
 
 export function useChat(conversationId: string) {
-  const { user } = useAuth();
   const { data, isLoading } = useListMessagesQuery(conversationId, { skip: !conversationId });
   const [sendMessageMutation] = useSendMessageMutation();
   const { joinConversation, emitSend, emitMarkRead, subscribe } = useMessagingSocket();
@@ -42,15 +40,16 @@ export function useChat(conversationId: string) {
     emitMarkRead(conversationId);
   }, [conversationId, joinConversation, emitMarkRead]);
 
-  // Real-time messages arriving over the socket for this conversation.
+  // Real-time messages for this conversation (also mark them read while the chat is open).
   useEffect(() => {
     return subscribe('message:new', (msg) => {
       if (msg.conversationId !== conversationId) return;
       setLiveMessages((prev) =>
         prev.some((m) => m.id === msg.id) ? prev : [...prev, toViewModel(msg)],
       );
+      emitMarkRead(conversationId);
     });
-  }, [subscribe, conversationId]);
+  }, [subscribe, conversationId, emitMarkRead]);
 
   const messages = useMemo(() => {
     const fetched = (data ?? []).map(toViewModel);
@@ -58,21 +57,27 @@ export function useChat(conversationId: string) {
     return [...fetched, ...liveMessages.filter((m) => !fetchedIds.has(m.id))];
   }, [data, liveMessages]);
 
-  const handleSend = useCallback(() => {
+  const handleSend = useCallback(async () => {
     const text = newMessage.trim();
     if (!text || !conversationId) return;
     setNewMessage('');
 
-    // Send over both: the socket gets it to other participants instantly,
-    // the REST call guarantees persistence even if the socket briefly drops.
-    // The gateway's sendMessage + this REST mutation hit the same service
-    // method server-side, so no duplicate row is created by doing both —
-    // only whichever fires first actually creates it; the other is a no-op
-    // response. If you'd rather avoid the double network call, drop the
-    // mutation call and rely on the socket alone once you've confirmed
-    // reconnection handling is solid.
-    emitSend(conversationId, { content: text, type: 'text' });
-  }, [newMessage, conversationId, emitSend]);
+    // Socket first (instant for the other person). If the socket is not
+    // connected yet (e.g. first message right after tapping "Message" on a
+    // property) fall back to REST so the message is never lost.
+    if (emitSend(conversationId, { content: text, type: 'text' })) return;
+    try {
+      const sent = await sendMessageMutation({
+        conversationId,
+        body: { content: text, type: 'text' },
+      }).unwrap();
+      setLiveMessages((prev) =>
+        prev.some((m) => m.id === sent.id) ? prev : [...prev, toViewModel(sent)],
+      );
+    } catch {
+      setNewMessage(text); // give the text back so the user can retry
+    }
+  }, [newMessage, conversationId, emitSend, sendMessageMutation]);
 
   return {
     messages,

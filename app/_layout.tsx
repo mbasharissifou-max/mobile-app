@@ -13,6 +13,8 @@ import {
   useFonts,
 } from '@expo-google-fonts/inter';
 import { Toaster } from '../src/shared/components/ui/Toast/Toaster';
+import MessengerBootstrap from '../src/features/messaging/components/MessengerBootstrap';
+import CallOverlay from '../src/features/messaging/calls/CallOverlay';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -70,6 +72,8 @@ export default function RootLayout() {
         <Stack.Screen name="(landlord)" />
         <Stack.Screen name="(partner)" />
       </Stack>
+      <MessengerBootstrap />
+      <CallOverlay />
       <Toaster />
     </AppProviders>
   );

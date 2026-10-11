@@ -4,6 +4,7 @@ import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { Conversation } from '../types/messaging.types';
+import LastMessagePreview from '@/features/messaging/components/LastMessagePreview';
 
 interface ChatRowProps {
   conversation: Conversation;
@@ -66,7 +67,7 @@ export default function ChatRow({ conversation, onPress }: ChatRowProps) {
           </View>
         </View>
         <Text style={styles.preview} numberOfLines={1}>
-          {lastMessage}
+          <LastMessagePreview conversationId={conversation.id} text={lastMessage} />
         </Text>
       </View>
 

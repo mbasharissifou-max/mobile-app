@@ -26,7 +26,7 @@ const initialsOf = (name: string) =>
 export function usePartnerDashboard() {
   const { user } = useAuth();
   const overview = usePartnerOverview();
-  const { data: notifications } = useListNotificationsQuery();
+  const { data: notifications } = useListNotificationsQuery(undefined, { pollingInterval: 20000, refetchOnMountOrArgChange: true });
   const { data: conversations } = useListConversationsQuery();
 
   const greeting = useMemo(() => {

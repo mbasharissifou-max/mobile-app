@@ -1,6 +1,6 @@
 // app/(landlord)/_layout.tsx
 import React from 'react';
-import { Tabs, usePathname } from 'expo-router';
+import { Tabs, usePathname, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../../src/shared/theme';
 const TAB_BAR_STYLE = {
@@ -70,6 +70,12 @@ export default function LandlordLayout() {
       />
       <Tabs.Screen
         name="messages"
+        listeners={{
+          tabPress: (e: any) => {
+            e.preventDefault();
+            router.navigate('/(landlord)/messages' as any);
+          },
+        }}
         options={{
           title: 'Messages',
           tabBarIcon: ({ color, size }) => <Ionicons name="chatbubble-outline" size={size} color={color} />,

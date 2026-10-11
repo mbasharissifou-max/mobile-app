@@ -6,6 +6,7 @@ import {
   ScrollView,
   Pressable,
   StyleSheet,
+  Linking,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -15,6 +16,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { ScreenWrapper } from '../../../../shared/components/layout/ScreenWrapper';
 import { usePropertyDetails } from '../hooks/usePropertyDetails';
 import { useCreateInquiryMutation } from '../services/propertiesApi';
+import { useGetOrCreateConversationMutation } from '@/features/messaging/services/messagingApi';
 import { useToast } from '@/shared/hooks/useToast';
 
 // ── Detail sub-components ──────────────────────────────────────────────────
@@ -45,6 +47,8 @@ export default function PropertyDetailsScreen() {
     toggleExpanded,
   } = usePropertyDetails(id || '');
   const [createInquiry] = useCreateInquiryMutation();
+  const [getOrCreateConversation, { isLoading: isOpeningChat }] =
+    useGetOrCreateConversationMutation();
 
   // ── Not found ──────────────────────────────────────────────────────────────
   if (loading) {
@@ -72,6 +76,45 @@ export default function PropertyDetailsScreen() {
       router.push('/(military)/profile' as any);
     } catch (e: any) {
       toast.error('Could not submit', e?.message ?? 'Please try again.');
+    }
+  };
+
+  // Contact -> phone's built-in dialer with the landlord's number.
+  const handleCallLandlord = async () => {
+    const phone = (property.landlord?.phone ?? '').replace(/[^\d+]/g, '');
+    if (!phone) {
+      toast.info('No phone number', 'This landlord has not added a phone number yet.');
+      return;
+    }
+    try {
+      await Linking.openURL(`tel:${phone}`);
+    } catch {
+      toast.error('Could not open the dialer', 'Please try again.');
+    }
+  };
+
+  // Message -> in-app chat with the landlord (thread is created on first open;
+  // it appears in both users' Messages tabs once a message is sent).
+  const handleMessageLandlord = async () => {
+    const landlordId = property.landlord?.id;
+    if (!landlordId) {
+      toast.error('Could not open chat', 'Landlord information is unavailable.');
+      return;
+    }
+    if (isOpeningChat) return;
+    try {
+      const conversation = await getOrCreateConversation({
+        participantIds: [landlordId],
+      }).unwrap();
+      router.push({
+        pathname: '/(military)/messages/[conversationId]',
+        params: {
+          conversationId: conversation.id,
+          name: property.landlord?.name ?? '',
+        },
+      } as any);
+    } catch (e: any) {
+      toast.error('Could not open chat', e?.message ?? 'Please try again.');
     }
   };
 
@@ -135,8 +178,8 @@ export default function PropertyDetailsScreen() {
             {property.landlord && (
               <PropertyLandlordSection
                 landlord={property.landlord}
-                onContact={() => {}}
-                onMessage={() => {}}
+                onContact={handleCallLandlord}
+                onMessage={handleMessageLandlord}
               />
             )}
 

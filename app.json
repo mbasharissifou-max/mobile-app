@@ -21,10 +21,32 @@
       ],
       "expo-font",
       "expo-splash-screen",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "color": "#163B73"
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Allow HouseOps to use the microphone for voice messages and calls."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow HouseOps to attach photos to messages.",
+          "cameraPermission": "Allow HouseOps to take photos to send in messages."
+        }
+      ]
     ],
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "HouseOps uses the microphone for voice messages and calls."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -35,7 +57,16 @@
       },
       "package": "com.ayonghosh.HouseOPS",
       "backgroundColor": "#F2F4F8",
-      "usesCleartextTraffic": true
+      "usesCleartextTraffic": true,
+      "permissions": [
+        "RECORD_AUDIO",
+        "MODIFY_AUDIO_SETTINGS",
+        "CAMERA",
+        "POST_NOTIFICATIONS",
+        "VIBRATE",
+        "ACCESS_NETWORK_STATE",
+        "BLUETOOTH_CONNECT"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"

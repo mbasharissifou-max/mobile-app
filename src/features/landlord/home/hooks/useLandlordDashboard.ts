@@ -27,7 +27,7 @@ export function useLandlordDashboard() {
   const { user } = useAuth();
   const { data: me } = useGetMeQuery();
   const { data: propData, isLoading, refetch } = useListMyPropertiesQuery();
-  const { data: notifications } = useListNotificationsQuery();
+  const { data: notifications } = useListNotificationsQuery(undefined, { pollingInterval: 20000, refetchOnMountOrArgChange: true });
   const { data: conversations } = useListConversationsQuery();
 
   const greeting = useMemo(() => {

@@ -123,6 +123,8 @@ export function mapProperty(api: ApiPropertyFull, isSaved: boolean): Property {
     description: api.description ?? undefined,
     landlord: api.landlord
       ? {
+          id: api.landlord.id,
+          phone: api.landlord.phone ?? undefined,
           name: api.landlord.name,
           title: 'Landlord',
           avatarUri: api.landlord.avatarUrl ?? undefined,

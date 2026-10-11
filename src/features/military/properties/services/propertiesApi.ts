@@ -13,6 +13,7 @@ export interface ApiPropertyFull {
   landlord?: {
     id: string;
     name: string;
+    phone?: string | null;
     avatarUrl?: string | null;
     idVerified: boolean;
   } | null;

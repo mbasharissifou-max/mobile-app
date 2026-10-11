@@ -1,6 +1,6 @@
 // app/(partner)/_layout.tsx
 import React from 'react';
-import { Tabs, usePathname } from 'expo-router';
+import { Tabs, usePathname, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../../src/shared/theme';
 
@@ -69,6 +69,12 @@ export default function PartnerLayout() {
       />
       <Tabs.Screen
         name="messages"
+        listeners={{
+          tabPress: (e: any) => {
+            e.preventDefault();
+            router.navigate('/(partner)/messages' as any);
+          },
+        }}
         options={{
           title: 'Messages',
           tabBarIcon: ({ color, size }) => <Ionicons name="chatbubble-outline" size={size} color={color} />,

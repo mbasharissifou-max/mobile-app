@@ -1,6 +1,8 @@
 // src/features/military/properties/types/property.types.ts
 
 export interface PropertyLandlord {
+  id?: string;
+  phone?: string;
   name: string;
   title?: string;
   avatarUri?: string;

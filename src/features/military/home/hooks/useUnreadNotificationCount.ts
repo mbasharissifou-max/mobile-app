@@ -8,7 +8,7 @@
 import { useGetUnreadNotificationCountQuery } from '../services/homeApi';
 
 export function useUnreadNotificationCount() {
-  const { data, isLoading, error, refetch } = useGetUnreadNotificationCountQuery();
+  const { data, isLoading, error, refetch } = useGetUnreadNotificationCountQuery(undefined, { pollingInterval: 20000, refetchOnMountOrArgChange: true });
 
   return {
     unreadCount: data ?? 0,
