@@ -65,6 +65,22 @@ const CATEGORY_SUMMARIES: Record<
     monthlyCost: '$49–$120/mo',
     setupTime: '1–3 days',
   },
+
+  trash: {
+    emoji: '🗑️',
+    name: 'Trash',
+    description: 'Waste collection and disposal services available for your property.',
+    monthlyCost: '$20–$45/mo',
+    setupTime: '1–3 days',
+  },
+
+  hoa: {
+    emoji: '🏢',
+    name: 'HOA',
+    description: 'Property association services and community management information.',
+    monthlyCost: 'Varies by property',
+    setupTime: 'Contact association',
+  },
 };
 
 export function UtilityCategorySummaryCard({

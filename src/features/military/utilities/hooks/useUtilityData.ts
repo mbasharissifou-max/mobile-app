@@ -8,7 +8,7 @@ import {
 } from '../services/utilityApi';
 import { utilityConnectionStore } from '../store/utilityConnectionStore';
 
-const CATEGORIES: UtilityCategory[] = ['electricity', 'water', 'gas', 'internet'];
+const CATEGORIES: UtilityCategory[] = ['electricity', 'water', 'gas', 'internet', 'trash', 'hoa'];
 
 export function mapProvider(p: ApiUtilityProvider): Provider {
   return {

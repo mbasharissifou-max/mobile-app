@@ -34,6 +34,12 @@ export interface ApiLandlordProperty {
   landlord?: { idVerified?: boolean } | null;
   images?: { id: string; url: string; sortOrder: number }[];
   amenities?: { amenity: string }[];
+  electricityProvider?: { id: string; displayName: string } | null;
+  gasProvider?: { id: string; displayName: string } | null;
+  waterProvider?: { id: string; displayName: string } | null;
+  internetProvider?: { id: string; displayName: string } | null;
+  trashProvider?: { id: string; displayName: string } | null;
+  hoaProvider?: { id: string; displayName: string } | null;
 }
 
 interface ApiPage<T> {
@@ -57,11 +63,13 @@ export interface SavePropertyPayload {
   leaseMonths?: number;
   availableFrom?: string;
   amenities?: string[];
-    militaryDiscountPct?: number;
-    electricityProviderId?: string;
+  militaryDiscountPct?: number;
+  electricityProviderId?: string;
   gasProviderId?: string;
   waterProviderId?: string;
   internetProviderId?: string;
+  trashProviderId?: string;
+  hoaProviderId?: string;
   lat?: number;
   lng?: number;
 }

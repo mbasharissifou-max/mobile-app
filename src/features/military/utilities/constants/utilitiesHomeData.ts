@@ -50,6 +50,20 @@ export const UTILITY_HOME_CATEGORIES: UtilityHomeCategory[] = [
     description: '3 providers nearby',
     priceRange: '$49–$120/mo',
   },
+  {
+    id: 'trash',
+    name: 'Trash',
+    emoji: '🗑️',
+    description: '2 providers nearby',
+    priceRange: '$20–$45/mo',
+  },
+  {
+    id: 'hoa',
+    name: 'HOA',
+    emoji: '🏢',
+    description: 'Property association services',
+    priceRange: 'Varies by property',
+  },
 ];
 
 export const HELPFUL_UTILITY_INFORMATION: HelpfulInformationItem[] = [

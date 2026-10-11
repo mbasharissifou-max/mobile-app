@@ -2,7 +2,9 @@ export type UtilityCategory =
   | 'electricity'
   | 'water'
   | 'gas'
-  | 'internet';
+  | 'internet'
+  | 'trash'
+  | 'hoa';
 
 export type UtilityConnectionStatus =
   | 'connected'

@@ -89,7 +89,10 @@ const EMPTY_FORM: AddPropertyForm = {
 
   electricityProvider: '',
   gasProvider: '',
+  waterProvider: '',
   internetProvider: '',
+  trashProvider: '',
+  hoaProvider: '',
 
   images: [],
   documents: {},
@@ -290,11 +293,17 @@ export function useAddProperty() {
         (existingData as unknown as { waterProviderId?: string | null }).waterProviderId ?? '',
       internetProvider:
         (existingData as unknown as { internetProviderId?: string | null }).internetProviderId ?? '',
+      trashProvider:
+        (existingData as unknown as { trashProviderId?: string | null }).trashProviderId ?? '',
+      hoaProvider:
+        (existingData as unknown as { hoaProviderId?: string | null }).hoaProviderId ?? '',
       utilities: [
         (existingData as unknown as { electricityProviderId?: string | null }).electricityProviderId ? 'Electricity' : '',
         (existingData as unknown as { gasProviderId?: string | null }).gasProviderId ? 'Gas' : '',
         (existingData as unknown as { waterProviderId?: string | null }).waterProviderId ? 'Water' : '',
         (existingData as unknown as { internetProviderId?: string | null }).internetProviderId ? 'Internet' : '',
+        (existingData as unknown as { trashProviderId?: string | null }).trashProviderId ? 'Trash' : '',
+        (existingData as unknown as { hoaProviderId?: string | null }).hoaProviderId ? 'HOA' : '',
       ].filter(Boolean),
       amenities:
         existing.amenities?.length
@@ -419,7 +428,7 @@ export function useAddProperty() {
         if (!form.address.trim()) return 'Enter the street address.';
         if (!form.city.trim()) return 'Enter the city.';
         if (!form.state.trim()) return 'Enter the state.';
-        if (!/^\d{5}$/.test(form.zip.trim())) return 'Enter a valid 5-digit ZIP code.';
+        if (!/^\d{4,}$/.test(form.zip.trim())) return 'Enter a ZIP code with at least 4 digits.';
         return null;
       case 3: {
         if (!(num(form.price) > 0)) return 'Enter the monthly rent as a number greater than 0.';
@@ -438,6 +447,8 @@ export function useAddProperty() {
           { utility: 'Gas', type: 'gas', value: form.gasProvider },
           { utility: 'Water', type: 'water', value: form.waterProvider },
           { utility: 'Internet', type: 'internet', value: form.internetProvider },
+          { utility: 'Trash', type: 'trash', value: form.trashProvider },
+          { utility: 'HOA', type: 'hoa', value: form.hoaProvider },
         ];
         for (const c of checks) {
           if (form.utilities.includes(c.utility) && activeOf(c.type).length > 0 && !c.value) {
@@ -681,6 +692,8 @@ export function useAddProperty() {
       gasProviderId: form.utilities.includes('Gas') ? form.gasProvider || undefined : undefined,
       waterProviderId: form.utilities.includes('Water') ? form.waterProvider || undefined : undefined,
       internetProviderId: form.utilities.includes('Internet') ? form.internetProvider || undefined : undefined,
+      trashProviderId: form.utilities.includes('Trash') ? form.trashProvider || undefined : undefined,
+      hoaProviderId: form.utilities.includes('HOA') ? form.hoaProvider || undefined : undefined,
       lat: coords?.lat,
       lng: coords?.lng,
     };

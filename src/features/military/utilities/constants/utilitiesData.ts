@@ -33,6 +33,22 @@ export const UTILITY_CATEGORIES: CategoryInfo[] = [
     status: 'not_connected',
     providerCount: 3,
   },
+  {
+    id: 'trash',
+    name: 'Trash',
+    icon: 'trash',
+    gradient: '#64748B',
+    status: 'not_connected',
+    providerCount: 0,
+  },
+  {
+    id: 'hoa',
+    name: 'HOA',
+    icon: 'business',
+    gradient: '#0F766E',
+    status: 'not_connected',
+    providerCount: 0,
+  },
 ];
 
 export const MOCK_PROVIDERS: Provider[] = [

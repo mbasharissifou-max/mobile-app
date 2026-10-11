@@ -28,6 +28,8 @@ const CATEGORY_NAMES: Record<string, string> = {
   water: 'Water',
   gas: 'Gas',
   internet: 'Internet',
+  trash: 'Trash',
+  hoa: 'HOA',
 };
 
 const shortDate = (iso?: string | null) =>

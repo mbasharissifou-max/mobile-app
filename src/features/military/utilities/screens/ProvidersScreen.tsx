@@ -58,6 +58,8 @@ const CATEGORY_NAMES: Record<
   gas: 'Gas Providers',
   water: 'Water Providers',
   internet: 'Internet Providers',
+  trash: 'Trash Providers',
+  hoa: 'HOA Providers',
 };
 
 function isUtilityCategory(
@@ -67,7 +69,9 @@ function isUtilityCategory(
     value === 'electricity' ||
     value === 'gas' ||
     value === 'water' ||
-    value === 'internet'
+    value === 'internet' ||
+    value === 'trash' ||
+    value === 'hoa'
   );
 }
 
@@ -137,8 +141,7 @@ export default function ProvidersScreen() {
           </Text>
 
           <Text style={styles.invalidText}>
-            Please go back and select Electricity,
-            Gas, Water or Internet.
+            Please go back and select a valid utility category.
           </Text>
         </View>
       </ScreenWrapper>

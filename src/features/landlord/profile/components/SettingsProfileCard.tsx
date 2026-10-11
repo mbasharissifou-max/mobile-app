@@ -4,6 +4,7 @@ import React from 'react';
 import {
   View,
   Text,
+  Image,
   StyleSheet,
   Pressable,
 } from 'react-native';
@@ -20,9 +21,13 @@ interface Props {
 export function SettingsProfileCard({ user }: Props) {
   const router = useRouter();
 
-  const initials = user.companyName
-    ? user.companyName.slice(0, 2).toUpperCase()
-    : 'JM';
+  const displayName = user.name || user.companyName || 'Landlord';
+  const initials = displayName
+    .split(/\s+/)
+    .map((part) => part.charAt(0))
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
 
   const handlePress = () => {
     router.push(ROUTES.LANDLORD.BUSINESS_PROFILE);
@@ -32,15 +37,23 @@ export function SettingsProfileCard({ user }: Props) {
     <View style={styles.card}>
       {/* Avatar circle */}
       <View style={styles.avatar}>
-        <Text style={styles.avatarText}>{initials}</Text>
+        {user.avatarUrl ? (
+          <Image source={{ uri: user.avatarUrl }} style={styles.avatarImage} />
+        ) : (
+          <Text style={styles.avatarText}>{initials}</Text>
+        )}
       </View>
 
       {/* Info column */}
       <View style={styles.infoCol}>
         {/* Name */}
         <Text style={styles.name} numberOfLines={1}>
-          {user.companyName ?? 'John Mitchell'}
+          {displayName}
         </Text>
+
+        {user.companyName ? (
+          <Text style={styles.company} numberOfLines={1}>{user.companyName}</Text>
+        ) : null}
 
         {/* Email */}
         <Text style={styles.email} numberOfLines={1}>
@@ -48,7 +61,7 @@ export function SettingsProfileCard({ user }: Props) {
         </Text>
 
         {/* Verified Landlord badge */}
-        {(user.isVerified ?? true) && (
+        {user.isVerified && (
           <View style={styles.verifiedRow}>
             <Ionicons
               name="checkmark-circle"
@@ -107,6 +120,11 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
 
+  avatarImage: {
+    width: '100%',
+    height: '100%',
+  },
+
   // Info column — flex 1 so it fills space beside avatar
   infoCol: {
     flex: 1,
@@ -124,6 +142,13 @@ const styles = StyleSheet.create({
     fontWeight: '400',
     fontSize: 12,
     lineHeight: 16,
+    color: '#6B7FA3',
+  },
+
+  company: {
+    fontWeight: '500',
+    fontSize: 11,
+    lineHeight: 15,
     color: '#6B7FA3',
   },
 

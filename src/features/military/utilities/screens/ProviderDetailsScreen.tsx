@@ -70,6 +70,16 @@ const CATEGORY_SETUP: Record<
     activationTime: '2–3 days',
     setupLabel: 'Internet service',
   },
+
+  trash: {
+    activationTime: '1–3 business days',
+    setupLabel: 'Trash collection service',
+  },
+
+  hoa: {
+    activationTime: 'Contact the property association',
+    setupLabel: 'HOA service',
+  },
 };
 
 function getInitials(

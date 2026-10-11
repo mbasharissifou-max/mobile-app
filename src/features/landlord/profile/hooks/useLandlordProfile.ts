@@ -26,6 +26,7 @@ export function useLandlordProfile() {
       companyName: me?.landlordProfile?.companyName ?? '',
       email: me?.email ?? '',
       isVerified: Boolean(me?.idVerified),
+      avatarUrl: me?.avatarUrl ?? undefined,
     }),
     [me],
   );

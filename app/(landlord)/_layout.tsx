@@ -61,6 +61,12 @@ export default function LandlordLayout() {
           title: 'Properties',
           tabBarIcon: ({ color, size }) => <Ionicons name="business-outline" size={size} color={color} />,
         }}
+        listeners={({ navigation }) => ({
+          tabPress: (event) => {
+            event.preventDefault();
+            navigation.navigate('properties', { screen: 'index' });
+          },
+        })}
       />
       <Tabs.Screen
         name="messages"

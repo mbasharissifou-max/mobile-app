@@ -155,6 +155,7 @@ function FormInput({
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
 }) {
   const [focused, setFocused] = React.useState(false);
+  const inputRef = React.useRef<TextInput>(null);
 
   const inputHeight = multiline ? 106 : 46;
 
@@ -162,7 +163,8 @@ function FormInput({
     <View style={fi.wrapper}>
       <Text style={fi.label}>{label}</Text>
 
-      <View
+      <Pressable
+        onPress={() => inputRef.current?.focus()}
         style={[
           fi.box,
           {
@@ -173,6 +175,7 @@ function FormInput({
         ]}
       >
         <TextInput
+          ref={inputRef}
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}
@@ -191,7 +194,7 @@ function FormInput({
             },
           ]}
         />
-      </View>
+      </Pressable>
     </View>
   );
 }
@@ -254,6 +257,8 @@ const PROVIDER_UTILITIES = [
   { value: 'Gas', type: 'gas', field: 'gasProvider', label: 'Gas Provider' },
   { value: 'Water', type: 'water', field: 'waterProvider', label: 'Water Provider' },
   { value: 'Internet', type: 'internet', field: 'internetProvider', label: 'Internet Provider' },
+  { value: 'Trash', type: 'trash', field: 'trashProvider', label: 'Trash Provider' },
+  { value: 'HOA', type: 'hoa', field: 'hoaProvider', label: 'HOA Provider' },
 ] as const;
 
 // Type-to-search box for the utility providers that exist in the system.
@@ -265,7 +270,7 @@ function ProviderPicker({
   onSelect,
 }: {
   label: string;
-  type: 'electricity' | 'gas' | 'water' | 'internet';
+  type: 'electricity' | 'gas' | 'water' | 'internet' | 'trash' | 'hoa';
   selectedId: string;
   onSelect: (id: string) => void;
 }) {
@@ -770,7 +775,7 @@ export default function AddPropertyScreen() {
                 label="ZIP Code"
                 value={form.zip}
                 onChangeText={(v) =>
-                  updateForm('zip', v.replace(/\D/g, '').slice(0, 5))
+                  updateForm('zip', v.replace(/\D/g, ''))
                 }
                 placeholder="Enter zip code"
                 keyboardType="numeric"

@@ -93,6 +93,14 @@ export const CATEGORY_DETAIL_TEMPLATES: Record<
         'Upload documents during enrollment',
     },
   },
+
+  trash: {
+    activationTime: '1–3 business days',
+  },
+
+  hoa: {
+    activationTime: 'Contact the property association',
+  },
 };
 
 /*
