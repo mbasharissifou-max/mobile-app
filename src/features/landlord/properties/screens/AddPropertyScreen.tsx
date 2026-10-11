@@ -12,6 +12,7 @@ import {
   Platform,
   KeyboardAvoidingView,
 } from 'react-native';
+import { ActivityIndicator } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -20,6 +21,7 @@ import { ScreenWrapper } from '../../../../shared/components/layout/ScreenWrappe
 import { colors } from '../../../../shared/theme';
 import { useAddProperty } from '../hooks/useAddProperty';
 import { DatePickerInput } from '@/features/auth/components/DatePickerInput';
+import { useListUtilityProvidersQuery } from '@/features/military/utilities/services/utilityApi';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Constants
@@ -246,6 +248,108 @@ const fi = StyleSheet.create({
 // ─────────────────────────────────────────────────────────────────────────────
 // Stepper
 // ─────────────────────────────────────────────────────────────────────────────
+
+const PROVIDER_UTILITIES = [
+  { value: 'Electricity', type: 'electricity', field: 'electricityProvider', label: 'Electricity Provider' },
+  { value: 'Gas', type: 'gas', field: 'gasProvider', label: 'Gas Provider' },
+  { value: 'Water', type: 'water', field: 'waterProvider', label: 'Water Provider' },
+  { value: 'Internet', type: 'internet', field: 'internetProvider', label: 'Internet Provider' },
+] as const;
+
+// Type-to-search box for the utility providers that exist in the system.
+// Nothing is listed until the landlord types; suggestions come from the backend list.
+function ProviderPicker({
+  label,
+  type,
+  selectedId,
+  onSelect,
+}: {
+  label: string;
+  type: 'electricity' | 'gas' | 'water' | 'internet';
+  selectedId: string;
+  onSelect: (id: string) => void;
+}) {
+  const { data, isLoading, isError, refetch } = useListUtilityProvidersQuery();
+  const [query, setQuery] = React.useState('');
+  const options = React.useMemo(
+    () => (data?.items ?? []).filter((p) => p.type === type && p.status === 'active'),
+    [data, type],
+  );
+  const selected = options.find((p) => p.id === selectedId);
+  const term = query.trim().toLowerCase();
+  const suggestions = term
+    ? options.filter((p) => p.displayName.toLowerCase().includes(term)).slice(0, 5)
+    : [];
+  const note = { fontFamily: 'Inter_400Regular', fontSize: 13, color: '#6B7FA3' } as const;
+
+  return (
+    <View style={fi.wrapper}>
+      <Text style={fi.label}>{label}</Text>
+      {selected ? (
+        <View style={[fi.box, { height: 46, alignItems: 'center', justifyContent: 'space-between' }]}>
+          <Text style={[fi.input, { flex: 1 }]} numberOfLines={1}>
+            {selected.displayName}
+          </Text>
+          <Pressable onPress={() => { onSelect(''); setQuery(''); }} hitSlop={8}>
+            <Ionicons name="close-circle" size={20} color="#6B7FA3" />
+          </Pressable>
+        </View>
+      ) : isLoading ? (
+        <Text style={note}>Loading providers…</Text>
+      ) : isError ? (
+        <Pressable onPress={() => refetch()}>
+          <Text style={note}>Could not load providers. Tap to retry.</Text>
+        </Pressable>
+      ) : options.length === 0 ? (
+        <Text style={note}>No {type} providers are available in the system yet.</Text>
+      ) : (
+        <View>
+          <View style={[fi.box, { height: 46, alignItems: 'center' }]}>
+            <Ionicons name="search" size={16} color="#6B7FA3" />
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              placeholder={'Search ' + type + ' providers'}
+              placeholderTextColor="rgba(26, 42, 58, 0.5)"
+              autoCapitalize="none"
+              autoCorrect={false}
+              style={[fi.input, { marginLeft: 8 }]}
+            />
+          </View>
+          {term ? (
+            <View style={{ marginTop: 8, gap: 6 }}>
+              {suggestions.length === 0 ? (
+                <Text style={note}>No provider matches your search.</Text>
+              ) : (
+                suggestions.map((p) => (
+                  <Pressable
+                    key={p.id}
+                    onPress={() => { onSelect(p.id); setQuery(''); }}
+                    style={{
+                      backgroundColor: '#FFFFFF',
+                      borderWidth: 1,
+                      borderColor: 'rgba(22, 59, 115, 0.1)',
+                      borderRadius: 14,
+                      paddingHorizontal: 14,
+                      paddingVertical: 10,
+                    }}
+                  >
+                    <Text style={{ fontFamily: 'Inter_600SemiBold', fontSize: 14, color: '#1A2A3A' }}>
+                      {p.displayName}
+                    </Text>
+                    {p.coverageArea ? <Text style={note}>{p.coverageArea}</Text> : null}
+                  </Pressable>
+                ))
+              )}
+            </View>
+          ) : (
+            <Text style={[note, { marginTop: 6 }]}>Start typing to see matching providers.</Text>
+          )}
+        </View>
+      )}
+    </View>
+  );
+}
 
 function StepperField({
   label,
@@ -479,8 +583,11 @@ export default function AddPropertyScreen() {
     selectAvailabilityDate,
     pickImages,
     removeImage,
-    pickDocument,
+        pickDocument,
     removeDocument,
+    isSubmitting,
+    isLocating,
+    pickLocation,
   } = useAddProperty();
 
   const progress = currentStep / totalSteps;
@@ -497,6 +604,16 @@ export default function AddPropertyScreen() {
             <Text style={s.sectionHeading}>
               Basic Information
             </Text>
+
+            <View style={s.fieldWrap}>
+              <FormInput
+                label="Property Name"
+                value={form.title}
+                onChangeText={(v) => updateForm('title', v)}
+                placeholder="e.g. Sunny 3 BR near the base"
+                autoCapitalize="words"
+              />
+            </View>
 
             <View style={s.fieldWrap}>
               <DatePickerInput
@@ -653,7 +770,7 @@ export default function AddPropertyScreen() {
                 label="ZIP Code"
                 value={form.zip}
                 onChangeText={(v) =>
-                  updateForm('zip', v)
+                  updateForm('zip', v.replace(/\D/g, '').slice(0, 5))
                 }
                 placeholder="Enter zip code"
                 keyboardType="numeric"
@@ -667,16 +784,21 @@ export default function AddPropertyScreen() {
 
               <Pressable
                 style={s.pickMapButton}
-                onPress={() => {}}
+                onPress={pickLocation}
+                disabled={isLocating}
               >
-                <Ionicons
-                  name="location-outline"
-                  size={16}
-                  color="#163B73"
-                />
+                {isLocating ? (
+                  <ActivityIndicator size="small" color="#163B73" />
+                ) : (
+                  <Ionicons
+                    name="location-outline"
+                    size={16}
+                    color="#163B73"
+                  />
+                )}
 
                 <Text style={s.pickMapText}>
-                  Pick on Map
+                  {isLocating ? 'Getting location…' : 'Use My Current Location'}
                 </Text>
               </Pressable>
             </View>
@@ -730,7 +852,7 @@ export default function AddPropertyScreen() {
                 label="Monthly Rent ($)"
                 value={form.price}
                 onChangeText={(v) =>
-                  updateForm('price', v)
+                  updateForm('price', v.replace(/[^0-9.]/g, ''))
                 }
                 placeholder="e.g. 1850"
                 keyboardType="numeric"
@@ -742,7 +864,7 @@ export default function AddPropertyScreen() {
                 label="Security Deposit ($)"
                 value={form.deposit}
                 onChangeText={(v) =>
-                  updateForm('deposit', v)
+                  updateForm('deposit', v.replace(/[^0-9.]/g, ''))
                 }
                 placeholder="e.g. 2500"
                 keyboardType="numeric"
@@ -754,7 +876,7 @@ export default function AddPropertyScreen() {
                 label="Square Feet"
                 value={form.sqft}
                 onChangeText={(v) =>
-                  updateForm('sqft', v)
+                  updateForm('sqft', v.replace(/\D/g, ''))
                 }
                 placeholder="e.g. 1420"
                 keyboardType="numeric"
@@ -763,15 +885,13 @@ export default function AddPropertyScreen() {
 
             <View style={s.fieldWrap}>
               <FormInput
-                label="Lease Duration"
+                label="Lease Duration (months)"
                 value={form.leaseDuration}
                 onChangeText={(v) =>
-                  updateForm(
-                    'leaseDuration',
-                    v
-                  )
+                  updateForm('leaseDuration', v.replace(/\D/g, '').slice(0, 3))
                 }
-                placeholder="e.g. 12 months"
+                placeholder="e.g. 12"
+                keyboardType="numeric"
               />
             </View>
 
@@ -793,18 +913,7 @@ export default function AddPropertyScreen() {
               />
             </View>
 
-            <View style={s.fieldWrap}>
-              <FormInput
-                label="Availability Date"
-                value={form.availableFrom}
-                onChangeText={(v) =>
-                  updateForm(
-                    'availableFrom',
-                    v
-                  )
-                }
-              />
-            </View>
+            {/* Availability date is chosen with the date picker in step 1 */}
           </View>
         );
 
@@ -975,33 +1084,21 @@ export default function AddPropertyScreen() {
             </Text>
 
             <View style={s.providerField}>
-              <FormInput
-                label="Electricity Provider"
-                value={
-                  form.electricityProvider
-                }
-                onChangeText={(v) =>
-                  updateForm(
-                    'electricityProvider',
-                    v
-                  )
-                }
-                placeholder="Enter electricity provider"
-              />
-            </View>
-
-            <View style={s.providerField}>
-              <FormInput
-                label="Gas Provider"
-                value={form.gasProvider}
-                onChangeText={(v) =>
-                  updateForm(
-                    'gasProvider',
-                    v
-                  )
-                }
-                placeholder="Enter gas provider"
-              />
+              {PROVIDER_UTILITIES.filter((u) => form.utilities.includes(u.value)).length === 0 ? (
+                <Text style={{ fontFamily: 'Inter_400Regular', fontSize: 13, color: '#6B7FA3' }}>
+                  No utilities were marked as included in the previous step, so there are no providers to choose.
+                </Text>
+              ) : null}
+              {PROVIDER_UTILITIES.filter((u) => form.utilities.includes(u.value)).map((u) => (
+                <View key={u.value} style={{ marginBottom: 14 }}>
+                  <ProviderPicker
+                    label={u.label}
+                    type={u.type}
+                    selectedId={form[u.field]}
+                    onSelect={(id) => updateForm(u.field, id)}
+                  />
+                </View>
+              ))}
             </View>
           </View>
         );
@@ -1274,7 +1371,7 @@ export default function AddPropertyScreen() {
               label="Monthly Rent ($)"
               value={form.price}
               onChangeText={(v) =>
-                updateForm('price', v)
+                updateForm('price', v.replace(/[^0-9.]/g, ''))
               }
               placeholder="1,850"
             />
@@ -1283,7 +1380,7 @@ export default function AddPropertyScreen() {
               label="Security Deposit ($)"
               value={form.deposit}
               onChangeText={(v) =>
-                updateForm('deposit', v)
+                updateForm('deposit', v.replace(/[^0-9.]/g, ''))
               }
               placeholder="2,500"
             />
@@ -1514,9 +1611,8 @@ export default function AddPropertyScreen() {
                   style={
                     s.saveDraftButton
                   }
-                  onPress={
-                    handleSaveDraft
-                  }
+                  onPress={handleSaveDraft}
+                  disabled={isSubmitting}
                 >
                   <Text
                     style={
@@ -1533,6 +1629,7 @@ export default function AddPropertyScreen() {
                   s.publishButtonWrap
                 }
                 onPress={handlePublish}
+                disabled={isSubmitting}
               >
                 <LinearGradient
                   colors={[
@@ -1551,13 +1648,11 @@ export default function AddPropertyScreen() {
                     s.publishButton
                   }
                 >
-                  <Text
-                    style={
-                      s.publishButtonText
-                    }
-                  >
-                    {publishButtonLabel}
-                  </Text>
+                  {isSubmitting ? (
+                    <ActivityIndicator color="#FFFFFF" />
+                  ) : (
+                    <Text style={s.publishButtonText}>{publishButtonLabel}</Text>
+                  )}
                 </LinearGradient>
               </Pressable>
             </View>
@@ -1710,7 +1805,7 @@ export default function AddPropertyScreen() {
           </View>
 
           {/* Content */}
-          <ScrollView
+          <ScrollView key={currentStep}
             style={{ flex: 1 }}
             contentContainerStyle={
               s.scrollContent

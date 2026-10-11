@@ -5,8 +5,10 @@ import { apiErrorMessage } from '@/store/apiError';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
+import * as Location from 'expo-location';
 
 import { useToast } from '@/shared/hooks/useToast';
+import { useListUtilityProvidersQuery } from '@/features/military/utilities/services/utilityApi';
 import {
   useCreateMyPropertyMutation,
   useGetMyPropertyQuery,
@@ -83,7 +85,7 @@ const EMPTY_FORM: AddPropertyForm = {
   availableFrom: '',
 
   amenities: ['Parking'],
-  utilities: ['Water'],
+    utilities: [],
 
   electricityProvider: '',
   gasProvider: '',
@@ -167,7 +169,8 @@ export function useAddProperty() {
   const [updateProperty] = useUpdateMyPropertyMutation();
   const [uploadImage] = useUploadPropertyImageMutation();
   const [uploadDocument] = useUploadPropertyDocumentMutation();
-  const [submitProperty] = useSubmitMyPropertyMutation();
+    const [submitProperty] = useSubmitMyPropertyMutation();
+  const { data: providerData } = useListUtilityProvidersQuery();
 
   // A brand-new listing, or a draft / rejected listing opened for editing, is sent to
   // admin review when the landlord publishes it. Other edits just save.
@@ -183,7 +186,10 @@ export function useAddProperty() {
     documents: {},
   }));
 
-  const [error, setError] = useState<string | null>(null);
+    const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isLocating, setIsLocating] = useState(false);
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
 
   const [showAvailabilityPicker, setShowAvailabilityPicker] =
     useState(false);
@@ -265,8 +271,31 @@ export function useAddProperty() {
           ? String(existing.baths)
           : previous.baths,
 
-      availableFrom: existing.availableFrom ?? '',
-
+            availableFrom: existing.availableFrom ?? '',
+      description: existingData.description ?? '',
+      propertyType:
+        existingData.propertyType === 'townhome'
+          ? 'townhouse'
+          : ((existingData.propertyType as AddPropertyForm['propertyType']) ?? previous.propertyType),
+      deposit:
+        existingData.deposit != null ? String(Math.round(existingData.deposit / 100)) : '',
+      leaseDuration:
+        existingData.leaseMonths != null ? String(existingData.leaseMonths) : '',
+      electricityProvider:
+        (existingData as unknown as { electricityProviderId?: string | null })
+          .electricityProviderId ?? '',
+      gasProvider:
+        (existingData as unknown as { gasProviderId?: string | null }).gasProviderId ?? '',
+      waterProvider:
+        (existingData as unknown as { waterProviderId?: string | null }).waterProviderId ?? '',
+      internetProvider:
+        (existingData as unknown as { internetProviderId?: string | null }).internetProviderId ?? '',
+      utilities: [
+        (existingData as unknown as { electricityProviderId?: string | null }).electricityProviderId ? 'Electricity' : '',
+        (existingData as unknown as { gasProviderId?: string | null }).gasProviderId ? 'Gas' : '',
+        (existingData as unknown as { waterProviderId?: string | null }).waterProviderId ? 'Water' : '',
+        (existingData as unknown as { internetProviderId?: string | null }).internetProviderId ? 'Internet' : '',
+      ].filter(Boolean),
       amenities:
         existing.amenities?.length
           ? [...existing.amenities]
@@ -340,10 +369,107 @@ export function useAddProperty() {
   // Navigation
   // ─────────────────────────────────────────────────────────────────────────
 
+  // Returns what is missing / wrong on a step, or null when the step is fine.
+  // Fills address, city, state, ZIP and coordinates from the phone's current position.
+  const pickLocation = async () => {
+    if (isLocating) return;
+    setIsLocating(true);
+    try {
+      const permission = await Location.requestForegroundPermissionsAsync();
+      if (permission.status !== 'granted') {
+        toast.error('Location permission needed', 'Allow location access to fill in the address from your current position.');
+        return;
+      }
+      const position = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+      const { latitude, longitude } = position.coords;
+      const places = await Location.reverseGeocodeAsync({ latitude, longitude });
+      const place = places[0];
+      setCoords({ lat: latitude, lng: longitude });
+      if (place) {
+        const street = [place.streetNumber, place.street ?? place.name].filter(Boolean).join(' ').trim();
+        setForm((previous) => ({
+          ...previous,
+          address: street || previous.address,
+          city: place.city ?? place.subregion ?? previous.city,
+          state: place.region ?? previous.state,
+          zip: (place.postalCode ?? '').replace(/\D/g, '').slice(0, 5) || previous.zip,
+        }));
+      }
+      toast.success('Location set', 'We filled in the address from your current location. Please check it.');
+    } catch {
+      toast.error('Could not get your location', 'Turn on location services and try again, or type the address.');
+    } finally {
+      setIsLocating(false);
+    }
+  };
+  const validateStep = (step: number): string | null => {
+    const num = (v: string) => {
+      const n = Number(String(v).replace(/,/g, '').trim());
+      return Number.isFinite(n) ? n : NaN;
+    };
+    const activeOf = (type: string) =>
+      (providerData?.items ?? []).filter((p) => p.type === type && p.status === 'active');
+    switch (step) {
+      case 1:
+        if (form.title.trim().length < 3) return 'Enter the property name (at least 3 characters).';
+        if (!form.availableFrom.trim()) return 'Choose the availability date.';
+        if (!form.description.trim()) return 'Enter a description of the property.';
+        return null;
+      case 2:
+        if (!form.address.trim()) return 'Enter the street address.';
+        if (!form.city.trim()) return 'Enter the city.';
+        if (!form.state.trim()) return 'Enter the state.';
+        if (!/^\d{5}$/.test(form.zip.trim())) return 'Enter a valid 5-digit ZIP code.';
+        return null;
+      case 3: {
+        if (!(num(form.price) > 0)) return 'Enter the monthly rent as a number greater than 0.';
+        if (form.deposit.trim() === '' || !(num(form.deposit) >= 0))
+          return 'Enter the security deposit as a number.';
+        if (!(num(form.sqft) > 0)) return 'Enter the square feet as a number greater than 0.';
+        const months = num(form.leaseDuration);
+        if (!Number.isInteger(months) || months < 1 || months > 120)
+          return 'Enter the lease duration in months as a whole number (for example 12).';
+        if (!(num(form.baths) >= 1)) return 'Add at least 1 bathroom.';
+        return null;
+      }
+      case 6: {
+        const checks = [
+          { utility: 'Electricity', type: 'electricity', value: form.electricityProvider },
+          { utility: 'Gas', type: 'gas', value: form.gasProvider },
+          { utility: 'Water', type: 'water', value: form.waterProvider },
+          { utility: 'Internet', type: 'internet', value: form.internetProvider },
+        ];
+        for (const c of checks) {
+          if (form.utilities.includes(c.utility) && activeOf(c.type).length > 0 && !c.value) {
+            return 'Search and select the ' + c.type + ' provider from the suggestions.';
+          }
+        }
+        return null;
+      }
+      case 7:
+        if (form.images.length === 0) return 'Add at least one photo of the property.';
+        return null;
+      case 8:
+        if (!isEditMode) {
+          if (!form.documents.ownership) return 'Upload the ownership documents.';
+          if (!form.documents.lease) return 'Upload a utility bill.';
+          if (!form.documents.other) return 'Upload an address proof.';
+        }
+        return null;
+      case 9:
+        return validateStep(3);
+      default:
+        return null;
+    }
+  };
   const nextStep = () => {
     setError(null);
-
     if (currentStep < TOTAL_STEPS) {
+      const problem = validateStep(currentStep);
+      if (problem) {
+        toast.error('Please complete this step', problem);
+        return;
+      }
       setCurrentStep((previous) => previous + 1);
       return;
     }
@@ -551,6 +677,12 @@ export function useAddProperty() {
       availableFrom: date ? date.toISOString().slice(0, 10) : undefined,
       amenities: form.amenities,
       militaryDiscountPct: form.militaryDiscount ? toNumber(form.militaryDiscountPercent) : undefined,
+      electricityProviderId: form.utilities.includes('Electricity') ? form.electricityProvider || undefined : undefined,
+      gasProviderId: form.utilities.includes('Gas') ? form.gasProvider || undefined : undefined,
+      waterProviderId: form.utilities.includes('Water') ? form.waterProvider || undefined : undefined,
+      internetProviderId: form.utilities.includes('Internet') ? form.internetProvider || undefined : undefined,
+      lat: coords?.lat,
+      lng: coords?.lng,
     };
     return payload;
   };
@@ -659,9 +791,24 @@ export function useAddProperty() {
     }
   };
 
-  const handlePublish = async () => {
+    const handlePublish = async () => {
+    for (let step = 1; step < TOTAL_STEPS; step += 1) {
+      const problem = validateStep(step);
+      if (problem) {
+        setCurrentStep(step);
+        toast.error('Please complete this step', problem);
+        return;
+      }
+    }
     // New listings (and drafts / rejected listings being published) go to admin review.
-    const ok = await save(publishesOnSave);
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    let ok = false;
+    try {
+      ok = await save(publishesOnSave);
+    } finally {
+      setIsSubmitting(false);
+    }
     if (!ok) return;
     if (!publishesOnSave) {
       toast.success('Property Updated', 'Your changes have been saved.');
@@ -669,13 +816,20 @@ export function useAddProperty() {
       router.replace('/(landlord)/properties' as never);
       return;
     }
-    toast.success('Property Submitted', 'Your property has been submitted for verification.');
+    toast.success('Property Submitted', 'Your property has been sent to admin for review.');
     resetWizard();
-    router.replace('/(landlord)/verification' as never);
+    router.replace('/(landlord)/properties' as never);
   };
 
   const handleSaveDraft = async () => {
-    const ok = await save(false);
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    let ok = false;
+    try {
+      ok = await save(false);
+    } finally {
+      setIsSubmitting(false);
+    }
     if (!ok) return;
     toast.success('Draft Saved', 'Your property has been saved as a draft.');
     resetWizard();
@@ -694,8 +848,11 @@ export function useAddProperty() {
     ctaLabel,
     isLastStep,
 
-    // Form (the title is filled in for the review step when the landlord hasn't typed one)
-    form: { ...form, title: form.title.trim() || makeTitle(form) },
+    // Form
+    form,
+    isSubmitting,
+    isLocating,
+    pickLocation,
     error,
     updateForm,
     toggleAmenity,

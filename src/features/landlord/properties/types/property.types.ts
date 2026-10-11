@@ -54,7 +54,8 @@ export interface AddPropertyForm {
   utilities: string[];
   electricityProvider: string;
   gasProvider: string;
-  internetProvider: string;
+    internetProvider: string;
+  waterProvider: string;
   images: string[];
   documents: Partial<Record<'lease' | 'ownership' | 'other', { uri: string; name: string }>>;
   militaryDiscount: boolean;

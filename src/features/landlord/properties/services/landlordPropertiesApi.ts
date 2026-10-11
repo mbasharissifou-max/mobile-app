@@ -57,7 +57,13 @@ export interface SavePropertyPayload {
   leaseMonths?: number;
   availableFrom?: string;
   amenities?: string[];
-  militaryDiscountPct?: number;
+    militaryDiscountPct?: number;
+    electricityProviderId?: string;
+  gasProviderId?: string;
+  waterProviderId?: string;
+  internetProviderId?: string;
+  lat?: number;
+  lng?: number;
 }
 
 export const landlordPropertiesApi = createApi({

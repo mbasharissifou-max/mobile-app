@@ -28,7 +28,11 @@ export interface ApiPropertyFull {
   zip?: string | null;
   lat?: number | string | null;
   lng?: number | string | null;
-  nearestInstallation?: { id: string; name: string } | null;
+    nearestInstallation?: { id: string; name: string } | null;
+  electricityProvider?: { id: string; displayName: string } | null;
+    gasProvider?: { id: string; displayName: string } | null;
+  waterProvider?: { id: string; displayName: string } | null;
+  internetProvider?: { id: string; displayName: string } | null;
   /** Money is stored in integer cents. */
   baseRent: number;
   gasEstimate: number;

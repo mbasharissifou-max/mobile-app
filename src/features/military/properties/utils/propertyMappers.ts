@@ -64,6 +64,18 @@ export function mapProperty(api: ApiPropertyFull, isSaved: boolean): Property {
   if (discount > 0) {
     features.push({ icon: 'shield-outline', iconFamily: 'ion', label: 'Military Discount', value: `${discount}% Off` });
   }
+    if (api.electricityProvider) {
+    features.push({ icon: 'flash-outline', iconFamily: 'ion', label: 'Electricity Provider', value: api.electricityProvider.displayName });
+  }
+  if (api.gasProvider) {
+    features.push({ icon: 'flame-outline', iconFamily: 'ion', label: 'Gas Provider', value: api.gasProvider.displayName });
+  }
+  if (api.waterProvider) {
+    features.push({ icon: 'water-outline', iconFamily: 'ion', label: 'Water Provider', value: api.waterProvider.displayName });
+  }
+  if (api.internetProvider) {
+    features.push({ icon: 'wifi-outline', iconFamily: 'ion', label: 'Internet Provider', value: api.internetProvider.displayName });
+  }
   for (const amenity of amenityNames) {
     features.push({ icon: 'checkmark-circle-outline', iconFamily: 'ion', label: 'Amenity', value: amenity });
   }
