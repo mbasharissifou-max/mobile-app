@@ -7,6 +7,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { PermissionsAndroid, Platform, Vibration } from 'react-native';
 import { useSyncExternalStore } from 'react';
+import { getStoredAccessToken } from '../../../services/tokenStorage';
 import {
   mediaDevices,
   RTCIceCandidate,
@@ -74,8 +75,45 @@ function iceServers() {
       username: process.env.EXPO_PUBLIC_TURN_USERNAME,
       credential: process.env.EXPO_PUBLIC_TURN_CREDENTIAL,
     });
+  } else {
+    // CALL_ICE_V2: best-effort public relay (no guarantee it stays free/available).
+    // For real use put your own TURN in .env (EXPO_PUBLIC_TURN_URL / _USERNAME / _CREDENTIAL).
+    servers.push({
+      urls: [
+        'turn:openrelay.metered.ca:80',
+        'turn:openrelay.metered.ca:443',
+        'turns:openrelay.metered.ca:443?transport=tcp',
+      ],
+      username: 'openrelayproject',
+      credential: 'openrelayproject',
+    });
   }
   return servers;
+}
+
+const API_BASE = (process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000/api/v1').replace(/\/$/, '');
+
+/** STUN + the backend's built-in TURN relay (falls back to the local list if the call fails). */
+async function loadIceServers(): Promise<any[]> {
+  const base = iceServers();
+  try {
+    const token = await getStoredAccessToken();
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 4000);
+    const res = await fetch(`${API_BASE}/calls/ice-servers`, {
+      headers: { Authorization: `Bearer ${token}` },
+      signal: ctl.signal,
+    });
+    clearTimeout(t);
+    if (!res.ok) throw new Error(String(res.status));
+    const json = await res.json();
+    const extra = json?.data?.iceServers ?? json?.iceServers ?? [];
+    console.log('[call] relay servers from backend:', extra.length);
+    return [...base, ...extra];
+  } catch (e) {
+    console.log('[call] could not load relay servers, using local list:', String(e));
+    return base;
+  }
 }
 
 async function ensureMicPermission(): Promise<boolean> {
@@ -93,22 +131,38 @@ function sendSignal(data: unknown) {
 
 async function createPeer() {
   localStream = await mediaDevices.getUserMedia({ audio: true, video: false });
-  pc = new RTCPeerConnection({ iceServers: iceServers() });
+  pc = new RTCPeerConnection({ iceServers: await loadIceServers() });
   remoteDescSet = false;
   pendingCandidates = [];
 
   localStream.getTracks().forEach((t: any) => pc.addTrack(t, localStream));
 
   pc.addEventListener('icecandidate', (e: any) => {
-    if (e.candidate) sendSignal({ type: 'candidate', candidate: e.candidate });
+    if (e.candidate) {
+      console.log('[call] local candidate:', e.candidate.candidate);
+      sendSignal({ type: 'candidate', candidate: e.candidate });
+    }
+  });
+  pc.addEventListener('icegatheringstatechange', () => console.log('[call] gathering:', pc?.iceGatheringState));
+  pc.addEventListener('iceconnectionstatechange', () => {
+    const s = pc?.iceConnectionState;
+    console.log('[call] ice state:', s);
+    if (s === 'connected' || s === 'completed') {
+      Vibration.cancel();
+      setState({ phase: 'active', startedAt: state.startedAt ?? Date.now() });
+    } else if (s === 'failed' && pc) {
+      if (state.callId) emitMessaging('call:end', { callId: state.callId });
+      finish('Could not connect — check your network');
+    }
   });
   pc.addEventListener('connectionstatechange', () => {
     const s = pc?.connectionState;
     if (s === 'connected') {
       Vibration.cancel();
       setState({ phase: 'active', startedAt: state.startedAt ?? Date.now() });
-    } else if (s === 'failed') {
-      endCall();
+    } else if (s === 'failed' && pc) {
+      if (state.callId) emitMessaging('call:end', { callId: state.callId });
+      finish('Could not connect — check your network');
     }
   });
 }

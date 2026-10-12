@@ -1,11 +1,16 @@
 // src/features/messaging/hooks/useMessagingSocket.ts
 //
-// One shared Socket.IO connection to the backend's `/messaging` namespace,
-// used by all flows (military, landlord, partner). Created once per app
-// session. Also exposes plain helpers (getMessagingSocket / emitAck) for the
-// call manager and the realtime bootstrap.
+// ONE shared Socket.IO connection to the backend's `/messaging` namespace,
+// used by all flows (military, landlord, partner).
+//
+// REALTIME_V2: the socket object is created once and never replaced, so every
+// listener stays attached. Connection is driven by connectMessagingSocket()
+// (login) / disconnectMessagingSocket() (logout / account switch) and it
+// reconnects on its own — including after the SERVER drops it (for example a
+// rejected / expired token), which Socket.IO does not retry by itself.
 
 import { useEffect, useCallback, useSyncExternalStore } from 'react';
+import { AppState } from 'react-native';
 import { io, Socket } from 'socket.io-client';
 import { getStoredAccessToken } from '../../../services/tokenStorage';
 import type { ApiMessage, MessageStatus } from '../services/messagingApi';
@@ -37,46 +42,106 @@ export type MessagingEvents = {
   error: { message: string };
 };
 
-let sharedSocket: Socket | null = null;
-let connectingPromise: Promise<Socket> | null = null;
-const listeners = new Set<() => void>();
+const socket: Socket = io(`${SOCKET_HOST}/messaging`, {
+  autoConnect: false,
+  // Function form: a fresh token is read on every (re)connect.
+  auth: (cb) => {
+    getStoredAccessToken()
+      .then((token) => cb({ token }))
+      .catch(() => cb({ token: null }));
+  },
+  transports: ['websocket'],
+  reconnection: true,
+  reconnectionDelay: 1000,
+  reconnectionDelayMax: 5000,
+  reconnectionAttempts: Infinity,
+  timeout: 10_000,
+});
 
-function notifyListeners() {
-  listeners.forEach((l) => l());
+const listeners = new Set<() => void>();
+const notifyListeners = () => listeners.forEach((l) => l());
+
+let wanted = false; // true while a user is signed in
+let retryTimer: ReturnType<typeof setTimeout> | null = null;
+let retryDelay = 1500;
+let authFailureHandler: (() => void) | null = null;
+
+function clearRetry() {
+  if (retryTimer) clearTimeout(retryTimer);
+  retryTimer = null;
+}
+
+function scheduleRetry() {
+  if (!wanted || retryTimer || socket.connected) return;
+  retryTimer = setTimeout(() => {
+    retryTimer = null;
+    if (wanted && !socket.connected) socket.connect();
+  }, retryDelay);
+  retryDelay = Math.min(retryDelay * 2, 8000);
+}
+
+socket.on('connect', () => {
+  retryDelay = 1500;
+  clearRetry();
+  notifyListeners();
+});
+socket.on('disconnect', (reason) => {
+  notifyListeners();
+  // "io server disconnect" = the server closed it (e.g. bad / expired token).
+  // Socket.IO does NOT reconnect after that, so we do.
+  if (reason === 'io server disconnect') scheduleRetry();
+});
+socket.on('connect_error', () => {
+  notifyListeners();
+  if (!socket.active) scheduleRetry();
+});
+socket.on('error', (e: any) => {
+  if (e?.message === 'Authentication failed.') {
+    // The access token was refused: ask the app to refresh it (any API call
+    // does), then the retry timer reconnects with the new token.
+    authFailureHandler?.();
+    scheduleRetry();
+  }
+});
+
+// Phones put sockets to sleep in the background — reconnect on return.
+AppState.addEventListener('change', (s) => {
+  if (s === 'active') ensureConnected();
+});
+
+function ensureConnected() {
+  if (wanted && !socket.connected) socket.connect();
+}
+
+/** Call after login (and whenever the signed-in user changes). */
+export function connectMessagingSocket() {
+  wanted = true;
+  retryDelay = 1500;
+  if (socket.connected) {
+    // A previous account may still own this connection — start clean.
+    socket.disconnect();
+  }
+  socket.connect();
+}
+
+/** Tears the connection down — logout / account switch. Listeners are kept. */
+export function disconnectMessagingSocket() {
+  wanted = false;
+  clearRetry();
+  socket.disconnect();
+  notifyListeners();
+}
+
+export function setAuthFailureHandler(fn: (() => void) | null) {
+  authFailureHandler = fn;
 }
 
 export async function getMessagingSocket(): Promise<Socket> {
-  // Reuse the socket even while it is reconnecting — creating another one
-  // would leave duplicate connections / duplicate events.
-  if (sharedSocket) return sharedSocket;
-  if (connectingPromise) return connectingPromise;
-
-  connectingPromise = (async () => {
-    const socket = io(`${SOCKET_HOST}/messaging`, {
-      // Function form: a fresh token is read on every (re)connect.
-      auth: (cb) => {
-        getStoredAccessToken().then((token) => cb({ token }));
-      },
-      transports: ['websocket'],
-      reconnection: true,
-      reconnectionDelay: 1000,
-      reconnectionAttempts: Infinity,
-    });
-    sharedSocket = socket;
-    socket.on('connect', notifyListeners);
-    socket.on('disconnect', notifyListeners);
-    return socket;
-  })();
-
-  try {
-    return await connectingPromise;
-  } finally {
-    connectingPromise = null;
-  }
+  return socket;
 }
 
 export function isMessagingSocketConnected(): boolean {
-  return !!sharedSocket?.connected;
+  return socket.connected;
 }
 
 /** Subscribe without a React component. Returns an unsubscribe function. */
@@ -84,17 +149,33 @@ export function onMessagingEvent<K extends keyof MessagingEvents>(
   event: K,
   handler: (payload: MessagingEvents[K]) => void,
 ): () => void {
-  let cancelled = false;
-  let attached: Socket | null = null;
-  void getMessagingSocket().then((s) => {
-    if (cancelled) return;
-    attached = s;
-    s.on(event as string, handler as any);
-  });
+  socket.on(event as string, handler as any);
   return () => {
-    cancelled = true;
-    attached?.off(event as string, handler as any);
+    socket.off(event as string, handler as any);
   };
+}
+
+/** Run `cb` every time the socket (re)connects. */
+export function onMessagingConnect(cb: () => void): () => void {
+  socket.on('connect', cb);
+  return () => {
+    socket.off('connect', cb);
+  };
+}
+
+function waitForConnection(ms: number): Promise<boolean> {
+  if (socket.connected) return Promise.resolve(true);
+  ensureConnected();
+  return new Promise((resolve) => {
+    const done = (ok: boolean) => {
+      clearTimeout(t);
+      socket.off('connect', onConnect);
+      resolve(ok);
+    };
+    const onConnect = () => done(true);
+    const t = setTimeout(() => done(false), ms);
+    socket.on('connect', onConnect);
+  });
 }
 
 /** Emit and wait for the server's acknowledgement (rejects on timeout). */
@@ -103,24 +184,18 @@ export async function emitAck<T = any>(
   payload: unknown,
   timeoutMs = 10_000,
 ): Promise<T> {
-  const s = await getMessagingSocket();
+  if (!(await waitForConnection(5000))) throw new Error('not-connected');
   return new Promise<T>((resolve, reject) => {
-    s.timeout(timeoutMs).emit(event, payload, (err: unknown, res: T) =>
+    socket.timeout(timeoutMs).emit(event, payload, (err: unknown, res: T) =>
       err ? reject(err) : resolve(res),
     );
   });
 }
 
 export function emitMessaging(event: string, payload?: unknown) {
-  void getMessagingSocket().then((s) => s.emit(event, payload));
-}
-
-/** Tears down the shared socket — call this from AuthContext.logout(). */
-export function disconnectMessagingSocket() {
-  sharedSocket?.disconnect();
-  sharedSocket = null;
-  connectingPromise = null;
-  notifyListeners();
+  // Typing pings are worthless once stale — never queue them.
+  if (!socket.connected && event === 'typing') return;
+  socket.emit(event, payload);
 }
 
 export function useMessagingSocket() {
@@ -129,11 +204,11 @@ export function useMessagingSocket() {
       listeners.add(onChange);
       return () => listeners.delete(onChange);
     },
-    () => sharedSocket?.connected ?? false,
+    () => socket.connected,
   );
 
   useEffect(() => {
-    void getMessagingSocket();
+    ensureConnected();
   }, []);
 
   const joinConversation = useCallback((conversationId: string) => {
@@ -146,9 +221,8 @@ export function useMessagingSocket() {
       conversationId: string,
       body: { content: string; type?: string; fileName?: string; fileSize?: string; clientId?: string },
     ): boolean => {
-      const s = sharedSocket;
-      if (!s || !s.connected) return false;
-      s.emit('message:send', { conversationId, ...body });
+      if (!socket.connected) return false;
+      socket.emit('message:send', { conversationId, ...body });
       return true;
     },
     [],

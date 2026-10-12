@@ -6,7 +6,13 @@ import { useDispatch } from 'react-redux';
 import { useAuth } from '@/shared/context/AuthContext';
 import { messagingApi } from '../services/messagingApi';
 import { notificationsApi } from '@/features/notifications/notificationsApi';
-import { getMessagingSocket, onMessagingEvent } from '../hooks/useMessagingSocket';
+import {
+  connectMessagingSocket,
+  disconnectMessagingSocket,
+  onMessagingConnect,
+  onMessagingEvent,
+  setAuthFailureHandler,
+} from '../hooks/useMessagingSocket';
 import { clearAllTyping, setTyping } from '../store/typingStore';
 import { initCallManager } from '../calls/callManager';
 import { usePushRegistration } from '../push/usePushRegistration';
@@ -18,8 +24,10 @@ export default function MessengerBootstrap() {
   usePushRegistration();
 
   useEffect(() => {
-    if (!isAuthenticated) return;
-    void getMessagingSocket();
+    if (!isAuthenticated || !user?.id) return;
+    // REALTIME_V2: one connection per signed-in user (re-made on account switch).
+    setAuthFailureHandler(() => dispatch(notificationsApi.util.invalidateTags(['Notifications'])));
+    connectMessagingSocket();
 
     const refreshConversations = () => dispatch(messagingApi.util.invalidateTags(['Conversation']));
     const refreshNotifications = () => dispatch(notificationsApi.util.invalidateTags(['Notifications']));
@@ -35,11 +43,14 @@ export default function MessengerBootstrap() {
       onMessagingEvent('typing', (t) => {
         if (t.userId !== user?.id) setTyping(t.conversationId, t.userId, t.isTyping);
       }),
+      onMessagingConnect(refreshConversations),
       initCallManager(),
     ];
     return () => {
       offs.forEach((o) => o());
       clearAllTyping();
+      setAuthFailureHandler(null);
+      disconnectMessagingSocket();
     };
   }, [isAuthenticated, user?.id, dispatch]);
 
