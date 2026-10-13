@@ -43,8 +43,7 @@ export function ResourceCard({ resource, onPress, onNavigate }: ResourceCardProp
   const tab = CATEGORY_TABS.find((t) => t.id === resource.category);
   const gradient = CATEGORY_GRADIENTS[resource.category] ?? ['#163B73', 'rgba(22,59,115,0.67)'];
 
-  // Deterministic fake rating from resource id
-  const rating = 3.8 + (resource.id.charCodeAt(resource.id.length - 1) % 12) / 10;
+  const rating = resource.rating ?? 0;
 
   return (
     <GlassCard style={styles.card}>
@@ -55,10 +54,6 @@ export function ResourceCard({ resource, onPress, onNavigate }: ResourceCardProp
         end={{ x: 1, y: 1 }}
         style={styles.banner}
       >
-        {/* Open Now pill — top right */}
-        <View style={styles.openNowPill}>
-          <Text style={styles.openNowText}>Open Now</Text>
-        </View>
 
         {/* Category label — bottom left */}
         <View style={styles.categoryPill}>
@@ -71,7 +66,7 @@ export function ResourceCard({ resource, onPress, onNavigate }: ResourceCardProp
         {/* Name + rating row */}
         <View style={styles.nameRow}>
           <Text style={styles.name} numberOfLines={1}>{resource.name}</Text>
-          <StarRating rating={rating} />
+          {rating > 0 ? <StarRating rating={rating} /> : null}
         </View>
 
         {/* Distance + hours row */}
@@ -82,10 +77,12 @@ export function ResourceCard({ resource, onPress, onNavigate }: ResourceCardProp
               {resource.distance > 0 ? `${resource.distance} mi` : 'National'}
             </Text>
           </View>
-          <View style={styles.metaItem}>
-            <Ionicons name="time-outline" size={10} color={colors.textMuted} />
-            <Text style={styles.metaText}>{resource.hours}</Text>
-          </View>
+          {resource.hours ? (
+            <View style={styles.metaItem}>
+              <Ionicons name="time-outline" size={10} color={colors.textMuted} />
+              <Text style={styles.metaText}>{resource.hours}</Text>
+            </View>
+          ) : null}
         </View>
 
         {/* Buttons row */}

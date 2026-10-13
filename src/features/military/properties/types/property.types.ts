@@ -38,6 +38,8 @@ export interface NearbyResource {
   type: string;
   distanceMi: number;
   rating: number;
+  lat?: number;
+  lng?: number;
 }
 
 export interface TenantReview {
@@ -75,6 +77,9 @@ export interface Property {
   features?: PropertyFeature[];
   costBreakdown?: PropertyCostBreakdown;
   nearbyResources?: NearbyResource[];
+  /** Listing coordinates (detail screen only). */
+  lat?: number | null;
+  lng?: number | null;
   tenantReviews?: TenantReview[];
 }
 

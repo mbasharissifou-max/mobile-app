@@ -18,6 +18,8 @@ export interface Resource {
   lat: number;
   lng: number;
   description: string;
+  /** Star rating when the place source provides one. */
+  rating?: number;
 }
 
 export interface CategoryTab {

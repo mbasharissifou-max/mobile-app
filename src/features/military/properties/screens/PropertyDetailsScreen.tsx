@@ -18,6 +18,7 @@ import { usePropertyDetails } from '../hooks/usePropertyDetails';
 import { useCreateInquiryMutation } from '../services/propertiesApi';
 import { useGetOrCreateConversationMutation } from '@/features/messaging/services/messagingApi';
 import { useToast } from '@/shared/hooks/useToast';
+import { usePropertyNearby } from '../hooks/usePropertyNearby';
 
 // ── Detail sub-components ──────────────────────────────────────────────────
 import { PropertyImageCarousel } from '../components/detail/PropertyImageCarousel';
@@ -49,6 +50,8 @@ export default function PropertyDetailsScreen() {
   const [createInquiry] = useCreateInquiryMutation();
   const [getOrCreateConversation, { isLoading: isOpeningChat }] =
     useGetOrCreateConversationMutation();
+  // Real places around the listing (needs the listing to have coordinates).
+  const nearby = usePropertyNearby(property?.lat, property?.lng);
 
   // ── Not found ──────────────────────────────────────────────────────────────
   if (loading) {
@@ -193,8 +196,10 @@ export default function PropertyDetailsScreen() {
             />
 
             {/* Nearby resources */}
-            {property.nearbyResources && (
-              <NearbyResourcesSection resources={property.nearbyResources} />
+            {(nearby.length > 0 || (property.nearbyResources?.length ?? 0) > 0) && (
+              <NearbyResourcesSection
+                resources={nearby.length > 0 ? nearby : (property.nearbyResources ?? [])}
+              />
             )}
 
             {/* Monthly cost breakdown */}

@@ -16,6 +16,7 @@ import { Skeleton } from '@/shared/components/ui/Skeleton';
 import { useJobs } from '../hooks/useJobs';
 import { JobCard } from '../components/JobCard';
 import { JobFilterChips } from '../components/JobFilterChips';
+import { SpouseResources } from '../components/SpouseResources';
 import { colors } from '@/shared/theme/colors';
 import type { Job } from '../types/job.types';
 
@@ -84,6 +85,7 @@ export default function JobsScreen() {
                 : 'New spouse jobs will show up here once they are approved'
             }
           />
+          <SpouseResources />
         </View>
       );
     }
@@ -96,6 +98,7 @@ export default function JobsScreen() {
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
+        ListFooterComponent={<SpouseResources />}
         refreshControl={
           <RefreshControl
             refreshing={isFetching && !isLoading}

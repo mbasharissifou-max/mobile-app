@@ -136,6 +136,8 @@ export function mapProperty(api: ApiPropertyFull, isSaved: boolean): Property {
     features,
     costBreakdown: { baseRent: price, lineItems, estimatedTotal },
     nearbyResources: [],
+    lat: api.lat != null && api.lat !== '' && Number.isFinite(Number(api.lat)) ? Number(api.lat) : null,
+    lng: api.lng != null && api.lng !== '' && Number.isFinite(Number(api.lng)) ? Number(api.lng) : null,
     tenantReviews: reviews,
   };
 }

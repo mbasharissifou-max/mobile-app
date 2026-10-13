@@ -6,6 +6,7 @@ import {
   ScrollView,
   Pressable,
   StyleSheet,
+  Linking,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SectionBlock } from './SectionBlock';
@@ -17,7 +18,14 @@ interface NearbyResourcesSectionProps {
 
 function ResourceTile({ resource }: { resource: NearbyResource }) {
   return (
-    <Pressable style={styles.tile}>
+    <Pressable
+      style={styles.tile}
+      onPress={() => {
+        if (resource.lat != null && resource.lng != null) {
+          Linking.openURL(`https://maps.google.com/?q=${resource.lat},${resource.lng}`).catch(() => {});
+        }
+      }}
+    >
       <Text style={styles.emoji}>{resource.emoji}</Text>
       <Text style={styles.tileName} numberOfLines={2}>
         {resource.name}
@@ -25,10 +33,12 @@ function ResourceTile({ resource }: { resource: NearbyResource }) {
       <Text style={styles.tileType}>{resource.type}</Text>
       <View style={styles.tileBottom}>
         <Text style={styles.tileDistance}>{resource.distanceMi} mi</Text>
-        <View style={styles.ratingRow}>
-          <Ionicons name="star" size={10} color="#F4C542" />
-          <Text style={styles.tileRating}>{resource.rating}</Text>
-        </View>
+        {resource.rating > 0 ? (
+          <View style={styles.ratingRow}>
+            <Ionicons name="star" size={10} color="#F4C542" />
+            <Text style={styles.tileRating}>{resource.rating}</Text>
+          </View>
+        ) : null}
       </View>
     </Pressable>
   );

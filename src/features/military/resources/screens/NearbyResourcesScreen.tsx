@@ -27,9 +27,16 @@ export default function NearbyResourcesScreen() {
     searchQuery,
     setSearchQuery,
     handleCategoryChange,
+    isSearchingNearby,
+    locationStatus,
   } = useResources();
 
   const handleResourcePress = (resource: Resource) => {
+    // Places found near you have no detail page — open them in Maps instead.
+    if (resource.id.startsWith('nearby:')) {
+      Linking.openURL(`https://maps.google.com/?q=${resource.lat},${resource.lng}`).catch(() => {});
+      return;
+    }
     router.push(`/(military)/resources/${resource.id}` as any);
   };
 
@@ -80,8 +87,12 @@ export default function NearbyResourcesScreen() {
         <View style={styles.emptyContainer}>
           <EmptyState
             icon="location-outline"
-            title="No resources found"
-            subtitle="Try a different category or search"
+            title={isSearchingNearby ? 'Searching near you…' : 'No resources found'}
+            subtitle={
+              locationStatus === 'denied'
+                ? 'Allow location access to see places near you'
+                : 'Try a different category or search'
+            }
           />
         </View>
       ) : (
