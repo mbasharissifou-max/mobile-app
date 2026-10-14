@@ -11,10 +11,10 @@ import AddNewTaskButton from '../components/AddNewTaskButton';
 
 export default function PCSDashboardScreen() {
   const router = useRouter();
-  const { currentMove, pendingTasks, loading, error, hasMove } = usePCSDashboard();
+  const { currentMove, pendingTasks, loading, error, hasMove, refetch } = usePCSDashboard();
 
   return (
-    <ScreenWrapper scrollable paddingHorizontal={0} contentPadding={0} safeTop={false} safeBottom={false}>
+    <ScreenWrapper scrollable paddingHorizontal={0} contentPadding={0} safeTop={false} safeBottom={false} onRefresh={refetch}>
       {/* Header */}
       <View style={styles.header}>
         <Text style={styles.heading}>PCS Dashboard</Text>

@@ -1,3 +1,4 @@
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 import React from 'react';
 import {
   Pressable,
@@ -97,7 +98,8 @@ const MESSAGES: MessageItem[] = [
 ];
 
 export default function PartnerDashboardScreen() {
-  const { loading } = usePartnerDashboard();   // ← the name here is what you use
+  const { loading, refetch } = usePartnerDashboard();   // ← the name here is what you use
+  const { refreshControl } = usePullToRefresh(refetch);
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -113,6 +115,7 @@ export default function PartnerDashboardScreen() {
     <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
   <ScrollView
     style={styles.scroll}
+    refreshControl={refreshControl}
     contentContainerStyle={[
       styles.scrollContent,
       {

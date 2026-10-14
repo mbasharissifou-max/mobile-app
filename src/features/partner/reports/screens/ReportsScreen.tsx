@@ -1,4 +1,5 @@
 // src/features/partner/reports/screens/ReportsScreen.tsx
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -35,7 +36,8 @@ type FilterValue = 'All' | ReportType;
 export default function ReportsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { reports, stats: REPORT_STATS, resolveReport } = useReports();
+  const { reports, stats: REPORT_STATS, resolveReport, refetch } = useReports();
+  const { refreshControl } = usePullToRefresh(refetch);
 
   const [activeFilter, setActiveFilter] = useState<FilterValue>('All');
 
@@ -59,6 +61,7 @@ export default function ReportsScreen() {
       {/* ── Scrollable content ── */}
       <ScrollView
         style={styles.scroll}
+        refreshControl={refreshControl}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
       >

@@ -1,4 +1,5 @@
 // src/features/partner/reports/screens/ReportDetailScreen.tsx
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 import React, { useState } from 'react';
 import {
   Pressable,
@@ -42,7 +43,8 @@ export default function ReportDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
 
   // Same lookup pattern as EditResourceScreen
-  const { data: reportData } = useGetPartnerReportQuery(String(id ?? ''), { skip: !id });
+  const { data: reportData, refetch } = useGetPartnerReportQuery(String(id ?? ''), { skip: !id });
+  const { refreshControl } = usePullToRefresh(refetch);
   const report = reportData ? mapReport(reportData) : undefined;
   const [respond] = useRespondToReportMutation();
   const [response, setResponse] = useState('');
@@ -84,6 +86,7 @@ export default function ReportDetailScreen() {
         {/* ── Scrollable content ── */}
         <ScrollView
           style={styles.scroll}
+          refreshControl={refreshControl}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}

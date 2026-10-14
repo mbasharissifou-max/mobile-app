@@ -15,6 +15,6 @@ export function useReports() {
     resolveReport: (id: string) => void resolve(id),
     loading: isLoading,
     error: error ? 'Could not load reports' : (null as string | null),
-    refetch: () => void refetch(),
+    refetch: () => refetch(),
   };
 }

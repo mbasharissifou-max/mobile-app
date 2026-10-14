@@ -2,6 +2,7 @@
 
 import React from 'react';
 import {
+  ActivityIndicator,
   Image,
   Pressable,
   StyleSheet,
@@ -16,9 +17,12 @@ import type { BusinessProfileData } from '../../types/business-profile.types';
 
 interface Props {
   profile: BusinessProfileData;
+  uploading?: 'avatar' | 'cover' | null;
+  onChangeCover?: () => void;
+  onChangeAvatar?: () => void;
 }
 
-export function BusinessProfileHero({ profile }: Props) {
+export function BusinessProfileHero({ profile, uploading = null, onChangeCover, onChangeAvatar }: Props) {
   const router = useRouter();
 
   return (
@@ -46,24 +50,51 @@ export function BusinessProfileHero({ profile }: Props) {
   <Ionicons name="chevron-back" size={18} color="#163B73" />
 </Pressable>
         {/* Cover edit button */}
-        <Pressable style={styles.coverButton} onPress={() => {}}>
-          <Ionicons name="camera-outline" size={12} color="#FFFFFF" />
+        <Pressable style={styles.coverButton} onPress={onChangeCover} disabled={uploading !== null}>
+          {uploading === 'cover' ? (
+            <ActivityIndicator size="small" color="#FFFFFF" />
+          ) : (
+            <Ionicons name="camera-outline" size={12} color="#FFFFFF" />
+          )}
           <Text style={styles.coverButtonText}>Cover</Text>
         </Pressable>
       </View>
 
       {/* ── Profile Image ── */}
       <View style={styles.profileImageWrapper}>
-        <Image
-          source={{ uri: profile.profileImage }}
-          style={styles.profileImage}
-          resizeMode="cover"
-        />
+        {profile.profileImage ? (
+          <Image
+            source={{ uri: profile.profileImage }}
+            style={styles.profileImage}
+            resizeMode="cover"
+          />
+        ) : (
+          <View
+            style={[
+              styles.profileImage,
+              { backgroundColor: '#275DAD', alignItems: 'center', justifyContent: 'center' },
+            ]}
+          >
+            <Text style={{ color: '#FFFFFF', fontSize: 28, fontFamily: 'Inter_700Bold' }}>
+              {(profile.companyName || 'L')
+                .split(/\s+/)
+                .filter(Boolean)
+                .map((w) => w.charAt(0))
+                .join('')
+                .slice(0, 2)
+                .toUpperCase()}
+            </Text>
+          </View>
+        )}
       </View>
 
       {/* Camera badge — outside wrapper so overflow:hidden works on image */}
-      <Pressable style={styles.profileCamera} onPress={() => {}}>
-        <Ionicons name="camera-outline" size={12} color="#FFFFFF" />
+      <Pressable style={styles.profileCamera} onPress={onChangeAvatar} disabled={uploading !== null}>
+        {uploading === 'avatar' ? (
+          <ActivityIndicator size="small" color="#FFFFFF" />
+        ) : (
+          <Ionicons name="camera-outline" size={12} color="#FFFFFF" />
+        )}
       </Pressable>
 
       {/* ── Business Header ── */}

@@ -1,3 +1,4 @@
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 import React, { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -46,7 +47,8 @@ export default function EventDetailScreen() {
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
 
-  const { data: eventData } = useGetPartnerEventQuery(String(id ?? ''), { skip: !id });
+  const { data: eventData, refetch } = useGetPartnerEventQuery(String(id ?? ''), { skip: !id });
+  const { refreshControl } = usePullToRefresh(refetch);
   const event = eventData ? mapEvent(eventData) : undefined;
   const [publishEvent] = usePublishPartnerEventMutation();
   const [unpublishEvent] = useUnpublishPartnerEventMutation();
@@ -117,6 +119,7 @@ export default function EventDetailScreen() {
 
       <ScrollView
         style={styles.scroll}
+        refreshControl={refreshControl}
         contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
         showsVerticalScrollIndicator={false}
       >

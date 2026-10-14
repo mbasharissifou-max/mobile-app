@@ -2,9 +2,9 @@ export type InquiryStatus = 'new' | 'accepted' | 'rejected';
 
 export interface Inquiry {
   id: string;
-  tenantName: string;
-  tenantRank: string;
-  tenantInitials: string;
+  militaryName: string;
+  militaryRank: string;
+  militaryInitials: string;
   propertyId: string;
   propertyName: string;
   moveInDate: string;

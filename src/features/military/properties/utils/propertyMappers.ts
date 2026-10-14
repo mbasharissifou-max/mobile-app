@@ -3,7 +3,7 @@ import type {
   CostLineItem,
   Property,
   PropertyFeature,
-  TenantReview,
+  MilitaryReview,
 } from '../types/property.types';
 
 const TYPE_LABELS: Record<string, string> = {
@@ -89,9 +89,9 @@ export function mapProperty(api: ApiPropertyFull, isSaved: boolean): Property {
   }
   const estimatedTotal = price + lineItems.reduce((sum, i) => sum + i.amount, 0);
 
-  const reviews: TenantReview[] = (api.reviews ?? []).map((r) => ({
+  const reviews: MilitaryReview[] = (api.reviews ?? []).map((r) => ({
     id: r.id,
-    name: r.reviewer?.name ?? 'Tenant',
+    name: r.reviewer?.name ?? 'Military member',
     avatarUri: r.reviewer?.avatarUrl ?? undefined,
     date: formatReviewDate(r.createdAt),
     rating: r.rating,
@@ -138,6 +138,6 @@ export function mapProperty(api: ApiPropertyFull, isSaved: boolean): Property {
     nearbyResources: [],
     lat: api.lat != null && api.lat !== '' && Number.isFinite(Number(api.lat)) ? Number(api.lat) : null,
     lng: api.lng != null && api.lng !== '' && Number.isFinite(Number(api.lng)) ? Number(api.lng) : null,
-    tenantReviews: reviews,
+    militaryReviews: reviews,
   };
 }

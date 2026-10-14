@@ -72,8 +72,9 @@ export interface UseMyPropertiesReturn {
   loading: boolean;
   error: string | null;
   handleTabChange: (tab: PropertyStatus) => void;
-  handleDelete: (id: string) => void;
-  handleDuplicate: (id: string) => void;
+  /** Resolve on success, reject with the API error on failure. */
+  handleDelete: (id: string) => Promise<void>;
+  handleDuplicate: (id: string) => Promise<void>;
   handleShare: (id: string) => void;
   refetch: () => void;
 }

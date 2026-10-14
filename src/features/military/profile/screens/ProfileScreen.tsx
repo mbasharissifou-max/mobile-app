@@ -1,3 +1,4 @@
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 import React, { useState } from 'react';
 import {
   View,
@@ -31,7 +32,9 @@ export default function ProfileScreen() {
     reportDate,
     stats,
     handleSignOut,
+    refetch,
   } = useProfile();
+  const { refreshControl } = usePullToRefresh(refetch);
 
   const [showSignOutConfirm, setShowSignOutConfirm] = useState(false);
 
@@ -39,6 +42,7 @@ export default function ProfileScreen() {
     <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
       <ScrollView
         showsVerticalScrollIndicator={false}
+        refreshControl={refreshControl}
         contentContainerStyle={styles.content}
       >
              {/* Top nav bar */}

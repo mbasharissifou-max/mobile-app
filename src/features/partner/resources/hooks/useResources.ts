@@ -34,6 +34,6 @@ export function useResources() {
     setSearchQuery,
     loading: isLoading,
     error: error ? 'Could not load resources' : (null as string | null),
-    refetch: () => void refetch(),
+    refetch: () => refetch(),
   };
 }

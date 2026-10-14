@@ -1,5 +1,6 @@
 import React from 'react';
 import { ImageBackground, StatusBar, View, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
+import { usePullToRefresh } from '../../hooks/usePullToRefresh';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface ScreenWrapperProps { 
@@ -13,6 +14,8 @@ interface ScreenWrapperProps {
   safeBottom?: boolean;
   className?: string; 
   statusBarStyle?: 'dark-content' | 'light-content'; 
+  /** When set (and `scrollable`), enables pull-to-refresh on the scroll view. */
+  onRefresh?: () => unknown | Promise<unknown>;
 }
 
 export const ScreenWrapper = ({ 
@@ -25,9 +28,12 @@ export const ScreenWrapper = ({
   safeTop = true,
   safeBottom = true,
   className = '', 
-  statusBarStyle = 'dark-content' 
+  statusBarStyle = 'dark-content',
+  onRefresh,
 }: ScreenWrapperProps) => {
   const insets = useSafeAreaInsets();
+  const noop = React.useCallback(() => undefined, []);
+  const { refreshControl } = usePullToRefresh(onRefresh ?? noop);
   const effectivePadding = contentPadding ?? padding;
 
   const content = scrollable ? (
@@ -41,6 +47,7 @@ export const ScreenWrapper = ({
       }} 
       showsVerticalScrollIndicator={false} 
       keyboardShouldPersistTaps="handled"
+      refreshControl={onRefresh ? refreshControl : undefined}
     >
       {children}
     </ScrollView>

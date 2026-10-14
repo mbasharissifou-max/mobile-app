@@ -6,12 +6,13 @@ import { useBrowsePropertiesQuery } from '../services/propertiesApi';
 import { mapProperty } from '../utils/propertyMappers';
 
 export function usePropertyList() {
-  const { savedIds, toggleSave } = useSavedIds();
+  const { savedIds, toggleSave, refetch: refetchSaved } = useSavedIds();
   const [activeFilter, setActiveFilter] = useState<PropertyFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const debouncedSearch = useDebounce(searchQuery, 300);
 
-  const { data, isLoading } = useBrowsePropertiesQuery();
+  const { data, isLoading, refetch: refetchBrowse } = useBrowsePropertiesQuery();
+  const refetch = () => Promise.all([refetchBrowse(), refetchSaved()]);
 
   const filteredProperties = useMemo(() => {
     let result = (data?.items ?? []).map((p) => mapProperty(p, savedIds.has(p.id)));
@@ -51,6 +52,7 @@ export function usePropertyList() {
     activeFilter,
     searchQuery,
     loading: isLoading,
+    refetch,
     handleToggleSave,
     handleFilterChange,
     handleSearch,

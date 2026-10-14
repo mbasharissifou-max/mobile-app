@@ -1,5 +1,6 @@
 // src/features/military/jobs/screens/JobDetailsScreen.tsx
 
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 import React from 'react';
 import {
   View,
@@ -112,6 +113,7 @@ export default function JobDetailsScreen() {
     isApplying,
     handleApply,
   } = useJobDetails(id);
+  const { refreshControl } = usePullToRefresh(refetch);
 
   // ── Loading ─────────────────────────────────────────────────
   if (isLoading) {
@@ -181,6 +183,7 @@ export default function JobDetailsScreen() {
     >
       <ScrollView
         showsVerticalScrollIndicator={false}
+        refreshControl={refreshControl}
         contentContainerStyle={styles.scroll}
       >
         {/* ── Header ─────────────────────────────────────────── */}

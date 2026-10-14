@@ -35,6 +35,6 @@ export function useNotifications() {
     markAllRead: () => void markAll(),
     loading: isLoading,
     error: error ? 'Could not load notifications' : (null as string | null),
-    refetch: () => void refetch(),
+    refetch: () => refetch(),
   };
 }

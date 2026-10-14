@@ -5,6 +5,7 @@ export interface LandlordStats {
   totalListings: number;
   occupiedCount: number;
   vacantCount: number;
+  pendingCount: number;
   monthlyRevenue: number;
   revenueChange: number;
 }
@@ -16,6 +17,9 @@ export interface ActivityItem {
   subtitle: string;
   timestamp: string;
   iconColor: string;
+  isRead?: boolean;
+  /** Screen holding the source of this activity (null = not clickable). */
+  route?: string | null;
 }
 
 export interface LandlordUser {
@@ -34,6 +38,8 @@ export interface LandlordMessage {
   time: string;
   initials: string;
   unreadCount?: number;
+  avatarUrl?: string;
+  isOnline?: boolean;
 }
 
 export interface QuickAction {

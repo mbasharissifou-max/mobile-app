@@ -4,9 +4,9 @@ import { useGetPropertyQuery } from '../services/propertiesApi';
 import { mapProperty } from '../utils/propertyMappers';
 
 export function usePropertyDetails(id: string) {
-  const { savedIds, toggleSave: toggleSaved } = useSavedIds();
+  const { savedIds, toggleSave: toggleSaved, refetch: refetchSaved } = useSavedIds();
   const [isExpanded, setIsExpanded] = useState(false);
-  const { data, isError } = useGetPropertyQuery(id, { skip: !id });
+  const { data, isError, refetch: refetchProperty } = useGetPropertyQuery(id, { skip: !id });
   // True until the first response (or error) arrives, so the screen can show a
   // skeleton instead of "Property not found" while the request is in flight.
   const loading = Boolean(id) && !data && !isError;
@@ -23,5 +23,7 @@ export function usePropertyDetails(id: string) {
   };
   const toggleExpanded = () => setIsExpanded((prev) => !prev);
 
-  return { property, loading, isSaved, toggleSave, isExpanded, toggleExpanded };
+  const refetch = () => Promise.all([refetchProperty(), refetchSaved()]);
+
+  return { property, loading, isSaved, toggleSave, isExpanded, toggleExpanded, refetch };
 }

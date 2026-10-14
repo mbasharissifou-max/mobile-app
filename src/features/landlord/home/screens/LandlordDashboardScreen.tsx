@@ -28,106 +28,29 @@ import { useAuth } from '@/shared/context/AuthContext';
 
 import { useGetMeQuery } from '@/features/landlord/profile/services/landlordProfileApi';
 
+import { useLandlordDashboard } from '../hooks/useLandlordDashboard';
+
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
+
+import { useMarkNotificationReadMutation } from '@/features/notifications/notificationsApi';
+
+import type { ActivityItem } from '../types/landlord.types';
+
 /*
 |--------------------------------------------------------------------------
-| Exact Figma image assets
-|--------------------------------------------------------------------------
-*/
-
-const MARCUS_AVATAR =
-  'https://www.figma.com/api/mcp/asset/62b5b0e5-578d-4a11-9329-721112a4866b.png';
-
-/*
-|--------------------------------------------------------------------------
-| Types
+| Presentation helpers (all numbers/text come from useLandlordDashboard)
 |--------------------------------------------------------------------------
 */
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
-interface StatItem {
-  id: string;
-  label: string;
-  value: string;
-}
-
-interface ActivityItem {
-  id: string;
-  title: string;
-  subtitle: string;
-  time: string;
-  icon: IconName;
-  iconColor: string;
-  iconBackground: string;
-}
-
-/*
-|--------------------------------------------------------------------------
-| Exact Figma display data
-|--------------------------------------------------------------------------
-*/
-
-const STATS: StatItem[] = [
-  {
-    id: 'total',
-    label: 'Total',
-    value: '3',
-  },
-  {
-    id: 'occupied',
-    label: 'Occupied',
-    value: '1',
-  },
-  {
-    id: 'vacant',
-    label: 'Vacant',
-    value: '1',
-  },
-  {
-    id: 'pending',
-    label: 'Pending',
-    value: '1',
-  },
-];
-
-const ACTIVITIES: ActivityItem[] = [
-  {
-    id: 'approved',
-    title: 'Property Approved',
-    subtitle: 'Sunset Ridge Apartments',
-    time: '2h ago',
-    icon: 'checkmark-circle-outline',
-    iconColor: '#22C55E',
-    iconBackground: 'rgba(34,197,94,0.08)',
-  },
-  {
-    id: 'inquiry',
-    title: 'New Inquiry',
-    subtitle: 'From Sgt. Marcus Williams',
-    time: '3h ago',
-    icon: 'chatbox-outline',
-    iconColor: '#275DAD',
-    iconBackground: 'rgba(39,93,173,0.08)',
-  },
-  {
-    id: 'viewed',
-    title: 'Property Viewed',
-    subtitle: 'Harbor View Studio • 12 views',
-    time: '5h ago',
-    icon: 'eye-outline',
-    iconColor: '#F59E0B',
-    iconBackground: 'rgba(245,158,11,0.08)',
-  },
-  {
-    id: 'verified',
-    title: 'Verification Done',
-    subtitle: 'Identity verified successfully',
-    time: '1d ago',
-    icon: 'shield-outline',
-    iconColor: '#22C55E',
-    iconBackground: 'rgba(34,197,94,0.08)',
-  },
-];
+const ACTIVITY_ICONS: Record<ActivityItem['type'], IconName> = {
+  property_approved: 'checkmark-circle-outline',
+  new_inquiry: 'chatbox-outline',
+  property_viewed: 'eye-outline',
+  verification_done: 'shield-outline',
+  new_message: 'chatbubble-outline',
+};
 
 /*
 |--------------------------------------------------------------------------
@@ -139,6 +62,27 @@ export default function LandlordDashboardScreen() {
   const router = useRouter();
 
   const insets = useSafeAreaInsets();
+
+  const {
+    stats,
+    activities,
+    recentMessages,
+    unreadNotificationCount,
+    refetch,
+  } = useLandlordDashboard();
+
+  const { refreshControl } = usePullToRefresh(refetch);
+
+  const [markNotificationRead] = useMarkNotificationReadMutation();
+
+  const statItems = [
+    { id: 'total', label: 'Total', value: String(stats.totalListings) },
+    { id: 'occupied', label: 'Occupied', value: String(stats.occupiedCount) },
+    { id: 'vacant', label: 'Vacant', value: String(stats.vacantCount) },
+    { id: 'pending', label: 'Pending', value: String(stats.pendingCount) },
+  ];
+
+  const revenueChange = stats.revenueChange;
 
   const { width } = useWindowDimensions();
 
@@ -205,6 +149,7 @@ export default function LandlordDashboardScreen() {
     >
       <ScrollView
         style={styles.scroll}
+        refreshControl={refreshControl}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
@@ -279,7 +224,9 @@ export default function LandlordDashboardScreen() {
               color="#163B73"
             />
 
-            <View style={styles.notificationDot} />
+            {unreadNotificationCount > 0 && (
+              <View style={styles.notificationDot} />
+            )}
           </Pressable>
         </View>
 
@@ -327,7 +274,7 @@ export default function LandlordDashboardScreen() {
             {/* Stats */}
 
             <View style={styles.statsGrid}>
-              {STATS.map((item) => (
+              {statItems.map((item) => (
                 <View
                   key={item.id}
                   style={[
@@ -357,21 +304,24 @@ export default function LandlordDashboardScreen() {
                 </Text>
 
                 <Text style={styles.revenueValue}>
-                  $5,450
+                  ${stats.monthlyRevenue.toLocaleString('en-US')}
                 </Text>
               </View>
 
-              <View style={styles.revenueTrend}>
-                <Ionicons
-                  name="trending-up"
-                  size={14}
-                  color="rgba(255,255,255,0.80)"
-                />
+              {revenueChange !== 0 && (
+                <View style={styles.revenueTrend}>
+                  <Ionicons
+                    name={revenueChange > 0 ? 'trending-up' : 'trending-down'}
+                    size={14}
+                    color="rgba(255,255,255,0.80)"
+                  />
 
-                <Text style={styles.revenueTrendText}>
-                  +12.4%
-                </Text>
-              </View>
+                  <Text style={styles.revenueTrendText}>
+                    {revenueChange > 0 ? '+' : ''}
+                    {revenueChange}%
+                  </Text>
+                </View>
+              )}
             </View>
           </LinearGradient>
 
@@ -386,57 +336,94 @@ export default function LandlordDashboardScreen() {
           ================================================= */}
 
           <View style={styles.activitySection}>
-            <Text style={styles.sectionTitle}>
-              Recent Activity
-            </Text>
+            <View style={styles.sectionHeaderRow}>
+              <Text style={styles.sectionTitleInline}>
+                Recent Activity
+              </Text>
+
+              <Pressable
+                hitSlop={8}
+                onPress={() =>
+                  router.push('/(landlord)/notifications' as any)
+                }
+              >
+                <Text style={styles.seeAll}>See All</Text>
+              </Pressable>
+            </View>
 
             <View style={styles.activityCard}>
-              {ACTIVITIES.map((activity, index) => (
-                <View
-                  key={activity.id}
-                  style={[
-                    styles.activityRow,
-                    index < ACTIVITIES.length - 1 &&
-                      styles.activityDivider,
-                  ]}
-                >
-                  <View
-                    style={[
-                      styles.activityIcon,
-                      {
-                        backgroundColor:
-                          activity.iconBackground,
-                      },
-                    ]}
-                  >
-                    <Ionicons
-                      name={activity.icon}
-                      size={18}
-                      color={activity.iconColor}
-                    />
-                  </View>
-
-                  <View style={styles.activityCopy}>
-                    <Text
-                      style={styles.activityTitle}
-                      numberOfLines={1}
-                    >
-                      {activity.title}
-                    </Text>
-
-                    <Text
-                      style={styles.activitySubtitle}
-                      numberOfLines={1}
-                    >
-                      {activity.subtitle}
-                    </Text>
-                  </View>
-
-                  <Text style={styles.activityTime}>
-                    {activity.time}
+              {activities.length === 0 ? (
+                <View style={styles.emptyBlock}>
+                  <Text style={styles.emptyText}>
+                    No recent activity yet
                   </Text>
                 </View>
-              ))}
+              ) : (
+                activities.map((activity, index) => (
+                  <Pressable
+                    key={activity.id}
+                    disabled={!activity.route}
+                    onPress={() => {
+                      if (!activity.isRead) {
+                        void markNotificationRead(activity.id);
+                      }
+                      if (activity.route) {
+                        router.push(activity.route as any);
+                      }
+                    }}
+                    accessibilityRole={activity.route ? 'button' : undefined}
+                    style={({ pressed }) => [
+                      styles.activityRow,
+                      index < activities.length - 1 &&
+                        styles.activityDivider,
+                      pressed && styles.pressed,
+                    ]}
+                  >
+                    <View
+                      style={[
+                        styles.activityIcon,
+                        {
+                          backgroundColor: `${activity.iconColor}14`,
+                        },
+                      ]}
+                    >
+                      <Ionicons
+                        name={ACTIVITY_ICONS[activity.type]}
+                        size={18}
+                        color={activity.iconColor}
+                      />
+                    </View>
+
+                    <View style={styles.activityCopy}>
+                      <Text
+                        style={styles.activityTitle}
+                        numberOfLines={1}
+                      >
+                        {activity.title}
+                      </Text>
+
+                      <Text
+                        style={styles.activitySubtitle}
+                        numberOfLines={1}
+                      >
+                        {activity.subtitle}
+                      </Text>
+                    </View>
+
+                    <Text style={styles.activityTime}>
+                      {activity.timestamp}
+                    </Text>
+
+                    {activity.route ? (
+                      <Ionicons
+                        name="chevron-forward"
+                        size={14}
+                        color="#6B7FA3"
+                      />
+                    ) : null}
+                  </Pressable>
+                ))
+              )}
             </View>
           </View>
 
@@ -445,91 +432,110 @@ export default function LandlordDashboardScreen() {
           ================================================= */}
 
           <View style={styles.messagesSection}>
-            <Text style={styles.sectionTitle}>
-              Latest Messages
-            </Text>
+            <View style={styles.sectionHeaderRow}>
+              <Text style={styles.sectionTitleInline}>
+                Latest Messages
+              </Text>
 
-            <Pressable
-              onPress={() =>
-                router.push(
-                  '/(landlord)/inquiries/chat/conv-1' as any
-                )
-              }
-              style={({ pressed }) => [
-                styles.messageList,
-                pressed && styles.pressed,
-              ]}
-            >
-              {/* Marcus */}
-
-              <View style={styles.messageCard}>
-                <View style={styles.messageAvatarWrap}>
-                  <Image
-                    source={{
-                      uri: MARCUS_AVATAR,
-                    }}
-                    style={styles.messageAvatar}
-                  />
-
-                  <View style={styles.onlineDot} />
-                </View>
-
-                <View style={styles.messageCopy}>
-                  <View style={styles.messageTop}>
-                    <Text style={styles.messageName}>
-                      Sgt. Marcus Williams
-                    </Text>
-
-                    <Text style={styles.messageTime}>
-                      2 hours ago
-                    </Text>
-                  </View>
-
-                  <Text
-                    numberOfLines={1}
-                    style={styles.messagePreview}
-                  >
-                    Hello! I'm relocating from Fort Hood with
-                    my family and...
-                  </Text>
-                </View>
-              </View>
-
-              {/* Sarah */}
-
-              <View
-                style={[
-                  styles.messageCard,
-                  styles.secondMessageCard,
-                ]}
+              <Pressable
+                hitSlop={8}
+                onPress={() =>
+                  router.push('/(landlord)/messages' as any)
+                }
               >
-                <View style={styles.messageAvatarWrap}>
-                  <View style={styles.emptyMessageAvatar} />
+                <Text style={styles.seeAll}>See All</Text>
+              </Pressable>
+            </View>
 
-                  <View style={styles.onlineDot} />
-                </View>
-
-                <View style={styles.messageCopy}>
-                  <View style={styles.messageTop}>
-                    <Text style={styles.messageName}>
-                      Cpl. Sarah Chen
-                    </Text>
-
-                    <Text style={styles.messageTime}>
-                      Yesterday
-                    </Text>
-                  </View>
-
-                  <Text
-                    numberOfLines={1}
-                    style={styles.messagePreview}
-                  >
-                    We're a military family with one child,
-                    relocating...
+            <View style={styles.messageList}>
+              {recentMessages.length === 0 ? (
+                <View style={[styles.messageCard, styles.emptyBlock]}>
+                  <Text style={styles.emptyText}>
+                    No messages yet
                   </Text>
                 </View>
-              </View>
-            </Pressable>
+              ) : (
+                recentMessages.map((msg) => (
+                  <Pressable
+                    key={msg.id}
+                    onPress={() =>
+                      router.push(
+                        `/(landlord)/messages/${msg.id}` as any
+                      )
+                    }
+                    style={({ pressed }) => [
+                      styles.messageCard,
+                      pressed && styles.pressed,
+                    ]}
+                  >
+                    <View style={styles.messageAvatarWrap}>
+                      {msg.avatarUrl ? (
+                        <Image
+                          source={{ uri: msg.avatarUrl }}
+                          style={styles.messageAvatar}
+                        />
+                      ) : (
+                        <View
+                          style={[
+                            styles.messageAvatar,
+                            styles.messageAvatarFallback,
+                          ]}
+                        >
+                          <Text style={styles.messageAvatarInitials}>
+                            {msg.initials}
+                          </Text>
+                        </View>
+                      )}
+
+                      {msg.isOnline ? (
+                        <View style={styles.onlineDot} />
+                      ) : null}
+                    </View>
+
+                    <View style={styles.messageCopy}>
+                      <View style={styles.messageTop}>
+                        <Text
+                          style={[
+                            styles.messageName,
+                            !!msg.unreadCount && styles.messageNameUnread,
+                          ]}
+                          numberOfLines={1}
+                        >
+                          {msg.sender}
+                        </Text>
+
+                        <Text style={styles.messageTime}>
+                          {msg.time}
+                        </Text>
+                      </View>
+
+                      <View style={styles.messageBottom}>
+                        <Text
+                          numberOfLines={1}
+                          style={[
+                            styles.messagePreview,
+                            !!msg.unreadCount &&
+                              styles.messagePreviewUnread,
+                          ]}
+                        >
+                          {msg.preview}
+                        </Text>
+
+                        {msg.unreadCount ? (
+                          <View style={styles.unreadBadge}>
+                            <Text style={styles.unreadBadgeText}>
+                              {msg.unreadCount > 9
+                                ? '9+'
+                                : msg.unreadCount}
+                            </Text>
+                          </View>
+                        ) : null}
+                      </View>
+                    </View>
+                  </Pressable>
+                ))
+              )}
+            </View>
           </View>
         </View>
       </ScrollView>
@@ -884,7 +890,7 @@ const styles = StyleSheet.create({
   },
 
   activityCard: {
-    marginTop: 12,
+    marginTop: 0,
 
     borderRadius: 16,
 
@@ -910,9 +916,10 @@ const styles = StyleSheet.create({
   },
 
   activityRow: {
-    height: 69,
+    minHeight: 69,
 
     paddingHorizontal: 14,
+    paddingVertical: 12,
 
     flexDirection: 'row',
 
@@ -930,6 +937,8 @@ const styles = StyleSheet.create({
   activityIcon: {
     width: 40,
     height: 40,
+
+    flexShrink: 0,
 
     borderRadius: 20,
 
@@ -967,6 +976,8 @@ const styles = StyleSheet.create({
     fontSize: 10,
     lineHeight: 15,
 
+    flexShrink: 0,
+
     color: '#6B7FA3',
   },
 
@@ -981,7 +992,7 @@ const styles = StyleSheet.create({
   },
 
   messageList: {
-    marginTop: 12,
+    marginTop: 0,
     marginBottom: 10,
 
     gap: 12,
@@ -991,7 +1002,6 @@ const styles = StyleSheet.create({
     minHeight: 74,
 
     padding: 15,
-    marginBottom: 20,
 
     borderRadius: 16,
 
@@ -1102,6 +1112,106 @@ const styles = StyleSheet.create({
   messagePreview: {
     marginTop: 0,
 
+    fontFamily: 'Inter_400Regular',
+
+    fontSize: 12,
+    lineHeight: 16,
+
+    color: '#6B7FA3',
+  },
+
+  messageAvatarFallback: {
+    backgroundColor: '#275DAD',
+
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  messageAvatarInitials: {
+    fontFamily: 'Inter_700Bold',
+
+    fontSize: 15,
+    lineHeight: 20,
+
+    color: '#FFFFFF',
+  },
+
+  messageNameUnread: {
+    fontFamily: 'Inter_700Bold',
+  },
+
+  messageBottom: {
+    flexDirection: 'row',
+
+    alignItems: 'center',
+    justifyContent: 'space-between',
+
+    gap: 8,
+  },
+
+  messagePreviewUnread: {
+    flex: 1,
+
+    color: '#1A2A3A',
+  },
+
+  unreadBadge: {
+    minWidth: 18,
+    height: 18,
+
+    borderRadius: 9,
+
+    paddingHorizontal: 5,
+
+    backgroundColor: '#163B73',
+
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  unreadBadgeText: {
+    fontFamily: 'Inter_700Bold',
+
+    fontSize: 10,
+
+    color: '#FFFFFF',
+  },
+
+  sectionHeaderRow: {
+    flexDirection: 'row',
+
+    alignItems: 'center',
+    justifyContent: 'space-between',
+
+    paddingBottom: 12,
+  },
+
+  sectionTitleInline: {
+    fontFamily: 'Inter_700Bold',
+
+    fontSize: 14,
+    lineHeight: 20,
+
+    color: '#1A2A3A',
+  },
+
+  seeAll: {
+    fontFamily: 'Inter_600SemiBold',
+
+    fontSize: 12,
+    lineHeight: 16,
+
+    color: '#275DAD',
+  },
+
+  emptyBlock: {
+    alignItems: 'center',
+    justifyContent: 'center',
+
+    paddingVertical: 24,
+  },
+
+  emptyText: {
     fontFamily: 'Inter_400Regular',
 
     fontSize: 12,

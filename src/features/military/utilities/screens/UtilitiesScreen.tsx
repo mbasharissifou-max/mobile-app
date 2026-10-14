@@ -40,11 +40,13 @@ export default function UtilitiesScreen() {
   recentConnections,
   handleCategoryPress,
   handleRecentConnectionPress,
+  refetch,
 } = useUtilities();
 
   return (
     <ScreenWrapper
       scrollable
+      onRefresh={refetch}
       contentPadding={0}
       safeTop={false}
       safeBottom={false}

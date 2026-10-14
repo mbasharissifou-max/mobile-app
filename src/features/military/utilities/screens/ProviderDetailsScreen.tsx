@@ -197,7 +197,7 @@ export default function ProviderDetailsScreen() {
       ? params.connected[0]
       : params.connected;
 
-  const { providers: allProviders, connect } = useUtilityData();
+  const { providers: allProviders, connect, refetch } = useUtilityData();
   const provider = useMemo(
     () => allProviders.find((item) => item.id === providerId),
     [allProviders, providerId]
@@ -277,6 +277,7 @@ export default function ProviderDetailsScreen() {
   return (
     <ScreenWrapper
       scrollable
+      onRefresh={refetch}
       contentPadding={0}
       safeBottom={false}
       safeTop={false}

@@ -1,3 +1,4 @@
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 import React from 'react';
 
 import {
@@ -112,7 +113,9 @@ export default function ProvidersScreen() {
     searchQuery,
     setSearchQuery,
     handleConnect,
+    refetch,
   } = useProviders(safeCategory);
+  const { refreshControl } = usePullToRefresh(refetch);
 
   /*
    * If a wrong route ever reaches this screen,
@@ -247,6 +250,7 @@ export default function ProvidersScreen() {
       ) : (
         <FlatList
           data={providers}
+          refreshControl={refreshControl}
 
           keyExtractor={(item) =>
             item.id

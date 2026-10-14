@@ -1,4 +1,5 @@
 // src/features/military/pcs/screens/TaskDetailsScreen.tsx
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 import React, { useState } from 'react';
 import {
   View,
@@ -22,7 +23,8 @@ export default function TaskDetailsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { allTasks, markCompleted, deleteTask } = usePCSDashboard();
+  const { allTasks, markCompleted, deleteTask, refetch } = usePCSDashboard();
+  const { refreshControl } = usePullToRefresh(refetch);
   const toast = useToast();
 
   const task = allTasks.find((t) => t.id === id);
@@ -69,6 +71,7 @@ export default function TaskDetailsScreen() {
       {/* Scrollable content */}
       <ScrollView
         style={styles.scroll}
+        refreshControl={refreshControl}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >

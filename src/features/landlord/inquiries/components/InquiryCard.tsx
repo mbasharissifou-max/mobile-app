@@ -26,7 +26,7 @@ const ROLE_GRADIENT: [string, string] = ['#62748E', '#314158'];
 export default function InquiryCard({ inquiry, onAccept, onReject, onChat }: Props) {
   const badge = STATUS_BADGE[inquiry.status] ?? STATUS_BADGE.new;
 
-  const initials = inquiry.tenantName
+  const initials = inquiry.militaryName
     .split(' ')
     .map((w) => w[0])
     .join('')
@@ -56,8 +56,8 @@ export default function InquiryCard({ inquiry, onAccept, onReject, onChat }: Pro
         {/* Name + property */}
         <View style={styles.nameBlock}>
           <View style={styles.nameRow}>
-            <Text style={styles.tenantName} numberOfLines={1}>
-              {inquiry.tenantRank} {inquiry.tenantName}
+            <Text style={styles.militaryName} numberOfLines={1}>
+              {inquiry.militaryRank} {inquiry.militaryName}
             </Text>
             {/* Status badge — Figma: pill, bg+text per status */}
             <View style={[styles.statusBadge, { backgroundColor: badge.bg }]}>
@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
-  tenantName: {
+  militaryName: {
     fontSize: 14,
     fontFamily: 'Inter_700Bold',
     color: '#1A2A3A',

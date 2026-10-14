@@ -6,7 +6,7 @@ import { mapResource } from './useResources';
 
 export function useResourceDetails(id: string) {
   const toast = useToast();
-  const { data } = useGetResourceQuery(id, { skip: !id });
+  const { data, refetch } = useGetResourceQuery(id, { skip: !id });
   const resource = useMemo(() => (data ? mapResource(data) : null), [data]);
 
   const handleCall = useCallback(() => {
@@ -30,5 +30,5 @@ export function useResourceDetails(id: string) {
     Linking.openURL(url).catch(() => toast.error('Could not open the website'));
   }, [resource, toast]);
 
-  return { resource, handleCall, handleDirections, handleWebsite };
+  return { resource, handleCall, handleDirections, handleWebsite, refetch };
 }

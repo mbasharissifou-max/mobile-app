@@ -30,16 +30,31 @@ function wedgePath(
   ].join(' ');
 }
 
-// ── segments: equal thirds (1 occupied, 1 vacant, 1 pending / 3 total) ──
-const SEGMENTS = [
-  { label: 'Occupied', color: '#22C55E', start:   0, end: 120 },
-  { label: 'Vacant',   color: '#F59E0B', start: 120, end: 240 },
-  { label: 'Pending',  color: '#EF4444', start: 240, end: 360 },
-];
+import type { OccupancyBreakdown } from '../types/analytics.types';
+
+interface Props { occupancy: OccupancyBreakdown; }
+
+const SEGMENT_META = [
+  { key: 'occupied', label: 'Occupied', color: '#22C55E' },
+  { key: 'vacant',   label: 'Vacant',   color: '#F59E0B' },
+  { key: 'pending',  label: 'Pending',  color: '#EF4444' },
+] as const;
 
 const CX = 50, CY = 50, OUTER_R = 46, INNER_R = 30;
 
-export default function OccupancyDonut() {
+export default function OccupancyDonut({ occupancy }: Props) {
+  const total = occupancy.occupied + occupancy.vacant + occupancy.pending;
+
+  // Wedges proportional to the real counts (empty state = neutral ring).
+  let cursor = 0;
+  const SEGMENTS = SEGMENT_META.map((meta) => {
+    const value = occupancy[meta.key];
+    const sweep = total ? (value / total) * 360 : 0;
+    const seg = { ...meta, value, start: cursor, end: cursor + sweep };
+    cursor += sweep;
+    return seg;
+  });
+
   return (
     <View style={styles.card}>
       <Text style={styles.title}>Occupancy</Text>
@@ -47,13 +62,17 @@ export default function OccupancyDonut() {
       {/* Donut */}
       <View style={styles.donutWrapper}>
         <Svg width={100} height={100}>
-          {SEGMENTS.map((seg) => (
-            <Path
-              key={seg.label}
-              d={wedgePath(CX, CY, OUTER_R, INNER_R, seg.start, seg.end)}
-              fill={seg.color}
-            />
-          ))}
+          {total === 0 ? (
+            <Path d={wedgePath(CX, CY, OUTER_R, INNER_R, 0, 360)} fill="#E5EAF2" />
+          ) : (
+            SEGMENTS.filter((seg) => seg.value > 0).map((seg) => (
+              <Path
+                key={seg.label}
+                d={wedgePath(CX, CY, OUTER_R, INNER_R, seg.start, seg.end)}
+                fill={seg.color}
+              />
+            ))
+          )}
         </Svg>
       </View>
 
@@ -62,7 +81,7 @@ export default function OccupancyDonut() {
         {SEGMENTS.map((seg) => (
           <View key={seg.label} style={styles.legendRow}>
             <View style={[styles.dot, { backgroundColor: seg.color }]} />
-            <Text style={styles.legendLabel}>{seg.label}</Text>
+            <Text style={styles.legendLabel}>{seg.label} ({seg.value})</Text>
           </View>
         ))}
       </View>

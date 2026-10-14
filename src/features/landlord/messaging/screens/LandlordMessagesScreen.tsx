@@ -1,5 +1,6 @@
 // src/features/landlord/messaging/screens/LandlordMessagesScreen.tsx
 
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 import React from 'react';
 import {
   View,
@@ -34,9 +35,11 @@ export default function LandlordMessagesScreen() {
     activeFilter,
     handleFilterChange,
     markAsRead,
+    refetch,
   } = useLandlordConversations();
+  const { refreshControl } = usePullToRefresh(refetch);
 
-  // Landlords search military tenants to start new conversations.
+  // Landlords search military members to start new conversations.
   const { query, onQueryChange, results, isSearching } = useUserSearch('military_family');
   const [getOrCreateConversation, { isLoading: isStartingChat }] =
     useGetOrCreateConversationMutation();
@@ -154,12 +157,13 @@ export default function LandlordMessagesScreen() {
                 <EmptyState
                   icon="chatbubbles-outline"
                   title="No messages yet"
-                  subtitle="Conversations with military tenants will appear here"
+                  subtitle="Conversations with military members will appear here"
                 />
               </View>
             ) : (
               <FlatList
                 data={conversations}
+                refreshControl={refreshControl}
                 keyExtractor={(item) => item.id}
                 renderItem={renderItem}
                 contentContainerStyle={styles.listContent}

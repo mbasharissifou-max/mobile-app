@@ -44,8 +44,12 @@ function relativeDay(iso: string): string {
 }
 
 export function useUtilities() {
-  const { data: pcs } = useGetPcsDashboardQuery();
-  const { providers, connections } = useUtilityData();
+  const { data: pcs, refetch: refetchPcs } = useGetPcsDashboardQuery();
+  const { providers, connections, refetch: refetchUtilityData } = useUtilityData();
+  const refetch = useCallback(
+    () => Promise.all([refetchPcs(), refetchUtilityData()]),
+    [refetchPcs, refetchUtilityData],
+  );
 
   const currentProperty = useMemo<UtilityCurrentProperty>(() => {
     const move = pcs?.move;
@@ -181,6 +185,7 @@ export function useUtilities() {
     helpfulInformation:
       HELPFUL_UTILITY_INFORMATION,
     recentConnections,
+    refetch,
 
     handleCategoryPress,
 

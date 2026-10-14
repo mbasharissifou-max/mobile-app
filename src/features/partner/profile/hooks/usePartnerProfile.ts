@@ -52,6 +52,6 @@ export function usePartnerProfile() {
     handleSignOut,
     loading: false,
     error: null as string | null,
-    refetch: () => {},
+    refetch: overview.refetch,
   };
 }

@@ -1,4 +1,5 @@
 // src/features/military/properties/screens/SavedPropertiesScreen.tsx
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 import React, { useState, useMemo, useCallback } from 'react';
 import {
   View,
@@ -23,8 +24,9 @@ import type { Property } from '../types/property.types';
 export default function SavedPropertiesScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { savedIds, toggleSave } = useSavedIds();
-  const { data: browseData } = useBrowsePropertiesQuery();
+  const { savedIds, toggleSave, refetch: refetchSaved } = useSavedIds();
+  const { data: browseData, refetch: refetchBrowse } = useBrowsePropertiesQuery();
+  const { refreshControl } = usePullToRefresh([refetchSaved, refetchBrowse]);
   const [searchQuery, setSearchQuery] = useState('');
 
   // Derive saved properties from the shared store — live, no stale data
@@ -137,6 +139,7 @@ export default function SavedPropertiesScreen() {
     <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
       <FlatList
         data={savedProperties}
+        refreshControl={refreshControl}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
         showsVerticalScrollIndicator={false}

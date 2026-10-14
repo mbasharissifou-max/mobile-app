@@ -7,6 +7,7 @@ import {
   useMarkAllNotificationsReadMutation,
   useMarkNotificationReadMutation,
 } from '../../../notifications/notificationsApi';
+import { militaryNotificationRoute } from '../../../notifications/notificationRoutes';
 
 function sectionTitle(iso: string): string {
   const d = new Date(iso);
@@ -35,6 +36,7 @@ export function useNotifications() {
         time: timeAgo(n.createdAt),
         isNew: !n.isRead,
         type: n.type,
+        route: militaryNotificationRoute(n),
       };
       groups.set(title, [...(groups.get(title) ?? []), item]);
     }
@@ -49,7 +51,7 @@ export function useNotifications() {
     data: sections,
     loading: isLoading,
     error: error ? 'Could not load notifications' : (null as string | null),
-    refetch: () => void refetch(),
+    refetch: () => refetch(),
     markAsRead: (id: string) => void markRead(id),
     markAllRead: () => void markAll(),
     hasUnread,

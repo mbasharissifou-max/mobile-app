@@ -8,7 +8,7 @@ import {
 import { mapEvent } from './eventMappers';
 
 export function useEvents() {
-  const { data } = useListPartnerEventsQuery();
+  const { data, refetch } = useListPartnerEventsQuery();
   const [removeEvent] = useDeletePartnerEventMutation();
   const [createEvent] = useCreatePartnerEventMutation();
   const [search, setSearch] = useState('');
@@ -58,5 +58,6 @@ export function useEvents() {
     setTimeframe,
     deleteEvent,
     duplicateEvent,
+    refetch,
   };
 }

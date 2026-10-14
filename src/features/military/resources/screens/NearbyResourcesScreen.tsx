@@ -1,3 +1,4 @@
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 import React from 'react';
 import {
   View,
@@ -29,7 +30,9 @@ export default function NearbyResourcesScreen() {
     handleCategoryChange,
     isSearchingNearby,
     locationStatus,
+    refetch,
   } = useResources();
+  const { refreshControl } = usePullToRefresh(refetch);
 
   const handleResourcePress = (resource: Resource) => {
     // Places found near you have no detail page — open them in Maps instead.
@@ -98,6 +101,7 @@ export default function NearbyResourcesScreen() {
       ) : (
         <FlatList
           data={resources}
+          refreshControl={refreshControl}
           keyExtractor={(item) => item.id}
           renderItem={renderItem}
           contentContainerStyle={styles.listContent}

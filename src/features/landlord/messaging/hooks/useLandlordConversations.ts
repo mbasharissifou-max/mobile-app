@@ -9,10 +9,10 @@ import { useMessagingSocket } from '@/features/messaging/hooks/useMessagingSocke
 import type { Conversation, MessageFilter } from '../types/messaging.types';
 import type { ApiConversation } from '@/features/messaging/services/messagingApi';
 
-// Landlord's category set is 'tenants' | 'support' (see MessageFilter in
+// Landlord's category set is 'military' | 'support' (see MessageFilter in
 // this flow's types) — map the other participant's role accordingly.
 function categoryFromRole(role: string): MessageFilter {
-  if (role === 'military_family') return 'tenants';
+  if (role === 'military_family') return 'military';
   if (role === 'support') return 'support';
   return 'all';
 }
@@ -91,5 +91,6 @@ export function useLandlordConversations() {
     handleFilterChange,
     markAsRead,
     loading: isLoading,
+    refetch,
   };
 }

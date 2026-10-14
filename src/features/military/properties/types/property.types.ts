@@ -42,7 +42,7 @@ export interface NearbyResource {
   lng?: number;
 }
 
-export interface TenantReview {
+export interface MilitaryReview {
   id: string;
   name: string;
   avatarUri?: string;
@@ -80,7 +80,7 @@ export interface Property {
   /** Listing coordinates (detail screen only). */
   lat?: number | null;
   lng?: number | null;
-  tenantReviews?: TenantReview[];
+  militaryReviews?: MilitaryReview[];
 }
 
 export type PropertyFilter = 'all' | 'verified' | 'pet_friendly' | 'furnished' | 'available';

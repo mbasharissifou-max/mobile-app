@@ -9,6 +9,7 @@ import { useUpcomingReminders } from '../hooks/useUpcomingReminders'; // STEP 3:
 import { useFeaturedProperties } from '../hooks/useFeaturedProperties'; // STEP 4: real properties data
 import { useRecentMessages } from '../hooks/useRecentMessages'; // STEP 5: real conversations data
 import { useUnreadNotificationCount } from '../hooks/useUnreadNotificationCount'; // STEP 6: real bell dot
+import { usePullToRefresh } from '../../../../shared/hooks/usePullToRefresh';
 import { GreetingHeader } from '../components/GreetingHeader';
 import { GreetingHeaderSkeleton } from '../components/GreetingHeader.skeleton';
 import { QuickActions } from '../components/QuickActions';
@@ -31,7 +32,7 @@ export default function HomeScreen() {
 
   // STEP 1: MovePlanCard is real. Its skeleton is driven by its own
   // hook's loading flag, independent of the mock `loading` above.
-  const { movePlan, loading: movePlanLoading } = useMovePlan();
+  const { movePlan, loading: movePlanLoading, refetch: refetchPlan } = useMovePlan();
 
   // STEP 2: MovingChecklist is real too. Same underlying GET /pcs/dashboard
   // request as useMovePlan (RTK Query dedupes it — one network call, not
@@ -46,11 +47,11 @@ export default function HomeScreen() {
   // STEP 4: FeaturedProperties is real. Own hook/skeleton, own endpoints
   // (GET /properties + GET /properties/saved/mine), separate from the PCS
   // requests above.
-  const { properties, toggleSave, loading: propertiesLoading } = useFeaturedProperties();
+  const { properties, toggleSave, loading: propertiesLoading, refetch: refetchProperties } = useFeaturedProperties();
 
   // STEP 5: RecentMessages is real too, and this is the last mock section
   // on this screen. Reuses the shared messagingApi — no new endpoint.
-  const { messages, loading: messagesLoading } = useRecentMessages();
+  const { messages, loading: messagesLoading, refetch: refetchMessages } = useRecentMessages();
 
   // STEP 6: GreetingHeader's bell dot is real too. Deliberately NOT given
   // its own skeleton branch — the greeting text itself already renders
@@ -58,13 +59,18 @@ export default function HomeScreen() {
   // the whole header behind this one small count would delay content
   // that doesn't need to wait. The dot just pops in silently once this
   // resolves — same UX as the badge on a native app icon.
-  const { unreadCount } = useUnreadNotificationCount();
+  const { unreadCount, refetch: refetchUnread } = useUnreadNotificationCount();
+
+  // Pull down to re-fetch everything on Home (PCS plan, listings, chats, bell).
+  // useMovingChecklist / useUpcomingReminders share the same PCS request.
+  const { refreshControl } = usePullToRefresh([refetchPlan, refetchProperties, refetchMessages, refetchUnread]);
 
   return (
     <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false} >
       <ScrollView
         showsVerticalScrollIndicator={false}
         style={{ flex: 1 }}
+        refreshControl={refreshControl}
         contentContainerStyle={{
           paddingTop: insets.top,
           paddingBottom: insets.bottom,

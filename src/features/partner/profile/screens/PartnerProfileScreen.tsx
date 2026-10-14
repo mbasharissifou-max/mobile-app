@@ -1,4 +1,5 @@
 // src/features/partner/profile/screens/PartnerProfileScreen.tsx
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -11,7 +12,8 @@ import { useState } from 'react';
 export default function PartnerProfileScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { user, handleSignOut } = usePartnerProfile();
+  const { user, handleSignOut, refetch } = usePartnerProfile();
+  const { refreshControl } = usePullToRefresh(refetch);
   const [showSignOutConfirm, setShowSignOutConfirm] = useState(false);
 
 
@@ -29,6 +31,7 @@ export default function PartnerProfileScreen() {
 
       <ScrollView
         style={styles.scroll}
+        refreshControl={refreshControl}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: insets.bottom + 100 }}
       >

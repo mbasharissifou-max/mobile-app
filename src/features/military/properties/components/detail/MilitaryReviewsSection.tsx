@@ -1,15 +1,15 @@
-// src/features/military/properties/components/detail/TenantReviewsSection.tsx
+// src/features/military/properties/components/detail/MilitaryReviewsSection.tsx
 import React from 'react';
 import { View, Text, Image, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SectionBlock } from './SectionBlock';
-import type { TenantReview } from '../../types/property.types';
+import type { MilitaryReview } from '../../types/property.types';
 
-interface TenantReviewsSectionProps {
-  reviews: TenantReview[];
+interface MilitaryReviewsSectionProps {
+  reviews: MilitaryReview[];
 }
 
-function ReviewCard({ review }: { review: TenantReview }) {
+function ReviewCard({ review }: { review: MilitaryReview }) {
   return (
     <View style={styles.card}>
       <View style={styles.header}>
@@ -46,11 +46,11 @@ function ReviewCard({ review }: { review: TenantReview }) {
   );
 }
 
-export function TenantReviewsSection({ reviews }: TenantReviewsSectionProps) {
+export function MilitaryReviewsSection({ reviews }: MilitaryReviewsSectionProps) {
   if (!reviews?.length) return null;
 
   return (
-    <SectionBlock label="Tenant Reviews" withCard={false}>
+    <SectionBlock label="Military Reviews" withCard={false}>
       <View style={styles.list}>
         {reviews.map((review) => (
           <ReviewCard key={review.id} review={review} />

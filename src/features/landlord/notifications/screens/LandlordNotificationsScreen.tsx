@@ -8,13 +8,13 @@ import NotificationSection from '../components/NotificationSection';
 import NotificationCardSkeleton from '../components/NotificationCard.skeleton';
 
 export default function LandlordNotificationsScreen() {
-  const { notifications, markAsRead, markAllRead, loading } = useNotifications();
+  const { notifications, markAsRead, markAllRead, loading, refetch } = useNotifications();
 
   const unread = notifications.filter((n) => !n.isRead);
   const read = notifications.filter((n) => n.isRead);
 
   return (
-    <ScreenWrapper scrollable contentPadding={0} safeTop={false} safeBottom={false}>
+    <ScreenWrapper scrollable contentPadding={0} safeTop={false} safeBottom={false} onRefresh={refetch}>
       <View style={{ paddingHorizontal: 20, paddingTop: 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>

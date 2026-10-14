@@ -1,5 +1,6 @@
 // src/features/partner/messaging/screens/PartnerMessagesScreen.tsx
 
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 import React from 'react';
 import {
   View,
@@ -37,7 +38,9 @@ export default function PartnerMessagesScreen() {
     activeFilter,
     handleFilterChange,
     markAsRead,
+    refetch,
   } = usePartnerConversations();
+  const { refreshControl } = usePullToRefresh(refetch);
 
   // Partners search military families to start new conversations.
   const { query, onQueryChange, results, isSearching } = useUserSearch('military_family');
@@ -162,6 +165,7 @@ export default function PartnerMessagesScreen() {
             ) : (
               <FlatList
                 data={conversations}
+                refreshControl={refreshControl}
                 keyExtractor={(item) => item.id}
                 renderItem={renderItem}
                 contentContainerStyle={styles.listContent}

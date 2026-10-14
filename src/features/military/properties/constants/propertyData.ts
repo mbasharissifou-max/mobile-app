@@ -81,7 +81,7 @@ export const MOCK_PROPERTIES: Property[] = [
       { emoji: '🚒', name: 'Fire Station #12', type: 'Emergency', distanceMi: 0.9, rating: 5.0 },
     ],
 
-    tenantReviews: [
+    militaryReviews: [
       {
         id: 'r1',
         name: 'Sgt. Marcus T.',

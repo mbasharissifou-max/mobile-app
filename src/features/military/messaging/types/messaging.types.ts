@@ -1,6 +1,6 @@
 export interface Participant {
   name: string;
-  role: 'landlord' | 'base_partner' | 'support' | 'tenant';
+  role: 'landlord' | 'base_partner' | 'support' | 'military_family';
   avatar?: string;
   isOnline: boolean;
 }

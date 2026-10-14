@@ -95,5 +95,6 @@ export function useConversations() {
     handleFilterChange,
     markAsRead,
     loading: isLoading,
+    refetch,
   };
 }

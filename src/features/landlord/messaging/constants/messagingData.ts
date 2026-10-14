@@ -3,7 +3,7 @@ import type { Conversation, ChatMessage, FilterTab } from '../types/messaging.ty
 export const FILTER_TABS: FilterTab[] = [
   { id: 'all', label: 'All' },
   { id: 'unread', label: 'Unread' },
-  { id: 'tenants', label: 'Tenants' },
+  { id: 'military', label: 'Military' },
   { id: 'support', label: 'Support' },
   { id: 'archived', label: 'Archived' },
 ];
@@ -11,27 +11,27 @@ export const FILTER_TABS: FilterTab[] = [
 export const MOCK_CONVERSATIONS: Conversation[] = [
   {
     id: 'conv-1',
-    participant: { name: 'Sgt. Marcus Williams', role: 'military', isOnline: true },
+    participant: { name: 'Sgt. Marcus Williams', role: 'military_family', isOnline: true },
     lastMessage: 'Looking forward to the viewing this weekend!',
     lastMessageTime: '2h ago',
     unreadCount: 2,
-    category: 'tenants',
+    category: 'military',
   },
   {
     id: 'conv-2',
-    participant: { name: 'Cpl. Sarah Chen', role: 'military', isOnline: false },
+    participant: { name: 'Cpl. Sarah Chen', role: 'military_family', isOnline: false },
     lastMessage: "We're a military family with one child, relocating...",
     lastMessageTime: '5h ago',
     unreadCount: 0,
-    category: 'tenants',
+    category: 'military',
   },
   {
     id: 'conv-3',
-    participant: { name: 'Col. Robert Hayes', role: 'military', isOnline: false },
+    participant: { name: 'Col. Robert Hayes', role: 'military_family', isOnline: false },
     lastMessage: "Let's coordinate on the Fort Bragg listings.",
     lastMessageTime: '1d ago',
     unreadCount: 0,
-    category: 'tenants',
+    category: 'military',
   },
   {
     id: 'conv-4',

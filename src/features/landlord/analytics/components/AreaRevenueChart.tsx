@@ -24,12 +24,18 @@ const PLOT_TOP   = 4;
 const PLOT_BTM   = SVG_H - X_AXIS_H;          // 162
 const PLOT_W     = SVG_W - Y_AXIS_W;          // 281
 const PLOT_H     = PLOT_BTM - PLOT_TOP;       // 158
-const Y_MAX      = 8000;
-const Y_TICKS    = [0, 2000, 4000, 6000, 8000];
-const MONTHS     = ['Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb'];
 
-const toX = (i: number) => PLOT_LEFT + (i / (MONTHS.length - 1)) * PLOT_W;
-const toY = (v: number) => PLOT_TOP + PLOT_H * (1 - v / Y_MAX);
+/** Rounds a max value up to a "nice" axis ceiling (e.g. 5450 -> 6000, 37 -> 40). */
+function niceMax(value: number): number {
+  if (value <= 0) return 4;
+  const pow = Math.pow(10, Math.floor(Math.log10(value)));
+  const n = value / pow;
+  const step = n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10;
+  return step * pow;
+}
+
+const formatTick = (v: number) =>
+  v === 0 ? '0' : v >= 1000 ? `${+(v / 1000).toFixed(1)}k` : String(Math.round(v));
 
 function buildLinePath(pts: { x: number; y: number }[]): string {
   return pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
@@ -44,8 +50,18 @@ function buildAreaPath(pts: { x: number; y: number }[]): string {
 const GRID_DASH = '4,3';
 
 export default function AreaRevenueChart({ data }: Props) {
+  const count = Math.max(data.length, 2);
+  // Revenue drives the left axis; views are scaled to their own maximum so
+  // both lines stay readable even though their units differ.
+  const yMax = niceMax(Math.max(0, ...data.map((d) => d.revenue)));
+  const viewMax = Math.max(1, ...data.map((d) => d.views));
+  const yTicks = [0, 0.25, 0.5, 0.75, 1].map((f) => yMax * f);
+
+  const toX = (i: number) => PLOT_LEFT + (i / (count - 1)) * PLOT_W;
+  const toY = (v: number) => PLOT_TOP + PLOT_H * (1 - v / yMax);
+
   const revPts  = data.map((d, i) => ({ x: toX(i), y: toY(d.revenue) }));
-  const viewPts = data.map((d, i) => ({ x: toX(i), y: toY(d.views)   }));
+  const viewPts = data.map((d, i) => ({ x: toX(i), y: toY((d.views / viewMax) * yMax) }));
 
   return (
     <View style={styles.card}>
@@ -60,7 +76,7 @@ export default function AreaRevenueChart({ data }: Props) {
         </View>
         <View style={[styles.legendItem, { marginLeft: 12 }]}>
           <View style={[styles.legendDot, { backgroundColor: '#22C55E' }]} />
-          <Text style={styles.legendLabel}>Views</Text>
+          <Text style={styles.legendLabel}>Views (scaled)</Text>
         </View>
       </View>
 
@@ -79,7 +95,7 @@ export default function AreaRevenueChart({ data }: Props) {
         </Defs>
 
         {/* ── Y-axis grid lines + labels ── */}
-        {Y_TICKS.map((tick) => {
+        {yTicks.map((tick) => {
           const y = toY(tick);
           return (
             <React.Fragment key={tick}>
@@ -98,16 +114,16 @@ export default function AreaRevenueChart({ data }: Props) {
                 textAnchor="end"
                 fontFamily="Inter"
               >
-                {tick === 0 ? '0' : `${tick / 1000}k`}
+                {formatTick(tick)}
               </SvgText>
             </React.Fragment>
           );
         })}
 
         {/* ── X-axis labels ── */}
-        {MONTHS.map((m, i) => (
+        {data.map((d, i) => (
           <SvgText
-            key={m}
+            key={`${d.month}-${i}`}
             x={toX(i)}
             y={SVG_H - 3}
             fontSize={9}
@@ -115,7 +131,7 @@ export default function AreaRevenueChart({ data }: Props) {
             textAnchor="middle"
             fontFamily="Inter"
           >
-            {m}
+            {d.month}
           </SvgText>
         ))}
 

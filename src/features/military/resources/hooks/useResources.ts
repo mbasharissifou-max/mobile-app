@@ -69,10 +69,10 @@ function mapNearby(p: ApiNearbyPlace, category: ResourceCategory): Resource {
 export function useResources() {
   const [activeCategory, setActiveCategory] = useState<ResourceCategory>('schools');
   const [searchQuery, setSearchQuery] = useState('');
-  const { data } = useListResourcesQuery();
+  const { data, refetch: refetchResources } = useListResourcesQuery();
   const { coords, status: locationStatus } = useCurrentLocation();
 
-  const { data: nearby, isFetching: isSearchingNearby } = useGetNearbyPlacesQuery(
+  const { data: nearby, isFetching: isSearchingNearby, refetch: refetchNearby } = useGetNearbyPlacesQuery(
     coords ? { lat: coords.lat, lng: coords.lng, category: activeCategory, radiusMiles: 10, limit: 15 } : skipToken,
   );
 
@@ -114,5 +114,7 @@ export function useResources() {
     handleCategoryChange,
     isSearchingNearby: isSearchingNearby || locationStatus === 'loading',
     locationStatus,
+    // Nearby is skipped until we have coordinates, so only refetch it when active.
+    refetch: () => Promise.all([refetchResources(), coords ? refetchNearby() : undefined]),
   };
 }

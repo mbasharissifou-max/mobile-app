@@ -57,7 +57,7 @@ export function SettingsProfileCard({ user }: Props) {
 
         {/* Email */}
         <Text style={styles.email} numberOfLines={1}>
-          {user.email ?? 'john@mitchellproperties.com'}
+          {user.email ?? ''}
         </Text>
 
         {/* Verified Landlord badge */}
@@ -109,6 +109,7 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 100,
+    overflow: 'hidden',
     backgroundColor: '#275DAD',
     justifyContent: 'center',
     alignItems: 'center',

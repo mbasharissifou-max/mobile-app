@@ -1,12 +1,14 @@
 // src/features/landlord/properties/screens/LandlordPropertiesScreen.tsx
 
+import { apiErrorMessage } from '@/store/apiError';
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 import React from 'react';
 import {
   View,
   Text,
   ScrollView,
   Pressable,
-  StyleSheet,
+  StyleSheet, Alert,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -36,16 +38,40 @@ export default function LandlordPropertiesScreen() {
     handleDelete,
     handleDuplicate,
     handleShare,
+    refetch,
   } = useMyProperties();
+  const { refreshControl } = usePullToRefresh(refetch);
 
-  const onDuplicate = (id: string) => {
-    handleDuplicate(id);
-    toast.success('Property duplicated and saved as Draft.');
+  const onDuplicate = async (id: string) => {
+    try {
+      await handleDuplicate(id);
+      toast.success('Property duplicated', 'A copy was saved as a Draft.');
+    } catch (e) {
+      toast.error('Could not duplicate the property', apiErrorMessage(e, 'Please try again.'));
+    }
+  };
+
+  const onDelete = (id: string, title: string) => {
+    Alert.alert('Delete Listing', `Remove "${title}" permanently?`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await handleDelete(id);
+            toast.success('Listing deleted', `"${title}" was removed.`);
+          } catch (e) {
+            toast.error('Could not delete the listing', apiErrorMessage(e, 'Please try again.'));
+          }
+        },
+      },
+    ]);
   };
 
   const onShare = (id: string) => {
     handleShare(id);
-    toast.info('Link copied — share with potential tenants.');
+    toast.info('Link copied — share with military families.');
   };
 
   return (
@@ -57,6 +83,7 @@ export default function LandlordPropertiesScreen() {
       {/* ── Scrollable body ─────────────────────────────── */}
       <ScrollView
         style={styles.scroll}
+        refreshControl={refreshControl}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.scrollContent,
@@ -100,7 +127,7 @@ export default function LandlordPropertiesScreen() {
                     `/(landlord)/properties/add-property?id=${prop.id}&mode=edit` as any,
                   )
                 }
-                onDelete={() => handleDelete(prop.id)}
+                onDelete={() => onDelete(prop.id, prop.title)}
                 onDuplicate={() => onDuplicate(prop.id)}
                 onShare={() => onShare(prop.id)}
               />

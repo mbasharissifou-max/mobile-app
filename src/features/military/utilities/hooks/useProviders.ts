@@ -26,7 +26,7 @@ export function useProviders(
 
   const [searchQuery, setSearchQuery] =
     useState('');
-  const { providers: allProviders, connect } = useUtilityData();
+  const { providers: allProviders, connect, refetch } = useUtilityData();
 
   /*
   |--------------------------------------------------------------------------
@@ -136,5 +136,7 @@ export function useProviders(
     setSearchQuery,
 
     handleConnect,
+
+    refetch,
   };
 }

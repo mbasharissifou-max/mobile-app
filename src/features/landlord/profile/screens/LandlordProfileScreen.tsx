@@ -1,5 +1,6 @@
 // src/features/landlord/profile/screens/LandlordProfileScreen.tsx
 
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 import React from 'react';
 import { ScrollView, View, StyleSheet } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -16,12 +17,14 @@ import { SettingsDangerZone }    from '../components/SettingsDangerZone';
 
 export default function LandlordProfileScreen() {
   const insets               = useSafeAreaInsets();
-  const { user, handleSignOut } = useLandlordProfile();
+  const { user, handleSignOut, refetch } = useLandlordProfile();
+  const { refreshControl } = usePullToRefresh(refetch);
 
   return (
     <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
       <ScrollView
         showsVerticalScrollIndicator={false}
+        refreshControl={refreshControl}
         style={styles.scroll}
         contentContainerStyle={[
           styles.scrollContent,

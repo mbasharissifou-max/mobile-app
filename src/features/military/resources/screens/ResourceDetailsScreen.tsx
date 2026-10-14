@@ -1,3 +1,4 @@
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 import React from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -10,8 +11,9 @@ import { colors } from '@/shared/theme/colors';
 export default function ResourceDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { resource, handleCall, handleDirections, handleWebsite } =
+  const { resource, handleCall, handleDirections, handleWebsite, refetch } =
     useResourceDetails(id);
+  const { refreshControl } = usePullToRefresh(refetch);
 
   if (!resource) {
     return (
@@ -48,6 +50,7 @@ export default function ResourceDetailsScreen() {
     <ScreenWrapper safeTop={false} safeBottom={false}>
       <ScrollView
         showsVerticalScrollIndicator={false}
+        refreshControl={refreshControl}
         contentContainerStyle={styles.content}
       >
         {/* Header */}

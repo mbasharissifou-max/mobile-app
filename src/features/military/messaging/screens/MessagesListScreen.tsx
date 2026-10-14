@@ -1,4 +1,5 @@
 // src/features/military/messaging/screens/MessagesListScreen.tsx
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 import React from 'react';
 import { View, Text, FlatList, StyleSheet, TextInput } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -20,8 +21,9 @@ import UserSearchResultRow from '@/features/messaging/components/UserSearchResul
 export default function MessagesListScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { conversations, activeFilter, totalUnread, handleFilterChange, markAsRead } =
+  const { conversations, activeFilter, totalUnread, handleFilterChange, markAsRead, refetch } =
     useConversations();
+  const { refreshControl } = usePullToRefresh(refetch);
 
   // Military users can search both landlords and base partners to start a chat.
   // Omit the role filter so both show up; pass a role string here instead if
@@ -126,6 +128,7 @@ export default function MessagesListScreen() {
             ) : (
               <FlatList
                 data={conversations}
+                refreshControl={refreshControl}
                 keyExtractor={(item) => item.id}
                 renderItem={renderItem}
                 contentContainerStyle={styles.listContent}

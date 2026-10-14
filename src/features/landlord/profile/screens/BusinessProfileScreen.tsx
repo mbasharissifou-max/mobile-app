@@ -15,9 +15,9 @@ import { useSafeAreaInsets } from
 import { ScreenWrapper } from
   '@/shared/components/layout/ScreenWrapper';
 
-import {
-  BUSINESS_PROFILE_DATA,
-} from '../constants/businessProfileData';
+import { useBusinessProfile } from '../hooks/useBusinessProfile';
+
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 
 import {
   BusinessProfileHero,
@@ -38,7 +38,22 @@ import {
 export default function BusinessProfileScreen() {
   const insets = useSafeAreaInsets();
 
-  const profile = BUSINESS_PROFILE_DATA;
+  const {
+    business: profile,
+    refetch,
+    uploading,
+    changeAvatar,
+    changeCover,
+    editing,
+    saving,
+    form,
+    setField,
+    startEditing,
+    cancelEditing,
+    saveEdits,
+  } = useBusinessProfile();
+
+  const { refreshControl } = usePullToRefresh(refetch);
 
   return (
     <ScreenWrapper
@@ -49,7 +64,9 @@ export default function BusinessProfileScreen() {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        bounces={false}
+        refreshControl={refreshControl}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
         contentContainerStyle={[
           styles.content,
           {
@@ -62,6 +79,9 @@ export default function BusinessProfileScreen() {
         {/* Hero */}
         <BusinessProfileHero
           profile={profile}
+          uploading={uploading}
+          onChangeCover={changeCover}
+          onChangeAvatar={changeAvatar}
         />
 
         {/* Stats */}
@@ -72,11 +92,21 @@ export default function BusinessProfileScreen() {
         {/* Business Information */}
         <BusinessInformationCard
           information={profile.information}
+          editing={editing}
+          saving={saving}
+          form={form}
+          onChange={setField}
+          onEdit={startEditing}
+          onCancel={cancelEditing}
+          onSave={saveEdits}
         />
 
         {/* About */}
         <BusinessAboutCard
           text={profile.about}
+          editing={editing}
+          value={form.about}
+          onChange={(v) => setField('about', v)}
         />
 
       </ScrollView>

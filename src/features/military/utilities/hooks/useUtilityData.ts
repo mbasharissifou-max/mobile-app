@@ -25,8 +25,10 @@ export function mapProvider(p: ApiUtilityProvider): Provider {
 
 /** Providers from the backend plus the user's connections, kept in the shared store. */
 export function useUtilityData() {
-  const { data: providerData } = useListUtilityProvidersQuery();
-  const { data: connections } = useGetMyUtilityConnectionsQuery();
+  const providersQuery = useListUtilityProvidersQuery();
+  const connectionsQuery = useGetMyUtilityConnectionsQuery();
+  const providerData = providersQuery.data;
+  const connections = connectionsQuery.data;
   const [connectProvider] = useConnectUtilityProviderMutation();
 
   useEffect(() => {
@@ -50,5 +52,10 @@ export function useUtilityData() {
     [connectProvider],
   );
 
-  return { providers, connections: connections ?? [], connect };
+  const refetch = useCallback(
+    () => Promise.all([providersQuery.refetch(), connectionsQuery.refetch()]),
+    [providersQuery, connectionsQuery],
+  );
+
+  return { providers, connections: connections ?? [], connect, refetch };
 }

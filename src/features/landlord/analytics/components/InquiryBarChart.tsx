@@ -19,7 +19,7 @@ const BAR_R    = 4;   // bar corner radius
 const GRID_DASH = '3,2';
 
 export default function InquiryBarChart({ data }: Props) {
-  const maxInq = Math.max(...data.map((d) => d.inquiries));
+  const maxInq = Math.max(1, ...data.map((d) => d.inquiries));
 
   const totalGap   = (N + 1) * 6;
   const barW       = (SVG_W - totalGap) / N;       // ~20px
@@ -51,7 +51,7 @@ export default function InquiryBarChart({ data }: Props) {
             const y     = PLOT_TOP + PLOT_H - barH;
             return (
               <Rect
-                key={d.month}
+                key={`${d.month}-${i}`}
                 x={x}
                 y={y}
                 width={barW}

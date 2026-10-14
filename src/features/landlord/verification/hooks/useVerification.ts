@@ -101,6 +101,6 @@ export function useVerification() {
     handleSubmitVerification,
     loading: isLoading,
     error: null as string | null,
-    refetch: () => void refetch(),
+    refetch: () => refetch(),
   };
 }

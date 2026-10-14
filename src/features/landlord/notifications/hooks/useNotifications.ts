@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { LandlordNotification } from '../types/notification.types';
+import { landlordNotificationRoute } from '../../../notifications/notificationRoutes';
 import {
   timeAgo,
   useListNotificationsQuery,
@@ -22,6 +23,7 @@ export function useNotifications() {
         description: n.description ?? '',
         timestamp: timeAgo(n.createdAt),
         isRead: n.isRead,
+        route: landlordNotificationRoute(n),
         type: (LANDLORD_TYPES as readonly string[]).includes(n.type)
           ? (n.type as LandlordNotification['type'])
           : 'message',
@@ -35,6 +37,6 @@ export function useNotifications() {
     markAllRead: () => void markAll(),
     loading: isLoading,
     error: error ? 'Could not load notifications' : (null as string | null),
-    refetch: () => void refetch(),
+    refetch: () => refetch(),
   };
 }

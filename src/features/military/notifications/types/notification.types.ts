@@ -6,6 +6,8 @@ export interface NotificationItem {
   time: string;
   isNew: boolean;
   type?: string;
+  /** Screen that holds the source of this notification. */
+  route?: string | null;
 }
 
 export interface NotificationSectionData {

@@ -23,7 +23,7 @@ export default function LandlordGreetingHeader() {
             {greeting}, {userName} 👋
           </Text>
           <Text style={{ fontSize: 14 * scale, color: colors.textSecondary }}>
-            Manage your properties and tenants
+            Manage your properties and military renters
           </Text>
         </View>
         <Pressable

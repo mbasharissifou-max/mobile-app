@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useAuth } from '@/shared/context/AuthContext';
 import { useListPartnerEventsQuery } from '../../events/services/partnerEventsApi';
 import { useListPartnerResourcesQuery } from '../../resources/services/partnerResourcesApi';
@@ -19,14 +19,29 @@ import { useGetProfileDetailsQuery } from '../../../military/profile/services/pr
  */
 export function usePartnerOverview() {
   const { user } = useAuth();
-  const { data: me } = useGetMeQuery();
-  const { data: details } = useGetProfileDetailsQuery();
-  const { data: installation } = useGetMyInstallationQuery();
-  const { data: events } = useListPartnerEventsQuery();
-  const { data: resources } = useListPartnerResourcesQuery();
-  const { data: reports } = useListPartnerReportsQuery();
-  const { data: jobStats } = useGetMyJobStatsQuery();
-  const { data: conversations } = useListConversationsQuery();
+  const { data: me, refetch: refetchMe } = useGetMeQuery();
+  const { data: details, refetch: refetchDetails } = useGetProfileDetailsQuery();
+  const { data: installation, refetch: refetchInstallation } = useGetMyInstallationQuery();
+  const { data: events, refetch: refetchEvents } = useListPartnerEventsQuery();
+  const { data: resources, refetch: refetchResources } = useListPartnerResourcesQuery();
+  const { data: reports, refetch: refetchReports } = useListPartnerReportsQuery();
+  const { data: jobStats, refetch: refetchJobStats } = useGetMyJobStatsQuery();
+  const { data: conversations, refetch: refetchConversations } = useListConversationsQuery();
+
+  const refetch = useCallback(
+    () =>
+      Promise.all([
+        refetchMe(),
+        refetchDetails(),
+        refetchInstallation(),
+        refetchEvents(),
+        refetchResources(),
+        refetchReports(),
+        refetchJobStats(),
+        refetchConversations(),
+      ]),
+    [refetchMe, refetchDetails, refetchInstallation, refetchEvents, refetchResources, refetchReports, refetchJobStats, refetchConversations],
+  );
 
   return useMemo(() => {
     const eventItems = events?.items ?? [];
@@ -56,6 +71,7 @@ export function usePartnerOverview() {
         .filter((e) => e.status === 'published' && new Date(e.startsAt).getTime() >= Date.now())
         .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())
         .slice(0, 3),
+      refetch,
     };
-  }, [me, user, details, installation, events, resources, reports, jobStats, conversations]);
+  }, [me, user, details, installation, events, resources, reports, jobStats, conversations, refetch]);
 }

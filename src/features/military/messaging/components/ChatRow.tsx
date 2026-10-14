@@ -15,21 +15,21 @@ const ROLE_GRADIENTS: Record<string, [string, string]> = {
   landlord: ['#00BC7D', '#009689'],
   base_partner: ['#4F39F6', '#163B73'],
   support: ['#FFB900', '#FE9A00'],
-  tenant: ['#62748E', '#314158'],
+  military_family: ['#62748E', '#314158'],
 };
 
 const ROLE_BADGE_STYLES: Record<string, { bg: string; border: string; text: string }> = {
   landlord: { bg: '#ECFDF5', border: '#A4F4CF', text: '#007A55' },
   base_partner: { bg: '#EFF6FF', border: '#BEDBFF', text: '#1447E6' },
   support: { bg: '#FFFBEB', border: '#FEE685', text: '#BB4D00' },
-  tenant: { bg: '#F3F4F6', border: '#D1D5DB', text: '#374151' },
+  military_family: { bg: '#F3F4F6', border: '#D1D5DB', text: '#374151' },
 };
 
 const ROLE_LABELS: Record<string, string> = {
   landlord: 'Landlord',
   base_partner: 'Base Partner',
   support: 'Support',
-  tenant: 'Tenant',
+  military_family: 'Military',
 };
 
 export function ChatRow({ conversation, onPress }: ChatRowProps) {
@@ -42,8 +42,8 @@ export function ChatRow({ conversation, onPress }: ChatRowProps) {
     .toUpperCase()
     .slice(0, 2);
 
-  const gradient = ROLE_GRADIENTS[participant.role] || ROLE_GRADIENTS.tenant;
-  const badgeStyle = ROLE_BADGE_STYLES[participant.role] || ROLE_BADGE_STYLES.tenant;
+  const gradient = ROLE_GRADIENTS[participant.role] || ROLE_GRADIENTS.military_family;
+  const badgeStyle = ROLE_BADGE_STYLES[participant.role] || ROLE_BADGE_STYLES.military_family;
   const roleLabel = ROLE_LABELS[participant.role] || '';
 
   return (
@@ -69,19 +69,21 @@ export function ChatRow({ conversation, onPress }: ChatRowProps) {
           </Text>
           
           {/* Verified Icon */}
-          {participant.role !== 'tenant' && (
+          {participant.role !== 'military_family' && (
             <Ionicons name="shield-checkmark" size={13} color="#275DAD" style={styles.verifiedIcon} />
           )}
           
           {/* Role Badge */}
-          <View style={[
-            styles.roleBadge, 
-            { backgroundColor: badgeStyle.bg, borderColor: badgeStyle.border }
-          ]}>
-            <Text style={[styles.roleBadgeText, { color: badgeStyle.text }]}>
-              {roleLabel}
-            </Text>
-          </View>
+          {roleLabel ? (
+            <View style={[
+              styles.roleBadge, 
+              { backgroundColor: badgeStyle.bg, borderColor: badgeStyle.border }
+            ]}>
+              <Text style={[styles.roleBadgeText, { color: badgeStyle.text }]}>
+                {roleLabel}
+              </Text>
+            </View>
+          ) : null}
         </View>
         
         <Text style={styles.preview} numberOfLines={1}>

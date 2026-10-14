@@ -11,6 +11,16 @@ export interface ApiNotification {
   description?: string | null;
   isRead: boolean;
   createdAt: string;
+  /** Deep-link payload set by the backend (ids of the source entity). */
+  data?: NotificationData | null;
+}
+
+export interface NotificationData {
+  propertyId?: string;
+  inquiryId?: string;
+  conversationId?: string;
+  jobId?: string;
+  applicationId?: string;
 }
 
 interface ApiPage<T> {

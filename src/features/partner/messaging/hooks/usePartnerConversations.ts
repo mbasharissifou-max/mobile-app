@@ -90,5 +90,6 @@ export function usePartnerConversations() {
     handleFilterChange,
     markAsRead,
     loading: isLoading,
+    refetch,
   };
 }

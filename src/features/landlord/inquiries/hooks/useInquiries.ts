@@ -18,12 +18,12 @@ const initialsOf = (name: string) =>
     .toUpperCase();
 
 function mapInquiry(i: ApiInquiry): Inquiry {
-  const name = i.tenant?.name ?? 'Tenant';
+  const name = i.military?.name ?? 'Military member';
   return {
     id: i.id,
-    tenantName: name,
-    tenantRank: 'Military family',
-    tenantInitials: initialsOf(name),
+    militaryName: name,
+    militaryRank: 'Military family',
+    militaryInitials: initialsOf(name),
     propertyId: i.propertyId,
     propertyName: i.property?.title ?? 'Property',
     moveInDate: i.moveInDate
@@ -72,6 +72,6 @@ export function useInquiries() {
     handleChat,
     loading: isLoading,
     error: error ? 'Could not load inquiries' : (null as string | null),
-    refetch: () => void refetch(),
+    refetch: () => refetch(),
   };
 }

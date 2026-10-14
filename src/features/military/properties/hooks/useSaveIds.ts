@@ -10,9 +10,9 @@ import {
  * and the Saved screen always agree.
  */
 export function useSavedIds() {
-  const { data } = useGetSavedPropertyIdsQuery();
+  const { data, refetch } = useGetSavedPropertyIdsQuery();
   const [toggle] = useTogglePropertySaveMutation();
   const savedIds = useMemo(() => new Set<string>(data ?? []), [data]);
   const toggleSave = useCallback((id: string) => void toggle(id), [toggle]);
-  return { savedIds, toggleSave };
+  return { savedIds, toggleSave, refetch };
 }

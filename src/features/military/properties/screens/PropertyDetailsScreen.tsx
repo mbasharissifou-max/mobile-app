@@ -1,4 +1,5 @@
 // src/features/military/properties/screens/PropertyDetailsScreen.tsx
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 import React from 'react';
 import {
   View,
@@ -29,7 +30,7 @@ import { PropertyLandlordSection } from '../components/detail/PropertyLandlordSe
 import { PropertyLocationSection } from '../components/detail/PropertyLocationSection';
 import { NearbyResourcesSection } from '../components/detail/NearbyResourcesSection';
 import { MonthlyCostSection } from '../components/detail/MonthlyCostSection';
-import { TenantReviewsSection } from '../components/detail/TenantReviewsSection';
+import { MilitaryReviewsSection } from '../components/detail/MilitaryReviewsSection';
 import { PropertyDetailsSkeleton } from '../components/detail/PropertyDetailsSkeleton';
 // Removed PropertyDetailCTA import to fix overlap and white background issues
 
@@ -46,7 +47,9 @@ export default function PropertyDetailsScreen() {
     toggleSave,
     isExpanded,
     toggleExpanded,
+    refetch,
   } = usePropertyDetails(id || '');
+  const { refreshControl } = usePullToRefresh(refetch);
   const [createInquiry] = useCreateInquiryMutation();
   const [getOrCreateConversation, { isLoading: isOpeningChat }] =
     useGetOrCreateConversationMutation();
@@ -139,7 +142,7 @@ export default function PropertyDetailsScreen() {
       <ScrollView
         style={styles.scroll}
         showsVerticalScrollIndicator={false}
-        bounces={false}
+        refreshControl={refreshControl}
       >
         {/* ── Image Carousel ── */}
         <PropertyImageCarousel
@@ -210,9 +213,9 @@ export default function PropertyDetailsScreen() {
               />
             )}
 
-            {/* Tenant reviews */}
-            {property.tenantReviews && (
-              <TenantReviewsSection reviews={property.tenantReviews} />
+            {/* Military reviews */}
+            {property.militaryReviews && (
+              <MilitaryReviewsSection reviews={property.militaryReviews} />
             )}
 
             {/* ── Apply Now Button Section ── */}

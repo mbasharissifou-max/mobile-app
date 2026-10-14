@@ -1,6 +1,7 @@
 // src/features/landlord/analytics/types/analytics.types.ts
 
 export interface MonthlyDataPoint {
+  /** Short month label, e.g. "Oct" */
   month: string;
   views: number;
   revenue: number;
@@ -24,4 +25,10 @@ export interface AnalyticsStat {
   iconName: string;
   iconBg: string;
   iconColor: string;
+}
+
+export interface OccupancyBreakdown {
+  occupied: number;
+  vacant: number;
+  pending: number;
 }

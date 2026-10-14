@@ -6,6 +6,7 @@ import {
   Text,
   Pressable,
   StyleSheet,
+  ActivityIndicator,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,6 +14,7 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useAnalytics } from '../hooks/useAnalytics';
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 import AnalyticsStatCard  from '../components/AnalyticsStatCard';
 import AreaRevenueChart   from '../components/AreaRevenueChart';
 import InquiryBarChart    from '../components/InquiryBarChart';
@@ -22,7 +24,8 @@ import TopPropertyRow     from '../components/TopPropertyRow';
 export default function AnalyticsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { monthlyData, stats, topProperties } = useAnalytics();
+  const { monthlyData, stats, topProperties, occupancy, loading, error, refetch } = useAnalytics();
+  const { refreshControl } = usePullToRefresh(refetch);
 
   return (
     // Figma bg: linear-gradient(160deg, #FAFBFC 8.49%, #F0F6FF 50%, #F5F8FC 91.51%)
@@ -35,6 +38,7 @@ export default function AnalyticsScreen() {
     >
       <ScrollView
         showsVerticalScrollIndicator={false}
+        refreshControl={refreshControl}
         contentContainerStyle={[
           styles.scroll,
           { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 112 },
@@ -55,6 +59,15 @@ export default function AnalyticsScreen() {
         </View>
 
         {/* ── Content (20px horizontal padding from Figma) ──── */}
+        {loading ? (
+          <View style={{ paddingVertical: 80, alignItems: 'center' }}>
+            <ActivityIndicator color="#163B73" />
+          </View>
+        ) : error ? (
+          <View style={{ paddingVertical: 80, alignItems: 'center', paddingHorizontal: 32 }}>
+            <Text style={{ color: '#6B7FA3', textAlign: 'center' }}>{error}. Pull down to try again.</Text>
+          </View>
+        ) : (
         <View style={styles.content}>
 
           {/* ── 2×2 Stat Cards ─────────────────────────────── */}
@@ -79,7 +92,7 @@ export default function AnalyticsScreen() {
           {/* ── Bottom Row: Inquiry Trend + Occupancy ───────── */}
           <View style={[styles.sectionGap, styles.bottomRow]}>
             <InquiryBarChart data={monthlyData} />
-            <OccupancyDonut />
+            <OccupancyDonut occupancy={occupancy} />
           </View>
 
           {/* ── Top Performing Properties ────────────────────── */}
@@ -87,6 +100,11 @@ export default function AnalyticsScreen() {
             <View style={styles.card}>
               <Text style={styles.cardTitle}>Top Performing Properties</Text>
               <View style={styles.propertiesList}>
+                {topProperties.length === 0 ? (
+                  <Text style={{ color: '#6B7FA3', fontSize: 12 }}>
+                    No listings yet. Add a property to see how it performs.
+                  </Text>
+                ) : null}
                 {topProperties.map((prop, i) => (
                   <TopPropertyRow
                     key={prop.id}
@@ -99,6 +117,7 @@ export default function AnalyticsScreen() {
           </View>
 
         </View>
+        )}
       </ScrollView>
     </LinearGradient>
   );

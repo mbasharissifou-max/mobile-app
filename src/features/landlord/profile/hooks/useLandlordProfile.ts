@@ -47,6 +47,6 @@ export function useLandlordProfile() {
     handleSignOut,
     loading: isLoading,
     error: null as string | null,
-    refetch: () => void refetch(),
+    refetch: () => refetch(),
   };
 }

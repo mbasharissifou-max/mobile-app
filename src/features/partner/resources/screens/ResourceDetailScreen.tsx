@@ -1,4 +1,5 @@
 // src/features/partner/resources/screens/ResourceDetailScreen.tsx
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 import React from 'react';
 import {
   Alert,
@@ -89,7 +90,8 @@ export default function ResourceDetailScreen() {
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
 
-  const { data: listData } = useListPartnerResourcesQuery();
+  const { data: listData, refetch } = useListPartnerResourcesQuery();
+  const { refreshControl } = usePullToRefresh(refetch);
   const apiResource = (listData?.items ?? []).find((r) => r.id === id);
   const resource = (apiResource ? mapPartnerResource(apiResource) : undefined) as DetailResource | undefined;
   const [deleteResource] = useDeletePartnerResourceMutation();
@@ -227,6 +229,7 @@ const contactRows: ContactRowData[] = [
       {/* ── Scrollable content ── */}
       <ScrollView
         showsVerticalScrollIndicator={false}
+        refreshControl={refreshControl}
         style={{ flex: 1 }}
         contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
       >

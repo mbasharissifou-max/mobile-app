@@ -1,5 +1,6 @@
 // src/features/landlord/properties/screens/PropertyDetailManageScreen.tsx
 
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 import React from 'react';
 import {
   View,
@@ -18,7 +19,8 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useGetMyPropertyQuery } from '../services/landlordPropertiesApi';
+import { apiErrorMessage } from '@/store/apiError';
+import { useDeleteMyPropertyMutation, useGetMyPropertyQuery } from '../services/landlordPropertiesApi';
 import { mapLandlordProperty } from '../utils/landlordPropertyMappers';
 
 import { useToast } from '../../../../shared/hooks/useToast';
@@ -57,7 +59,9 @@ export default function PropertyDetailManageScreen() {
   const toast =
     useToast();
 
-  const { data: propertyData } = useGetMyPropertyQuery(String(id ?? ''), { skip: !id });
+  const [deleteProperty] = useDeleteMyPropertyMutation();
+  const { data: propertyData, refetch } = useGetMyPropertyQuery(String(id ?? ''), { skip: !id });
+  const { refreshControl } = usePullToRefresh(refetch);
   const property = propertyData ? mapLandlordProperty(propertyData) : undefined;
 
   // ------------------------------------------------------------------------
@@ -101,9 +105,14 @@ export default function PropertyDetailManageScreen() {
         {
           text: 'Delete',
           style: 'destructive',
-          onPress: () => {
-            toast.success('Listing deleted.');
-            router.back();
+          onPress: async () => {
+            try {
+              await deleteProperty(property.id).unwrap();
+              toast.success('Listing deleted', `"${property.title}" was removed.`);
+              router.back();
+            } catch (e) {
+              toast.error('Could not delete the listing', apiErrorMessage(e, 'Please try again.'));
+            }
           },
         },
       ],
@@ -112,7 +121,7 @@ export default function PropertyDetailManageScreen() {
 
   const handleShare = () =>
     toast.info(
-      'Link copied — share with potential tenants.',
+      'Link copied — share with military families.',
     );
 
   // ------------------------------------------------------------------------
@@ -127,6 +136,7 @@ export default function PropertyDetailManageScreen() {
     >
       <ScrollView
         style={styles.scroll}
+        refreshControl={refreshControl}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.scrollContent,

@@ -8,8 +8,8 @@ export interface ApiInquiry {
   id: string;
   propertyId: string;
   property?: { id: string; title: string } | null;
-  tenantId: string;
-  tenant?: { id: string; name: string } | null;
+  militaryId: string;
+  military?: { id: string; name: string } | null;
   conversationId?: string | null;
   moveInDate?: string | null;
   budgetMin?: number | null;

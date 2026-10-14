@@ -1,3 +1,4 @@
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 import React from 'react';
 
 import {
@@ -24,7 +25,9 @@ export default function VerificationScreen() {
     overallProgress,
     handleUpload,
     handleSubmitVerification,
+    refetch,
   } = useVerification();
+  const { refreshControl } = usePullToRefresh(refetch);
 
   const completedDocuments = documents.filter(
     (doc) => doc.isUploaded
@@ -47,6 +50,7 @@ export default function VerificationScreen() {
       {/* ── BODY ─────────────────────────────────────────────── */}
       <ScrollView
         style={s.scroll}
+        refreshControl={refreshControl}
         contentContainerStyle={s.content}
         showsVerticalScrollIndicator={false}
       >

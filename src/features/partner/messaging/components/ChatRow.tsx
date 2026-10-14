@@ -13,16 +13,19 @@ interface ChatRowProps {
 
 const ROLE_GRADIENTS: Record<string, [string, string]> = {
   family:  ['#62748E', '#314158'],
+  military_family: ['#62748E', '#314158'],
   support: ['#FFB900', '#FE9A00'],
 };
 
 const ROLE_BADGE_STYLES: Record<string, { bg: string; border: string; text: string }> = {
   family:  { bg: '#F3F4F6', border: '#D1D5DB', text: '#374151' },
+  military_family: { bg: '#F3F4F6', border: '#D1D5DB', text: '#374151' },
   support: { bg: '#FFFBEB', border: '#FEE685', text: '#BB4D00' },
 };
 
 const ROLE_LABELS: Record<string, string> = {
   family:  'Military Family',
+  military_family: 'Military Family',
   support: 'Support',
 };
 

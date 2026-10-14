@@ -1,3 +1,4 @@
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 import React from 'react';
 import {
   View,
@@ -26,10 +27,12 @@ export default function FeaturedPropertiesScreen() {
     activeFilter,
     searchQuery,
     loading,
+    refetch,
     handleToggleSave,
     handleFilterChange,
     handleSearch,
   } = usePropertyList();
+  const { refreshControl } = usePullToRefresh(refetch);
 
   const handlePropertyPress = (property: Property) => {
     router.push(`/(military)/properties/property-detail/${property.id}` as any);
@@ -90,6 +93,7 @@ export default function FeaturedPropertiesScreen() {
     <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
       <FlatList
         data={properties}
+        refreshControl={refreshControl}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
         showsVerticalScrollIndicator={false}

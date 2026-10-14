@@ -3,9 +3,9 @@ import { Inquiry } from '../types/inquiry.types';
 export const MOCK_INQUIRIES: Inquiry[] = [
   {
     id: 'inq-1',
-    tenantName: 'Marcus Williams',
-    tenantRank: 'Sgt.',
-    tenantInitials: 'MW',
+    militaryName: 'Marcus Williams',
+    militaryRank: 'Sgt.',
+    militaryInitials: 'MW',
     propertyId: 'prop-2',
     propertyName: 'Lakewood Family Home',
     moveInDate: 'Mar 15, 2025',
@@ -19,9 +19,9 @@ export const MOCK_INQUIRIES: Inquiry[] = [
   },
   {
     id: 'inq-2',
-    tenantName: 'Sarah Chen',
-    tenantRank: 'Cpl.',
-    tenantInitials: 'SC',
+    militaryName: 'Sarah Chen',
+    militaryRank: 'Cpl.',
+    militaryInitials: 'SC',
     propertyId: 'prop-1',
     propertyName: 'Sunset Ridge Apartments',
     moveInDate: 'Apr 1, 2025',
@@ -35,9 +35,9 @@ export const MOCK_INQUIRIES: Inquiry[] = [
   },
   {
     id: 'inq-3',
-    tenantName: 'James Rodriguez',
-    tenantRank: 'Lt.',
-    tenantInitials: 'JR',
+    militaryName: 'James Rodriguez',
+    militaryRank: 'Lt.',
+    militaryInitials: 'JR',
     propertyId: 'prop-3',
     propertyName: 'Harbor View Studio',
     moveInDate: 'May 1, 2025',

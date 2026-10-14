@@ -129,7 +129,7 @@ export function PropertyCard({ property, onSave, onPress }: PropertyCardProps) {
           )}
         </View>
 
-        {/* School / Landlord / Tenant scores */}
+        {/* School / Landlord / Military scores */}
         <View style={styles.scoreBar}>
           <View style={styles.scoreItem}>
             <Text style={styles.scoreEmoji}>🏫</Text>

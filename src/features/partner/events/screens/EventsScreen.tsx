@@ -1,3 +1,4 @@
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 import React from 'react';
 import {
   Pressable,
@@ -97,7 +98,9 @@ export default function EventsScreen() {
     setTimeframe,
     deleteEvent,
     duplicateEvent,
+    refetch,
   } = useEvents();
+  const { refreshControl } = usePullToRefresh(refetch);
 
   return (
     <ScreenWrapper
@@ -108,6 +111,7 @@ export default function EventsScreen() {
       <View style={styles.root}>
         <ScrollView
           style={styles.scroll}
+          refreshControl={refreshControl}
           contentContainerStyle={{
             paddingBottom: insets.bottom + 32,
           }}

@@ -24,7 +24,7 @@ const ROLES: Role[] = [
   {
     id: UserRole.LANDLORD,
     title: 'Landlord / Property Manager',
-    subtitle: 'List and manage properties for verified military tenants.',
+    subtitle: 'List and manage properties for verified military families.',
     iconName: 'business',
   },
   {

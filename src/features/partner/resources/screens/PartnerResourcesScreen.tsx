@@ -1,4 +1,5 @@
 // src/features/partner/resources/screens/PartnerResourcesScreen.tsx
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 import React from 'react';
 import {
   View,
@@ -30,7 +31,9 @@ export default function PartnerResourcesScreen() {
     searchQuery,
     setSearchQuery,
     loading,
+    refetch,
   } = useResources();
+  const { refreshControl } = usePullToRefresh(refetch);
 
   // ── Handlers ─────────────────────────────────────────────────────────────
   const handleView = (res: PartnerResource) => {
@@ -124,6 +127,7 @@ const handleEdit = (res: PartnerResource) => {
       ) : (
         <FlatList
           data={resources}
+          refreshControl={refreshControl}
           keyExtractor={(item) => item.id}
           renderItem={renderItem}
           contentContainerStyle={[

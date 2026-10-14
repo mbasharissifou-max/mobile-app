@@ -11,19 +11,23 @@ interface ChatRowProps {
   onPress: () => void;
 }
 
+// Keys are the roles the API sends (users.role).
 const ROLE_GRADIENTS: Record<string, [string, string]> = {
-  military: ['#62748E', '#314158'],
-  support:  ['#FFB900', '#FE9A00'],
+  military_family: ['#62748E', '#314158'],
+  base_partner:    ['#4F39F6', '#163B73'],
+  support:         ['#FFB900', '#FE9A00'],
 };
 
 const ROLE_BADGE_STYLES: Record<string, { bg: string; border: string; text: string }> = {
-  military: { bg: '#F3F4F6', border: '#D1D5DB', text: '#374151' },
-  support:  { bg: '#FFFBEB', border: '#FEE685', text: '#BB4D00' },
+  military_family: { bg: '#F3F4F6', border: '#D1D5DB', text: '#374151' },
+  base_partner:    { bg: '#EFF6FF', border: '#BEDBFF', text: '#1447E6' },
+  support:         { bg: '#FFFBEB', border: '#FEE685', text: '#BB4D00' },
 };
 
 const ROLE_LABELS: Record<string, string> = {
-  military: 'Military',
-  support:  'Support',
+  military_family: 'Military',
+  base_partner:    'Base Partner',
+  support:         'Support',
 };
 
 export default function ChatRow({ conversation, onPress }: ChatRowProps) {
@@ -36,8 +40,9 @@ export default function ChatRow({ conversation, onPress }: ChatRowProps) {
     .toUpperCase()
     .slice(0, 2);
 
-  const gradient = ROLE_GRADIENTS[participant.role] ?? ROLE_GRADIENTS.military;
-  const badgeStyle = ROLE_BADGE_STYLES[participant.role] ?? ROLE_BADGE_STYLES.military;
+  const gradient = ROLE_GRADIENTS[participant.role] ?? ROLE_GRADIENTS.military_family;
+  const badgeStyle = ROLE_BADGE_STYLES[participant.role] ?? ROLE_BADGE_STYLES.military_family;
+  // Never render an empty badge: unknown roles simply show no badge.
   const roleLabel = ROLE_LABELS[participant.role] ?? '';
 
   return (
@@ -62,9 +67,11 @@ export default function ChatRow({ conversation, onPress }: ChatRowProps) {
             {participant.name}
           </Text>
           <Ionicons name="shield-checkmark" size={13} color="#275DAD" style={styles.verifiedIcon} />
-          <View style={[styles.roleBadge, { backgroundColor: badgeStyle.bg, borderColor: badgeStyle.border }]}>
-            <Text style={[styles.roleBadgeText, { color: badgeStyle.text }]}>{roleLabel}</Text>
-          </View>
+          {roleLabel ? (
+            <View style={[styles.roleBadge, { backgroundColor: badgeStyle.bg, borderColor: badgeStyle.border }]}>
+              <Text style={[styles.roleBadgeText, { color: badgeStyle.text }]}>{roleLabel}</Text>
+            </View>
+          ) : null}
         </View>
         <Text style={styles.preview} numberOfLines={1}>
           <LastMessagePreview conversationId={conversation.id} text={lastMessage} />

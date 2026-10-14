@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { colors } from '../../../../shared/theme';
 import { MOCK_QUICK_STATS } from '../constants/partnerData';
 import type { ActivityFeedItem, PartnerMessage, PartnerStats, QuickStat, ScheduleItem } from '../types/partner.types';
@@ -26,8 +26,13 @@ const initialsOf = (name: string) =>
 export function usePartnerDashboard() {
   const { user } = useAuth();
   const overview = usePartnerOverview();
-  const { data: notifications } = useListNotificationsQuery(undefined, { pollingInterval: 20000, refetchOnMountOrArgChange: true });
-  const { data: conversations } = useListConversationsQuery();
+  const { data: notifications, refetch: refetchNotifications } = useListNotificationsQuery(undefined, { pollingInterval: 20000, refetchOnMountOrArgChange: true });
+  const { data: conversations, refetch: refetchConversations } = useListConversationsQuery();
+  const refetchOverview = overview.refetch;
+  const refetch = useCallback(
+    () => Promise.all([refetchOverview(), refetchNotifications(), refetchConversations()]),
+    [refetchOverview, refetchNotifications, refetchConversations],
+  );
 
   const greeting = useMemo(() => {
     const hour = new Date().getHours();
@@ -113,6 +118,6 @@ export function usePartnerDashboard() {
     date,
     loading: false,
     error: null as string | null,
-    refetch: () => {},
+    refetch,
   };
 }

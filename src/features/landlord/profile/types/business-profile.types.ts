@@ -30,3 +30,14 @@ export interface BusinessProfileData {
 
   about: string;
 }
+
+/** Editable business fields (email is the sign-in and stays read-only). */
+export interface BusinessEditForm {
+  companyName: string;
+  phone: string;
+  website: string;
+  address: string;
+  licenseNumber: string;
+  yearsExperience: string;
+  about: string;
+}

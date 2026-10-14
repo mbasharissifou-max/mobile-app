@@ -14,6 +14,7 @@ import { profileApi } from '@/features/military/profile/services/profileApi'; //
 import { landlordPropertiesApi } from '@/features/landlord/properties/services/landlordPropertiesApi'; // Landlord properties
 import { landlordInquiriesApi } from '@/features/landlord/inquiries/services/inquiriesApi'; // Landlord inquiries
 import { landlordVerificationApi } from '@/features/landlord/verification/services/verificationApi'; // Landlord verification
+import { landlordAnalyticsApi } from '@/features/landlord/analytics/services/analyticsApi'; // Landlord analytics
 import { landlordProfileApi } from '@/features/landlord/profile/services/landlordProfileApi'; // Landlord profile
 import { partnerEventsApi } from '@/features/partner/events/services/partnerEventsApi'; // Partner events
 import { partnerResourcesApi } from '@/features/partner/resources/services/partnerResourcesApi'; // Partner resources
@@ -37,6 +38,7 @@ export const store = configureStore({
     [partnerResourcesApi.reducerPath]: partnerResourcesApi.reducer, // Partner resources
     [partnerEventsApi.reducerPath]: partnerEventsApi.reducer, // Partner events
     [landlordProfileApi.reducerPath]: landlordProfileApi.reducer, // Landlord profile
+    [landlordAnalyticsApi.reducerPath]: landlordAnalyticsApi.reducer, // Landlord analytics
     [landlordVerificationApi.reducerPath]: landlordVerificationApi.reducer, // Landlord verification
     [landlordInquiriesApi.reducerPath]: landlordInquiriesApi.reducer, // Landlord inquiries
     [landlordPropertiesApi.reducerPath]: landlordPropertiesApi.reducer, // Landlord properties
@@ -61,6 +63,7 @@ export const store = configureStore({
       partnerResourcesApi.middleware, // Partner resources
       partnerEventsApi.middleware, // Partner events
       landlordProfileApi.middleware, // Landlord profile
+      landlordAnalyticsApi.middleware, // Landlord analytics
       landlordVerificationApi.middleware, // Landlord verification
       landlordInquiriesApi.middleware, // Landlord inquiries
       landlordPropertiesApi.middleware, // Landlord properties

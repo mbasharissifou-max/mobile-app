@@ -1,8 +1,8 @@
-export type MessageFilter = 'all' | 'unread' | 'tenants' | 'support' | 'archived';
+export type MessageFilter = 'all' | 'unread' | 'military' | 'support' | 'archived';
 
 export interface Participant {
   name: string;
-  role: 'military' | 'support';
+  role: 'military_family' | 'support' | 'base_partner' | 'landlord';
   avatar?: string;
   isOnline: boolean;
 }

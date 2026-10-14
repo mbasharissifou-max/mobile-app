@@ -26,18 +26,18 @@ export function useMyProperties(): UseMyPropertiesReturn {
   const handleTabChange = useCallback((tab: PropertyStatus) => setActiveTab(tab), []);
 
   const handleDelete = useCallback(
-    (id: string) => {
-      void deleteProperty(id);
+    async (id: string) => {
+      await deleteProperty(id).unwrap();
     },
     [deleteProperty],
   );
 
   /** A copy is created as a draft with the same details. */
   const handleDuplicate = useCallback(
-    (id: string) => {
+    async (id: string) => {
       const source = (data?.items ?? []).find((p) => p.id === id);
-      if (!source) return;
-      void createProperty({
+      if (!source) throw new Error('This listing could not be found.');
+      await createProperty({
         title: `${source.title} (Copy)`,
         description: source.description ?? undefined,
         propertyType: source.propertyType,
@@ -50,7 +50,7 @@ export function useMyProperties(): UseMyPropertiesReturn {
         baths: Number(source.baths) || 0,
         sqft: source.sqft ?? undefined,
         amenities: (source.amenities ?? []).map((a) => a.amenity),
-      });
+      }).unwrap();
     },
     [data, createProperty],
   );
@@ -67,6 +67,6 @@ export function useMyProperties(): UseMyPropertiesReturn {
     handleDelete,
     handleDuplicate,
     handleShare,
-    refetch: () => void refetch(),
+    refetch: () => refetch(),
   };
 }

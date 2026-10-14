@@ -104,7 +104,7 @@ export const MOCK_MESSAGES: Record<string, Message[]> = {
     {
       id: 'msg-1-4',
       conversationId: 'conv-1',
-      content: 'The current tenant moves out on July 28th, so August 1st would be the earliest. I\'ve attached the lease terms for your review.',
+      content: 'The current occupant moves out on July 28th, so August 1st would be the earliest. I\'ve attached the lease terms for your review.',
       senderId: 'conv-1',
       timestamp: '10:38 AM',
       type: 'text',

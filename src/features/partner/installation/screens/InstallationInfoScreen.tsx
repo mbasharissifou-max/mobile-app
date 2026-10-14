@@ -1,4 +1,5 @@
 // src/features/partner/installation/screens/InstallationInfoScreen.tsx
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 import React, { useEffect, useRef, useState } from 'react';
 import { apiErrorMessage } from '@/store/apiError';
 import {
@@ -301,7 +302,8 @@ export default function InstallationInfoScreen() {
   const [mode, setMode] = useState<InstallationMode>('view');
   const [saved, setSaved] = useState<InstallationData>(INITIAL_INSTALLATION);
   const [form, setForm] = useState<InstallationData>(INITIAL_INSTALLATION);
-  const { data: installationData } = useGetMyInstallationQuery();
+  const { data: installationData, refetch } = useGetMyInstallationQuery();
+  const { refreshControl } = usePullToRefresh(refetch);
   const [updateInstallation] = useUpdateMyInstallationMutation();
   const [upsertOffice] = useUpsertMyOfficeMutation();
   const loadedKey = useRef('');
@@ -429,6 +431,8 @@ export default function InstallationInfoScreen() {
 
       <ScrollView
         style={{ flex: 1 }}
+        // Only while viewing, so a refresh can never overwrite unsaved edits.
+        refreshControl={mode === 'view' ? refreshControl : undefined}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}

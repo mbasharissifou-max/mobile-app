@@ -1,4 +1,5 @@
 // src/features/landlord/inquiries/screens/InquiriesScreen.tsx
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 import React, { useState } from 'react';
 import {
   View,
@@ -42,7 +43,9 @@ export default function InquiriesScreen() {
     handleAccept,
     handleReject,
     handleChat,
+    refetch,
   } = useInquiries();
+  const { refreshControl } = usePullToRefresh(refetch);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTabFilter, setActiveTabFilter] = useState<TabFilter>('all');
@@ -57,7 +60,7 @@ const handleTabChange = (tab: TabFilter) => {
 
   const searchedInquiries = filteredInquiries.filter(
     (inquiry) =>
-      inquiry.tenantName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      inquiry.militaryName.toLowerCase().includes(searchQuery.toLowerCase()) ||
       inquiry.propertyName.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
@@ -81,7 +84,7 @@ const handleTabChange = (tab: TabFilter) => {
 >
   <Ionicons name="arrow-back" size={18} color="#163B73" />
 </Pressable>
-          <Text style={styles.title}>Tenant Inquiries</Text>
+          <Text style={styles.title}>Military Inquiries</Text>
         </View>
 
         {/* Search — Figma: rgba(255,255,255,0.85), border rgba(22,59,115,0.1), shadow 0 8 32 */}
@@ -131,35 +134,38 @@ const handleTabChange = (tab: TabFilter) => {
           </ScrollView>
         </View>
 
-        {/* List */}
-        {loading ? (
-          <View style={styles.listContent}>
-            {[0, 1, 2].map((i) => <InquiryCardSkeleton key={i} />)}
-          </View>
-        ) : searchedInquiries.length === 0 ? (
-          <View style={styles.emptyContainer}>
-            <EmptyState
-              icon="document-text-outline"
-              title="No inquiries found"
-              subtitle="Inquiries from military tenants will appear here"
+        {/* List — always a FlatList so pull-to-refresh works while loading / empty too */}
+        <FlatList
+          data={loading ? [] : searchedInquiries}
+          refreshControl={refreshControl}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => (
+            <InquiryCard
+              inquiry={item}
+              onAccept={() => handleAccept(item.id)}
+              onReject={() => handleReject(item.id)}
+              onChat={() => handleChat(item)}
             />
-          </View>
-        ) : (
-          <FlatList
-            data={searchedInquiries}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item }) => (
-              <InquiryCard
-                inquiry={item}
-                onAccept={() => handleAccept(item.id)}
-                onReject={() => handleReject(item.id)}
-                onChat={() => handleChat(item)}
-              />
-            )}
-            contentContainerStyle={styles.listContent}
-            showsVerticalScrollIndicator={false}
-          />
-        )}
+          )}
+          ListEmptyComponent={
+            loading ? (
+              <View style={{ gap: 16 }}>
+                {[0, 1, 2].map((i) => <InquiryCardSkeleton key={i} />)}
+              </View>
+            ) : (
+              <View style={styles.emptyContainer}>
+                <EmptyState
+                  icon="document-text-outline"
+                  title="No inquiries found"
+                  subtitle="Inquiries from military families will appear here"
+                />
+              </View>
+            )
+          }
+          contentContainerStyle={styles.listContent}
+          showsVerticalScrollIndicator={false}
+          alwaysBounceVertical
+        />
       </View>
     </View>
   );
@@ -276,8 +282,7 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   emptyContainer: {
-    flex: 1,
-    paddingHorizontal: 20,
+    paddingTop: 60,
     justifyContent: 'center',
   },
 });

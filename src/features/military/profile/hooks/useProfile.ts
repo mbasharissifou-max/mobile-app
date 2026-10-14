@@ -19,9 +19,10 @@ export function useProfile() {
   const router = useRouter();
   const { user, logout } = useAuth();
   const toast = useToast();
-  const { savedIds } = useSavedIds();
-  const { data: pcs } = useGetPcsDashboardQuery();
-  const { data: moves } = useGetMyMovesQuery();
+  const { savedIds, refetch: refetchSaved } = useSavedIds();
+  const { data: pcs, refetch: refetchPcs } = useGetPcsDashboardQuery();
+  const { data: moves, refetch: refetchMoves } = useGetMyMovesQuery();
+  const refetch = () => Promise.all([refetchSaved(), refetchPcs(), refetchMoves()]);
 
   const stats: ProfileStats = {
     propertiesSaved: savedIds.size,
@@ -63,5 +64,6 @@ export function useProfile() {
     userInitials,
     stats,
     handleSignOut,
+    refetch,
   };
 }
