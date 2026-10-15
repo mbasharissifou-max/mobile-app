@@ -28,6 +28,7 @@ export default function ProfileScreen() {
     userPhone,
     userLocation,
     userInitials,
+    avatarUrl,
     pcsStatus,
     reportDate,
     stats,
@@ -63,6 +64,7 @@ export default function ProfileScreen() {
         <View style={styles.sectionSpacing}>
           <ProfileCard
             initials={userInitials}
+            avatarUrl={avatarUrl}
             name={userName}
             email={userEmail}
             phone={userPhone}

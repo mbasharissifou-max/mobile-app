@@ -1,6 +1,7 @@
 // Real data for the military property screens.
 // GET /properties (public, approved + available), GET /properties/:id,
-// POST /properties/:id/inquiries, POST /properties/:id/reviews, POST /reports.
+// POST /properties/:id/inquiries (= "Apply Now"), GET /properties/applied/ids,
+// POST /properties/:id/reviews, POST /reports.
 // Saved ids + the save toggle live in homeApi so the home screen and these
 // screens always agree (one cache, one set of tags).
 
@@ -92,7 +93,7 @@ export interface ReportArgs {
 export const propertiesApi = createApi({
   reducerPath: 'propertiesApi',
   baseQuery: apiBaseQuery,
-  tagTypes: ['PropertyList', 'PropertyDetail'],
+  tagTypes: ['PropertyList', 'PropertyDetail', 'AppliedPropertyIds'],
   endpoints: (builder) => ({
     browseProperties: builder.query<ApiPage<ApiPropertyFull>, BrowseArgs | void>({
       query: (args) => ({
@@ -106,12 +107,19 @@ export const propertiesApi = createApi({
       query: (id) => ({ url: `/properties/${id}`, method: 'GET' }),
       providesTags: (_r, _e, id) => [{ type: 'PropertyDetail', id }],
     }),
+    // IDs of the listings this user has already applied to (an inquiry = an
+    // application). Lets the detail screen show "Already applied".
+    getAppliedPropertyIds: builder.query<string[], void>({
+      query: () => ({ url: '/properties/applied/ids', method: 'GET' }),
+      providesTags: ['AppliedPropertyIds'],
+    }),
     createInquiry: builder.mutation<unknown, InquiryArgs>({
       query: ({ propertyId, ...body }) => ({
         url: `/properties/${propertyId}/inquiries`,
         method: 'POST',
         body,
       }),
+      invalidatesTags: ['AppliedPropertyIds'],
     }),
     createReview: builder.mutation<unknown, { propertyId: string; rating: number; body?: string }>({
       query: ({ propertyId, ...body }) => ({
@@ -134,6 +142,7 @@ export const propertiesApi = createApi({
 export const {
   useBrowsePropertiesQuery,
   useGetPropertyQuery,
+  useGetAppliedPropertyIdsQuery,
   useCreateInquiryMutation,
   useCreateReviewMutation,
   useReportPropertyMutation,

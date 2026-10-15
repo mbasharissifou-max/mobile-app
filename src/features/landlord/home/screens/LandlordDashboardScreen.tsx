@@ -372,55 +372,64 @@ export default function LandlordDashboardScreen() {
                       }
                     }}
                     accessibilityRole={activity.route ? 'button' : undefined}
-                    style={({ pressed }) => [
-                      styles.activityRow,
-                      index < activities.length - 1 &&
-                        styles.activityDivider,
-                      pressed && styles.pressed,
-                    ]}
+                    style={({ pressed }) => pressed && styles.pressed}
                   >
+                    {/*
+                      IMPORTANT: the horizontal layout lives on this INNER View.
+                      flexDirection inside a Pressable style callback is dropped
+                      by the Fabric renderer, which stacked the icon / title /
+                      subtitle / time / chevron in a column.
+                    */}
                     <View
                       style={[
-                        styles.activityIcon,
-                        {
-                          backgroundColor: `${activity.iconColor}14`,
-                        },
+                        styles.activityRow,
+                        index < activities.length - 1 &&
+                          styles.activityDivider,
                       ]}
                     >
-                      <Ionicons
-                        name={ACTIVITY_ICONS[activity.type]}
-                        size={18}
-                        color={activity.iconColor}
-                      />
-                    </View>
-
-                    <View style={styles.activityCopy}>
-                      <Text
-                        style={styles.activityTitle}
-                        numberOfLines={1}
+                      <View
+                        style={[
+                          styles.activityIcon,
+                          {
+                            backgroundColor: `${activity.iconColor}14`,
+                          },
+                        ]}
                       >
-                        {activity.title}
+                        <Ionicons
+                          name={ACTIVITY_ICONS[activity.type]}
+                          size={18}
+                          color={activity.iconColor}
+                        />
+                      </View>
+
+                      <View style={styles.activityCopy}>
+                        <Text
+                          style={styles.activityTitle}
+                          numberOfLines={1}
+                        >
+                          {activity.title}
+                        </Text>
+
+                        <Text
+                          style={styles.activitySubtitle}
+                          numberOfLines={1}
+                        >
+                          {activity.subtitle}
+                        </Text>
+                      </View>
+
+                      <Text style={styles.activityTime}>
+                        {activity.timestamp}
                       </Text>
 
-                      <Text
-                        style={styles.activitySubtitle}
-                        numberOfLines={1}
-                      >
-                        {activity.subtitle}
-                      </Text>
+                      {activity.route ? (
+                        <Ionicons
+                          name="chevron-forward"
+                          size={14}
+                          color="#6B7FA3"
+                        />
+                      ) : null}
                     </View>
-
-                    <Text style={styles.activityTime}>
-                      {activity.timestamp}
-                    </Text>
-
-                    {activity.route ? (
-                      <Ionicons
-                        name="chevron-forward"
-                        size={14}
-                        color="#6B7FA3"
-                      />
-                    ) : null}
                   </Pressable>
                 ))
               )}
@@ -463,73 +472,73 @@ export default function LandlordDashboardScreen() {
                         `/(landlord)/messages/${msg.id}` as any
                       )
                     }
-                    style={({ pressed }) => [
-                      styles.messageCard,
-                      pressed && styles.pressed,
-                    ]}
+                    style={({ pressed }) => pressed && styles.pressed}
                   >
-                    <View style={styles.messageAvatarWrap}>
-                      {msg.avatarUrl ? (
-                        <Image
-                          source={{ uri: msg.avatarUrl }}
-                          style={styles.messageAvatar}
-                        />
-                      ) : (
-                        <View
-                          style={[
-                            styles.messageAvatar,
-                            styles.messageAvatarFallback,
-                          ]}
-                        >
-                          <Text style={styles.messageAvatarInitials}>
-                            {msg.initials}
-                          </Text>
-                        </View>
-                      )}
-
-                      {msg.isOnline ? (
-                        <View style={styles.onlineDot} />
-                      ) : null}
-                    </View>
-
-                    <View style={styles.messageCopy}>
-                      <View style={styles.messageTop}>
-                        <Text
-                          style={[
-                            styles.messageName,
-                            !!msg.unreadCount && styles.messageNameUnread,
-                          ]}
-                          numberOfLines={1}
-                        >
-                          {msg.sender}
-                        </Text>
-
-                        <Text style={styles.messageTime}>
-                          {msg.time}
-                        </Text>
-                      </View>
-
-                      <View style={styles.messageBottom}>
-                        <Text
-                          numberOfLines={1}
-                          style={[
-                            styles.messagePreview,
-                            !!msg.unreadCount &&
-                              styles.messagePreviewUnread,
-                          ]}
-                        >
-                          {msg.preview}
-                        </Text>
-
-                        {msg.unreadCount ? (
-                          <View style={styles.unreadBadge}>
-                            <Text style={styles.unreadBadgeText}>
-                              {msg.unreadCount > 9
-                                ? '9+'
-                                : msg.unreadCount}
+                    {/* Layout lives on the INNER View (Fabric drops flexDirection in Pressable style callbacks). */}
+                    <View style={styles.messageCard}>
+                      <View style={styles.messageAvatarWrap}>
+                        {msg.avatarUrl ? (
+                          <Image
+                            source={{ uri: msg.avatarUrl }}
+                            style={styles.messageAvatar}
+                          />
+                        ) : (
+                          <View
+                            style={[
+                              styles.messageAvatar,
+                              styles.messageAvatarFallback,
+                            ]}
+                          >
+                            <Text style={styles.messageAvatarInitials}>
+                              {msg.initials}
                             </Text>
                           </View>
+                        )}
+
+                        {msg.isOnline ? (
+                          <View style={styles.onlineDot} />
                         ) : null}
+                      </View>
+
+                      <View style={styles.messageCopy}>
+                        <View style={styles.messageTop}>
+                          <Text
+                            style={[
+                              styles.messageName,
+                              !!msg.unreadCount && styles.messageNameUnread,
+                            ]}
+                            numberOfLines={1}
+                          >
+                            {msg.sender}
+                          </Text>
+
+                          <Text style={styles.messageTime}>
+                            {msg.time}
+                          </Text>
+                        </View>
+
+                        <View style={styles.messageBottom}>
+                          <Text
+                            numberOfLines={1}
+                            style={[
+                              styles.messagePreview,
+                              !!msg.unreadCount &&
+                                styles.messagePreviewUnread,
+                            ]}
+                          >
+                            {msg.preview}
+                          </Text>
+
+                          {msg.unreadCount ? (
+                            <View style={styles.unreadBadge}>
+                              <Text style={styles.unreadBadgeText}>
+                                {msg.unreadCount > 9
+                                  ? '9+'
+                                  : msg.unreadCount}
+                              </Text>
+                            </View>
+                          ) : null}
+                        </View>
                       </View>
                     </View>
                   </Pressable>

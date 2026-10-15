@@ -1,9 +1,11 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, Image, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 interface ProfileCardProps {
   initials: string;
+  /** Profile photo; the initials are shown when there isn't one. */
+  avatarUrl?: string;
   name: string;
   email: string;
   phone: string;
@@ -14,6 +16,7 @@ interface ProfileCardProps {
 
 export function ProfileCard({
   initials,
+  avatarUrl,
   name,
   email,
   phone,
@@ -27,7 +30,11 @@ export function ProfileCard({
       <View style={styles.topRow}>
         {/* Avatar */}
         <View style={styles.avatar}>
-          <Text style={styles.avatarText}>{initials}</Text>
+          {avatarUrl ? (
+            <Image source={{ uri: avatarUrl }} style={styles.avatarImage} />
+          ) : (
+            <Text style={styles.avatarText}>{initials}</Text>
+          )}
         </View>
 
         {/* Info column */}
@@ -114,6 +121,11 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 15,
     elevation: 8,
+  },
+  avatarImage: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 16,
   },
   avatarText: {
     fontSize: 24,

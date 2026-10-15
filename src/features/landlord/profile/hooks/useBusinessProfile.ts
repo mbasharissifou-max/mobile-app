@@ -40,8 +40,12 @@ export function useBusinessProfile() {
   const [uploadCover] = useUploadCoverMutation();
 
   const [uploading, setUploading] = useState<'avatar' | 'cover' | null>(null);
+  // "Business Information" and "About" are edited independently, each with its
+  // own Edit / Save / Cancel. `form.about` is the About draft.
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [aboutEditing, setAboutEditing] = useState(false);
+  const [savingAbout, setSavingAbout] = useState(false);
   const [form, setForm] = useState<BusinessEditForm>(EMPTY_FORM);
 
   const business = useMemo<BusinessProfileData>(() => {
@@ -113,19 +117,30 @@ export function useBusinessProfile() {
 
   const startEditing = useCallback(() => {
     const lp = me?.landlordProfile;
-    setForm({
+    // Only the business fields are reset — an About draft in progress is kept.
+    // Email is never part of this form: it is the sign-in and can't be changed.
+    setForm((prev) => ({
+      ...prev,
       companyName: lp?.companyName ?? '',
       phone: me?.phone ?? '',
       website: lp?.website ?? '',
       address: lp?.address ?? '',
       licenseNumber: lp?.licenseNumber ?? '',
       yearsExperience: lp?.yearsExperience ?? '',
-      about: lp?.about ?? '',
-    });
+    }));
     setEditing(true);
   }, [me]);
 
   const cancelEditing = useCallback(() => setEditing(false), []);
+
+  /* ── About editing (its own section) ── */
+
+  const startAboutEditing = useCallback(() => {
+    setForm((prev) => ({ ...prev, about: me?.landlordProfile?.about ?? '' }));
+    setAboutEditing(true);
+  }, [me]);
+
+  const cancelAboutEditing = useCallback(() => setAboutEditing(false), []);
 
   const setField = useCallback((field: keyof BusinessEditForm, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -146,7 +161,6 @@ export function useBusinessProfile() {
         address: form.address.trim(),
         licenseNumber: form.licenseNumber.trim(),
         yearsExperience: form.yearsExperience.trim(),
-        about: form.about.trim(),
       }).unwrap();
       // Phone lives on the account; the endpoint also wants the (unchanged) name.
       if (form.phone.trim() !== (me.phone ?? '')) {
@@ -162,6 +176,20 @@ export function useBusinessProfile() {
     }
   }, [saving, me, form, saveProfile, saveContact, user, updateUser, toast]);
 
+  const saveAbout = useCallback(async () => {
+    if (savingAbout || !me) return;
+    setSavingAbout(true);
+    try {
+      await saveProfile({ about: form.about.trim() }).unwrap();
+      toast.success('About updated');
+      setAboutEditing(false);
+    } catch (e) {
+      toast.error('Could not save your description', apiErrorMessage(e, 'Please try again.'));
+    } finally {
+      setSavingAbout(false);
+    }
+  }, [savingAbout, me, form.about, saveProfile, toast]);
+
   return {
     business,
     loading: meQuery.isLoading,
@@ -176,5 +204,10 @@ export function useBusinessProfile() {
     startEditing,
     cancelEditing,
     saveEdits,
+    aboutEditing,
+    savingAbout,
+    startAboutEditing,
+    cancelAboutEditing,
+    saveAbout,
   };
 }

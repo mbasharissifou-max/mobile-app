@@ -1,13 +1,12 @@
 // src/features/landlord/properties/screens/PropertyDetailManageScreen.tsx
 
 import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
   ScrollView,
   StyleSheet,
-  Alert,
 } from 'react-native';
 
 import {
@@ -33,6 +32,7 @@ import PropertyDetailAmenities from '../components/PropertyDetailAmenities';
 import PropertyDetailActions from '../components/PropertyDetailActions';
 
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
+import { ConfirmModal } from '@/shared/components/ui/ConfirmModal';
 
 // --------------------------------------------------------------------------
 // Fallback description
@@ -64,6 +64,9 @@ export default function PropertyDetailManageScreen() {
   const { refreshControl } = usePullToRefresh(refetch);
   const property = propertyData ? mapLandlordProperty(propertyData) : undefined;
 
+  // Must stay above the early return below (hooks can't be conditional).
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+
   // ------------------------------------------------------------------------
   // Not found
   // ------------------------------------------------------------------------
@@ -93,30 +96,18 @@ export default function PropertyDetailManageScreen() {
       `/(landlord)/add-property?id=${property.id}&mode=edit` as any,
     );
 
-  const handleDelete = () => {
-    Alert.alert(
-      'Delete Listing',
-      `Remove "${property.title}" permanently?`,
-      [
-        {
-          text: 'Cancel',
-          style: 'cancel',
-        },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await deleteProperty(property.id).unwrap();
-              toast.success('Listing deleted', `"${property.title}" was removed.`);
-              router.back();
-            } catch (e) {
-              toast.error('Could not delete the listing', apiErrorMessage(e, 'Please try again.'));
-            }
-          },
-        },
-      ],
-    );
+  // Opens the confirmation modal (same one used by Sign Out).
+  const handleDelete = () => setShowDeleteConfirm(true);
+
+  const confirmDelete = async () => {
+    setShowDeleteConfirm(false);
+    try {
+      await deleteProperty(property.id).unwrap();
+      toast.success('Listing deleted', `"${property.title}" was removed.`);
+      router.back();
+    } catch (e) {
+      toast.error('Could not delete the listing', apiErrorMessage(e, 'Please try again.'));
+    }
   };
 
   const handleShare = () =>
@@ -224,6 +215,18 @@ export default function PropertyDetailManageScreen() {
           </View>
         </View>
       </ScrollView>
+
+      {/* Delete confirmation (same modal as Sign Out) */}
+      <ConfirmModal
+        visible={showDeleteConfirm}
+        title="Delete Listing?"
+        message={`Are you sure you want to permanently delete "${property.title}"? This action cannot be undone.`}
+        confirmLabel="Delete"
+        variant="danger"
+        icon="trash-outline"
+        onCancel={() => setShowDeleteConfirm(false)}
+        onConfirm={confirmDelete}
+      />
     </ScreenWrapper>
   );
 }

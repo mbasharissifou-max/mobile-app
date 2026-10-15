@@ -18,7 +18,9 @@ export function useRecentMessages() {
   const { data, isLoading, error, refetch } = useListConversationsQuery();
 
   const messages = useMemo(() => {
-    const conversations = data ?? [];
+    // A conversation with no messages yet (e.g. created when a chat was opened
+    // or an inquiry sent) has nothing to preview, so it isn't a "recent message".
+    const conversations = (data ?? []).filter((c) => Boolean(c.lastMessage));
     return [...conversations]
       .sort((a, b) => {
         const aTime = new Date(a.lastMessage?.sentAt ?? a.updatedAt).getTime();

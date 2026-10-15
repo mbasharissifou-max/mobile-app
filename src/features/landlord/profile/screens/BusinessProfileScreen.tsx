@@ -51,6 +51,11 @@ export default function BusinessProfileScreen() {
     startEditing,
     cancelEditing,
     saveEdits,
+    aboutEditing,
+    savingAbout,
+    startAboutEditing,
+    cancelAboutEditing,
+    saveAbout,
   } = useBusinessProfile();
 
   const { refreshControl } = usePullToRefresh(refetch);
@@ -104,9 +109,13 @@ export default function BusinessProfileScreen() {
         {/* About */}
         <BusinessAboutCard
           text={profile.about}
-          editing={editing}
+          editing={aboutEditing}
+          saving={savingAbout}
           value={form.about}
           onChange={(v) => setField('about', v)}
+          onEdit={startAboutEditing}
+          onCancel={cancelAboutEditing}
+          onSave={saveAbout}
         />
 
       </ScrollView>

@@ -94,10 +94,19 @@ export default function HomeScreen() {
         {checklistLoading ? <MovingChecklistSkeleton /> : <MovingChecklist checklist={checklist} />}
 
         {/* --- WIRED TO THE BACKEND: RecentMessages (step 5) --- */}
-        {messagesLoading ? <RecentMessagesSkeleton /> : <RecentMessages messages={messages} />}
+        {/* Nothing to show -> the whole section (title + See All) is removed. */}
+        {messagesLoading ? (
+          <RecentMessagesSkeleton />
+        ) : messages.length > 0 ? (
+          <RecentMessages messages={messages} />
+        ) : null}
 
         {/* --- WIRED TO THE BACKEND: UpcomingReminders (step 3) --- */}
-        {remindersLoading ? <UpcomingRemindersSkeleton /> : <UpcomingReminders reminders={reminders} />}
+        {remindersLoading ? (
+          <UpcomingRemindersSkeleton />
+        ) : reminders.length > 0 ? (
+          <UpcomingReminders reminders={reminders} />
+        ) : null}
         <View className="h-24" />
       </ScrollView>
     </ScreenWrapper>

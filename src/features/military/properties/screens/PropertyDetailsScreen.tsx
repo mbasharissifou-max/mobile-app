@@ -2,6 +2,7 @@
 import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 import React from 'react';
 import {
+  ActivityIndicator,
   View,
   Text,
   ScrollView,
@@ -16,7 +17,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 
 import { ScreenWrapper } from '../../../../shared/components/layout/ScreenWrapper';
 import { usePropertyDetails } from '../hooks/usePropertyDetails';
-import { useCreateInquiryMutation } from '../services/propertiesApi';
+import { usePropertyApply } from '../hooks/usePropertyApply';
 import { useGetOrCreateConversationMutation } from '@/features/messaging/services/messagingApi';
 import { useToast } from '@/shared/hooks/useToast';
 import { usePropertyNearby } from '../hooks/usePropertyNearby';
@@ -50,7 +51,7 @@ export default function PropertyDetailsScreen() {
     refetch,
   } = usePropertyDetails(id || '');
   const { refreshControl } = usePullToRefresh(refetch);
-  const [createInquiry] = useCreateInquiryMutation();
+  const { hasApplied, isApplying, checking, apply } = usePropertyApply(id || '');
   const [getOrCreateConversation, { isLoading: isOpeningChat }] =
     useGetOrCreateConversationMutation();
   // Real places around the listing (needs the listing to have coordinates).
@@ -75,15 +76,9 @@ export default function PropertyDetailsScreen() {
     );
   }
 
-  const handleApply = async () => {
-    try {
-      await createInquiry({ propertyId: id || '' }).unwrap();
-      toast.success('Application Submitted!', 'The landlord will be in touch soon.');
-      router.push('/(military)/profile' as any);
-    } catch (e: any) {
-      toast.error('Could not submit', e?.message ?? 'Please try again.');
-    }
-  };
+  // Apply is locked while the request runs, while we're still checking whether
+  // the user already applied, and for good once they have.
+  const applyLocked = hasApplied || isApplying || checking;
 
   // Contact -> phone's built-in dialer with the landlord's number.
   const handleCallLandlord = async () => {
@@ -220,8 +215,28 @@ export default function PropertyDetailsScreen() {
 
             {/* ── Apply Now Button Section ── */}
             <View style={[styles.applyContainer, { paddingBottom: insets.bottom + 20 }]}>
-              <Pressable style={styles.applyBtn} onPress={handleApply}>
-                <Text style={styles.applyBtnText}>Apply Now</Text>
+              <Pressable
+                style={[
+                  styles.applyBtn,
+                  hasApplied && styles.applyBtnApplied,
+                  !hasApplied && applyLocked && styles.applyBtnBusy,
+                ]}
+                onPress={apply}
+                disabled={applyLocked}
+                accessibilityRole="button"
+                accessibilityState={{ disabled: applyLocked, busy: isApplying }}
+              >
+                {/* Layout lives on an inner View (Fabric drops flexDirection set in a Pressable style). */}
+                <View style={styles.applyBtnRow}>
+                  {isApplying ? (
+                    <ActivityIndicator color="#FFFFFF" />
+                  ) : hasApplied ? (
+                    <Ionicons name="checkmark-circle" size={20} color="#1E7B3A" />
+                  ) : null}
+                  <Text style={[styles.applyBtnText, hasApplied && styles.applyBtnTextApplied]}>
+                    {hasApplied ? 'Already applied' : isApplying ? 'Applying…' : 'Apply Now'}
+                  </Text>
+                </View>
               </Pressable>
             </View>
             
@@ -285,9 +300,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  applyBtnBusy: {
+    opacity: 0.6,
+  },
+  applyBtnApplied: {
+    backgroundColor: '#E6F4EA',
+    borderWidth: 1,
+    borderColor: '#B7DFC2',
+  },
+  applyBtnRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
   applyBtnText: {
     fontFamily: 'Inter_700Bold',
     fontSize: 16,
     color: '#FFFFFF',
+  },
+  applyBtnTextApplied: {
+    color: '#1E7B3A',
   },
 });

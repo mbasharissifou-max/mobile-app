@@ -2,11 +2,13 @@ import React, { useState } from 'react';
 import {
   View,
   Text,
+  Image,
   ScrollView,
   Pressable,
   TextInput,
   Modal,
   StyleSheet,
+  ActivityIndicator,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -17,15 +19,27 @@ import { colors } from '@/shared/theme/colors';
 
 export default function EditProfileScreen() {
   const router = useRouter();
-  const { form, avatarUri, updateField, handleAvatarChange, handleSave } = useEditProfile();
+  const {
+    form,
+    avatarUri,
+    saving,
+    loading,
+    loadFailed,
+    reload,
+    updateField,
+    handleAvatarChange,
+    handleSave,
+  } = useEditProfile();
 
   const [branchModalVisible, setBranchModalVisible] = useState(false);
   const [relationModalVisible, setRelationModalVisible] = useState(false);
 
   const initials = form.fullName
     .split(' ')
+    .filter(Boolean)
     .map((n) => n[0])
     .join('')
+    .slice(0, 2)
     .toUpperCase();
 
   return (
@@ -36,11 +50,31 @@ export default function EditProfileScreen() {
           <Ionicons name="arrow-back" size={24} color={colors.textPrimary} />
         </Pressable>
         <Text style={styles.headerTitle}>Edit Profile</Text>
-        <Pressable onPress={handleSave} hitSlop={8}>
-          <Text style={styles.saveButton}>Save</Text>
+        <Pressable onPress={handleSave} hitSlop={8} disabled={saving || loading || loadFailed}>
+          {saving ? (
+            <ActivityIndicator size="small" color={colors.primary} />
+          ) : (
+            <Text style={[styles.saveButton, (loading || loadFailed) && styles.saveButtonDisabled]}>Save</Text>
+          )}
         </Pressable>
       </View>
 
+      {loading ? (
+        <View style={styles.stateBox}>
+          <ActivityIndicator color={colors.primary} />
+        </View>
+      ) : null}
+
+      {loadFailed ? (
+        <View style={styles.stateBox}>
+          <Text style={styles.stateText}>We couldn't load your profile.</Text>
+          <Pressable style={styles.retryBtn} onPress={reload}>
+            <Text style={styles.retryText}>Try again</Text>
+          </Pressable>
+        </View>
+      ) : null}
+
+      {!loading && !loadFailed ? (
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}
@@ -49,7 +83,11 @@ export default function EditProfileScreen() {
         {/* Avatar Section */}
         <Pressable style={styles.avatarSection} onPress={handleAvatarChange}>
           <View style={styles.avatarLarge}>
-            <Text style={styles.avatarText}>{initials}</Text>
+            {avatarUri ? (
+              <Image source={{ uri: avatarUri }} style={styles.avatarImage} />
+            ) : (
+              <Text style={styles.avatarText}>{initials}</Text>
+            )}
             <View style={styles.avatarOverlay}>
               <Ionicons name="camera" size={16} color="#FFFFFF" />
             </View>
@@ -61,9 +99,9 @@ export default function EditProfileScreen() {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Personal Information</Text>
 
-          {renderField('Full Name', form.fullName, (v) => updateField('fullName', v))}
+          {renderField('Full Name', form.fullName, (v) => updateField('fullName', v), false, 'default', 120)}
           {renderField('Email', form.email, () => {}, true)}
-          {renderField('Phone Number', form.phone, (v) => updateField('phone', v), false, 'phone-pad')}
+          {renderField('Phone Number', form.phone, (v) => updateField('phone', v), false, 'phone-pad', 40)}
 
           {/* Branch Dropdown */}
           <Text style={styles.fieldLabel}>Military Branch</Text>
@@ -71,12 +109,14 @@ export default function EditProfileScreen() {
             style={styles.dropdownField}
             onPress={() => setBranchModalVisible(true)}
           >
-            <Text style={styles.dropdownText}>{form.branch}</Text>
+            <Text style={form.branch ? styles.dropdownText : styles.dropdownPlaceholder}>
+              {form.branch || 'Select branch'}
+            </Text>
             <Ionicons name="chevron-down" size={18} color={colors.textSecondary} />
           </Pressable>
 
-          {renderField('Rank', form.rank, (v) => updateField('rank', v))}
-          {renderField('Current Duty Station', form.dutyStation, (v) => updateField('dutyStation', v))}
+          {renderField('Rank', form.rank, (v) => updateField('rank', v), false, 'default', 20)}
+          {renderField('Current Duty Station', form.dutyStation, (v) => updateField('dutyStation', v), false, 'default', 160)}
 
           {/* Bio */}
           <Text style={styles.fieldLabel}>Bio</Text>
@@ -96,8 +136,8 @@ export default function EditProfileScreen() {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Emergency Contact</Text>
 
-          {renderField('Contact Name', form.emergencyName, (v) => updateField('emergencyName', v))}
-          {renderField('Contact Phone', form.emergencyPhone, (v) => updateField('emergencyPhone', v), false, 'phone-pad')}
+          {renderField('Contact Name', form.emergencyName, (v) => updateField('emergencyName', v), false, 'default', 120)}
+          {renderField('Contact Phone', form.emergencyPhone, (v) => updateField('emergencyPhone', v), false, 'phone-pad', 40)}
 
           {/* Relationship Dropdown */}
           <Text style={styles.fieldLabel}>Relationship</Text>
@@ -105,7 +145,9 @@ export default function EditProfileScreen() {
             style={styles.dropdownField}
             onPress={() => setRelationModalVisible(true)}
           >
-            <Text style={styles.dropdownText}>{form.emergencyRelation}</Text>
+            <Text style={form.emergencyRelation ? styles.dropdownText : styles.dropdownPlaceholder}>
+              {form.emergencyRelation || 'Select relationship'}
+            </Text>
             <Ionicons name="chevron-down" size={18} color={colors.textSecondary} />
           </Pressable>
         </View>
@@ -113,6 +155,7 @@ export default function EditProfileScreen() {
         {/* Bottom spacer */}
         <View style={{ height: 40 }} />
       </ScrollView>
+      ) : null}
 
       {/* Branch Modal */}
       <Modal visible={branchModalVisible} animationType="slide" transparent>
@@ -200,7 +243,8 @@ function renderField(
   value: string,
   onChange: (v: string) => void,
   disabled = false,
-  keyboard: 'default' | 'phone-pad' = 'default'
+  keyboard: 'default' | 'phone-pad' = 'default',
+  maxLength?: number
 ) {
   return (
     <View style={editStyles.fieldGroup}>
@@ -211,6 +255,7 @@ function renderField(
         onChangeText={onChange}
         editable={!disabled}
         keyboardType={keyboard}
+        maxLength={maxLength}
         placeholderTextColor={colors.textSecondary}
       />
     </View>
@@ -264,6 +309,32 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_600SemiBold',
     color: colors.primary,
   },
+  saveButtonDisabled: {
+    opacity: 0.4,
+  },
+  stateBox: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 12,
+    paddingBottom: 80,
+  },
+  stateText: {
+    fontSize: 14,
+    fontFamily: 'Inter_400Regular',
+    color: colors.textSecondary,
+  },
+  retryBtn: {
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    backgroundColor: colors.primary,
+    borderRadius: 12,
+  },
+  retryText: {
+    fontSize: 14,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#FFFFFF',
+  },
   content: {
     paddingHorizontal: 20,
     paddingBottom: 40,
@@ -280,6 +351,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  avatarImage: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 45,
   },
   avatarText: {
     fontSize: 30,
@@ -353,6 +429,11 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontFamily: 'Inter_400Regular',
     color: colors.textPrimary,
+  },
+  dropdownPlaceholder: {
+    fontSize: 15,
+    fontFamily: 'Inter_400Regular',
+    color: colors.textSecondary,
   },
   modalOverlay: {
     flex: 1,

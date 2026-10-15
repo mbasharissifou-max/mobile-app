@@ -2,13 +2,13 @@
 
 import { apiErrorMessage } from '@/store/apiError';
 import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
   ScrollView,
   Pressable,
-  StyleSheet, Alert,
+  StyleSheet,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -24,6 +24,7 @@ import LandlordPropertyCard from '../components/LandlordPropertyCard';
 import LandlordPropertyCardSkeleton from '../components/LandlordPropertyCard.skeleton';
 
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
+import { ConfirmModal } from '@/shared/components/ui/ConfirmModal';
 
 export default function LandlordPropertiesScreen() {
   const router = useRouter();
@@ -51,22 +52,26 @@ export default function LandlordPropertiesScreen() {
     }
   };
 
+  // Listing waiting for delete confirmation. The target is kept after the modal
+  // closes so its text doesn't blank out during the slide-out animation.
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+
   const onDelete = (id: string, title: string) => {
-    Alert.alert('Delete Listing', `Remove "${title}" permanently?`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await handleDelete(id);
-            toast.success('Listing deleted', `"${title}" was removed.`);
-          } catch (e) {
-            toast.error('Could not delete the listing', apiErrorMessage(e, 'Please try again.'));
-          }
-        },
-      },
-    ]);
+    setDeleteTarget({ id, title });
+    setShowDeleteConfirm(true);
+  };
+
+  const confirmDelete = async () => {
+    setShowDeleteConfirm(false);
+    if (!deleteTarget) return;
+    const { id, title } = deleteTarget;
+    try {
+      await handleDelete(id);
+      toast.success('Listing deleted', `"${title}" was removed.`);
+    } catch (e) {
+      toast.error('Could not delete the listing', apiErrorMessage(e, 'Please try again.'));
+    }
   };
 
   const onShare = (id: string) => {
@@ -161,6 +166,18 @@ export default function LandlordPropertiesScreen() {
           <Text style={styles.fabText}>Property</Text>
         </Pressable>
       </LinearGradient>
+
+      {/* ── Delete confirmation (same modal as Sign Out) ─── */}
+      <ConfirmModal
+        visible={showDeleteConfirm}
+        title="Delete Listing?"
+        message={`Are you sure you want to permanently delete "${deleteTarget?.title ?? 'this listing'}"? This action cannot be undone.`}
+        confirmLabel="Delete"
+        variant="danger"
+        icon="trash-outline"
+        onCancel={() => setShowDeleteConfirm(false)}
+        onConfirm={confirmDelete}
+      />
     </ScreenWrapper>
   );
 }
