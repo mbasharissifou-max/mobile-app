@@ -89,6 +89,7 @@ export default function MilitaryLayout() {
       <Tabs.Screen name="jobs"          options={{ href: null, tabBarStyle: { display: 'none' } }} />
       <Tabs.Screen name="bah"           options={{ href: null, tabBarStyle: { display: 'none' } }} />
       <Tabs.Screen name="resources"     options={{ href: null, tabBarStyle: { display: 'none' } }} />
+      <Tabs.Screen name="events"        options={{ href: null, tabBarStyle: { display: 'none' } }} />
       <Tabs.Screen name="properties"    options={{ href: null, tabBarStyle: { display: 'none' } }} />
     </Tabs>
   );

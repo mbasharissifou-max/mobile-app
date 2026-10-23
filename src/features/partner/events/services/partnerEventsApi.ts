@@ -1,8 +1,9 @@
 // Partner events: GET/POST /partner/events, GET/PATCH/DELETE /partner/events/:id,
-// PATCH /partner/events/:id/publish | unpublish.
+// PATCH /partner/events/:id/publish | unpublish, POST /uploads/event-cover.
 
 import { createApi } from '@reduxjs/toolkit/query/react';
 import { apiBaseQuery } from '../../../../store/baseQuery';
+import { uploadImageRequest } from '../../../../shared/utils/uploadImage';
 
 export interface ApiPartnerEvent {
   id: string;
@@ -13,10 +14,12 @@ export interface ApiPartnerEvent {
   endsAt?: string | null;
   location?: string | null;
   description?: string | null;
+  maxParticipants?: number | null;
+  coverImageUrl?: string | null;
   attendees?: {
     id: string;
     status: 'confirmed' | 'pending' | 'cancelled';
-    user?: { name: string } | null;
+    user?: { id?: string; name: string; avatarUrl?: string | null } | null;
   }[];
 }
 
@@ -24,9 +27,12 @@ export interface SaveEventPayload {
   title: string;
   type: 'event' | 'announcement';
   startsAt: string;
-  endsAt?: string;
+  /** null clears the value on an update. */
+  endsAt?: string | null;
   location?: string;
   description?: string;
+  maxParticipants?: number | null;
+  coverImageUrl?: string | null;
 }
 
 export const partnerEventsApi = createApi({
@@ -62,6 +68,11 @@ export const partnerEventsApi = createApi({
       query: (id) => ({ url: `/partner/events/${id}`, method: 'DELETE' }),
       invalidatesTags: ['PartnerEvents'],
     }),
+    uploadEventCover: builder.mutation<{ url: string }, { uri: string }>({
+      async queryFn({ uri }, _api, _extra, baseQuery) {
+        return uploadImageRequest<{ url: string }>('/uploads/event-cover', uri, baseQuery as never, 'event-cover') as never;
+      },
+    }),
   }),
 });
 
@@ -73,4 +84,5 @@ export const {
   usePublishPartnerEventMutation,
   useUnpublishPartnerEventMutation,
   useDeletePartnerEventMutation,
+  useUploadEventCoverMutation,
 } = partnerEventsApi;

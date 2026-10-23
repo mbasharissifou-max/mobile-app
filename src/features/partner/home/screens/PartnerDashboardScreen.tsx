@@ -23,82 +23,38 @@ import PartnerQuickActionsSkeleton from '../components/PartnerQuickActions.skele
 import {usePartnerDashboard} from '../hooks/usePartnerDashboard';
 type IconName = keyof typeof Ionicons.glyphMap;
 
-interface PartnerStat {
-  id: string;
-  value: string;
-  label: string;
-  icon: IconName;
-  iconColor: string;
-  iconBackground: string;
-}
-
-interface QuickAction {
-  id: string;
-  label: string;
-  icon: IconName;
-  route: string;
-}
-
-interface ScheduleItem {
-  id: string;
-  time: string;
-  title: string;
-}
-
-interface ActivityItem {
-  id: string;
-  text: string;
-  time: string;
-  dotColor: string;
-}
-
-interface MessageItem {
-  id: string;
-  initials: string;
-  name: string;
-  preview: string;
-  time: string;
-  online?: boolean;
-  unread?: number;
-  route: string;
-}
-
-const STATS: PartnerStat[] = [
-  { id: 'families', value: '1,247', label: 'Families Served', icon: 'people-outline', iconColor: '#163B73', iconBackground: 'rgba(22,59,115,0.094)' },
-  { id: 'resources', value: '48', label: 'Active Resources', icon: 'cube-outline', iconColor: '#275DAD', iconBackground: 'rgba(39,93,173,0.094)' },
-  { id: 'events', value: '6', label: 'Upcoming Events', icon: 'calendar-outline', iconColor: '#F4C542', iconBackground: 'rgba(244,197,66,0.094)' },
-  { id: 'reports', value: '12', label: 'Open Reports', icon: 'flag-outline', iconColor: '#EF4444', iconBackground: 'rgba(239,68,68,0.094)' },
-  { id: 'jobs', value: '23', label: 'Published Jobs', icon: 'briefcase-outline', iconColor: '#22C55E', iconBackground: 'rgba(34,197,94,0.094)' },
-  { id: 'messages', value: '8', label: 'Unread Messages', icon: 'chatbubble-outline', iconColor: '#F59E0B', iconBackground: 'rgba(245,158,11,0.094)' },
-];
-
-const QUICK_ACTIONS: QuickAction[] = [
-  { id: 'installation', label: 'Installation Info', icon: 'business-outline', route: '/(partner)/profile/installation' },
-  { id: 'events', label: 'Events', icon: 'calendar-outline', route: '/(partner)/events' },
-  { id: 'reports', label: 'Reports', icon: 'flag-outline', route: '/(partner)/reports' },
-  { id: 'jobs', label: 'Job Mgmt.', icon: 'briefcase-outline', route: '/(partner)/jobs' },
-];
-
-const SCHEDULE: ScheduleItem[] = [
-  { id: '1', time: '10:00 AM', title: 'Family Day Event Setup Review' },
-  { id: '2', time: '2:00 PM', title: 'Q3 Resource Submissions Review' },
-  { id: '3', time: '4:30 PM', title: 'Spouse Employment Workshop Planning' },
-];
-
-const ACTIVITIES: ActivityItem[] = [
-  { id: '1', text: 'New report submitted by Rodriguez Family', time: '2 min ago', dotColor: '#FB2C36' },
-  { id: '2', text: 'Job listing by Booz Allen approved', time: '1 hr ago', dotColor: '#00C950' },
-  { id: '3', text: 'PCS Orientation event published', time: '3 hrs ago', dotColor: '#51A2FF' },
-];
-
-const MESSAGES: MessageItem[] = [
-  { id: 'pc-1', initials: 'RF', name: 'Rodriguez Family', preview: 'Thank you for the update!', time: '2m', online: true, unread: 3, route: '/(partner)/messages/pc-1' },
-  { id: 'pc-2', initials: 'WS', name: 'Williams, Sarah', preview: 'When is the next PCS orientation?', time: '18m', online: true, unread: 1, route: '/(partner)/messages/pc-2' },
-  { id: 'pc-3', initials: 'DM', name: 'Davis, Michael', preview: 'Got it, appreciate the quick response.', time: '1h', route: '/(partner)/messages/pc-3' },
-];
+const initialsOf = (name: string) =>
+  name
+    .split(' ')
+    .filter(Boolean)
+    .map((w) => w.charAt(0))
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
 
 export default function PartnerDashboardScreen() {
-  const { loading, refetch } = usePartnerDashboard();   // ← the name here is what you use
+  const {
+    loading,
+    error,
+    refetch,
+    stats,
+    upcomingEventsCount,
+    schedule,
+    activityFeed,
+    recentMessages,
+    userName,
+    baseName,
+    greeting,
+    date,
+  } = usePartnerDashboard();
+  const STATS = [
+    { id: 'families', value: stats.familiesServed, label: 'Families Served', icon: 'people-outline' as const, iconColor: '#163B73', iconBackground: 'rgba(22,59,115,0.094)' },
+    { id: 'resources', value: stats.activeResources, label: 'Active Resources', icon: 'cube-outline' as const, iconColor: '#275DAD', iconBackground: 'rgba(39,93,173,0.094)' },
+    { id: 'events', value: upcomingEventsCount, label: 'Upcoming Events', icon: 'calendar-outline' as const, iconColor: '#F4C542', iconBackground: 'rgba(244,197,66,0.094)' },
+    { id: 'reports', value: stats.openReports, label: 'Open Reports', icon: 'flag-outline' as const, iconColor: '#EF4444', iconBackground: 'rgba(239,68,68,0.094)' },
+    { id: 'jobs', value: stats.publishedJobs, label: 'Published Jobs', icon: 'briefcase-outline' as const, iconColor: '#22C55E', iconBackground: 'rgba(34,197,94,0.094)' },
+    { id: 'messages', value: stats.unreadMessages, label: 'Unread Messages', icon: 'chatbubble-outline' as const, iconColor: '#F59E0B', iconBackground: 'rgba(245,158,11,0.094)' },
+  ];
   const { refreshControl } = usePullToRefresh(refetch);
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -135,12 +91,12 @@ export default function PartnerDashboardScreen() {
               style={styles.avatar}
             >
               <Text style={[styles.avatarText, heavyFontsLoaded && { fontFamily: 'Inter_800ExtraBold' }]}>
-                MT
+                {initialsOf(userName) || 'BP'}
               </Text>
             </LinearGradient>
             <View>
               <Text style={[styles.baseName, heavyFontsLoaded && { fontFamily: 'Inter_800ExtraBold' }]}>
-                Fort Liberty
+                {baseName || 'Your installation'}
               </Text>
               <Text style={styles.baseType}>Base Partner</Text>
             </View>
@@ -155,15 +111,22 @@ export default function PartnerDashboardScreen() {
               style={styles.hero}
             >
               <Text style={[styles.heroTitle, heavyFontsLoaded && { fontFamily: 'Inter_900Black' }]}>
-                Good Morning 👋
+                {greeting} 👋
               </Text>
-              <Text style={styles.heroSubtitle}>Fort Liberty Base Partner</Text>
+              <Text style={styles.heroSubtitle}>{baseName ? `${baseName} Base Partner` : 'Base Partner'}</Text>
               <View style={styles.heroDateRow}>
                 <Ionicons name="location-outline" size={11} color="#BEDBFF" />
-                <Text style={styles.heroDate}>Saturday, July 19, 2026 · Fort Liberty, NC</Text>
+                <Text style={styles.heroDate}>{date}</Text>
               </View>
             </LinearGradient>
           </View>
+
+          {error ? (
+            <Pressable style={styles.errorBanner} onPress={() => refetch()}>
+              <Ionicons name="cloud-offline-outline" size={14} color="#B91C1C" />
+              <Text style={styles.errorBannerText}>{error}. Tap to retry.</Text>
+            </Pressable>
+          ) : null}
 
           {/* ── QUICK STATISTICS ── */}
           <View style={styles.section}>
@@ -175,7 +138,7 @@ export default function PartnerDashboardScreen() {
                     <Ionicons name={stat.icon} size={18} color={stat.iconColor} />
                   </View>
                   <Text style={[styles.statValue, heavyFontsLoaded && { fontFamily: 'Inter_900Black' }]}>
-                    {stat.value}
+                    {loading ? '–' : stat.value.toLocaleString()}
                   </Text>
                   <Text style={styles.statLabel} numberOfLines={1}>{stat.label}</Text>
                 </View>
@@ -186,20 +149,29 @@ export default function PartnerDashboardScreen() {
 
 {loading ? <PartnerQuickActionsSkeleton /> : <PartnerQuickActions />}
 
-          {/* ── TODAY'S SCHEDULE ── */}
+          {/* ── UPCOMING EVENTS ── */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>TODAY'S SCHEDULE</Text>
+            <Text style={styles.sectionTitle}>UPCOMING EVENTS</Text>
             <View style={styles.listCard}>
-              {SCHEDULE.map((item, i) => (
-                <View key={item.id} style={[styles.scheduleRow, i < SCHEDULE.length - 1 && styles.divider]}>
-                  <View style={styles.timeBox}>
-                    <Text style={styles.timeText}>{item.time}</Text>
-                  </View>
-                  <View style={styles.timeRule} />
-                  <Text style={styles.scheduleTitle}>{item.title}</Text>
-                  <Ionicons name="chevron-forward" size={13} color="#CBD5E1" />
-                </View>
-              ))}
+              {schedule.length === 0 ? (
+                <Text style={styles.emptyRow}>No upcoming events. Create one from the Events tab.</Text>
+              ) : (
+                schedule.map((item, i) => (
+                  <Pressable
+                    key={item.id}
+                    onPress={() => router.push(`/(partner)/events/${item.id}` as any)}
+                    style={[styles.scheduleRow, i < schedule.length - 1 && styles.divider]}
+                  >
+                    <View style={styles.timeBox}>
+                      <Text style={styles.timeText}>{item.time.split(' · ')[0]}</Text>
+                      <Text style={styles.timeText}>{item.time.split(' · ')[1]}</Text>
+                    </View>
+                    <View style={styles.timeRule} />
+                    <Text style={styles.scheduleTitle} numberOfLines={2}>{item.title}</Text>
+                    <Ionicons name="chevron-forward" size={13} color="#CBD5E1" />
+                  </Pressable>
+                ))
+              )}
             </View>
           </View>
 
@@ -207,11 +179,14 @@ export default function PartnerDashboardScreen() {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>RECENT ACTIVITIES</Text>
             <View style={styles.listCard}>
-              {ACTIVITIES.map((item, i) => (
-                <View key={item.id} style={[styles.activityRow, i < ACTIVITIES.length - 1 && styles.divider]}>
+              {activityFeed.length === 0 ? (
+                <Text style={styles.emptyRow}>No recent activity yet.</Text>
+              ) : null}
+              {activityFeed.map((item, i) => (
+                <View key={item.id} style={[styles.activityRow, i < activityFeed.length - 1 && styles.divider]}>
                   <View style={[styles.activityDot, { backgroundColor: item.dotColor }]} />
-                  <Text style={styles.activityText} numberOfLines={1}>{item.text}</Text>
-                  <Text style={styles.activityTime}>{item.time}</Text>
+                  <Text style={styles.activityText} numberOfLines={1}>{item.description}</Text>
+                  <Text style={styles.activityTime}>{item.timestamp}</Text>
                 </View>
               ))}
             </View>
@@ -227,13 +202,16 @@ export default function PartnerDashboardScreen() {
             </View>
 
             <View style={styles.listCard}>
-              {MESSAGES.map((msg, i) => (
+              {recentMessages.length === 0 ? (
+                <Text style={styles.emptyRow}>No conversations yet.</Text>
+              ) : null}
+              {recentMessages.map((msg, i) => (
                 <Pressable
                   key={msg.id}
-                  onPress={() => router.push(msg.route as any)}
+                  onPress={() => router.push(`/(partner)/messages/${msg.id}` as any)}
                   style={({ pressed }) => [
                     styles.msgRow,
-                    i < MESSAGES.length - 1 && styles.divider,
+                    i < recentMessages.length - 1 && styles.divider,
                     pressed && styles.pressed,
                   ]}
                 >
@@ -248,7 +226,7 @@ export default function PartnerDashboardScreen() {
                       >
                         <Text style={styles.msgInitials}>{msg.initials}</Text>
                       </LinearGradient>
-                      {msg.online && <View style={styles.onlineDot} />}
+                      {msg.isOnline && <View style={styles.onlineDot} />}
                     </View>
 
                     {/* 2. Content + Timestamp / Badge */}
@@ -256,7 +234,7 @@ export default function PartnerDashboardScreen() {
                       {/* Top Row: Name + Time */}
                       <View style={styles.msgHeaderRow}>
                         <Text numberOfLines={1} style={styles.msgName}>
-                          {msg.name}
+                          {msg.sender}
                         </Text>
                         <Text style={styles.msgTime}>{msg.time}</Text>
                       </View>
@@ -266,14 +244,14 @@ export default function PartnerDashboardScreen() {
                         <Text numberOfLines={1} style={styles.msgPreview}>
                           {msg.preview}
                         </Text>
-                        {msg.unread ? (
+                        {msg.unreadCount ? (
                           <LinearGradient
                             colors={['#163B73', '#275DAD']}
                             start={{ x: 0, y: 0 }}
                             end={{ x: 1, y: 1 }}
                             style={styles.badge}
                           >
-                            <Text style={styles.badgeText}>{msg.unread}</Text>
+                            <Text style={styles.badgeText}>{msg.unreadCount}</Text>
                           </LinearGradient>
                         ) : null}
                       </View>
@@ -306,6 +284,17 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.7,
   },
+  errorBanner: {
+    marginTop: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    padding: 12,
+    borderRadius: 12,
+    backgroundColor: '#FEE2E2',
+  },
+  errorBannerText: { flex: 1, fontSize: 12, color: '#B91C1C', fontFamily: 'Inter_500Medium' },
+  emptyRow: { padding: 16, fontSize: 12, color: '#90A1B9', fontFamily: 'Inter_400Regular' },
 
   // ── CHANGE 4: identityBar loses absolute/zIndex, gains background so it
   //              sits visually above the scroll content ──

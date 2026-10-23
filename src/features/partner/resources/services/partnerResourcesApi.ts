@@ -14,6 +14,7 @@ export interface ApiPartnerResource {
   website?: string | null;
   hours?: string | null;
   isPublished: boolean;
+  viewCount?: number;
   createdAt: string;
 }
 

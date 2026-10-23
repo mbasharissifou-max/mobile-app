@@ -3,7 +3,7 @@ import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
-import { ABOUT_STATS } from '../constants/settingsData';
+import Constants from 'expo-constants';
 import { colors } from '@/shared/theme/colors';
 
 export default function AboutScreen() {
@@ -29,15 +29,6 @@ export default function AboutScreen() {
           </View>
           <Text style={styles.appName}>HouseOps Partners</Text>
           <Text style={styles.tagline}>Supporting military families at your installation</Text>
-        </View>
-
-        <View style={styles.statsRow}>
-          {ABOUT_STATS.map((stat, index) => (
-            <View key={index} style={styles.statCard}>
-              <Text style={styles.statValue}>{stat.value}</Text>
-              <Text style={styles.statLabel}>{stat.label}</Text>
-            </View>
-          ))}
         </View>
 
         <View style={styles.card}>
@@ -74,8 +65,8 @@ export default function AboutScreen() {
           </View>
         </View>
 
-        <Text style={styles.version}>Version 1.0.0</Text>
-        <Text style={styles.copyright}>© 2024 HouseOps. All rights reserved.</Text>
+        <Text style={styles.version}>Version {Constants.expoConfig?.version ?? '1.0.0'}</Text>
+        <Text style={styles.copyright}>© {new Date().getFullYear()} HouseOps. All rights reserved.</Text>
       </ScrollView>
     </ScreenWrapper>
   );
@@ -89,10 +80,6 @@ const styles = StyleSheet.create({
   logoCircle: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.primary, justifyContent: 'center', alignItems: 'center' },
   appName: { fontSize: 24, fontFamily: 'Inter_700Bold', color: colors.textPrimary },
   tagline: { fontSize: 14, fontFamily: 'Inter_400Regular', color: colors.textSecondary },
-  statsRow: { flexDirection: 'row', paddingHorizontal: 20, gap: 10, marginBottom: 20 },
-  statCard: { flex: 1, backgroundColor: colors.surfaceWarm, borderWidth: 1.17, borderColor: 'rgba(255,255,255,0.8)', borderRadius: 14, paddingVertical: 14, alignItems: 'center', gap: 4 },
-  statValue: { fontSize: 20, fontFamily: 'Inter_700Bold', color: colors.primary },
-  statLabel: { fontSize: 11, fontFamily: 'Inter_400Regular', color: colors.textSecondary },
   card: { marginHorizontal: 20, backgroundColor: colors.surfaceWarm, borderWidth: 1.17, borderColor: 'rgba(255,255,255,0.8)', borderRadius: 20, padding: 16, gap: 8, marginBottom: 16 },
   cardTitle: { fontSize: 16, fontFamily: 'Inter_600SemiBold', color: colors.textPrimary },
   cardText: { fontSize: 14, fontFamily: 'Inter_400Regular', color: colors.textSecondary, lineHeight: 22 },

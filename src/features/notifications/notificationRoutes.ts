@@ -25,6 +25,24 @@ export function landlordNotificationRoute(n: Pick<ApiNotification, 'type' | 'dat
   }
 }
 
+/** Base partner flow: reports, event registrations, job reviews, chat. */
+export function partnerNotificationRoute(n: Pick<ApiNotification, 'type' | 'data'>): Route {
+  const d = n.data ?? {};
+  switch (n.type) {
+    case 'report':
+      return d.reportId ? `/(partner)/reports/${d.reportId}` : '/(partner)/reports';
+    case 'event':
+      return d.eventId ? `/(partner)/events/${d.eventId}` : '/(partner)/events';
+    case 'job':
+    case 'job_posted':
+      return '/(partner)/jobs';
+    case 'message':
+      return d.conversationId ? `/(partner)/messages/${d.conversationId}` : '/(partner)/messages';
+    default:
+      return null;
+  }
+}
+
 /** Military flow. */
 export function militaryNotificationRoute(n: Pick<ApiNotification, 'type' | 'data'>): Route {
   const d = n.data ?? {};

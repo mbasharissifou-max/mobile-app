@@ -27,6 +27,7 @@ export interface ParsedHours {
 /** Hours are stored as "Mon–Fri: 8:00 AM – 5:00 PM; Sat: 9:00 AM – 1:00 PM; Sun: Closed". */
 export function buildHours(weekdayOpen: string, weekdayClose: string, satOpen: string, satClose: string): string {
   const range = (a: string, b: string) => (a.trim() && b.trim() ? `${a.trim()} – ${b.trim()}` : 'Closed');
+  if (!weekdayOpen.trim() && !weekdayClose.trim() && !satOpen.trim() && !satClose.trim()) return '';
   return `Mon–Fri: ${range(weekdayOpen, weekdayClose)}; Sat: ${range(satOpen, satClose)}; Sun: Closed`;
 }
 
@@ -55,11 +56,17 @@ export function mapPartnerResource(r: ApiPartnerResource): PartnerResource & { h
     phone: r.phone ?? '',
     address: r.address ?? '',
     website: r.website ?? '',
-    url: r.website ?? '',
+    url: r.website ? normalizeWebsite(r.website) : '',
     isPublished: r.isPublished,
-    isVerified: false,
-    viewCount: 0,
+    viewCount: r.viewCount ?? 0,
     createdAt: r.createdAt,
     hours: parseHours(r.hours),
   };
+}
+
+/** Adds https:// when the partner typed a bare domain. */
+export function normalizeWebsite(value: string): string {
+  const v = value.trim();
+  if (!v) return '';
+  return /^https?:\/\//i.test(v) ? v : `https://${v}`;
 }

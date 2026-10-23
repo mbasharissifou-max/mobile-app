@@ -1,6 +1,6 @@
 import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 import React from 'react';
-import { ScrollView, View, Text, Pressable } from 'react-native';
+import { ScrollView, View, Text, Pressable, ActivityIndicator } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -8,10 +8,15 @@ import { ScreenWrapper } from '../../../../shared/components/layout/ScreenWrappe
 import { colors } from '../../../../shared/theme';
 import { useNotifications } from '../hooks/useNotifications';
 import NotificationSection from '../components/NotificationSection';
+import type { PartnerNotification } from '../types/notification.types';
 export default function PartnerNotificationsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { notifications, markAsRead, markAllRead, refetch } = useNotifications();
+  const { notifications, markAsRead, markAllRead, loading, error, refetch } = useNotifications();
+  const openNotification = (n: PartnerNotification) => {
+    if (!n.isRead) markAsRead(n.id);
+    if (n.route) router.push(n.route as any);
+  };
   const { refreshControl } = usePullToRefresh(refetch);
   const unread = notifications.filter((n) => !n.isRead);
   const read = notifications.filter((n) => n.isRead);
@@ -26,7 +31,15 @@ export default function PartnerNotificationsScreen() {
           {unread.length > 0 && <Pressable onPress={markAllRead}><Text style={{ color: colors.primary, fontSize: 13, fontWeight: '600' }}>Mark all read</Text></Pressable>}
         </View>
         <View style={{ paddingHorizontal: 20 }}>
-          {notifications.length === 0 ? <View style={{ alignItems: 'center', paddingVertical: 40 }}><Text style={{ color: colors.textSecondary }}>No notifications</Text></View> : (<><NotificationSection title="New" notifications={unread} onMarkRead={markAsRead} /><NotificationSection title="Earlier" notifications={read} onMarkRead={markAsRead} /></>)}
+          {loading && notifications.length === 0 ? (
+            <View style={{ alignItems: 'center', paddingVertical: 40 }}><ActivityIndicator color={colors.primary} /></View>
+          ) : error && notifications.length === 0 ? (
+            <View style={{ alignItems: 'center', paddingVertical: 40 }}><Text style={{ color: colors.textSecondary }}>{error}. Pull down to try again.</Text></View>
+          ) : notifications.length === 0 ? (
+            <View style={{ alignItems: 'center', paddingVertical: 40 }}><Text style={{ color: colors.textSecondary }}>No notifications</Text></View>
+          ) : (
+            <><NotificationSection title="New" notifications={unread} onOpen={openNotification} /><NotificationSection title="Earlier" notifications={read} onOpen={openNotification} /></>
+          )}
         </View>
         <View className="h-24" />
       </ScrollView>

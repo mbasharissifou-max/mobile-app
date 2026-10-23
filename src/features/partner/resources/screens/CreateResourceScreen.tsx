@@ -1,6 +1,6 @@
 // src/features/partner/resources/screens/CreateResourceScreen.tsx
 import React, { useState } from 'react';
-import { apiErrorMessage } from '@/store/apiError';
+import { extractErrorMessage } from '@/shared/utils/apiError';
 import {
   View,
   Text,
@@ -9,13 +9,14 @@ import {
   Pressable,
   Switch,
   StyleSheet,
+  ActivityIndicator,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useToast } from '@/shared/hooks/useToast';
 import { useCreatePartnerResourceMutation } from '../services/partnerResourcesApi';
-import { buildHours, categoryToBackend } from '../hooks/resourceMappers';
+import { buildHours, categoryToBackend, normalizeWebsite } from '../hooks/resourceMappers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenWrapper } from '../../../../shared/components/layout/ScreenWrapper';
 import { RESOURCE_CATEGORIES } from '../constants/resourcesData';
@@ -172,13 +173,13 @@ export default function CreateResourceScreen() {
   const [satOpen, setSatOpen] = useState('');
   const [satClose, setSatClose] = useState('');
   const [description, setDescription] = useState('');
-  const [isVerified, setIsVerified] = useState(false);
+  const [isPublished, setIsPublished] = useState(true);
   const toast = useToast();
   const [createResource, { isLoading: saving }] = useCreatePartnerResourceMutation();
 
   const handleSave = async () => {
-    if (!name.trim() || !category) {
-      toast.error('Missing details', 'Choose a category and enter a name.');
+    if (!name.trim() || !category || !address.trim()) {
+      toast.error('Missing details', 'Choose a category and enter a name and address.');
       return;
     }
     try {
@@ -188,14 +189,14 @@ export default function CreateResourceScreen() {
         description: description.trim() || undefined,
         address: address.trim() || undefined,
         phone: phone.trim() || undefined,
-        website: website.trim() || undefined,
+        website: normalizeWebsite(website) || undefined,
         hours: buildHours(weekdayOpen, weekdayClose, satOpen, satClose),
-        isPublished: true,
+        isPublished,
       }).unwrap();
-      toast.success('Resource saved', 'It is now visible to military families.');
+      toast.success('Resource saved', isPublished ? 'It is now visible to military families.' : 'Saved as hidden.');
       router.replace('/(partner)/resources' as any);
     } catch (e: any) {
-      toast.error('Could not save resource', apiErrorMessage(e, 'Please try again.'));
+      toast.error('Could not save resource', extractErrorMessage(e, 'Please try again.'));
     }
   };
 
@@ -223,26 +224,6 @@ export default function CreateResourceScreen() {
         contentContainerStyle={{ paddingBottom: insets.bottom + 80 }}
         keyboardShouldPersistTaps="handled"
       >
-        {/* ── 1. Resource Photo ── */}
-        <View style={styles.section}>
-          <SectionLabel text="RESOURCE PHOTO" />
-          <View style={styles.sectionContent}>
-            <Pressable style={styles.uploadArea}>
-              {/* Gradient icon */}
-              <LinearGradient
-                colors={['#163B73', '#275DAD']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.uploadIconBox}
-              >
-                <Ionicons name="image-outline" size={20} color="#FFFFFF" />
-              </LinearGradient>
-              <Text style={styles.uploadTitle}>Upload Resource Photo</Text>
-              <Text style={styles.uploadSubtitle}>PNG, JPG up to 5MB</Text>
-            </Pressable>
-          </View>
-        </View>
-
         {/* ── 2. Category ── */}
         <View style={styles.section}>
           <SectionLabel text="CATEGORY *" />
@@ -377,15 +358,15 @@ export default function CreateResourceScreen() {
               <View style={styles.verifiedRow}>
                 {/* Left text */}
                 <View style={styles.verifiedInfo}>
-                  <Text style={styles.verifiedTitle}>Mark as Verified</Text>
+                  <Text style={styles.verifiedTitle}>Published</Text>
                   <Text style={styles.verifiedSub}>
-                    Trusted and vetted by the installation
+                    Visible to military families at your installation
                   </Text>
                 </View>
                 {/* Toggle */}
                 <Switch
-                  value={isVerified}
-                  onValueChange={setIsVerified}
+                  value={isPublished}
+                  onValueChange={setIsPublished}
                   trackColor={{ false: '#E2E8F0', true: '#275DAD' }}
                   thumbColor="#FFFFFF"
                   style={styles.toggle}
@@ -408,7 +389,7 @@ export default function CreateResourceScreen() {
               onPress={handleSave}
               disabled={saving}
             >
-              <Text style={styles.saveBtnText}>Save Resource</Text>
+              {saving ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.saveBtnText}>Save Resource</Text>}
             </Pressable>
           </LinearGradient>
         </View>

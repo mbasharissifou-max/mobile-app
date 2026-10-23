@@ -20,6 +20,7 @@ export interface PartnerReport {
   status: ReportStatus;
   type: ReportType;
   description: string;
+  archived: boolean;
   timeline: ReportTimelineEntry[];
 }
 

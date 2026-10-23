@@ -1,6 +1,6 @@
 import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 import React, { useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -8,12 +8,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AttendeeRow from '../components/AttendeeRow';
 import StatusBadge from '../components/StatusBadge';
 import {
+  useDeletePartnerEventMutation,
   useGetPartnerEventQuery,
   usePublishPartnerEventMutation,
   useUnpublishPartnerEventMutation,
 } from '../services/partnerEventsApi';
 import { mapEvent } from '../hooks/eventMappers';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
+import { ConfirmModal } from '@/shared/components/ui/ConfirmModal';
+import { useToast } from '@/shared/hooks/useToast';
+import { extractErrorMessage } from '@/shared/utils/apiError';
 type IconName = keyof typeof Ionicons.glyphMap;
 
 // ─────────────────────────────────────────────
@@ -47,23 +51,82 @@ export default function EventDetailScreen() {
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
 
-  const { data: eventData, refetch } = useGetPartnerEventQuery(String(id ?? ''), { skip: !id });
+  const toast = useToast();
+  const {
+    data: eventData,
+    refetch,
+    isLoading,
+    isError,
+  } = useGetPartnerEventQuery(String(id ?? ''), { skip: !id });
   const { refreshControl } = usePullToRefresh(refetch);
   const event = eventData ? mapEvent(eventData) : undefined;
   const [publishEvent] = usePublishPartnerEventMutation();
   const [unpublishEvent] = useUnpublishPartnerEventMutation();
+  const [deleteEvent] = useDeletePartnerEventMutation();
+  const [busy, setBusy] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const status = event?.status ?? 'Published';
-  const setStatus = (update: (prev: string) => string) => {
-    if (!event) return;
-    if (update(status) === 'Published') void publishEvent(event.id);
-    else void unpublishEvent(event.id);
+
+  const togglePublish = async () => {
+    if (!event || busy) return;
+    const publishing = status !== 'Published';
+    setBusy(true);
+    try {
+      if (publishing) await publishEvent(event.id).unwrap();
+      else await unpublishEvent(event.id).unwrap();
+      toast.success(
+        publishing ? 'Event published' : 'Event unpublished',
+        publishing ? 'It is now visible to the community.' : 'It is hidden again and saved as a draft.',
+      );
+    } catch (e) {
+      toast.error(
+        publishing ? 'Could not publish' : 'Could not unpublish',
+        extractErrorMessage(e, 'Please try again.'),
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!event || busy) return;
+    setBusy(true);
+    try {
+      await deleteEvent(event.id).unwrap();
+      setConfirmDelete(false);
+      toast.success('Event deleted', 'It has been removed for good.');
+      router.back();
+    } catch (e) {
+      setConfirmDelete(false);
+      toast.error('Could not delete event', extractErrorMessage(e, 'Please try again.'));
+    } finally {
+      setBusy(false);
+    }
   };
 
   if (!event) {
     return (
       <View style={[styles.root, styles.notFoundWrap]}>
         <LinearGradient colors={['#FAFBFC', '#EEF5FC']} style={StyleSheet.absoluteFill} />
-        <Text style={styles.notFoundText}>Event not found.</Text>
+        {isLoading ? (
+          <ActivityIndicator color="#163B73" />
+        ) : (
+          <>
+            <Text style={styles.notFoundText}>
+              {isError ? "Couldn't load this event." : 'Event not found.'}
+            </Text>
+            <View style={styles.notFoundActions}>
+              {isError ? (
+                <Pressable style={styles.notFoundBtn} onPress={() => void refetch()}>
+                  <Text style={styles.notFoundBtnText}>Try again</Text>
+                </Pressable>
+              ) : null}
+              <Pressable style={styles.notFoundBtn} onPress={() => router.back()}>
+                <Text style={styles.notFoundBtnText}>Go back</Text>
+              </Pressable>
+            </View>
+          </>
+        )}
       </View>
     );
   }
@@ -126,7 +189,9 @@ export default function EventDetailScreen() {
         {/* ── Hero: 345 x 180, radius 16, overlay gradient + title/badge ── */}
         <View style={styles.sectionMargin}>
           <View style={styles.hero}>
-            {event.image ? (
+            {event.coverUrl ? (
+              <Image source={{ uri: event.coverUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+            ) : event.image ? (
               <Image source={event.image} style={StyleSheet.absoluteFill} resizeMode="cover" />
             ) : null}
             {/* Figma: linear-gradient(0deg, rgba(22,59,115,0.75) 0%, transparent 55%) */}
@@ -161,11 +226,32 @@ export default function EventDetailScreen() {
           <InfoCard
             icon="location-outline"
             label="Location"
-            value={event.location}
+            value={event.location || 'Location not set'}
             style={styles.infoLocation}
             valueStyle={styles.infoValueLocation}
           />
         </View>
+
+        {event.maxParticipants ? (
+          <View style={styles.sectionMargin}>
+            <InfoCard
+              icon="people-outline"
+              label="Capacity"
+              value={`${event.confirmedCount} of ${event.maxParticipants} spots confirmed`}
+              style={styles.infoLocation}
+              valueStyle={styles.infoValueLocation}
+            />
+          </View>
+        ) : null}
+
+        {event.description ? (
+          <View style={styles.sectionMargin}>
+            <Text style={styles.attendeesLabel}>ABOUT</Text>
+            <View style={styles.aboutCard}>
+              <Text style={styles.aboutText}>{event.description}</Text>
+            </View>
+          </View>
+        ) : null}
 
         {/* ── Stats card: 345 x 82 with dividers ── */}
         <View style={styles.sectionMargin}>
@@ -186,13 +272,21 @@ export default function EventDetailScreen() {
         <View style={styles.sectionMargin}>
           <Text style={styles.attendeesLabel}>ATTENDEES</Text>
           <View style={styles.attendeesCard}>
-            {event.attendees.map((attendee, index) => (
-              <AttendeeRow
-                key={attendee.id}
-                attendee={attendee}
-                isLast={index === event.attendees.length - 1}
-              />
-            ))}
+            {event.attendees.length === 0 ? (
+              <Text style={styles.noAttendees}>
+                {status === 'Published'
+                  ? 'No one has registered yet.'
+                  : 'Publish this event to start taking registrations.'}
+              </Text>
+            ) : (
+              event.attendees.map((attendee, index) => (
+                <AttendeeRow
+                  key={attendee.id}
+                  attendee={attendee}
+                  isLast={index === event.attendees.length - 1}
+                />
+              ))
+            )}
           </View>
         </View>
 
@@ -206,15 +300,18 @@ export default function EventDetailScreen() {
           >
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Unpublish event"
+              accessibilityLabel={status === 'Published' ? 'Unpublish event' : 'Publish event'}
               style={styles.primaryBtnPress}
-              onPress={() =>
-                setStatus((prev) => (prev === 'Published' ? 'Draft' : 'Published'))
-              }
+              disabled={busy}
+              onPress={() => void togglePublish()}
             >
-              <Text style={styles.primaryBtnText}>
-                {status === 'Published' ? 'Unpublish' : 'Publish'}
-              </Text>
+              {busy ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <Text style={styles.primaryBtnText}>
+                  {status === 'Published' ? 'Unpublish' : 'Publish'}
+                </Text>
+              )}
             </Pressable>
           </LinearGradient>
 
@@ -222,13 +319,28 @@ export default function EventDetailScreen() {
             accessibilityRole="button"
             accessibilityLabel="Delete event"
             style={styles.deleteBtn}
-            onPress={() => router.back()}
+            disabled={busy}
+            onPress={() => setConfirmDelete(true)}
           >
             <Text style={styles.deleteBtnText}>Delete Event</Text>
           </Pressable>
         </View>
       </ScrollView>
 
+      <ConfirmModal
+        visible={confirmDelete}
+        title="Delete this event?"
+        message={`"${event.title}" and its registrations will be removed permanently.`}
+        confirmLabel={busy ? 'Deleting…' : 'Delete'}
+        icon="trash"
+        variant="danger"
+        onConfirm={() => {
+          void handleDelete();
+        }}
+        onCancel={() => {
+          if (!busy) setConfirmDelete(false);
+        }}
+      />
     </ScreenWrapper>
   );
 }
@@ -239,6 +351,45 @@ const styles = StyleSheet.create({
 
   notFoundWrap: { alignItems: 'center', justifyContent: 'center' },
   notFoundText: { fontFamily: 'Inter_400Regular', fontSize: 14, color: '#90A1B9' },
+  notFoundActions: { flexDirection: 'row', gap: 10, marginTop: 14 },
+  notFoundBtn: {
+    paddingHorizontal: 18,
+    height: 36,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  notFoundBtnText: { fontFamily: 'Inter_700Bold', fontSize: 12, color: '#163B73' },
+  aboutCard: {
+    marginTop: 8,
+    padding: 16,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#FFFFFF',
+    borderRadius: 16,
+    shadowColor: '#163B73',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.09,
+    shadowRadius: 24,
+    elevation: 4,
+  },
+  aboutText: {
+    fontFamily: 'Inter_400Regular',
+    fontSize: 13,
+    lineHeight: 20,
+    color: '#45556C',
+  },
+  noAttendees: {
+    padding: 16,
+    textAlign: 'center',
+    fontFamily: 'Inter_400Regular',
+    fontSize: 12,
+    lineHeight: 18,
+    color: '#90A1B9',
+  },
 
   // ── Header ──
   header: {

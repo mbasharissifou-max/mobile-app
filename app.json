@@ -7,12 +7,17 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "scheme": "houseops",
-    "androidStatusBar": {
-      "translucent": true,
-      "backgroundColor": "#00000000"
-    },
     "plugins": [
       "expo-router",
+      "expo-asset",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ],
       [
         "expo-location",
         {
@@ -22,6 +27,13 @@
       "expo-font",
       "expo-splash-screen",
       "expo-secure-store",
+      [
+        "expo-status-bar",
+        {
+          "translucent": true,
+          "backgroundColor": "#00000000"
+        }
+      ],
       [
         "expo-notifications",
         {
@@ -57,7 +69,6 @@
       },
       "package": "com.ayonghosh.HouseOPS",
       "backgroundColor": "#F2F4F8",
-      "usesCleartextTraffic": true,
       "permissions": [
         "RECORD_AUDIO",
         "MODIFY_AUDIO_SETTINGS",

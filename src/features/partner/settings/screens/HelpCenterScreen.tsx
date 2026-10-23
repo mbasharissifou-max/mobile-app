@@ -1,24 +1,59 @@
-import React from 'react';
-import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
+import React, { useMemo } from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  Pressable,
+  TextInput,
+  Linking,
+  StyleSheet,
+} from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
-import { useToast } from '@/shared/hooks/useToast';
-import { HELP_TOPICS, POPULAR_ARTICLES } from '../constants/settingsData';
+import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 import { colors } from '@/shared/theme/colors';
+import { parseCmsBlocks, useCmsPage, useGetCmsPageQuery } from '@/features/cms/cmsApi';
+import { useFAQ } from '../hooks/useFAQ';
+import { FAQItem } from '../components/FAQItem';
+
+const EMAIL_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
+const PHONE_RE = /\+?\d[\d\s().-]{7,}\d/g;
+
+const QUICK_LINKS = [
+  { id: 'faq', icon: 'help-circle-outline', label: 'FAQ', route: '/(partner)/profile/settings/faq' },
+  { id: 'terms', icon: 'document-text-outline', label: 'Terms', route: '/(partner)/profile/settings/terms' },
+  { id: 'privacy', icon: 'shield-checkmark-outline', label: 'Privacy', route: '/(partner)/profile/settings/privacy' },
+  { id: 'about', icon: 'information-circle-outline', label: 'About', route: '/(partner)/profile/settings/about' },
+] as const;
 
 export default function HelpCenterScreen() {
   const router = useRouter();
-  const toast = useToast();
-  const handleBack = () => {
-    router.back();
-  };
+  const { faqs, openItemId, searchQuery, setSearchQuery, toggleItem } = useFAQ();
+
+  // Content is managed from the admin dashboard (CMS "faq" and "contact" pages).
+  const faqQuery = useGetCmsPageQuery('faq');
+  const contactQuery = useGetCmsPageQuery('contact');
+  const { refreshControl } = usePullToRefresh([faqQuery.refetch, contactQuery.refetch]);
+
+  const contact = useCmsPage('contact');
+  const contactInfo = useMemo(() => {
+    if (!contact) return null;
+    const emails = Array.from(new Set(contact.content.match(EMAIL_RE) ?? []));
+    const phones = Array.from(new Set((contact.content.match(PHONE_RE) ?? []).map((p) => p.trim())));
+    return { title: contact.title, blocks: parseCmsBlocks(contact.content), emails, phones };
+  }, [contact]);
 
   return (
     <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        refreshControl={refreshControl}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+      >
         <View style={styles.header}>
-          <Pressable onPress={handleBack} hitSlop={8}>
+          <Pressable onPress={() => router.back()} hitSlop={8}>
             <Ionicons name="arrow-back" size={24} color={colors.textPrimary} />
           </Pressable>
           <Text style={styles.headerTitle}>Help Center</Text>
@@ -28,31 +63,83 @@ export default function HelpCenterScreen() {
         <View style={styles.searchContainer}>
           <View style={styles.searchBar}>
             <Ionicons name="search" size={18} color={colors.textSecondary} />
-            <Text style={styles.searchPlaceholder}>Search topics...</Text>
-          </View>
-        </View>
-
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Browse Topics</Text>
-          <View style={styles.topicGrid}>
-            {HELP_TOPICS.map((topic) => (
-              <Pressable key={topic.id} style={styles.topicCard} onPress={() => toast.info('Coming soon')}>
-                <Text style={styles.topicEmoji}>{topic.emoji}</Text>
-                <Text style={styles.topicLabel}>{topic.label}</Text>
+            <TextInput
+              style={styles.searchInput}
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              placeholder="Search help topics..."
+              placeholderTextColor={colors.textSecondary}
+              returnKeyType="search"
+            />
+            {searchQuery ? (
+              <Pressable onPress={() => setSearchQuery('')} hitSlop={8}>
+                <Ionicons name="close-circle" size={18} color={colors.textSecondary} />
               </Pressable>
-            ))}
+            ) : null}
           </View>
         </View>
 
+        {!searchQuery ? (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Quick Links</Text>
+            <View style={styles.topicGrid}>
+              {QUICK_LINKS.map((link) => (
+                <Pressable key={link.id} style={styles.topicCard} onPress={() => router.push(link.route as any)}>
+                  <Ionicons name={link.icon as any} size={22} color={colors.primary} />
+                  <Text style={styles.topicLabel}>{link.label}</Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        ) : null}
+
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Popular Articles</Text>
-          {POPULAR_ARTICLES.map((article) => (
-            <Pressable key={article.id} style={styles.articleRow} onPress={() => toast.info('Coming soon')}>
-              <Text style={styles.articleTitle}>{article.title}</Text>
-              <Ionicons name="chevron-forward" size={16} color={colors.textSecondary} />
-            </Pressable>
-          ))}
+          <Text style={styles.sectionTitle}>
+            {searchQuery ? `Results (${faqs.length})` : 'Frequently Asked Questions'}
+          </Text>
+          <View style={{ gap: 10 }}>
+            {faqs.map((item) => (
+              <FAQItem
+                key={item.id}
+                item={item}
+                isOpen={openItemId === item.id}
+                onToggle={() => toggleItem(item.id)}
+              />
+            ))}
+            {faqs.length === 0 ? (
+              <Text style={styles.empty}>No help topics match "{searchQuery}".</Text>
+            ) : null}
+          </View>
         </View>
+
+        {contactInfo && !searchQuery ? (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>{contactInfo.title || 'Contact Support'}</Text>
+            <View style={styles.contactCard}>
+              {contactInfo.blocks.map((b, i) => (
+                <Text key={i} style={b.kind === 'heading' ? styles.contactHeading : styles.contactText}>
+                  {b.text}
+                </Text>
+              ))}
+              {contactInfo.emails.map((email) => (
+                <Pressable key={email} style={styles.contactBtn} onPress={() => Linking.openURL(`mailto:${email}`)}>
+                  <Ionicons name="mail-outline" size={16} color="#FFFFFF" />
+                  <Text style={styles.contactBtnText}>{email}</Text>
+                </Pressable>
+              ))}
+              {contactInfo.phones.map((phone) => (
+                <Pressable
+                  key={phone}
+                  style={[styles.contactBtn, styles.contactBtnAlt]}
+                  onPress={() => Linking.openURL(`tel:${phone.replace(/[^\d+]/g, '')}`)}
+                >
+                  <Ionicons name="call-outline" size={16} color={colors.primary} />
+                  <Text style={[styles.contactBtnText, { color: colors.primary }]}>{phone}</Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        ) : null}
       </ScrollView>
     </ScreenWrapper>
   );
@@ -64,13 +151,17 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 18, fontFamily: 'Inter_600SemiBold', color: colors.textPrimary },
   searchContainer: { paddingHorizontal: 20, marginBottom: 20 },
   searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surfaceWarm, borderWidth: 1.17, borderColor: 'rgba(255,255,255,0.8)', borderRadius: 14, paddingHorizontal: 12, height: 44, gap: 8 },
-  searchPlaceholder: { fontSize: 14, fontFamily: 'Inter_400Regular', color: colors.textSecondary },
+  searchInput: { flex: 1, fontSize: 14, fontFamily: 'Inter_400Regular', color: colors.textPrimary, paddingVertical: 0 },
   section: { paddingHorizontal: 20, marginBottom: 20 },
   sectionTitle: { fontSize: 16, fontFamily: 'Inter_600SemiBold', color: colors.textPrimary, marginBottom: 12 },
-  topicGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  topicCard: { width: '31%', backgroundColor: colors.surfaceWarm, borderWidth: 1.17, borderColor: 'rgba(255,255,255,0.8)', borderRadius: 14, padding: 12, alignItems: 'center', gap: 6 },
-  topicEmoji: { fontSize: 24 },
+  topicGrid: { flexDirection: 'row', gap: 10 },
+  topicCard: { flex: 1, backgroundColor: colors.surfaceWarm, borderWidth: 1.17, borderColor: 'rgba(255,255,255,0.8)', borderRadius: 14, paddingVertical: 14, alignItems: 'center', gap: 6 },
   topicLabel: { fontSize: 12, fontFamily: 'Inter_500Medium', color: colors.textPrimary },
-  articleRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: 'rgba(0,0,0,0.06)' },
-  articleTitle: { flex: 1, fontSize: 14, fontFamily: 'Inter_400Regular', color: colors.textPrimary },
+  empty: { fontSize: 13, fontFamily: 'Inter_400Regular', color: colors.textSecondary, textAlign: 'center', paddingVertical: 20 },
+  contactCard: { backgroundColor: colors.surfaceWarm, borderWidth: 1.17, borderColor: 'rgba(255,255,255,0.8)', borderRadius: 14, padding: 14, gap: 10 },
+  contactHeading: { fontSize: 14, fontFamily: 'Inter_600SemiBold', color: colors.textPrimary },
+  contactText: { fontSize: 13, lineHeight: 20, fontFamily: 'Inter_400Regular', color: colors.textSecondary },
+  contactBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: colors.primary, borderRadius: 12, paddingVertical: 12 },
+  contactBtnAlt: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.primary },
+  contactBtnText: { fontSize: 14, fontFamily: 'Inter_600SemiBold', color: '#FFFFFF' },
 });

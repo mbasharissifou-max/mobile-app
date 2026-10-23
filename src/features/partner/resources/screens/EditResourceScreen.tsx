@@ -1,6 +1,6 @@
 // src/features/partner/resources/screens/EditResourceScreen.tsx
 import React, { useEffect, useRef, useState } from 'react';
-import { apiErrorMessage } from '@/store/apiError';
+import { extractErrorMessage } from '@/shared/utils/apiError';
 import {
   View,
   Text,
@@ -9,7 +9,7 @@ import {
   Pressable,
   Switch,
   StyleSheet,
-  Image,
+  ActivityIndicator,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -19,7 +19,7 @@ import { ScreenWrapper } from '../../../../shared/components/layout/ScreenWrappe
 import { RESOURCE_CATEGORIES } from '../constants/resourcesData';
 import { useToast } from '@/shared/hooks/useToast';
 import { useListPartnerResourcesQuery, useUpdatePartnerResourceMutation } from '../services/partnerResourcesApi';
-import { buildHours, categoryToBackend, mapPartnerResource, splitRange } from '../hooks/resourceMappers';
+import { buildHours, categoryToBackend, normalizeWebsite, mapPartnerResource, splitRange } from '../hooks/resourceMappers';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Shared sub-components (identical to CreateResourceScreen)
@@ -149,7 +149,7 @@ export default function EditResourceScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
 
   // Load existing resource
-  const { data: listData } = useListPartnerResourcesQuery();
+  const { data: listData, isLoading: loadingList } = useListPartnerResourcesQuery();
   const apiResource = (listData?.items ?? []).find((r) => r.id === id);
   const resource = apiResource ? mapPartnerResource(apiResource) : undefined;
   const toast = useToast();
@@ -161,12 +161,12 @@ export default function EditResourceScreen() {
   const [address, setAddress] = useState(resource?.address ?? '');
   const [phone, setPhone] = useState(resource?.phone ?? '');
   const [website, setWebsite] = useState(resource?.website ?? '');
-  const [weekdayOpen, setWeekdayOpen] = useState('8:00 AM');
-  const [weekdayClose, setWeekdayClose] = useState('5:00 PM');
-  const [satOpen, setSatOpen] = useState('9:00 AM');
-  const [satClose, setSatClose] = useState('1:00 PM');
+  const [weekdayOpen, setWeekdayOpen] = useState('');
+  const [weekdayClose, setWeekdayClose] = useState('');
+  const [satOpen, setSatOpen] = useState('');
+  const [satClose, setSatClose] = useState('');
   const [description, setDescription] = useState(resource?.description ?? '');
-  const [isVerified, setIsVerified] = useState(resource?.isVerified ?? false);
+  const [isPublished, setIsPublished] = useState(resource?.isPublished ?? true);
   const filled = useRef(false);
   useEffect(() => {
     if (!resource || filled.current) return;
@@ -179,13 +179,18 @@ export default function EditResourceScreen() {
     setDescription(resource.description);
     const [wo, wc] = splitRange(resource.hours?.weekdays);
     const [so, sc] = splitRange(resource.hours?.saturday);
-    setWeekdayOpen(wo || '8:00 AM');
-    setWeekdayClose(wc || '5:00 PM');
+    setWeekdayOpen(wo);
+    setWeekdayClose(wc);
     setSatOpen(so);
     setSatClose(sc);
+    setIsPublished(resource.isPublished);
   }, [resource]);
 
   const handleUpdate = async () => {
+    if (!name.trim() || !category || !address.trim()) {
+      toast.error('Missing details', 'Choose a category and enter a name and address.');
+      return;
+    }
     try {
       await updateResource({
         id: String(id),
@@ -195,14 +200,15 @@ export default function EditResourceScreen() {
           description: description.trim() || undefined,
           address: address.trim() || undefined,
           phone: phone.trim() || undefined,
-          website: website.trim() || undefined,
+          website: normalizeWebsite(website) || undefined,
           hours: buildHours(weekdayOpen, weekdayClose, satOpen, satClose),
+          isPublished,
         },
       }).unwrap();
       toast.success('Resource updated');
       router.back();
     } catch (e: any) {
-      toast.error('Could not update resource', apiErrorMessage(e, 'Please try again.'));
+      toast.error('Could not update resource', extractErrorMessage(e, 'Please try again.'));
     }
   };
 
@@ -212,7 +218,16 @@ export default function EditResourceScreen() {
   if (!resource) {
     return (
       <ScreenWrapper paddingHorizontal={20} safeTop={false} safeBottom={false}>
-        <Text style={{ color: '#90A1B9', marginTop: 40 }}>Resource not found.</Text>
+        {loadingList ? (
+          <ActivityIndicator style={{ marginTop: 60 }} color="#275DAD" />
+        ) : (
+          <View style={{ marginTop: 60, alignItems: 'center', gap: 12 }}>
+            <Text style={{ color: '#90A1B9' }}>This resource no longer exists.</Text>
+            <Pressable onPress={() => router.back()}>
+              <Text style={{ color: '#275DAD', fontFamily: 'Inter_600SemiBold' }}>Go back</Text>
+            </Pressable>
+          </View>
+        )}
       </ScreenWrapper>
     );
   }
@@ -237,26 +252,6 @@ export default function EditResourceScreen() {
         contentContainerStyle={{ paddingBottom: insets.bottom + 80 }}
         keyboardShouldPersistTaps="handled"
       >
-        {/* ── 1. Resource Photo ── */}
-        <View style={styles.section}>
-          <SectionLabel text="RESOURCE PHOTO" />
-          <View style={styles.sectionContent}>
-            {/* In edit mode show the existing logo placeholder + change option */}
-            <Pressable style={styles.uploadArea}>
-              <LinearGradient
-                colors={['#163B73', '#275DAD']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.uploadIconBox}
-              >
-                <Ionicons name="camera-outline" size={20} color="#FFFFFF" />
-              </LinearGradient>
-              <Text style={styles.uploadTitle}>Change Resource Photo</Text>
-              <Text style={styles.uploadSubtitle}>PNG, JPG up to 5MB</Text>
-            </Pressable>
-          </View>
-        </View>
-
         {/* ── 2. Category ── */}
         <View style={styles.section}>
           <SectionLabel text="CATEGORY *" />
@@ -390,14 +385,14 @@ export default function EditResourceScreen() {
             <GlassCard>
               <View style={styles.verifiedRow}>
                 <View style={styles.verifiedInfo}>
-                  <Text style={styles.verifiedTitle}>Mark as Verified</Text>
+                  <Text style={styles.verifiedTitle}>Published</Text>
                   <Text style={styles.verifiedSub}>
-                    Trusted and vetted by the installation
+                    Visible to military families at your installation
                   </Text>
                 </View>
                 <Switch
-                  value={isVerified}
-                  onValueChange={setIsVerified}
+                  value={isPublished}
+                  onValueChange={setIsPublished}
                   trackColor={{ false: '#E2E8F0', true: '#275DAD' }}
                   thumbColor="#FFFFFF"
                   style={styles.toggle}
@@ -421,7 +416,7 @@ export default function EditResourceScreen() {
               disabled={saving}
             >
               {/* Edit mode: "Update Resource" */}
-              <Text style={styles.saveBtnText}>Update Resource</Text>
+              {saving ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.saveBtnText}>Update Resource</Text>}
             </Pressable>
           </LinearGradient>
         </View>

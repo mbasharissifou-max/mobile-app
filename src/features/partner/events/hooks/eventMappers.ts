@@ -30,6 +30,9 @@ export function mapEvent(e: ApiPartnerEvent): PartnerEvent {
     date: dateLabel(start),
     time: end ? `${timeLabel(start)} – ${timeLabel(end)}` : timeLabel(start),
     location: e.location ?? '',
+    description: e.description ?? '',
+    coverUrl: e.coverImageUrl || undefined,
+    maxParticipants: e.maxParticipants ?? null,
     registeredCount: active.length,
     confirmedCount: attendees.filter((a) => a.status === 'Confirmed').length,
     pendingCount: attendees.filter((a) => a.status === 'Pending').length,
@@ -37,11 +40,7 @@ export function mapEvent(e: ApiPartnerEvent): PartnerEvent {
   };
 }
 
-/** Parses the create form's free text ("Aug 15, 2026" + "10:00 AM") into a Date. */
-export function parseEventDate(date: string, time: string): Date | null {
-  if (!date.trim()) return null;
-  const d = new Date(`${date.trim()} ${time.trim()}`.trim());
-  if (!Number.isNaN(d.getTime())) return d;
-  const dateOnly = new Date(date.trim());
-  return Number.isNaN(dateOnly.getTime()) ? null : dateOnly;
+/** The picked day plus the picked clock time, in the phone's time zone. */
+export function combineDateAndTime(day: Date, time: Date): Date {
+  return new Date(day.getFullYear(), day.getMonth(), day.getDate(), time.getHours(), time.getMinutes(), 0, 0);
 }

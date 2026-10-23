@@ -1,13 +1,4 @@
-import type { FAQItem, TopicCard } from '../types/settings.types';
-
-export const HELP_TOPICS: TopicCard[] = [
-  { id: 'installation', emoji: '🏗️', label: 'Installation', color: '#3B82F6' },
-  { id: 'jobs', emoji: '💼', label: 'Jobs', color: '#06B6D4' },
-  { id: 'events', emoji: '📅', label: 'Events', color: '#8B5CF6' },
-  { id: 'resources', emoji: '📚', label: 'Resources', color: '#F59E0B' },
-  { id: 'reports', emoji: '📊', label: 'Reports', color: '#22C55E' },
-  { id: 'families', emoji: '👨‍👩‍👧', label: 'Families', color: '#EC4899' },
-];
+import type { FAQItem } from '../types/settings.types';
 
 export const FAQ_ITEMS: FAQItem[] = [
   {
@@ -38,7 +29,7 @@ export const FAQ_ITEMS: FAQItem[] = [
   {
     id: 'faq-6',
     question: 'How do Reports work?',
-    answer: 'Reports give you a snapshot of engagement on your installation — families served, resource views, event attendance, and job application activity — so you can track impact over time.',
+    answer: 'Reports are listing reports filed by families near your installation. Open one to read the details and its timeline, then mark it resolved or archive it once it has been handled.',
   },
   {
     id: 'faq-7',
@@ -53,18 +44,6 @@ export const FAQ_ITEMS: FAQItem[] = [
   {
     id: 'faq-9',
     question: 'How do I reach a real person for support?',
-    answer: 'Use "Contact Admin" from your Profile menu, or email partners@houseops.com. We typically respond within one business day.',
+    answer: 'Open Profile → Help Center and use the contact details at the bottom of the page. We typically respond within one business day.',
   },
-];
-
-export const ABOUT_STATS = [
-  { value: '1.2K+', label: 'Families Served' },
-  { value: '48', label: 'Active Resources' },
-  { value: '26', label: 'Events Hosted' },
-];
-
-export const POPULAR_ARTICLES = [
-  { id: 'art-1', title: 'Setting up your installation profile' },
-  { id: 'art-2', title: 'Writing job postings that get noticed' },
-  { id: 'art-3', title: 'Planning a successful installation event' },
 ];

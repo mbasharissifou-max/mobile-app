@@ -3,6 +3,7 @@ import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 import React, { useEffect, useRef, useState } from 'react';
 import { apiErrorMessage } from '@/store/apiError';
 import {
+  ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -13,6 +14,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
+import * as Location from 'expo-location';
 import {
   useGetMyInstallationQuery,
   useUpdateMyInstallationMutation,
@@ -302,7 +304,8 @@ export default function InstallationInfoScreen() {
   const [mode, setMode] = useState<InstallationMode>('view');
   const [saved, setSaved] = useState<InstallationData>(INITIAL_INSTALLATION);
   const [form, setForm] = useState<InstallationData>(INITIAL_INSTALLATION);
-  const { data: installationData, refetch } = useGetMyInstallationQuery();
+  const { data: installationData, isLoading, isError, refetch } = useGetMyInstallationQuery();
+  const [locating, setLocating] = useState(false);
   const { refreshControl } = usePullToRefresh(refetch);
   const [updateInstallation] = useUpdateMyInstallationMutation();
   const [upsertOffice] = useUpsertMyOfficeMutation();
@@ -371,9 +374,30 @@ export default function InstallationInfoScreen() {
     setMode('edit');
   };
 
-  const doneEditing = () => {
+  /* "Done" saves too — otherwise edits would look saved but vanish on refresh. */
+  const doneEditing = async () => {
+    if (!(await persist(form))) return;
     setSaved(form);
     setMode('view');
+    toast.success('Saved', 'Installation info has been updated.');
+  };
+
+  const useMyLocation = async () => {
+    if (locating) return;
+    setLocating(true);
+    try {
+      const perm = await Location.requestForegroundPermissionsAsync();
+      if (perm.status !== 'granted') {
+        toast.error('Location permission needed', 'Allow location access or type the coordinates.');
+        return;
+      }
+      const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+      setField('gps', `${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`);
+    } catch {
+      toast.error('Could not get location', 'Try again or type the coordinates.');
+    } finally {
+      setLocating(false);
+    }
   };
 
   /* "Save Changes" — persist current values, drop back to summary,
@@ -412,7 +436,7 @@ export default function InstallationInfoScreen() {
     {
       id: 'hours',
       label: 'Operating Hours',
-      value: `${saved.hoursFrom}–${saved.hoursTo}`,
+      value: saved.hoursFrom && saved.hoursTo ? `${saved.hoursFrom}–${saved.hoursTo}` : '',
     },
     { id: 'emergency', label: 'Emergency Number', value: saved.emergencyNumber },
     ...KEY_OFFICES.map((office) => ({
@@ -420,11 +444,41 @@ export default function InstallationInfoScreen() {
       label: office.name,
       value: (() => {
         const v = saved.offices[office.id];
-        return v ? `${v.phone} · ${v.building}` : '';
+        return v ? [v.phone, v.building].filter(Boolean).join(' · ') : '';
       })(),
     })),
     { id: 'website', label: 'Official Website', value: saved.website },
   ];
+
+  if (isLoading || (isError && !installationData)) {
+    return (
+      <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
+        <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
+          <View style={styles.headerLeft}>
+            <Pressable style={styles.backBtn} onPress={() => router.back()}>
+              <Ionicons name="chevron-back" size={18} color="#163B73" />
+            </Pressable>
+            <Text style={styles.headerTitle}>Installation Information</Text>
+          </View>
+        </View>
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, paddingHorizontal: 32 }}>
+          {isLoading ? (
+            <ActivityIndicator color="#163B73" />
+          ) : (
+            <>
+              <Ionicons name="business-outline" size={40} color="#90A1B9" />
+              <Text style={{ fontSize: 14, textAlign: 'center', fontFamily: 'Inter_500Medium', color: '#62748E' }}>
+                We couldn't load your installation. It may not be linked to your account yet.
+              </Text>
+              <Pressable onPress={() => refetch()}>
+                <Text style={{ fontSize: 13, fontFamily: 'Inter_600SemiBold', color: '#275DAD' }}>Try again</Text>
+              </Pressable>
+            </>
+          )}
+        </View>
+      </ScreenWrapper>
+    );
+  }
 
   return (
     <ScreenWrapper paddingHorizontal={0} safeTop={false}  safeBottom={false}>
@@ -518,11 +572,13 @@ export default function InstallationInfoScreen() {
                       />
                       <Pressable
                         style={styles.gpsButton}
-                        onPress={() => {
-                          // TODO: fetch current device location
-                        }}
+                        onPress={useMyLocation}
                       >
-                        <Ionicons name="locate" size={16} color="#1E3A5F" />
+                        {locating ? (
+                          <ActivityIndicator size="small" color="#1E3A5F" />
+                        ) : (
+                          <Ionicons name="locate" size={16} color="#1E3A5F" />
+                        )}
                       </Pressable>
                     </View>
                   </FormField>
@@ -614,7 +670,7 @@ export default function InstallationInfoScreen() {
                   <ViewRow
                     key={row.id}
                     label={row.label}
-                    value={row.value}
+                    value={row.value || 'Not set'}
                     last={index === viewRows.length - 1}
                   />
                 ))}

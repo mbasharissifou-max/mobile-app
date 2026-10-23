@@ -1,5 +1,5 @@
 import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -14,10 +14,11 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
+import { ConfirmModal } from '@/shared/components/ui/ConfirmModal';
 
 import EventCard from '../components/EventCard';
+import EventCardSkeleton from '../components/EventCard.skeleton';
 import { useEvents } from '../hooks/useEvents';
-import { EVENT_CATEGORIES } from '../constants/eventsData';
 
 // ─────────────────────────────────────────────
 // Filter chip
@@ -98,9 +99,22 @@ export default function EventsScreen() {
     setTimeframe,
     deleteEvent,
     duplicateEvent,
+    isLoading,
+    isError,
+    totalCount,
     refetch,
   } = useEvents();
   const { refreshControl } = usePullToRefresh(refetch);
+  const [pendingDelete, setPendingDelete] = useState<{ id: string; title: string } | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const confirmDelete = async () => {
+    if (!pendingDelete || deleting) return;
+    setDeleting(true);
+    await deleteEvent(pendingDelete.id);
+    setDeleting(false);
+    setPendingDelete(null);
+  };
 
   return (
     <ScreenWrapper
@@ -241,7 +255,19 @@ export default function EventsScreen() {
 
           {/* Event cards */}
           <View style={styles.cardsSection}>
-            {events.length === 0 ? (
+            {isLoading ? (
+              <>
+                <EventCardSkeleton />
+                <EventCardSkeleton />
+                <EventCardSkeleton />
+              </>
+            ) : isError && totalCount === 0 ? (
+              <View style={styles.emptyState}>
+                <Ionicons name="cloud-offline-outline" size={28} color="#90A1B9" />
+                <Text style={styles.emptyTitle}>Couldn't load your events</Text>
+                <Text style={styles.emptySubtitle}>Check your connection and pull down to retry.</Text>
+              </View>
+            ) : events.length === 0 ? (
               <View style={styles.emptyState}>
                 <Ionicons
                   name="calendar-outline"
@@ -250,11 +276,13 @@ export default function EventsScreen() {
                 />
 
                 <Text style={styles.emptyTitle}>
-                  No events found
+                  {totalCount === 0 ? 'No events yet' : 'No events found'}
                 </Text>
 
                 <Text style={styles.emptySubtitle}>
-                  Try adjusting your search or filters.
+                  {totalCount === 0
+                    ? 'Create your first event or announcement for the community.'
+                    : 'Try adjusting your search or filters.'}
                 </Text>
               </View>
             ) : (
@@ -273,18 +301,31 @@ export default function EventsScreen() {
     params: { id: event.id },
   })
 }
-                  onDuplicate={() =>
-                    duplicateEvent(event.id)
-                  }
-                  onDelete={() =>
-                    deleteEvent(event.id)
-                  }
+                  onDuplicate={() => {
+                    void duplicateEvent(event.id);
+                  }}
+                  onDelete={() => setPendingDelete({ id: event.id, title: event.title })}
                 />
               ))
             )}
           </View>
         </ScrollView>
       </View>
+
+      <ConfirmModal
+        visible={pendingDelete !== null}
+        title="Delete this event?"
+        message={`"${pendingDelete?.title ?? ''}" and its registrations will be removed permanently.`}
+        confirmLabel={deleting ? 'Deleting…' : 'Delete'}
+        icon="trash"
+        variant="danger"
+        onConfirm={() => {
+          void confirmDelete();
+        }}
+        onCancel={() => {
+          if (!deleting) setPendingDelete(null);
+        }}
+      />
     </ScreenWrapper>
   );
 }

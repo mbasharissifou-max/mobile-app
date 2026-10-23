@@ -21,6 +21,8 @@ export interface NotificationData {
   conversationId?: string;
   jobId?: string;
   applicationId?: string;
+  eventId?: string;
+  reportId?: string;
 }
 
 interface ApiPage<T> {

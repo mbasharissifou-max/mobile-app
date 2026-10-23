@@ -30,6 +30,7 @@ export function mapReport(r: ApiReport): PartnerReport {
     status: (r.status === 'resolved' ? 'Resolved' : 'Pending') as ReportStatus,
     type: TYPE[r.targetType] ?? 'Other',
     description: r.description,
+    archived: !!r.archivedAt,
     timeline: [...(r.timeline ?? [])]
       .sort((a, b) => new Date(a.occurredAt).getTime() - new Date(b.occurredAt).getTime())
       .map((t) => ({ id: t.id, title: t.title, actor: t.actor, timestamp: stamp(t.occurredAt), dotColor: dotColor(t.title) })),

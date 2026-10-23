@@ -2,6 +2,7 @@
 import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 import React, { useState } from 'react';
 import {
+  ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -14,8 +15,16 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenWrapper } from '../../../../shared/components/layout/ScreenWrapper';
-import { useGetPartnerReportQuery, useRespondToReportMutation } from '../services/partnerReportsApi';
+import {
+  useArchivePartnerReportMutation,
+  useGetPartnerReportQuery,
+  useResolvePartnerReportMutation,
+  useRespondToReportMutation,
+  useUnarchivePartnerReportMutation,
+} from '../services/partnerReportsApi';
 import { mapReport } from '../hooks/reportMappers';
+import { useToast } from '../../../../shared/hooks/useToast';
+import { extractErrorMessage } from '../../../../shared/utils/apiError';
 import {
   ReportPriority,
   ReportStatus,
@@ -43,28 +52,79 @@ export default function ReportDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
 
   // Same lookup pattern as EditResourceScreen
-  const { data: reportData, refetch } = useGetPartnerReportQuery(String(id ?? ''), { skip: !id });
+  const toast = useToast();
+  const {
+    data: reportData,
+    refetch,
+    isLoading,
+    isError,
+    error: loadError,
+  } = useGetPartnerReportQuery(String(id ?? ''), { skip: !id });
   const { refreshControl } = usePullToRefresh(refetch);
   const report = reportData ? mapReport(reportData) : undefined;
   const [respond] = useRespondToReportMutation();
+  const [resolve] = useResolvePartnerReportMutation();
+  const [archive] = useArchivePartnerReportMutation();
+  const [unarchive] = useUnarchivePartnerReportMutation();
   const [response, setResponse] = useState('');
+  const [sending, setSending] = useState(false);
+  const [acting, setActing] = useState(false);
   const timeline: ReportTimelineEntry[] = report?.timeline ?? [];
 
-  const canSend = response.trim().length > 0;
+  const canSend = response.trim().length > 0 && !sending;
 
-  const handleSend = () => {
+  const handleSend = async () => {
     if (!canSend || !report) return;
-    void respond({ id: report.id, message: response.trim() })
-      .unwrap()
-      .then(() => setResponse(''))
-      .catch(() => {});
+    setSending(true);
+    try {
+      await respond({ id: report.id, message: response.trim() }).unwrap();
+      setResponse('');
+      toast.success('Response sent', 'The reporter has been notified.');
+    } catch (e) {
+      toast.error('Could not send response', extractErrorMessage(e, 'Please try again.'));
+    } finally {
+      setSending(false);
+    }
   };
 
-  // ── Not found guard ──
+  const runAction = async (action: () => Promise<unknown>, okTitle: string, okText: string, failTitle: string) => {
+    if (acting) return;
+    setActing(true);
+    try {
+      await action();
+      toast.success(okTitle, okText);
+    } catch (e) {
+      toast.error(failTitle, extractErrorMessage(e, 'Please try again.'));
+    } finally {
+      setActing(false);
+    }
+  };
+
+  // ── Loading / not found guard ──
   if (!report) {
     return (
       <ScreenWrapper paddingHorizontal={20} safeTop={false} safeBottom={false}>
-        <Text style={styles.notFoundText}>Report not found.</Text>
+        <View style={styles.guardBox}>
+          {isLoading ? (
+            <ActivityIndicator color="#163B73" />
+          ) : (
+            <>
+              <Text style={styles.notFoundText}>
+                {isError ? extractErrorMessage(loadError, "Couldn't load this report.") : 'Report not found.'}
+              </Text>
+              <View style={styles.guardActions}>
+                {isError ? (
+                  <Pressable style={styles.guardBtn} onPress={() => void refetch()}>
+                    <Text style={styles.guardBtnText}>Try again</Text>
+                  </Pressable>
+                ) : null}
+                <Pressable style={styles.guardBtn} onPress={() => router.back()}>
+                  <Text style={styles.guardBtnText}>Go back</Text>
+                </Pressable>
+              </View>
+            </>
+          )}
+        </View>
       </ScreenWrapper>
     );
   }
@@ -209,6 +269,8 @@ export default function ReportDetailScreen() {
                   onChangeText={setResponse}
                   placeholder="Type your response to the family…"
                   placeholderTextColor="#90A1B9"
+                  maxLength={1000}
+                  editable={!sending}
                   multiline
                   textAlignVertical="top"
                 />
@@ -225,7 +287,7 @@ export default function ReportDetailScreen() {
                         accessibilityRole="button"
                         accessibilityLabel="Send response"
                         style={styles.sendButtonInner}
-                        onPress={handleSend}
+                        onPress={() => void handleSend()}
                       >
                         <Ionicons name="send" size={12} color="#FFFFFF" />
                         <Text style={styles.sendButtonText}>Send Response</Text>
@@ -234,14 +296,60 @@ export default function ReportDetailScreen() {
                   ) : (
                     <View style={[styles.sendButton, styles.sendButtonDisabled]}>
                       <View style={styles.sendButtonInner}>
-                        <Ionicons name="send" size={12} color="#FFFFFF" />
-                        <Text style={styles.sendButtonText}>Send Response</Text>
+                        {sending ? (
+                          <ActivityIndicator size="small" color="#FFFFFF" />
+                        ) : (
+                          <Ionicons name="send" size={12} color="#FFFFFF" />
+                        )}
+                        <Text style={styles.sendButtonText}>{sending ? 'Sending…' : 'Send Response'}</Text>
                       </View>
                     </View>
                   )}
                 </View>
               </View>
             </View>
+          </View>
+
+          {/* ═══════════════════════════════════════════
+              4. RESOLVE / ARCHIVE
+              ═══════════════════════════════════════════ */}
+          <View style={styles.sectionMargin}>
+            {report.status === 'Pending' && !report.archived ? (
+              <Pressable
+                style={[styles.actionPrimary, acting && styles.actionDisabled]}
+                disabled={acting}
+                accessibilityRole="button"
+                accessibilityLabel="Mark as resolved"
+                onPress={() =>
+                  void runAction(
+                    () => resolve(report.id).unwrap(),
+                    'Report resolved',
+                    'The reporter has been notified.',
+                    'Could not resolve report',
+                  )
+                }
+              >
+                <Ionicons name="checkmark-circle-outline" size={16} color="#FFFFFF" />
+                <Text style={styles.actionPrimaryText}>Mark as Resolved</Text>
+              </Pressable>
+            ) : null}
+            <Pressable
+              style={[styles.actionSecondary, acting && styles.actionDisabled]}
+              disabled={acting}
+              accessibilityRole="button"
+              accessibilityLabel={report.archived ? 'Restore report' : 'Archive report'}
+              onPress={() =>
+                void runAction(
+                  () => (report.archived ? unarchive(report.id).unwrap() : archive(report.id).unwrap()),
+                  report.archived ? 'Report restored' : 'Report archived',
+                  report.archived ? 'It is back in your active reports.' : 'You can find it under Archived.',
+                  report.archived ? 'Could not restore report' : 'Could not archive report',
+                )
+              }
+            >
+              <Ionicons name={report.archived ? 'arrow-undo-outline' : 'archive-outline'} size={16} color="#62748E" />
+              <Text style={styles.actionSecondaryText}>{report.archived ? 'Restore Report' : 'Archive Report'}</Text>
+            </Pressable>
           </View>
         </ScrollView>
       </View>
@@ -250,6 +358,43 @@ export default function ReportDetailScreen() {
 }
 
 const styles = StyleSheet.create({
+  guardBox: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
+  guardActions: { flexDirection: 'row', gap: 10 },
+  guardBtn: {
+    paddingHorizontal: 18,
+    height: 36,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  guardBtnText: { fontFamily: 'Inter_700Bold', fontSize: 12, color: '#163B73' },
+  actionPrimary: {
+    height: 46,
+    borderRadius: 16,
+    backgroundColor: '#16A34A',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  actionPrimaryText: { fontFamily: 'Inter_700Bold', fontSize: 13, color: '#FFFFFF' },
+  actionSecondary: {
+    marginTop: 10,
+    height: 46,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    backgroundColor: 'rgba(255, 255, 255, 0.8)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  actionSecondaryText: { fontFamily: 'Inter_700Bold', fontSize: 13, color: '#45556C' },
+  actionDisabled: { opacity: 0.5 },
   // ═══════════════════════════════════════════
   // ROOT + BACKGROUND GLOWS
   // ═══════════════════════════════════════════

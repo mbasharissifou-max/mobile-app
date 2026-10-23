@@ -293,8 +293,13 @@ export default function CreateJobScreen() {
   const handleSaveDraft = () => submit(false);
   const handlePublish = () => submit(true);
 
+  const [previewOpen, setPreviewOpen] = useState(false);
   const handlePreview = () => {
-    // TODO: navigate to a preview screen once available
+    if (!positionTitle.trim()) {
+      toast.error('Nothing to preview', 'Enter a position title first.');
+      return;
+    }
+    setPreviewOpen(true);
   };
 
   // ── Edit mode: loading / not found ──
@@ -679,6 +684,50 @@ export default function CreateJobScreen() {
         }}
         onClose={() => setExperiencePickerOpen(false)}
       />
+      <Modal visible={previewOpen} animationType="slide" onRequestClose={() => setPreviewOpen(false)}>
+        <View style={{ flex: 1, backgroundColor: '#F8FAFC', paddingTop: insets.top + 12 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingBottom: 12 }}>
+            <Text style={{ fontSize: 16, fontFamily: 'Inter_700Bold', color: '#163B73' }}>Preview</Text>
+            <Pressable onPress={() => setPreviewOpen(false)} hitSlop={10}>
+              <Ionicons name="close" size={22} color="#163B73" />
+            </Pressable>
+          </View>
+          <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 32, gap: 12 }}>
+            {(logoLocal?.uri ?? logoUrl) ? (
+              <Image source={{ uri: logoLocal?.uri ?? logoUrl }} style={styles.logoPreview} />
+            ) : null}
+            <Text style={{ fontSize: 20, fontFamily: 'Inter_700Bold', color: '#1D293D' }}>{positionTitle.trim()}</Text>
+            <Text style={{ fontSize: 13, fontFamily: 'Inter_500Medium', color: '#62748E' }}>
+              {[employerName.trim(), location.trim()].filter(Boolean).join(' · ')}
+            </Text>
+            <Text style={{ fontSize: 12, fontFamily: 'Inter_600SemiBold', color: '#275DAD' }}>
+              {[workMode, employmentType, salary.trim(), militaryFriendly ? 'Military friendly' : '']
+                .filter(Boolean)
+                .join(' · ')}
+            </Text>
+            {!!qualifications.trim() && (
+              <Text style={{ fontSize: 13, fontFamily: 'Inter_400Regular', color: '#45556C' }}>
+                Qualifications: {qualifications.trim()}
+              </Text>
+            )}
+            {!!experienceRequired && (
+              <Text style={{ fontSize: 13, fontFamily: 'Inter_400Regular', color: '#45556C' }}>
+                Experience: {experienceRequired}
+              </Text>
+            )}
+            {!!description.trim() && (
+              <Text style={{ fontSize: 13, lineHeight: 20, fontFamily: 'Inter_400Regular', color: '#1D293D' }}>
+                {description.trim()}
+              </Text>
+            )}
+            {!!applicationDeadline && (
+              <Text style={{ fontSize: 12, fontFamily: 'Inter_500Medium', color: '#90A1B9' }}>
+                Apply by {applicationDeadline}
+              </Text>
+            )}
+          </ScrollView>
+        </View>
+      </Modal>
     </ScreenWrapper>
   );
 }

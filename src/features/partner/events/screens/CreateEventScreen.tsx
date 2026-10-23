@@ -1,7 +1,14 @@
 // src/features/partner/events/screens/CreateEventScreen.tsx
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { apiErrorMessage } from '@/store/apiError';
+//
+// Create / edit a community event or announcement.
+//   - Date + start/end time use the phone's real pickers (EventDateTimeField).
+//   - The cover image is picked from the photo library and uploaded on save.
+//   - "Save Draft" needs a title and a start; "Publish" also needs a location.
+//   - A published event is edited in place with a single "Save Changes" button.
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -15,21 +22,31 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenWrapper } from '../../../../shared/components/layout/ScreenWrapper';
 import { useToast } from '../../../../shared/hooks/useToast';
+import { useImagePicker } from '../../../../shared/hooks/useImagePicker';
+import { extractErrorMessage } from '../../../../shared/utils/apiError';
 import {
   useCreatePartnerEventMutation,
   useGetPartnerEventQuery,
   usePublishPartnerEventMutation,
   useUpdatePartnerEventMutation,
+  useUploadEventCoverMutation,
 } from '../services/partnerEventsApi';
-import { mapEvent, parseEventDate } from '../hooks/eventMappers';
+import { combineDateAndTime } from '../hooks/eventMappers';
+import EventDateTimeField from '../components/EventDateTimeField';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Local types
 // ─────────────────────────────────────────────────────────────────────────────
 
-type CategoryOption = 'Event' | 'Announcement' | 'Workshop';
+type CategoryOption = 'Event' | 'Announcement';
 
-const CATEGORY_OPTIONS: CategoryOption[] = ['Event', 'Announcement', 'Workshop'];
+const CATEGORY_OPTIONS: CategoryOption[] = ['Event', 'Announcement'];
+
+type FieldKey = 'title' | 'date' | 'startTime' | 'endTime' | 'location' | 'maxParticipants';
+type FieldErrors = Partial<Record<FieldKey, string>>;
+
+// Mirrors the backend's limits.
+const MAX_PARTICIPANTS_LIMIT = 100000;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Shared sub-components
@@ -55,6 +72,8 @@ function TextField({
   onChangeText,
   placeholder,
   keyboardType,
+  maxLength,
+  error,
   style,
 }: {
   label: string;
@@ -63,12 +82,14 @@ function TextField({
   onChangeText: (v: string) => void;
   placeholder: string;
   keyboardType?: TextInput['props']['keyboardType'];
+  maxLength?: number;
+  error?: string;
   style?: object;
 }) {
   return (
     <View style={[styles.fieldBlock, style]}>
       <FieldLabel label={label} required={required} />
-      <View style={styles.textInputWrap}>
+      <View style={[styles.textInputWrap, !!error && styles.textInputWrapError]}>
         <TextInput
           style={styles.textInputText}
           value={value}
@@ -76,41 +97,10 @@ function TextField({
           placeholder={placeholder}
           placeholderTextColor="rgba(29, 41, 61, 0.5)"
           keyboardType={keyboardType}
+          maxLength={maxLength}
         />
       </View>
-    </View>
-  );
-}
-
-function PickerField({
-  label,
-  required,
-  value,
-  placeholder,
-  icon,
-  onPress,
-  style,
-}: {
-  label: string;
-  required?: boolean;
-  value: string;
-  placeholder: string;
-  icon: React.ComponentProps<typeof Ionicons>['name'];
-  onPress?: () => void;
-  style?: object;
-}) {
-  return (
-    <View style={[styles.fieldBlock, style]}>
-      <FieldLabel label={label} required={required} />
-      <Pressable style={styles.pickerWrap} onPress={onPress}>
-        <Text
-          style={[styles.textInputText, !value && styles.placeholderText]}
-          numberOfLines={1}
-        >
-          {value || placeholder}
-        </Text>
-        <Ionicons name={icon} size={16} color="#90A1B9" />
-      </Pressable>
+      {error ? <Text style={styles.errorText}>{error}</Text> : null}
     </View>
   );
 }
@@ -122,26 +112,33 @@ export default function CreateEventScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const toast = useToast();
+  const pickImage = useImagePicker();
   const { id } = useLocalSearchParams<{ id?: string }>();
 
   const isEditMode = !!id;
-  const { data: existingData } = useGetPartnerEventQuery(String(id ?? ''), { skip: !id });
-  const existingEvent = useMemo(
-    () => (existingData ? mapEvent(existingData) : undefined),
-    [existingData],
-  );
+  const { data: existingData, isLoading: loadingExisting, isError: loadFailed, refetch } =
+    useGetPartnerEventQuery(String(id ?? ''), { skip: !id });
   const [createEvent] = useCreatePartnerEventMutation();
   const [updateEvent] = useUpdatePartnerEventMutation();
   const [publishEvent] = usePublishPartnerEventMutation();
+  const [uploadCover] = useUploadEventCoverMutation();
 
-  const [title, setTitle] = useState(existingEvent?.title ?? '');
+  const [title, setTitle] = useState('');
   const [category, setCategory] = useState<CategoryOption>('Event');
-  const [date, setDate] = useState(existingEvent?.date ?? '');
-  const [startTime, setStartTime] = useState('');
-  const [endTime, setEndTime] = useState('');
-  const [location, setLocation] = useState(existingEvent?.location ?? '');
+  const [day, setDay] = useState<Date | null>(null);
+  const [startTime, setStartTime] = useState<Date | null>(null);
+  const [endTime, setEndTime] = useState<Date | null>(null);
+  const [location, setLocation] = useState('');
   const [maxParticipants, setMaxParticipants] = useState('');
   const [description, setDescription] = useState('');
+  // Cover: a freshly picked local file wins over the one already saved.
+  const [coverUri, setCoverUri] = useState<string | null>(null);
+  const [savedCoverUrl, setSavedCoverUrl] = useState<string | null>(null);
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [saving, setSaving] = useState<null | 'draft' | 'publish'>(null);
+
+  const alreadyPublished = existingData?.status === 'published';
+
   const filledFromServer = useRef(false);
   useEffect(() => {
     if (!existingData || filledFromServer.current) return;
@@ -150,96 +147,255 @@ export default function CreateEventScreen() {
     const end = existingData.endsAt ? new Date(existingData.endsAt) : null;
     setTitle(existingData.title);
     setCategory(existingData.type === 'announcement' ? 'Announcement' : 'Event');
-    setDate(start.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }));
-    setStartTime(start.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }));
-    setEndTime(end ? end.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '');
+    setDay(start);
+    setStartTime(start);
+    setEndTime(end);
     setLocation(existingData.location ?? '');
+    setMaxParticipants(existingData.maxParticipants ? String(existingData.maxParticipants) : '');
     setDescription(existingData.description ?? '');
+    setSavedCoverUrl(existingData.coverImageUrl ?? null);
   }, [existingData]);
 
+  const clearError = (key: FieldKey) =>
+    setErrors((prev) => (prev[key] ? { ...prev, [key]: undefined } : prev));
+
+  const coverShown = coverUri ?? savedCoverUrl;
+
+  const handlePickCover = async () => {
+    const uri = await pickImage({ aspect: [16, 9] });
+    if (uri) setCoverUri(uri);
+  };
+
+  const handleRemoveCover = () => {
+    setCoverUri(null);
+    setSavedCoverUrl(null);
+  };
+
+  /** Returns the problems found, an empty object when the form is fine. */
+  const validate = (publish: boolean): FieldErrors => {
+    const found: FieldErrors = {};
+    if (!title.trim()) found.title = 'Give the event a title.';
+    if (!day) found.date = 'Pick the event date.';
+    if (!startTime) found.startTime = 'Pick a start time.';
+    if (day && startTime && endTime) {
+      const s = combineDateAndTime(day, startTime);
+      const e = combineDateAndTime(day, endTime);
+      if (e.getTime() <= s.getTime()) found.endTime = 'End time must be after the start time.';
+    }
+    if (publish && !location.trim()) found.location = 'Add a location before publishing.';
+    const maxText = maxParticipants.trim();
+    if (maxText) {
+      const n = Number(maxText);
+      if (!Number.isInteger(n) || n < 1 || n > MAX_PARTICIPANTS_LIMIT) {
+        found.maxParticipants = `Enter a whole number between 1 and ${MAX_PARTICIPANTS_LIMIT}.`;
+      }
+    }
+    return found;
+  };
+
   const save = async (publish: boolean) => {
-    const start = parseEventDate(date, startTime);
-    if (!title.trim() || !start) {
-      toast.error('Missing details', 'Add a title and a date like "Aug 15, 2026".');
+    if (saving) return;
+    const found = validate(publish);
+    setErrors(found);
+    if (Object.keys(found).length > 0) {
+      toast.error('Check the highlighted fields', 'Some details are missing or invalid.');
       return;
     }
-    const end = endTime.trim() ? parseEventDate(date, endTime) : null;
-    const body = {
-      title: title.trim(),
-      type: (category === 'Announcement' ? 'announcement' : 'event') as 'event' | 'announcement',
-      startsAt: start.toISOString(),
-      endsAt: end ? end.toISOString() : undefined,
-      location: location.trim() || undefined,
-      description: description.trim() || undefined,
-    };
+    if (!day || !startTime) return;
+
+    setSaving(publish ? 'publish' : 'draft');
     try {
+      // Upload a newly picked cover first so the event is saved with its URL.
+      let coverImageUrl: string | null = savedCoverUrl;
+      if (coverUri) {
+        try {
+          coverImageUrl = (await uploadCover({ uri: coverUri }).unwrap()).url;
+        } catch (e) {
+          toast.error('Could not upload the cover image', extractErrorMessage(e, 'Please try again.'));
+          return;
+        }
+      }
+
+      const start = combineDateAndTime(day, startTime);
+      const end = endTime ? combineDateAndTime(day, endTime) : null;
+      const maxText = maxParticipants.trim();
+      const type: 'event' | 'announcement' = category === 'Announcement' ? 'announcement' : 'event';
+
       let eventId = id ? String(id) : '';
       if (isEditMode && eventId) {
-        await updateEvent({ id: eventId, body }).unwrap();
+        await updateEvent({
+          id: eventId,
+          body: {
+            title: title.trim(),
+            type,
+            startsAt: start.toISOString(),
+            endsAt: end ? end.toISOString() : null,
+            location: location.trim(),
+            description: description.trim(),
+            maxParticipants: maxText ? Number(maxText) : null,
+            coverImageUrl,
+          },
+        }).unwrap();
       } else {
-        eventId = (await createEvent(body).unwrap()).id;
+        eventId = (
+          await createEvent({
+            title: title.trim(),
+            type,
+            startsAt: start.toISOString(),
+            endsAt: end ? end.toISOString() : undefined,
+            location: location.trim() || undefined,
+            description: description.trim() || undefined,
+            maxParticipants: maxText ? Number(maxText) : undefined,
+            coverImageUrl: coverImageUrl ?? undefined,
+          }).unwrap()
+        ).id;
       }
-      if (publish) await publishEvent(eventId).unwrap();
-      if (publish) {
-        toast.success(
-          isEditMode ? 'Event updated' : 'Event published',
-          isEditMode ? 'Your event changes are now live.' : 'Your event is now live.',
-        );
+
+      if (publish && !alreadyPublished) {
+        try {
+          await publishEvent(eventId).unwrap();
+        } catch (e) {
+          // The details are saved; only the publish step failed.
+          toast.error(
+            'Saved, but not published',
+            extractErrorMessage(e, 'Open the event and tap Publish to try again.'),
+          );
+          router.back();
+          return;
+        }
+      }
+
+      if (alreadyPublished) {
+        toast.success('Changes saved', 'Your event has been updated.');
+      } else if (publish) {
+        toast.success('Event published', 'Your event is now live.');
       } else {
         toast.success(
           isEditMode ? 'Draft updated' : 'Draft saved',
-          isEditMode
-            ? 'Your changes have been saved as a draft.'
-            : 'Your event has been saved as a draft.',
+          'Your changes have been saved as a draft.',
         );
       }
       router.back();
     } catch (e: any) {
-      toast.error('Could not save event', apiErrorMessage(e, 'Please try again.'));
+      // Show backend field problems next to the field when we can.
+      const apiFields = Array.isArray(e?.fieldErrors) ? (e.fieldErrors as { field: string; message: string }[]) : [];
+      if (apiFields.length > 0) {
+        const mapped: FieldErrors = {};
+        for (const f of apiFields) {
+          if (f.field === 'title') mapped.title = f.message;
+          else if (f.field === 'endsAt') mapped.endTime = f.message;
+          else if (f.field === 'startsAt') mapped.date = f.message;
+          else if (f.field === 'maxParticipants') mapped.maxParticipants = f.message;
+        }
+        if (Object.keys(mapped).length > 0) setErrors((prev) => ({ ...prev, ...mapped }));
+      }
+      toast.error('Could not save event', extractErrorMessage(e, 'Please try again.'));
+    } finally {
+      setSaving(null);
     }
   };
 
-  const handleSaveDraft = () => {
-    void save(false);
-  };
+  const busy = saving !== null;
 
-  const handlePublish = () => {
-    void save(true);
-  };
+  const header = (
+    <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
+      <View style={styles.headerLeft}>
+        <Pressable
+          style={styles.backBtn}
+          onPress={() => router.back()}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+          hitSlop={8}
+        >
+          <Ionicons name="arrow-back" size={18} color="#163B73" />
+        </Pressable>
+        <Text style={styles.headerTitle}>{isEditMode ? 'Edit Event' : 'Create Event'}</Text>
+      </View>
+    </View>
+  );
+
+  // Editing: wait for the event, and say so when it could not be loaded.
+  if (isEditMode && !existingData) {
+    return (
+      <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
+        {header}
+        <View style={styles.stateWrap}>
+          {loadingExisting ? (
+            <ActivityIndicator color="#163B73" />
+          ) : (
+            <>
+              <Ionicons name="cloud-offline-outline" size={28} color="#90A1B9" />
+              <Text style={styles.stateText}>
+                {loadFailed ? "Couldn't load this event." : 'Event not found.'}
+              </Text>
+              {loadFailed ? (
+                <Pressable style={styles.retryBtn} onPress={() => void refetch()}>
+                  <Text style={styles.retryText}>Try again</Text>
+                </Pressable>
+              ) : null}
+            </>
+          )}
+        </View>
+      </ScreenWrapper>
+    );
+  }
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false}  safeBottom={false}>
-
-   
-
+    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
       <ScrollView
         style={{ flex: 1 }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
       >
-           {/* ── HEADER ── */}
-      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
-        <View style={styles.headerLeft}>
-          <Pressable style={styles.backBtn} onPress={() => router.back()}>
-            <Ionicons name="arrow-back" size={18} color="#163B73" />
-          </Pressable>
-          <Text style={styles.headerTitle}>
-            {isEditMode ? 'Edit Event' : 'Create Event'}
-          </Text>
-        </View>
-      </View>
+        {header}
+
         {/* ── EVENT COVER ── */}
         <View style={styles.section}>
           <SectionLabel label="Event Cover" />
           <View style={styles.uploadBoxMargin}>
-            <View style={styles.uploadBox}>
-              <View style={styles.uploadIconCircle}>
-                <Ionicons name="image-outline" size={20} color="#FFFFFF" />
+            {coverShown ? (
+              <View style={styles.coverWrap}>
+                <Image source={{ uri: coverShown }} style={styles.coverImage} resizeMode="cover" />
+                <View style={styles.coverActions}>
+                  <Pressable
+                    style={styles.coverActionBtn}
+                    onPress={() => void handlePickCover()}
+                    accessibilityRole="button"
+                    accessibilityLabel="Change cover image"
+                  >
+                    <View style={styles.coverActionRow}>
+                      <Ionicons name="image-outline" size={12} color="#FFFFFF" />
+                      <Text style={styles.coverActionText}>Change</Text>
+                    </View>
+                  </Pressable>
+                  <Pressable
+                    style={styles.coverActionBtn}
+                    onPress={handleRemoveCover}
+                    accessibilityRole="button"
+                    accessibilityLabel="Remove cover image"
+                  >
+                    <View style={styles.coverActionRow}>
+                      <Ionicons name="trash-outline" size={12} color="#FFFFFF" />
+                      <Text style={styles.coverActionText}>Remove</Text>
+                    </View>
+                  </Pressable>
+                </View>
               </View>
-              <Text style={styles.uploadTitle}>Upload Cover Image</Text>
-              <Text style={styles.uploadSubtitle}>PNG, JPG up to 10MB</Text>
-            </View>
+            ) : (
+              <Pressable
+                style={styles.uploadBox}
+                onPress={() => void handlePickCover()}
+                accessibilityRole="button"
+                accessibilityLabel="Upload cover image"
+              >
+                <View style={styles.uploadIconCircle}>
+                  <Ionicons name="image-outline" size={20} color="#FFFFFF" />
+                </View>
+                <Text style={styles.uploadTitle}>Upload Cover Image</Text>
+                <Text style={styles.uploadSubtitle}>PNG, JPG up to 10MB</Text>
+              </Pressable>
+            )}
           </View>
         </View>
 
@@ -252,8 +408,13 @@ export default function CreateEventScreen() {
                 label="Event Title"
                 required
                 value={title}
-                onChangeText={setTitle}
+                onChangeText={(v) => {
+                  setTitle(v);
+                  clearError('title');
+                }}
                 placeholder="e.g., Fort Liberty Family Day"
+                maxLength={200}
+                error={errors.title}
               />
 
               <View style={styles.fieldBlockSpaced}>
@@ -289,57 +450,83 @@ export default function CreateEventScreen() {
                 </View>
               </View>
 
-              <PickerField
+              <EventDateTimeField
                 label="Date"
                 required
-                value={date}
-                placeholder="Select date"
-                icon="calendar-outline"
-                onPress={() => {
-                  // TODO: open native date picker
+                mode="date"
+                value={day}
+                onChange={(d) => {
+                  setDay(d);
+                  clearError('date');
                 }}
+                placeholder="Select date"
+                minimumDate={isEditMode ? undefined : new Date()}
+                error={errors.date}
                 style={styles.fieldBlockSpaced}
               />
 
               <View style={[styles.fieldBlockSpaced, styles.timeRow]}>
-                <PickerField
+                <EventDateTimeField
                   label="Start Time"
                   required
+                  mode="time"
                   value={startTime}
-                  placeholder="Select time"
-                  icon="time-outline"
-                  onPress={() => {
-                    // TODO: open native time picker
+                  onChange={(t) => {
+                    setStartTime(t);
+                    clearError('startTime');
+                    clearError('endTime');
                   }}
+                  error={errors.startTime}
                   style={styles.timeCol}
                 />
-                <PickerField
+                <EventDateTimeField
                   label="End Time"
+                  mode="time"
                   value={endTime}
-                  placeholder="Select time"
-                  icon="time-outline"
-                  onPress={() => {
-                    // TODO: open native time picker
+                  onChange={(t) => {
+                    setEndTime(t);
+                    clearError('endTime');
                   }}
+                  error={errors.endTime}
                   style={styles.timeCol}
                 />
               </View>
+              {endTime ? (
+                <Pressable
+                  onPress={() => setEndTime(null)}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel="Clear end time"
+                >
+                  <Text style={styles.clearLink}>Clear end time</Text>
+                </Pressable>
+              ) : null}
 
               <TextField
                 label="Location"
                 required
                 value={location}
-                onChangeText={setLocation}
+                onChangeText={(v) => {
+                  setLocation(v);
+                  clearError('location');
+                }}
                 placeholder="e.g., Yadkin Road Recreation Area"
+                maxLength={200}
+                error={errors.location}
                 style={styles.fieldBlockSpaced}
               />
 
               <TextField
                 label="Max Participants (Optional)"
                 value={maxParticipants}
-                onChangeText={setMaxParticipants}
+                onChangeText={(v) => {
+                  setMaxParticipants(v.replace(/[^0-9]/g, ''));
+                  clearError('maxParticipants');
+                }}
                 placeholder="e.g., 500"
                 keyboardType="number-pad"
+                maxLength={6}
+                error={errors.maxParticipants}
                 style={styles.fieldBlockSpaced}
               />
             </View>
@@ -359,45 +546,72 @@ export default function CreateEventScreen() {
                 placeholderTextColor="#90A1B9"
                 multiline
                 textAlignVertical="top"
+                maxLength={2000}
               />
-            </View>
-          </View>
-        </View>
-
-        {/* ── ATTACHMENTS ── */}
-        <View style={styles.section}>
-          <SectionLabel label="Attachments" />
-          <View style={styles.cardMargin}>
-            <View style={styles.attachmentsCard}>
-              <Pressable style={styles.attachButton}>
-                <Ionicons name="attach-outline" size={16} color="#90A1B9" />
-                <Text style={styles.attachButtonText}>
-                  Attach flyer, map, or documents
-                </Text>
-              </Pressable>
             </View>
           </View>
         </View>
 
         {/* ── ACTIONS ── */}
         <View style={styles.actionsSection}>
-          <View style={styles.actionsRow}>
-            <Pressable style={styles.saveDraftButton} onPress={handleSaveDraft}>
-              <Text style={styles.saveDraftText}>Save Draft</Text>
-            </Pressable>
-            <Pressable onPress={handlePublish} style={styles.publishButtonWrap}>
+          {alreadyPublished ? (
+            <Pressable
+              onPress={() => void save(true)}
+              disabled={busy}
+              style={[styles.publishButtonWrap, busy && styles.buttonDisabled]}
+              accessibilityRole="button"
+              accessibilityLabel="Save changes"
+            >
               <LinearGradient
                 colors={['#163B73', '#275DAD']}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.publishButton}
               >
-                <Text style={styles.publishText}>
-                  {isEditMode ? 'Update' : 'Publish'}
-                </Text>
+                {saving ? (
+                  <ActivityIndicator color="#FFFFFF" />
+                ) : (
+                  <Text style={styles.publishText}>Save Changes</Text>
+                )}
               </LinearGradient>
             </Pressable>
-          </View>
+          ) : (
+            <View style={styles.actionsRow}>
+              <Pressable
+                style={[styles.saveDraftButton, busy && styles.buttonDisabled]}
+                onPress={() => void save(false)}
+                disabled={busy}
+                accessibilityRole="button"
+                accessibilityLabel="Save draft"
+              >
+                {saving === 'draft' ? (
+                  <ActivityIndicator color="#45556C" />
+                ) : (
+                  <Text style={styles.saveDraftText}>Save Draft</Text>
+                )}
+              </Pressable>
+              <Pressable
+                onPress={() => void save(true)}
+                disabled={busy}
+                style={[styles.publishButtonWrap, busy && styles.buttonDisabled]}
+                accessibilityRole="button"
+                accessibilityLabel="Publish event"
+              >
+                <LinearGradient
+                  colors={['#163B73', '#275DAD']}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={styles.publishButton}
+                >
+                  {saving === 'publish' ? (
+                    <ActivityIndicator color="#FFFFFF" />
+                  ) : (
+                    <Text style={styles.publishText}>Publish</Text>
+                  )}
+                </LinearGradient>
+              </Pressable>
+            </View>
+          )}
         </View>
       </ScrollView>
     </ScreenWrapper>
@@ -524,6 +738,35 @@ const styles = StyleSheet.create({
     lineHeight: 15,
     color: '#90A1B9',
   },
+  coverWrap: {
+    height: 140,
+    borderRadius: 16,
+    overflow: 'hidden',
+    backgroundColor: '#F1F5F9',
+  },
+  coverImage: { width: '100%', height: '100%' },
+  coverActions: {
+    position: 'absolute',
+    right: 8,
+    bottom: 8,
+    flexDirection: 'row',
+    gap: 8,
+  },
+  coverActionBtn: {
+    height: 30,
+    paddingHorizontal: 12,
+    borderRadius: 15,
+    backgroundColor: 'rgba(15, 23, 42, 0.65)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  coverActionRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  coverActionText: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 11,
+    lineHeight: 16,
+    color: '#FFFFFF',
+  },
 
   // Cards
   cardMargin: {
@@ -566,6 +809,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 12,
   },
+  textInputWrapError: {
+    borderWidth: 1,
+    borderColor: '#EF4444',
+  },
+  errorText: {
+    marginTop: 4,
+    paddingHorizontal: 4,
+    fontFamily: 'Inter_400Regular',
+    fontSize: 11,
+    color: '#EF4444',
+  },
   textInputText: {
     fontFamily: 'Inter_400Regular',
     fontSize: 13,
@@ -573,20 +827,6 @@ const styles = StyleSheet.create({
     color: '#1D293D',
     padding: 0,
   },
-  placeholderText: {
-    color: 'rgba(29, 41, 61, 0.5)',
-  },
-
-  pickerWrap: {
-    height: 41.5,
-    borderRadius: 20,
-    backgroundColor: 'rgba(248, 250, 252, 0.8)',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 12,
-  },
-
   categoryRow: {
     flexDirection: 'row',
     gap: 8,
@@ -635,6 +875,26 @@ const styles = StyleSheet.create({
     flex: 1,
     marginTop: 0,
   },
+  clearLink: {
+    marginTop: 6,
+    paddingHorizontal: 4,
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 11,
+    color: '#275DAD',
+  },
+  stateWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, padding: 24 },
+  stateText: { fontFamily: 'Inter_400Regular', fontSize: 14, color: '#62748E', textAlign: 'center' },
+  retryBtn: {
+    marginTop: 4,
+    paddingHorizontal: 18,
+    height: 36,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  retryText: { fontFamily: 'Inter_700Bold', fontSize: 12, color: '#163B73' },
 
   // Description
   descriptionCard: {
@@ -657,39 +917,6 @@ const styles = StyleSheet.create({
     lineHeight: 21,
     color: '#1D293D',
     padding: 0,
-  },
-
-  // Attachments
-  attachmentsCard: {
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.5)',
-    borderRadius: 16,
-    padding: 16,
-    shadowColor: '#163B73',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.09,
-    shadowRadius: 24,
-    elevation: 3,
-  },
-  attachButton: {
-    height: 44,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: '#E2E8F0',
-    backgroundColor: 'rgba(248, 250, 252, 0.8)',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 12,
-  },
-  attachButtonText: {
-    fontFamily: 'Inter_500Medium',
-    fontSize: 12,
-    lineHeight: 18,
-    textAlign: 'center',
-    color: '#62748E',
   },
 
   // Actions
@@ -727,6 +954,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  buttonDisabled: { opacity: 0.6 },
+  buttonRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   publishText: {
     fontFamily: 'Inter_700Bold',
     fontSize: 13,

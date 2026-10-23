@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { PartnerNotification } from '../types/notification.types';
+import { partnerNotificationRoute } from '../../../notifications/notificationRoutes';
 import {
   timeAgo,
   useListNotificationsQuery,
@@ -8,6 +9,9 @@ import {
 } from '../../../notifications/notificationsApi';
 
 const PARTNER_TYPES = ['report', 'event', 'job', 'resource', 'message'] as const;
+
+/** Backend types the partner screen groups under one of its own. */
+const TYPE_ALIAS: Record<string, PartnerNotification['type']> = { job_posted: 'job' };
 
 export function useNotifications() {
   const { data, isLoading, error, refetch } = useListNotificationsQuery(undefined, { pollingInterval: 20000, refetchOnMountOrArgChange: true });
@@ -22,9 +26,10 @@ export function useNotifications() {
         description: n.description ?? '',
         timestamp: timeAgo(n.createdAt),
         isRead: n.isRead,
+        route: partnerNotificationRoute(n),
         type: (PARTNER_TYPES as readonly string[]).includes(n.type)
           ? (n.type as PartnerNotification['type'])
-          : 'message',
+          : (TYPE_ALIAS[n.type] ?? 'message'),
       })),
     [data],
   );

@@ -1,8 +1,7 @@
 // src/features/partner/resources/screens/ResourceDetailScreen.tsx
 import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
-import React from 'react';
+import React, { useState } from 'react';
 import {
-  Alert,
   Image,
   Linking,
   Pressable,
@@ -18,16 +17,12 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenWrapper } from '../../../../shared/components/layout/ScreenWrapper';
 import { useDeletePartnerResourceMutation, useListPartnerResourcesQuery } from '../services/partnerResourcesApi';
-import { mapPartnerResource } from '../hooks/resourceMappers';
+import { ConfirmModal } from '@/shared/components/ui/ConfirmModal';
+import { useToast } from '@/shared/hooks/useToast';
+import { extractErrorMessage } from '@/shared/utils/apiError';
+import { mapPartnerResource, normalizeWebsite } from '../hooks/resourceMappers';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
-
-// ── Optional extras the detail view uses when present on the resource ────────
-interface Review {
-  name: string;
-  rating: number;
-  comment: string;
-}
 
 interface ResourceHours {
   weekdays: string;
@@ -50,36 +45,10 @@ interface DetailResource {
   address?: string;
   phone?: string;
   website?: string;
-  isVerified?: boolean;
+  isPublished: boolean;
+  viewCount: number;
   image?: string | number; // URI string or require()'d asset
   hours?: ResourceHours;
-  reviews?: Review[];
-}
-
-// ── Figma defaults (used when the resource record doesn't provide the field) ─
-const DEFAULT_HOURS: ResourceHours = {
-  weekdays: '8:00 AM – 5:00 PM',
-  saturday: '9:00 AM – 1:00 PM',
-  sunday: 'Closed',
-};
-
-const DEFAULT_REVIEWS: Review[] = [
-  { name: 'Rodriguez, Maria', rating: 5, comment: 'Excellent service, very military-family friendly.' },
-  { name: 'Johnson, Kyle', rating: 4, comment: 'Great facility, wait times can be long during PCS' },
-];
-
-function getInitials(name: string): string {
-  const parts = name.split(',').map((p) => p.trim()).filter(Boolean);
-  if (parts.length >= 2) {
-    return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
-  }
-  return name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w.charAt(0))
-    .join('')
-    .toUpperCase();
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -90,22 +59,27 @@ export default function ResourceDetailScreen() {
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
 
-  const { data: listData, refetch } = useListPartnerResourcesQuery();
+  const { data: listData, isLoading, refetch } = useListPartnerResourcesQuery();
   const { refreshControl } = usePullToRefresh(refetch);
   const apiResource = (listData?.items ?? []).find((r) => r.id === id);
   const resource = (apiResource ? mapPartnerResource(apiResource) : undefined) as DetailResource | undefined;
-  const [deleteResource] = useDeletePartnerResourceMutation();
+  const [deleteResource, { isLoading: deleting }] = useDeletePartnerResourceMutation();
+  const toast = useToast();
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   if (!resource) {
     return (
       <ScreenWrapper paddingHorizontal={20} safeTop={false} safeBottom={false}>
-        <Text style={styles.notFoundText}>Resource not found.</Text>
+        {isLoading ? (
+          <Text style={styles.notFoundText}>Loading…</Text>
+        ) : (
+          <Text style={styles.notFoundText}>This resource no longer exists.</Text>
+        )}
       </ScreenWrapper>
     );
   }
 
-  const hours = resource.hours ?? DEFAULT_HOURS;
-  const reviews = resource.reviews ?? DEFAULT_REVIEWS;
+  const hours = resource.hours;
 
   const phoneValue = resource.phone?.trim() || undefined;
   const websiteValue = resource.website?.trim() || undefined;
@@ -133,11 +107,7 @@ const contactRows: ContactRowData[] = [
     onPress: () => {
       if (!websiteValue) return;
 
-      const url = /^https?:\/\//i.test(websiteValue)
-        ? websiteValue
-        : `https://${websiteValue}`;
-
-      Linking.openURL(url).catch(() => {});
+      Linking.openURL(normalizeWebsite(websiteValue)).catch(() => {});
     },
   },
   {
@@ -154,17 +124,19 @@ const contactRows: ContactRowData[] = [
     },
   },
 ].filter((row) => Boolean(row.value)) as ContactRowData[];
-  const hoursRows = [
-    { day: 'Monday – Friday', value: hours.weekdays },
-    { day: 'Saturday', value: hours.saturday },
-    { day: 'Sunday', value: hours.sunday },
-  ];
+  const hoursRows = hours
+    ? [
+        { day: 'Monday – Friday', value: hours.weekdays },
+        { day: 'Saturday', value: hours.saturday },
+        { day: 'Sunday', value: hours.sunday },
+      ]
+    : [];
 
   const handleShare = async () => {
     try {
       await Share.share({
         message: `${resource.title}${addressValue ? `\n${addressValue}` : ''}${
-          websiteValue ? `\n${websiteValue}` : ''
+          websiteValue ? `\n${normalizeWebsite(websiteValue)}` : ''
         }`,
       });
     } catch {
@@ -179,21 +151,16 @@ const contactRows: ContactRowData[] = [
     });
   };
 
-  const handleDelete = () => {
-    Alert.alert(
-      'Delete Resource',
-      `Are you sure you want to delete "${resource.title}"? This action cannot be undone.`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: () => {
-            void deleteResource(resource.id).finally(() => router.back());
-          },
-        },
-      ],
-    );
+  const confirmDelete = async () => {
+    try {
+      await deleteResource(resource.id).unwrap();
+      setConfirmOpen(false);
+      toast.success('Resource deleted', `"${resource.title}" was removed.`);
+      router.back();
+    } catch (e) {
+      setConfirmOpen(false);
+      toast.error('Could not delete resource', extractErrorMessage(e, 'Please try again.'));
+    }
   };
 
   const renderHeroMedia = () => {
@@ -255,12 +222,22 @@ const contactRows: ContactRowData[] = [
                 <View style={styles.categoryChip}>
                   <Text style={styles.categoryChipText}>{resource.category}</Text>
                 </View>
-                {resource.isVerified ? (
-                  <View style={styles.verifiedChip}>
-                    <Ionicons name="checkmark-circle" size={10} color="#00A63E" />
-                    <Text style={styles.verifiedChipText}>Verified</Text>
-                  </View>
-                ) : null}
+                <View style={resource.isPublished ? styles.verifiedChip : styles.hiddenChip}>
+                  <Ionicons
+                    name={resource.isPublished ? 'checkmark-circle' : 'eye-off-outline'}
+                    size={10}
+                    color={resource.isPublished ? '#00A63E' : '#62748E'}
+                  />
+                  <Text style={resource.isPublished ? styles.verifiedChipText : styles.hiddenChipText}>
+                    {resource.isPublished ? 'Published' : 'Hidden'}
+                  </Text>
+                </View>
+                <View style={styles.hiddenChip}>
+                  <Ionicons name="eye-outline" size={10} color="#62748E" />
+                  <Text style={styles.hiddenChipText}>
+                    {resource.viewCount} {resource.viewCount === 1 ? 'view' : 'views'}
+                  </Text>
+                </View>
               </View>
             </View>
           </View>
@@ -296,6 +273,7 @@ const contactRows: ContactRowData[] = [
         )}
 
         {/* ── 3. Operating hours ── */}
+        {hoursRows.length > 0 && (
         <View style={styles.section}>
           <Text style={styles.sectionLabel}>Operating Hours</Text>
           <View style={[styles.glassCard, styles.sectionCard]}>
@@ -313,43 +291,6 @@ const contactRows: ContactRowData[] = [
             })}
           </View>
         </View>
-
-        {/* ── 4. Family reviews ── */}
-        {reviews.length > 0 && (
-          <View style={styles.section}>
-            <Text style={styles.sectionLabel}>Family Reviews</Text>
-            {reviews.map((review, index) => (
-              <View
-                key={`${review.name}-${index}`}
-                style={[styles.glassCard, styles.sectionCard, styles.reviewCard]}
-              >
-                <View style={styles.reviewHeader}>
-                  <LinearGradient
-                    colors={['#163B73', '#275DAD']}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 1 }}
-                    style={styles.reviewAvatar}
-                  >
-                    <Text style={styles.reviewAvatarText}>{getInitials(review.name)}</Text>
-                  </LinearGradient>
-                  <View style={styles.reviewMeta}>
-                    <Text style={styles.reviewName}>{review.name}</Text>
-                    <View style={styles.reviewStars}>
-                      {[1, 2, 3, 4, 5].map((star) => (
-                        <Ionicons
-                          key={star}
-                          name="star"
-                          size={10}
-                          color={star <= review.rating ? '#F4C542' : '#E2E8F0'}
-                        />
-                      ))}
-                    </View>
-                  </View>
-                </View>
-                <Text style={styles.reviewText}>{review.comment}</Text>
-              </View>
-            ))}
-          </View>
         )}
 
         {/* ── 5. Actions ── */}
@@ -357,11 +298,23 @@ const contactRows: ContactRowData[] = [
           <Pressable style={styles.editBtn} onPress={handleEdit}>
             <Text style={styles.editBtnText}>Edit</Text>
           </Pressable>
-          <Pressable style={styles.deleteBtn} onPress={handleDelete}>
+          <Pressable style={styles.deleteBtn} onPress={() => setConfirmOpen(true)}>
             <Text style={styles.deleteBtnText}>Delete</Text>
           </Pressable>
         </View>
       </ScrollView>
+
+      <ConfirmModal
+        visible={confirmOpen}
+        title="Delete resource?"
+        message={`"${resource.title}" will be removed for everyone. This can't be undone.`}
+        confirmLabel={deleting ? 'Deleting…' : 'Delete'}
+        cancelLabel="Cancel"
+        icon="trash-outline"
+        variant="danger"
+        onConfirm={confirmDelete}
+        onCancel={() => setConfirmOpen(false)}
+      />
     </ScreenWrapper>
   );
 }
@@ -504,6 +457,20 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_700Bold',
     lineHeight: 15,
     color: '#163B73',
+  },
+  hiddenChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    backgroundColor: '#F1F5F9',
+    borderRadius: 9999,
+  },
+  hiddenChipText: {
+    fontSize: 10,
+    fontFamily: 'Inter_700Bold',
+    color: '#62748E',
   },
   verifiedChip: {
     flexDirection: 'row',

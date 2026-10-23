@@ -11,7 +11,6 @@ export interface PartnerResource {
   website: string;
   url: string;
   isPublished: boolean;
-  isVerified: boolean;
   viewCount: number;
   createdAt: string;
 }

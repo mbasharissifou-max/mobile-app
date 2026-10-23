@@ -45,7 +45,11 @@ export default function EventCard({ event, onView, onEdit, onDuplicate, onDelete
     <View style={styles.card}>
       {/* Image: 343 x 128, radius 16 16 0 0, fallback #F1F5F9 */}
       <View style={styles.imageWrap}>
-        {event.image ? <Image source={event.image} style={styles.image} /> : null}
+        {event.coverUrl ? (
+          <Image source={{ uri: event.coverUrl }} style={styles.image} />
+        ) : event.image ? (
+          <Image source={event.image} style={styles.image} />
+        ) : null}
       </View>
 
       {/* Body: padding 16 */}
@@ -59,8 +63,15 @@ export default function EventCard({ event, onView, onEdit, onDuplicate, onDelete
         {/* Meta rows: margin-top 8, rows spaced 6 */}
         <View style={styles.meta}>
           <MetaRow icon="calendar-outline" text={`${event.date} · ${event.time}`} first />
-          <MetaRow icon="location-outline" text={event.location} />
-          <MetaRow icon="people-outline" text={`${event.registeredCount} registered`} />
+          <MetaRow icon="location-outline" text={event.location || 'Location not set'} />
+          <MetaRow
+            icon="people-outline"
+            text={
+              event.maxParticipants
+                ? `${event.registeredCount} / ${event.maxParticipants} registered`
+                : `${event.registeredCount} registered`
+            }
+          />
         </View>
 
         {/* Actions: margin-top 12, padding-top 12, border-top #F1F5F9, gap 12 */}

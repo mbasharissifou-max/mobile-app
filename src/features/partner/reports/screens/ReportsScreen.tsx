@@ -7,6 +7,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useReports } from '../hooks/useReports';
+import ReportCardSkeleton from '../components/ReportCard.skeleton';
 import { REPORT_FILTERS } from '../constants/reportsData';
 import {
   PartnerReport,
@@ -36,7 +37,19 @@ type FilterValue = 'All' | ReportType;
 export default function ReportsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { reports, stats: REPORT_STATS, resolveReport, refetch } = useReports();
+  const {
+    view,
+    setView,
+    reports,
+    stats: REPORT_STATS,
+    busyId,
+    resolveReport,
+    archiveReport,
+    restoreReport,
+    loading,
+    error,
+    refetch,
+  } = useReports();
   const { refreshControl } = usePullToRefresh(refetch);
 
   const [activeFilter, setActiveFilter] = useState<FilterValue>('All');
@@ -78,10 +91,36 @@ export default function ReportsScreen() {
           <Text style={styles.headerTitle}>Reports</Text>
         </View>
       </View>
+        {/* Active / Archived */}
+        <View style={styles.chipsRow}>
+          {(['active', 'archived'] as const).map((v) => {
+            const isActive = v === view;
+            const label = v === 'active' ? 'Active' : 'Archived';
+            return isActive ? (
+              <LinearGradient
+                key={v}
+                colors={['#163B73', '#275DAD']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.chipActive}
+              >
+                <Pressable style={styles.chipPressable} onPress={() => setView(v)}>
+                  <Text style={styles.chipTextActive}>{label}</Text>
+                </Pressable>
+              </LinearGradient>
+            ) : (
+              <Pressable key={v} style={styles.chip} onPress={() => setView(v)}>
+                <Text style={styles.chipText}>{label}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
         {/* ═══════════════════════════════════════════
             STATS ROW — 3 cards: Pending / Resolved / High Priority
             Figma: margin padding 16/20/0 · grid 345×71.5
             ═══════════════════════════════════════════ */}
+        {view === 'active' ? (
         <View style={styles.statsMargin}>
           <View style={styles.statsGrid}>
             <View style={styles.statCardPending}>
@@ -99,6 +138,7 @@ export default function ReportsScreen() {
             </View>
           </View>
         </View>
+        ) : null}
 
         {/* ═══════════════════════════════════════════
             FILTER CHIPS
@@ -139,20 +179,51 @@ export default function ReportsScreen() {
             Figma: padding 16/20/0 · each card margin-top 12
             ═══════════════════════════════════════════ */}
         <View style={styles.listContainer}>
-          {filteredReports.map((report, index) => (
-            <View
-              key={report.id}
-              style={index === 0 ? undefined : styles.cardMarginTop}
-            >
-              <ReportCard
-                report={report}
-                onOpen={() =>
-                  router.push(`/(partner)/reports/${report.id}` as any)
-                }
-                onResolve={() => resolveReport(report.id)}
-              />
+          {loading ? (
+            <>
+              <ReportCardSkeleton />
+              <ReportCardSkeleton />
+              <ReportCardSkeleton />
+            </>
+          ) : error && reports.length === 0 ? (
+            <View style={styles.stateBox}>
+              <Ionicons name="cloud-offline-outline" size={28} color="#90A1B9" />
+              <Text style={styles.stateTitle}>Couldn't load reports</Text>
+              <Text style={styles.stateText}>{error}</Text>
             </View>
-          ))}
+          ) : filteredReports.length === 0 ? (
+            <View style={styles.stateBox}>
+              <Ionicons name="flag-outline" size={28} color="#90A1B9" />
+              <Text style={styles.stateTitle}>
+                {view === 'archived' ? 'No archived reports' : 'No reports'}
+              </Text>
+              <Text style={styles.stateText}>
+                {view === 'archived'
+                  ? 'Reports you archive will show up here.'
+                  : activeFilter === 'All'
+                    ? 'Reports about listings near your installation will appear here.'
+                    : 'No reports match this filter.'}
+              </Text>
+            </View>
+          ) : (
+            filteredReports.map((report, index) => (
+              <View
+                key={report.id}
+                style={index === 0 ? undefined : styles.cardMarginTop}
+              >
+                <ReportCard
+                  report={report}
+                  busy={busyId === report.id}
+                  onOpen={() =>
+                    router.push(`/(partner)/reports/${report.id}` as any)
+                  }
+                  onResolve={() => void resolveReport(report.id)}
+                  onArchive={() => void archiveReport(report.id)}
+                  onRestore={() => void restoreReport(report.id)}
+                />
+              </View>
+            ))
+          )}
         </View>
       </ScrollView>
     </ScreenWrapper>
@@ -186,12 +257,18 @@ function StatCard({
 
 function ReportCard({
   report,
+  busy,
   onOpen,
   onResolve,
+  onArchive,
+  onRestore,
 }: {
   report: PartnerReport;
+  busy: boolean;
   onOpen: () => void;
   onResolve: () => void;
+  onArchive: () => void;
+  onRestore: () => void;
 }) {
   const priority = PRIORITY_BADGE[report.priority];
   const status = STATUS_BADGE[report.status];
@@ -239,44 +316,54 @@ function ReportCard({
 
         {/* Actions row */}
         <View style={styles.actionsWrap}>
-          <View style={styles.actionsBorder}>
-            {isResolved ? (
-              <>
-                <View style={[styles.actionBtn, styles.actionBtnResolvedRow]}>
-                  <Text style={styles.actionTextResolved}>Resolved</Text>
-                  <Ionicons name="checkmark-circle-outline" size={11} color="#22C55E" />
-                </View>
-                <Pressable
-                  style={[styles.actionBtn, styles.actionBtnArchiveRow]}
-                  onPress={() => {
-                    // TODO: wire to archive action
-                  }}
-                >
-                  <Ionicons name="archive-outline" size={11} color="#94A3B8" />
-                  <Text style={styles.actionTextArchive}>Archive</Text>
-                </Pressable>
-              </>
+          <View style={[styles.actionsBorder, busy && styles.actionsBusy]}>
+            <Pressable
+              style={[styles.actionBtn, styles.actionBtnOpenRow]}
+              onPress={onOpen}
+              disabled={busy}
+              accessibilityRole="button"
+              accessibilityLabel="Open report"
+            >
+              <Ionicons name="eye-outline" size={11} color="#275DAD" />
+              <Text style={styles.actionTextOpen}>Open</Text>
+            </Pressable>
+
+            {report.archived ? (
+              <Pressable
+                style={[styles.actionBtn, styles.actionBtnArchiveRow]}
+                onPress={onRestore}
+                disabled={busy}
+                accessibilityRole="button"
+                accessibilityLabel="Restore report"
+              >
+                <Ionicons name="arrow-undo-outline" size={11} color="#94A3B8" />
+                <Text style={styles.actionTextArchive}>Restore</Text>
+              </Pressable>
             ) : (
               <>
-                <Pressable
-                  style={[styles.actionBtn, styles.actionBtnOpenRow]}
-                  onPress={onOpen}
-                >
-                  <Ionicons name="eye-outline" size={11} color="#275DAD" />
-                  <Text style={styles.actionTextOpen}>Open</Text>
-                </Pressable>
-                <Pressable
-                  style={[styles.actionBtn, styles.actionBtnResolveRow]}
-                  onPress={onResolve}
-                >
-                  <Ionicons name="checkmark-outline" size={11} color="#22C55E" />
-                  <Text style={styles.actionTextResolve}>Resolve</Text>
-                </Pressable>
+                {isResolved ? (
+                  <View style={[styles.actionBtn, styles.actionBtnResolvedRow]}>
+                    <Text style={styles.actionTextResolved}>Resolved</Text>
+                    <Ionicons name="checkmark-circle-outline" size={11} color="#22C55E" />
+                  </View>
+                ) : (
+                  <Pressable
+                    style={[styles.actionBtn, styles.actionBtnResolveRow]}
+                    onPress={onResolve}
+                    disabled={busy}
+                    accessibilityRole="button"
+                    accessibilityLabel="Resolve report"
+                  >
+                    <Ionicons name="checkmark-outline" size={11} color="#22C55E" />
+                    <Text style={styles.actionTextResolve}>Resolve</Text>
+                  </Pressable>
+                )}
                 <Pressable
                   style={[styles.actionBtn, styles.actionBtnArchiveRow]}
-                  onPress={() => {
-                    // TODO: wire to archive action
-                  }}
+                  onPress={onArchive}
+                  disabled={busy}
+                  accessibilityRole="button"
+                  accessibilityLabel="Archive report"
                 >
                   <Ionicons name="archive-outline" size={11} color="#94A3B8" />
                   <Text style={styles.actionTextArchive}>Archive</Text>
@@ -608,6 +695,10 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingVertical: 4,
   },
+  actionsBusy: { opacity: 0.5 },
+  stateBox: { alignItems: 'center', gap: 6, paddingVertical: 40, paddingHorizontal: 24 },
+  stateTitle: { fontSize: 14, fontFamily: 'Inter_700Bold', color: '#45556C' },
+  stateText: { fontSize: 12, lineHeight: 18, fontFamily: 'Inter_400Regular', color: '#90A1B9', textAlign: 'center' },
   actionBtnOpenRow: {},
   actionBtnResolveRow: {},
   actionBtnArchiveRow: {},

@@ -2,7 +2,6 @@
 import React, { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -13,6 +12,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
+import { ConfirmModal } from '@/shared/components/ui/ConfirmModal';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenWrapper } from '../../../../shared/components/layout/ScreenWrapper';
 import { JOB_FILTERS } from '../constants/jobsData';
@@ -251,30 +251,24 @@ export default function JobManagementScreen() {
     }
   });
 
-  const handleDelete = (id: string) => {
-    const job = jobs.find((j) => j.id === id);
-    Alert.alert(
-      'Delete job?',
-      `"${job?.title ?? 'This job'}" and its applications will be permanently removed.`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              setBusyId(id);
-              await deleteJob(id).unwrap();
-              toast.success('Job deleted');
-            } catch (e) {
-              toast.error('Could not delete job', (e as { message?: string })?.message);
-            } finally {
-              setBusyId(null);
-            }
-          },
-        },
-      ],
-    );
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const pendingDeleteJob = jobs.find((j) => j.id === pendingDeleteId);
+
+  const handleDelete = (id: string) => setPendingDeleteId(id);
+
+  const confirmDelete = async () => {
+    const id = pendingDeleteId;
+    if (!id) return;
+    setPendingDeleteId(null);
+    try {
+      setBusyId(id);
+      await deleteJob(id).unwrap();
+      toast.success('Job deleted');
+    } catch (e) {
+      toast.error('Could not delete job', (e as { message?: string })?.message);
+    } finally {
+      setBusyId(null);
+    }
   };
 
   // Duplicate = create a NEW draft copy from the original's fields.
@@ -431,6 +425,17 @@ export default function JobManagementScreen() {
           )}
         </View>
       </ScrollView>
+      <ConfirmModal
+        visible={!!pendingDeleteId}
+        title="Delete job?"
+        message={`"${pendingDeleteJob?.title ?? 'This job'}" and its applications will be permanently removed.`}
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        icon="trash-outline"
+        variant="danger"
+        onConfirm={confirmDelete}
+        onCancel={() => setPendingDeleteId(null)}
+      />
     </ScreenWrapper>
   );
 }

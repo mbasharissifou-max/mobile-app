@@ -24,6 +24,7 @@ import { UpcomingReminders } from '../components/UpcomingReminders';
 import { UpcomingRemindersSkeleton } from '../components/UpcomingReminders.skeleton';
 import { MovingChecklist } from '../components/MovingChecklist';
 import { MovingChecklistSkeleton } from '../components/MovingChecklist.skeleton';
+import { UpcomingEvents } from '../../events/components/UpcomingEvents';
 
 export default function HomeScreen() {
   // Everything below is UNCHANGED — still mock (loading is always false).
@@ -107,6 +108,7 @@ export default function HomeScreen() {
         ) : reminders.length > 0 ? (
           <UpcomingReminders reminders={reminders} />
         ) : null}
+        <UpcomingEvents />
         <View className="h-24" />
       </ScrollView>
     </ScreenWrapper>

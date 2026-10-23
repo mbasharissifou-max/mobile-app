@@ -1,6 +1,6 @@
 // src/features/partner/resources/screens/PartnerResourcesScreen.tsx
 import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -9,7 +9,6 @@ import {
   Pressable,
   StyleSheet,
   Share,
-  Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -19,6 +18,9 @@ import ResourceCard from '../components/ResourceCard';
 import ResourceCardSkeleton from '../components/ResourceCard.skeleton';
 import ResourceFilterChips from '../components/ResourceFilterChips';
 import { useResources } from '../hooks/useResources';
+import { ConfirmModal } from '@/shared/components/ui/ConfirmModal';
+import { useToast } from '@/shared/hooks/useToast';
+import { extractErrorMessage } from '@/shared/utils/apiError';
 import type { PartnerResource } from '../types/resource.types';
 
 export default function PartnerResourcesScreen() {
@@ -31,8 +33,13 @@ export default function PartnerResourcesScreen() {
     searchQuery,
     setSearchQuery,
     loading,
+    error,
+    deleteResource,
+    deleting,
     refetch,
   } = useResources();
+  const toast = useToast();
+  const [toDelete, setToDelete] = useState<PartnerResource | null>(null);
   const { refreshControl } = usePullToRefresh(refetch);
 
   // ── Handlers ─────────────────────────────────────────────────────────────
@@ -44,23 +51,22 @@ const handleEdit = (res: PartnerResource) => {
   router.push(`/(partner)/resources/edit/${res.id}` as any);
 };
   const handleShare = async (res: PartnerResource) => {
+    const lines = [res.title, res.phone, res.address, res.url].filter(Boolean);
     try {
-      await Share.share({
-        title: res.title,
-        message: `${res.title}\n${res.phone}\n${res.address}\nhttps://${res.website}`,
-      });
+      await Share.share({ title: res.title, message: lines.join('\n') });
     } catch (_) {}
   };
 
-  const handleDelete = (res: PartnerResource) => {
-    Alert.alert(
-      'Delete Resource',
-      `Are you sure you want to delete "${res.title}"?`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Delete', style: 'destructive', onPress: () => {} },
-      ],
-    );
+  const confirmDelete = async () => {
+    if (!toDelete) return;
+    try {
+      await deleteResource(toDelete.id);
+      toast.success('Resource deleted', `"${toDelete.title}" was removed.`);
+      setToDelete(null);
+    } catch (e) {
+      toast.error('Could not delete resource', extractErrorMessage(e, 'Please try again.'));
+      setToDelete(null);
+    }
   };
 
   // ── Render item ───────────────────────────────────────────────────────────
@@ -70,7 +76,7 @@ const handleEdit = (res: PartnerResource) => {
       onView={() => handleView(item)}
       onEdit={() => handleEdit(item)}
       onShare={() => handleShare(item)}
-      onDelete={() => handleDelete(item)}
+      onDelete={() => setToDelete(item)}
     />
   );
 
@@ -119,10 +125,22 @@ const handleEdit = (res: PartnerResource) => {
             </View>
           ))}
         </View>
+      ) : error ? (
+        <View style={styles.empty}>
+          <Ionicons name="cloud-offline-outline" size={40} color="#90A1B9" />
+          <Text style={styles.emptyText}>{error}</Text>
+          <Pressable onPress={refetch}>
+            <Text style={styles.retryText}>Tap to retry</Text>
+          </Pressable>
+        </View>
       ) : resources.length === 0 ? (
         <View style={styles.empty}>
           <Ionicons name="cube-outline" size={40} color="#90A1B9" />
-          <Text style={styles.emptyText}>No resources found</Text>
+          <Text style={styles.emptyText}>
+            {searchQuery || activeCategory !== 'All'
+              ? 'No resources match your filters'
+              : 'No resources yet. Tap + to add one.'}
+          </Text>
         </View>
       ) : (
         <FlatList
@@ -138,6 +156,17 @@ const handleEdit = (res: PartnerResource) => {
           ItemSeparatorComponent={() => <View style={styles.separator} />}
         />
       )}
+      <ConfirmModal
+        visible={!!toDelete}
+        title="Delete resource?"
+        message={`"${toDelete?.title ?? ''}" will be removed for everyone. This can't be undone.`}
+        confirmLabel={deleting ? 'Deleting…' : 'Delete'}
+        cancelLabel="Cancel"
+        icon="trash-outline"
+        variant="danger"
+        onConfirm={confirmDelete}
+        onCancel={() => setToDelete(null)}
+      />
     </ScreenWrapper>
   );
 }
@@ -226,6 +255,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     gap: 12,
+  },
+  retryText: {
+    fontSize: 13,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#275DAD',
   },
   emptyText: {
     fontSize: 14,

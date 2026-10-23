@@ -12,16 +12,6 @@ interface ResourceCardProps {
   onDelete: () => void;
 }
 
-// ── Verified badge ────────────────────────────────────────────────────────────
-function VerifiedBadge() {
-  return (
-    <View style={styles.verifiedBadge}>
-      <Ionicons name="checkmark-circle" size={9} color="#00A63E" />
-      <Text style={styles.verifiedText}>Verified</Text>
-    </View>
-  );
-}
-
 // ── Category pill ─────────────────────────────────────────────────────────────
 function CategoryPill({ label }: { label: string }) {
   return (
@@ -85,7 +75,7 @@ export default function ResourceCard({
   };
 
   const handlePhone = () => {
-    Linking.openURL(`tel:${resource.phone}`).catch(() => {});
+    if (resource.phone) Linking.openURL(`tel:${resource.phone}`).catch(() => {});
   };
 
   return (
@@ -106,7 +96,11 @@ export default function ResourceCard({
                 {resource.title}
               </Text>
             </View>
-            {resource.isVerified && <VerifiedBadge />}
+            {!resource.isPublished && (
+              <View style={styles.hiddenBadge}>
+                <Text style={styles.hiddenText}>Hidden</Text>
+              </View>
+            )}
           </View>
 
           {/* Category pill */}
@@ -116,25 +110,37 @@ export default function ResourceCard({
 
           {/* Contact info */}
           <View style={styles.contactGroup}>
+            {!!resource.phone && (
+              <ContactRow
+                iconName="call-outline"
+                iconColor="#163B73"
+                label={resource.phone}
+                labelColor="#62748E"
+                onPress={handlePhone}
+              />
+            )}
+            {!!resource.address && (
+              <ContactRow
+                iconName="location-outline"
+                iconColor="#163B73"
+                label={resource.address}
+                labelColor="#62748E"
+              />
+            )}
+            {!!resource.website && (
+              <ContactRow
+                iconName="globe-outline"
+                iconColor="#275DAD"
+                label={resource.website}
+                labelColor="#275DAD"
+                onPress={handleWebsite}
+              />
+            )}
             <ContactRow
-              iconName="call-outline"
-              iconColor="#163B73"
-              label={resource.phone}
-              labelColor="#62748E"
-              onPress={handlePhone}
-            />
-            <ContactRow
-              iconName="location-outline"
-              iconColor="#163B73"
-              label={resource.address}
-              labelColor="#62748E"
-            />
-            <ContactRow
-              iconName="globe-outline"
-              iconColor="#275DAD"
-              label={resource.website}
-              labelColor="#275DAD"
-              onPress={handleWebsite}
+              iconName="eye-outline"
+              iconColor="#90A1B9"
+              label={`${resource.viewCount} ${resource.viewCount === 1 ? 'view' : 'views'}`}
+              labelColor="#90A1B9"
             />
           </View>
         </View>
@@ -232,20 +238,20 @@ const styles = StyleSheet.create({
   },
 
   // Verified badge
-  verifiedBadge: {
+  hiddenBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 2,
     paddingHorizontal: 6,
     paddingVertical: 2,
-    backgroundColor: '#DCFCE7',
+    backgroundColor: '#F1F5F9',
     borderRadius: 9999,
     marginTop: 1,
   },
-  verifiedText: {
+  hiddenText: {
     fontSize: 9,
     fontFamily: 'Inter_700Bold',
-    color: '#008236',
+    color: '#62748E',
     lineHeight: 14,
   },
 

@@ -1,7 +1,7 @@
 // src/features/partner/profile/screens/PartnerProfileScreen.tsx
 import { usePullToRefresh } from '@/shared/hooks/usePullToRefresh';
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
@@ -12,16 +12,20 @@ import { useState } from 'react';
 export default function PartnerProfileScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { user, handleSignOut, refetch } = usePartnerProfile();
+  const { user, stats, handleSignOut, refetch, loading, error } = usePartnerProfile();
   const { refreshControl } = usePullToRefresh(refetch);
   const [showSignOutConfirm, setShowSignOutConfirm] = useState(false);
 
 
   const initials = user.name
     .split(' ')
+    .filter(Boolean)
     .map((n) => n[0])
     .join('')
+    .slice(0, 2)
     .toUpperCase();
+  const displayName = [user.rank, user.name].filter(Boolean).join(' ') || 'Base Partner';
+  const goEdit = () => router.push('/(partner)/profile/edit' as any);
 
   return (
     <View style={styles.root}>
@@ -67,7 +71,11 @@ export default function PartnerProfileScreen() {
                     end={{ x: 1, y: 1 }}
                     style={styles.avatar}
                   >
-                    <Text style={styles.avatarText}>{initials}</Text>
+                    {user.avatarUrl ? (
+                      <Image source={{ uri: user.avatarUrl }} style={styles.avatarImage} />
+                    ) : (
+                      <Text style={styles.avatarText}>{initials}</Text>
+                    )}
                   </LinearGradient>
                   <View style={styles.avatarBadge}>
                     <Ionicons name="star" size={12} color="#F4C542" />
@@ -75,11 +83,11 @@ export default function PartnerProfileScreen() {
                 </View>
 
                 <View style={styles.nameCol}>
-                  <Text style={styles.name}>
-                    {user.rank} {user.name}
+                  <Text style={styles.name} numberOfLines={2}>
+                    {displayName}
                   </Text>
-                  <Text style={styles.roleLine}>
-                    Base Partner · {user.baseName}
+                  <Text style={styles.roleLine} numberOfLines={1}>
+                    {user.baseName ? `Base Partner · ${user.baseName}` : 'Base Partner'}
                   </Text>
                   {user.isVerified && (
                     <View style={styles.verifiedRow}>
@@ -93,11 +101,49 @@ export default function PartnerProfileScreen() {
           </View>
         </View>
 
+        {loading && !user.name ? (
+          <View style={styles.stateBox}>
+            <ActivityIndicator color="#163B73" />
+          </View>
+        ) : null}
+        {error && !user.name ? (
+          <View style={styles.stateBox}>
+            <Text style={styles.stateText}>{error} Pull down to try again.</Text>
+          </View>
+        ) : null}
+
+        <View style={styles.statsRow}>
+          {[
+            { label: 'Families', value: stats.familiesServed },
+            { label: 'Resources', value: stats.activeResources },
+            { label: 'Events', value: stats.eventsHosted },
+            { label: 'Jobs', value: stats.publishedJobs },
+          ].map((item) => (
+            <View key={item.label} style={styles.statCard}>
+              <Text style={styles.statValue}>{item.value}</Text>
+              <Text style={styles.statLabel}>{item.label}</Text>
+            </View>
+          ))}
+        </View>
+
         <Section title="Contact Information">
-          <InfoRow icon="mail-outline" label="Official Email" value={user.email} showChevron />
-          <InfoRow icon="call-outline" label="Office Phone" value={user.phone} showChevron />
-          <InfoRow icon="location-outline" label="Office Address" value="HouseOps Center, Bldg 2-1100" />
-          <InfoRow icon="time-outline" label="Working Hours" value="Mon–Fri · 0800–1700" last />
+          <InfoRow icon="mail-outline" label="Official Email" value={user.email} onPress={goEdit} />
+          <InfoRow icon="call-outline" label="Office Phone" value={user.phone} emptyText="Add a phone number" onPress={goEdit} />
+          <InfoRow
+            icon="location-outline"
+            label="Office Address"
+            value={user.officeAddress}
+            emptyText="Add it under Installation Information"
+            onPress={() => router.push('/(partner)/profile/installation' as any)}
+          />
+          <InfoRow
+            icon="time-outline"
+            label="Working Hours"
+            value={user.workingHours}
+            emptyText="Add it under Installation Information"
+            onPress={() => router.push('/(partner)/profile/installation' as any)}
+            last
+          />
         </Section>
 
         <Section title="Quick Menu">
@@ -149,26 +195,36 @@ function InfoRow({
   icon,
   label,
   value,
-  showChevron = false,
+  emptyText = 'Not added',
+  onPress,
   last = false,
 }: {
   icon: keyof typeof Ionicons.glyphMap;
   label: string;
   value: string;
-  showChevron?: boolean;
+  emptyText?: string;
+  onPress?: () => void;
   last?: boolean;
 }) {
-  return (
-    <View style={[styles.infoRow, !last && styles.infoRowBordered]}>
+  const content = (
+    <>
       <View style={styles.iconCircle}>
         <Ionicons name={icon} size={13} color="#163B73" />
       </View>
       <View style={styles.infoTextCol}>
         <Text style={styles.infoLabel}>{label}</Text>
-        <Text style={styles.infoValue}>{value}</Text>
+        <Text style={[styles.infoValue, !value && styles.infoValueEmpty]}>{value || emptyText}</Text>
       </View>
-      {showChevron && <Ionicons name="chevron-forward" size={13} color="#CAD5E2" />}
-    </View>
+      {onPress ? <Ionicons name="chevron-forward" size={13} color="#CAD5E2" /> : null}
+    </>
+  );
+  const rowStyle = [styles.infoRow, !last && styles.infoRowBordered];
+  return onPress ? (
+    <Pressable style={rowStyle} onPress={onPress} accessibilityRole="button" accessibilityLabel={label}>
+      {content}
+    </Pressable>
+  ) : (
+    <View style={rowStyle}>{content}</View>
   );
 }
 
@@ -327,6 +383,31 @@ const styles = StyleSheet.create({
     shadowRadius: 15,
     elevation: 6,
   },
+  avatarImage: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 18,
+  },
+  stateBox: { alignItems: 'center', paddingTop: 24, paddingHorizontal: 20 },
+  stateText: { fontSize: 13, fontFamily: 'Inter_400Regular', color: '#62748E', textAlign: 'center' },
+  statsRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 20, paddingTop: 16 },
+  statCard: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.5)',
+    borderRadius: 16,
+    paddingVertical: 12,
+    alignItems: 'center',
+    shadowColor: '#163B73',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.09,
+    shadowRadius: 24,
+    elevation: 4,
+  },
+  statValue: { fontSize: 18, lineHeight: 24, fontFamily: 'Inter_700Bold', color: '#163B73' },
+  statLabel: { fontSize: 11, lineHeight: 16, fontFamily: 'Inter_500Medium', color: '#62748E' },
+  infoValueEmpty: { color: '#90A1B9', fontFamily: 'Inter_400Regular' },
   avatarText: {
     fontSize: 22,
     lineHeight: 33,

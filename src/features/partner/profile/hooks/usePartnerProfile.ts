@@ -2,7 +2,6 @@ import { useCallback, useMemo } from 'react';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/shared/context/AuthContext';
 import { useToast } from '@/shared/hooks/useToast';
-import { MENU_ITEMS } from '../constants/profileData';
 import type { PartnerProfileStats } from '../types/profile.types';
 import type { PartnerUser } from '../../home/types/partner.types';
 import { usePartnerOverview } from '../../home/hooks/usePartnerOverview';
@@ -22,7 +21,7 @@ export function usePartnerProfile() {
     }
   }, [logout, router, toast]);
 
-  const user = useMemo<PartnerUser>(
+  const user = useMemo<PartnerUser & { avatarUrl: string; officeAddress: string; workingHours: string }>(
     () => ({
       id: overview.userId,
       name: overview.name,
@@ -31,6 +30,9 @@ export function usePartnerProfile() {
       email: overview.email,
       phone: overview.phone,
       isVerified: overview.isVerified,
+      avatarUrl: overview.avatarUrl,
+      officeAddress: overview.officeAddress,
+      workingHours: overview.workingHours,
     }),
     [overview],
   );
@@ -40,7 +42,7 @@ export function usePartnerProfile() {
       familiesServed: overview.familiesServed,
       activeResources: overview.activeResources,
       eventsHosted: overview.eventsHosted,
-      rating: 0,
+      publishedJobs: overview.publishedJobs,
     }),
     [overview],
   );
@@ -48,10 +50,9 @@ export function usePartnerProfile() {
   return {
     user,
     stats,
-    menuItems: MENU_ITEMS,
     handleSignOut,
-    loading: false,
-    error: null as string | null,
+    loading: overview.isLoading,
+    error: overview.isError ? 'We could not load your profile.' : null,
     refetch: overview.refetch,
   };
 }

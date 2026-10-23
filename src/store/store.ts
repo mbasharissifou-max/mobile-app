@@ -17,6 +17,7 @@ import { landlordVerificationApi } from '@/features/landlord/verification/servic
 import { landlordAnalyticsApi } from '@/features/landlord/analytics/services/analyticsApi'; // Landlord analytics
 import { landlordProfileApi } from '@/features/landlord/profile/services/landlordProfileApi'; // Landlord profile
 import { partnerEventsApi } from '@/features/partner/events/services/partnerEventsApi'; // Partner events
+import { militaryEventsApi } from '@/features/military/events/services/militaryEventsApi'; // Military events
 import { partnerResourcesApi } from '@/features/partner/resources/services/partnerResourcesApi'; // Partner resources
 import { partnerInstallationApi } from '@/features/partner/installation/services/partnerInstallationApi'; // Partner installation
 import { partnerReportsApi } from '@/features/partner/reports/services/partnerReportsApi'; // Partner reports
@@ -37,6 +38,7 @@ export const store = configureStore({
     [partnerInstallationApi.reducerPath]: partnerInstallationApi.reducer, // Partner installation
     [partnerResourcesApi.reducerPath]: partnerResourcesApi.reducer, // Partner resources
     [partnerEventsApi.reducerPath]: partnerEventsApi.reducer, // Partner events
+    [militaryEventsApi.reducerPath]: militaryEventsApi.reducer, // Military events
     [landlordProfileApi.reducerPath]: landlordProfileApi.reducer, // Landlord profile
     [landlordAnalyticsApi.reducerPath]: landlordAnalyticsApi.reducer, // Landlord analytics
     [landlordVerificationApi.reducerPath]: landlordVerificationApi.reducer, // Landlord verification
@@ -62,6 +64,7 @@ export const store = configureStore({
       partnerInstallationApi.middleware, // Partner installation
       partnerResourcesApi.middleware, // Partner resources
       partnerEventsApi.middleware, // Partner events
+      militaryEventsApi.middleware, // Military events
       landlordProfileApi.middleware, // Landlord profile
       landlordAnalyticsApi.middleware, // Landlord analytics
       landlordVerificationApi.middleware, // Landlord verification

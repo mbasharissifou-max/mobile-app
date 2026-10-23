@@ -1,9 +1,13 @@
 import { useState, useMemo } from 'react';
-import { useListPartnerResourcesQuery } from '../services/partnerResourcesApi';
+import { useListPartnerResourcesQuery, useDeletePartnerResourceMutation } from '../services/partnerResourcesApi';
 import { mapPartnerResource } from './resourceMappers';
 
 export function useResources() {
   const { data, isLoading, error, refetch } = useListPartnerResourcesQuery();
+  const [deleteMutation, { isLoading: deleting }] = useDeletePartnerResourceMutation();
+  const deleteResource = async (id: string) => {
+    await deleteMutation(id).unwrap();
+  };
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -33,6 +37,8 @@ export function useResources() {
     searchQuery,
     setSearchQuery,
     loading: isLoading,
+    deleteResource,
+    deleting,
     error: error ? 'Could not load resources' : (null as string | null),
     refetch: () => refetch(),
   };

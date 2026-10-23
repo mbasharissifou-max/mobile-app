@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import { colors } from '../../../../shared/theme';
-import { MOCK_QUICK_STATS } from '../constants/partnerData';
+import { QUICK_STAT_DEFS } from '../constants/partnerData';
 import type { ActivityFeedItem, PartnerMessage, PartnerStats, QuickStat, ScheduleItem } from '../types/partner.types';
 import { useAuth } from '@/shared/context/AuthContext';
 import { useListConversationsQuery } from '../../../messaging/services/messagingApi';
@@ -61,7 +61,7 @@ export function usePartnerDashboard() {
 
   const quickStats = useMemo<QuickStat[]>(() => {
     const values = [stats.familiesServed, stats.activeResources, stats.openReports, stats.publishedJobs];
-    return MOCK_QUICK_STATS.map((q, i) => ({ ...q, value: values[i] }));
+    return QUICK_STAT_DEFS.map((q, i) => ({ ...q, value: values[i] }));
   }, [stats]);
 
   const schedule = useMemo<ScheduleItem[]>(
@@ -116,8 +116,9 @@ export function usePartnerDashboard() {
     baseName: overview.baseName,
     greeting,
     date,
-    loading: false,
-    error: null as string | null,
+    upcomingEventsCount: overview.upcomingEventsCount,
+    loading: overview.isLoading,
+    error: overview.isError ? 'Could not load your dashboard' : (null as string | null),
     refetch,
   };
 }
