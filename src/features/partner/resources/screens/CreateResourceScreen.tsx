@@ -204,7 +204,7 @@ export default function CreateResourceScreen() {
   const categoryChips = RESOURCE_CATEGORIES.filter((c) => c !== 'All');
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
+    <ScreenWrapper keyboardAware paddingHorizontal={0} safeTop={false} safeBottom={false}>
       {/* ── Header ── */}
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <View style={styles.headerLeft}>

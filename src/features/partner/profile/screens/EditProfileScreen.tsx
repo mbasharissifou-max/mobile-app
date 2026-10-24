@@ -42,7 +42,7 @@ export default function EditProfileScreen() {
   const blocked = saving || loading || loadFailed;
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
+    <ScreenWrapper keyboardAware paddingHorizontal={0} safeTop={false} safeBottom={false}>
       <View style={styles.header}>
         <Pressable onPress={() => router.back()} hitSlop={8} accessibilityRole="button" accessibilityLabel="Go back">
           <Ionicons name="arrow-back" size={24} color={colors.textPrimary} />

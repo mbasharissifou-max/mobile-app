@@ -25,7 +25,7 @@ export default function NotificationCard({ notification, onPress }: Props) {
           <Ionicons name={TYPE_ICONS[notification.type] as any} size={18} color={notification.isRead ? colors.textMuted : '#FFFFFF'} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={styles.title}>{notification.title}</Text>  {/* Fix 2: removed stray `7` */}
+          <Text style={styles.title}>{notification.title}</Text>
           <Text style={styles.desc} numberOfLines={2}>{notification.description}</Text>
           <Text style={styles.time}>{notification.timestamp}</Text>
         </View>

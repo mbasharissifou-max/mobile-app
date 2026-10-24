@@ -39,6 +39,7 @@ export default function PartnerDashboardScreen() {
     refetch,
     stats,
     upcomingEventsCount,
+    unreadNotifications,
     schedule,
     activityFeed,
     recentMessages,
@@ -82,7 +83,7 @@ export default function PartnerDashboardScreen() {
     showsVerticalScrollIndicator={false}
   >
             {/* ── IDENTITY BAR — now a normal flow element, not absolute ── */}
-        <View style={styles.identityBar}>
+        <View style={[styles.identityBar, { justifyContent: 'space-between' }]}>
           <View style={styles.identityLeft}>
             <LinearGradient
               colors={['#163B73', '#275DAD']}
@@ -101,6 +102,14 @@ export default function PartnerDashboardScreen() {
               <Text style={styles.baseType}>Base Partner</Text>
             </View>
           </View>
+          <Pressable
+            onPress={() => router.push('/(partner)/notifications' as any)}
+            style={styles.bellBtn}
+            accessibilityLabel="Notifications"
+          >
+            <Ionicons name="notifications-outline" size={22} color="#163B73" />
+            {unreadNotifications > 0 && <View style={styles.bellDot} />}
+          </Pressable>
         </View>
           {/* HERO */}
           <View style={styles.heroGlass}>
@@ -303,6 +312,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
 
+  },
+  bellBtn: {
+    width: 44, height: 44, borderRadius: 16,
+    backgroundColor: 'rgba(255,255,255,0.8)',
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)',
+    alignItems: 'center', justifyContent: 'center',
+    shadowColor: '#163B73', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 3,
+  },
+  bellDot: {
+    position: 'absolute', top: 9, right: 9, width: 9, height: 9, borderRadius: 5,
+    backgroundColor: '#FB2C36', borderWidth: 1.5, borderColor: '#FFFFFF',
   },
   identityLeft: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   avatar: {

@@ -116,6 +116,7 @@ export function usePartnerDashboard() {
     baseName: overview.baseName,
     greeting,
     date,
+    unreadNotifications: (notifications?.items ?? []).filter((n) => !n.isRead).length,
     upcomingEventsCount: overview.upcomingEventsCount,
     loading: overview.isLoading,
     error: overview.isError ? 'Could not load your dashboard' : (null as string | null),

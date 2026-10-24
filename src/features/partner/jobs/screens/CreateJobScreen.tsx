@@ -305,7 +305,7 @@ export default function CreateJobScreen() {
   // ── Edit mode: loading / not found ──
   if (isEditMode && loadingExisting) {
     return (
-      <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
+      <ScreenWrapper keyboardAware paddingHorizontal={0} safeTop={false} safeBottom={false}>
         <View style={styles.centerState}>
           <ActivityIndicator color="#163B73" />
         </View>
@@ -314,7 +314,7 @@ export default function CreateJobScreen() {
   }
   if (isEditMode && loadError && !existing) {
     return (
-      <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
+      <ScreenWrapper keyboardAware paddingHorizontal={0} safeTop={false} safeBottom={false}>
         <View style={styles.centerState}>
           <Text style={styles.centerText}>
             {(loadError as { message?: string }).message ?? 'Could not load this job.'}
@@ -328,7 +328,7 @@ export default function CreateJobScreen() {
   }
 
   return (
-   <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
+   <ScreenWrapper keyboardAware paddingHorizontal={0} safeTop={false} safeBottom={false}>
 
 
       <ScrollView

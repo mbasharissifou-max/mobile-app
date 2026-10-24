@@ -33,6 +33,7 @@ import {
 } from '../services/partnerEventsApi';
 import { combineDateAndTime } from '../hooks/eventMappers';
 import EventDateTimeField from '../components/EventDateTimeField';
+import LocationField from '../components/LocationField';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Local types
@@ -137,6 +138,7 @@ export default function CreateEventScreen() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [saving, setSaving] = useState<null | 'draft' | 'publish'>(null);
 
+  const isAnnouncement = category === 'Announcement';
   const alreadyPublished = existingData?.status === 'published';
 
   const filledFromServer = useRef(false);
@@ -177,13 +179,13 @@ export default function CreateEventScreen() {
     if (!title.trim()) found.title = 'Give the event a title.';
     if (!day) found.date = 'Pick the event date.';
     if (!startTime) found.startTime = 'Pick a start time.';
-    if (day && startTime && endTime) {
+    if (!isAnnouncement && day && startTime && endTime) {
       const s = combineDateAndTime(day, startTime);
       const e = combineDateAndTime(day, endTime);
       if (e.getTime() <= s.getTime()) found.endTime = 'End time must be after the start time.';
     }
-    if (publish && !location.trim()) found.location = 'Add a location before publishing.';
-    const maxText = maxParticipants.trim();
+    if (publish && !isAnnouncement && !location.trim()) found.location = 'Add a location before publishing.';
+    const maxText = isAnnouncement ? '' : maxParticipants.trim();
     if (maxText) {
       const n = Number(maxText);
       if (!Number.isInteger(n) || n < 1 || n > MAX_PARTICIPANTS_LIMIT) {
@@ -217,8 +219,8 @@ export default function CreateEventScreen() {
       }
 
       const start = combineDateAndTime(day, startTime);
-      const end = endTime ? combineDateAndTime(day, endTime) : null;
-      const maxText = maxParticipants.trim();
+      const end = !isAnnouncement && endTime ? combineDateAndTime(day, endTime) : null;
+      const maxText = isAnnouncement ? '' : maxParticipants.trim();
       const type: 'event' | 'announcement' = category === 'Announcement' ? 'announcement' : 'event';
 
       let eventId = id ? String(id) : '';
@@ -230,7 +232,7 @@ export default function CreateEventScreen() {
             type,
             startsAt: start.toISOString(),
             endsAt: end ? end.toISOString() : null,
-            location: location.trim(),
+            location: isAnnouncement ? '' : location.trim(),
             description: description.trim(),
             maxParticipants: maxText ? Number(maxText) : null,
             coverImageUrl,
@@ -243,7 +245,7 @@ export default function CreateEventScreen() {
             type,
             startsAt: start.toISOString(),
             endsAt: end ? end.toISOString() : undefined,
-            location: location.trim() || undefined,
+            location: isAnnouncement ? undefined : location.trim() || undefined,
             description: description.trim() || undefined,
             maxParticipants: maxText ? Number(maxText) : undefined,
             coverImageUrl: coverImageUrl ?? undefined,
@@ -309,7 +311,7 @@ export default function CreateEventScreen() {
         >
           <Ionicons name="arrow-back" size={18} color="#163B73" />
         </Pressable>
-        <Text style={styles.headerTitle}>{isEditMode ? 'Edit Event' : 'Create Event'}</Text>
+        <Text style={styles.headerTitle}>{isAnnouncement ? (isEditMode ? 'Edit Announcement' : 'Create Announcement') : isEditMode ? 'Edit Event' : 'Create Event'}</Text>
       </View>
     </View>
   );
@@ -317,7 +319,7 @@ export default function CreateEventScreen() {
   // Editing: wait for the event, and say so when it could not be loaded.
   if (isEditMode && !existingData) {
     return (
-      <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
+      <ScreenWrapper keyboardAware paddingHorizontal={0} safeTop={false} safeBottom={false}>
         {header}
         <View style={styles.stateWrap}>
           {loadingExisting ? (
@@ -341,7 +343,7 @@ export default function CreateEventScreen() {
   }
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
+    <ScreenWrapper keyboardAware paddingHorizontal={0} safeTop={false} safeBottom={false}>
       <ScrollView
         style={{ flex: 1 }}
         showsVerticalScrollIndicator={false}
@@ -405,14 +407,14 @@ export default function CreateEventScreen() {
           <View style={styles.cardMargin}>
             <View style={styles.card}>
               <TextField
-                label="Event Title"
+                label={isAnnouncement ? 'Announcement Title' : 'Event Title'}
                 required
                 value={title}
                 onChangeText={(v) => {
                   setTitle(v);
                   clearError('title');
                 }}
-                placeholder="e.g., Fort Liberty Family Day"
+                placeholder={isAnnouncement ? 'e.g., Gate closure this weekend' : 'e.g., Fort Liberty Family Day'}
                 maxLength={200}
                 error={errors.title}
               />
@@ -451,7 +453,7 @@ export default function CreateEventScreen() {
               </View>
 
               <EventDateTimeField
-                label="Date"
+                label={isAnnouncement ? 'Publish Date' : 'Date'}
                 required
                 mode="date"
                 value={day}
@@ -467,7 +469,7 @@ export default function CreateEventScreen() {
 
               <View style={[styles.fieldBlockSpaced, styles.timeRow]}>
                 <EventDateTimeField
-                  label="Start Time"
+                  label={isAnnouncement ? 'Time' : 'Start Time'}
                   required
                   mode="time"
                   value={startTime}
@@ -479,19 +481,21 @@ export default function CreateEventScreen() {
                   error={errors.startTime}
                   style={styles.timeCol}
                 />
+                {!isAnnouncement && (
                 <EventDateTimeField
-                  label="End Time"
-                  mode="time"
-                  value={endTime}
-                  onChange={(t) => {
-                    setEndTime(t);
-                    clearError('endTime');
-                  }}
-                  error={errors.endTime}
-                  style={styles.timeCol}
-                />
+                    label="End Time"
+                    mode="time"
+                    value={endTime}
+                    onChange={(t) => {
+                      setEndTime(t);
+                      clearError('endTime');
+                    }}
+                    error={errors.endTime}
+                    style={styles.timeCol}
+                  />
+                )}
               </View>
-              {endTime ? (
+              {!isAnnouncement && endTime ? (
                 <Pressable
                   onPress={() => setEndTime(null)}
                   hitSlop={8}
@@ -502,20 +506,22 @@ export default function CreateEventScreen() {
                 </Pressable>
               ) : null}
 
-              <TextField
-                label="Location"
-                required
-                value={location}
-                onChangeText={(v) => {
-                  setLocation(v);
-                  clearError('location');
-                }}
-                placeholder="e.g., Yadkin Road Recreation Area"
-                maxLength={200}
-                error={errors.location}
-                style={styles.fieldBlockSpaced}
-              />
+              {!isAnnouncement && (
+                <LocationField
+                  label="Location"
+                  required
+                  value={location}
+                  onChangeText={(v) => {
+                    setLocation(v);
+                    clearError('location');
+                  }}
+                  placeholder="Search an address or place"
+                  error={errors.location}
+                  style={styles.fieldBlockSpaced}
+                />
+              )}
 
+              {!isAnnouncement && (
               <TextField
                 label="Max Participants (Optional)"
                 value={maxParticipants}
@@ -529,20 +535,21 @@ export default function CreateEventScreen() {
                 error={errors.maxParticipants}
                 style={styles.fieldBlockSpaced}
               />
+              )}
             </View>
           </View>
         </View>
 
         {/* ── DESCRIPTION ── */}
         <View style={styles.section}>
-          <SectionLabel label="Description" />
+          <SectionLabel label={isAnnouncement ? 'Message' : 'Description'} />
           <View style={styles.cardMargin}>
             <View style={styles.descriptionCard}>
               <TextInput
                 style={styles.descriptionInput}
                 value={description}
                 onChangeText={setDescription}
-                placeholder="Describe the event, what to bring, dress code, and other details..."
+                placeholder={isAnnouncement ? 'Write your announcement...' : 'Describe the event, what to bring, dress code, and other details...'}
                 placeholderTextColor="#90A1B9"
                 multiline
                 textAlignVertical="top"

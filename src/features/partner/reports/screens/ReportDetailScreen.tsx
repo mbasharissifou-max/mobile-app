@@ -103,7 +103,7 @@ export default function ReportDetailScreen() {
   // ── Loading / not found guard ──
   if (!report) {
     return (
-      <ScreenWrapper paddingHorizontal={20} safeTop={false} safeBottom={false}>
+      <ScreenWrapper keyboardAware paddingHorizontal={20} safeTop={false} safeBottom={false}>
         <View style={styles.guardBox}>
           {isLoading ? (
             <ActivityIndicator color="#163B73" />
@@ -133,7 +133,7 @@ export default function ReportDetailScreen() {
   const status = STATUS_BADGE[report.status];
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}> 
+    <ScreenWrapper keyboardAware paddingHorizontal={0} safeTop={false} safeBottom={false}> 
       <View style={styles.root}>
         {/* ── Decorative background glows (Figma: radial-gradient + blur) ── */}
   

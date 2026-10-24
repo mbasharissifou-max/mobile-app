@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { apiErrorMessage } from '@/store/apiError';
 import {
   ActivityIndicator,
+  BackHandler,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -13,7 +14,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import * as Location from 'expo-location';
 import {
   useGetMyInstallationQuery,
@@ -298,6 +299,20 @@ function HelpfulRow({
 // ─────────────────────────────────────────────────────────────────────────────
 export default function InstallationInfoScreen() {
   const router = useRouter();
+  const { from } = useLocalSearchParams<{ from?: string }>();
+  // Opened from the Home quick actions → back returns Home, not the Profile tab.
+  const goBack = () => (from === 'home' ? router.navigate('/(partner)' as any) : router.back());
+  // Android's back button / gesture must do the same as the arrow.
+  useFocusEffect(
+    React.useCallback(() => {
+      if (from !== 'home') return undefined;
+      const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+        router.navigate('/(partner)' as any);
+        return true;
+      });
+      return () => sub.remove();
+    }, [from, router]),
+  );
   const insets = useSafeAreaInsets();
   const toast = useToast();
 
@@ -452,10 +467,10 @@ export default function InstallationInfoScreen() {
 
   if (isLoading || (isError && !installationData)) {
     return (
-      <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
+      <ScreenWrapper keyboardAware paddingHorizontal={0} safeTop={false} safeBottom={false}>
         <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
           <View style={styles.headerLeft}>
-            <Pressable style={styles.backBtn} onPress={() => router.back()}>
+            <Pressable style={styles.backBtn} onPress={goBack}>
               <Ionicons name="chevron-back" size={18} color="#163B73" />
             </Pressable>
             <Text style={styles.headerTitle}>Installation Information</Text>
@@ -481,7 +496,7 @@ export default function InstallationInfoScreen() {
   }
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false}  safeBottom={false}>
+    <ScreenWrapper keyboardAware paddingHorizontal={0} safeTop={false}  safeBottom={false}>
 
       <ScrollView
         style={{ flex: 1 }}
@@ -494,7 +509,7 @@ export default function InstallationInfoScreen() {
               {/* ── HEADER ── */}
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <View style={styles.headerLeft}>
-          <Pressable style={styles.backBtn} onPress={() => router.back()}>
+          <Pressable style={styles.backBtn} onPress={goBack}>
             <Ionicons name="chevron-back" size={18} color="#163B73" />
           </Pressable>
           <Text style={styles.headerTitle}>Installation Information</Text>

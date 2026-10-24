@@ -217,7 +217,7 @@ export default function EditResourceScreen() {
   // Resource not found guard
   if (!resource) {
     return (
-      <ScreenWrapper paddingHorizontal={20} safeTop={false} safeBottom={false}>
+      <ScreenWrapper keyboardAware paddingHorizontal={20} safeTop={false} safeBottom={false}>
         {loadingList ? (
           <ActivityIndicator style={{ marginTop: 60 }} color="#275DAD" />
         ) : (
@@ -233,7 +233,7 @@ export default function EditResourceScreen() {
   }
 
   return (
-    <ScreenWrapper paddingHorizontal={0} safeTop={false} safeBottom={false}>
+    <ScreenWrapper keyboardAware paddingHorizontal={0} safeTop={false} safeBottom={false}>
       {/* ── Header ── */}
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <View style={styles.headerLeft}>

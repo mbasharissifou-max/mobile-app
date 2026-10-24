@@ -14,7 +14,7 @@ interface QuickActionItem {
 }
 
 const QUICK_ACTIONS: QuickActionItem[] = [
-{ id: 'installation-info', label: 'Installation Info', icon: 'business-outline', route: '/(partner)/profile/installation' },
+{ id: 'installation-info', label: 'Installation Info', icon: 'business-outline', route: '/(partner)/profile/installation?from=home' },
   { id: 'events', label: 'Events', icon: 'calendar-outline', route: '/(partner)/events' },
   { id: 'reports', label: 'Reports', icon: 'flag-outline', route: '/(partner)/reports' },
   { id: 'job-management', label: 'Job Mgmt.', icon: 'briefcase-outline', route: '/(partner)/jobs' },

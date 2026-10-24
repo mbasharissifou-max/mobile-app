@@ -82,6 +82,12 @@ export default function PartnerLayout() {
       />
       <Tabs.Screen
         name="profile"
+        listeners={{
+          tabPress: (e: any) => {
+            e.preventDefault();
+            router.navigate('/(partner)/profile' as any);
+          },
+        }}
         options={{
           title: 'Profile',
           tabBarIcon: ({ color, size }) => <Ionicons name="person-outline" size={size} color={color} />,
