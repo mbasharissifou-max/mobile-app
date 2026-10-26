@@ -11,6 +11,7 @@ export interface ApiMyInstallation {
   branch: string;
   address?: string | null;
   gpsCoordinates?: string | null;
+  gateDelayMinutes?: number | null;
   baseType?: string | null;
   hoursFrom?: string | null;
   hoursTo?: string | null;

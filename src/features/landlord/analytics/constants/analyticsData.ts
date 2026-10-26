@@ -25,7 +25,7 @@ export const ANALYTICS_STAT_TEMPLATES: Omit<AnalyticsStat, 'value' | 'changeLabe
     iconColor: '#7C3AED',
   },
   {
-    label: 'Revenue',
+    label: 'Rent Roll',
     iconName: 'flash-outline',
     iconBg: 'rgba(245, 158, 11, 0.082)',
     iconColor: '#F59E0B',

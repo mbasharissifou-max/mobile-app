@@ -33,7 +33,7 @@ export const usePartnerSetup = () => {
 
   const [partnerSelfSetup, { isLoading: isSubmitting }] = usePartnerSelfSetupMutation();
   const [triggerGetMe] = useLazyGetMeQuery();
-  const { updateUser } = useAuth();
+  const { updateUser, logout } = useAuth();
 
   const handleSelectAddress = (suggestion: PlaceSuggestion) => {
     setAddress(suggestion.description);
@@ -103,8 +103,13 @@ export const usePartnerSetup = () => {
       const freshUser = await triggerGetMe().unwrap();
       await updateUser(freshUser);
 
-      toastSuccess('Setup Complete', 'Your installation info has been saved.');
-      router.replace(ROUTES.PARTNER.HOME);
+      toastSuccess(
+        'Setup Complete',
+        'Your account is under review. We will email you as soon as it is approved, then you can sign in.',
+      );
+      // The account cannot be used until an admin approves it.
+      await logout();
+      router.replace(ROUTES.AUTH.LOGIN);
     } catch (error) {
       toastError(extractErrorMessage(error, 'Could not save your installation info. Try again.'));
     }

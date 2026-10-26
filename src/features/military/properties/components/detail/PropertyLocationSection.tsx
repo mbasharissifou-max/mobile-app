@@ -63,12 +63,14 @@ export function PropertyLocationSection({ property }: PropertyLocationSectionPro
         </View>
 
         {/* Distance chip */}
-        <View style={styles.distanceChip}>
-          <Ionicons name="navigate-outline" size={16} color="#163B73" />
-          <Text style={styles.distanceText}>
-            {property.baseDistance} mi to {property.baseName}
-          </Text>
-        </View>
+        {property.baseDistance > 0 && !!property.baseName && (
+          <View style={styles.distanceChip}>
+            <Ionicons name="navigate-outline" size={16} color="#163B73" />
+            <Text style={styles.distanceText}>
+              ~{property.baseDistance} mi (straight line) to {property.baseName}
+            </Text>
+          </View>
+        )}
       </View>
     </SectionBlock>
   );

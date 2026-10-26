@@ -49,27 +49,6 @@ export function AIInput({
   return (
     <View style={styles.container}>
       <View style={styles.inputBar}>
-        {/* ATTACHMENT */}
-        <Pressable
-          hitSlop={8}
-          onPress={() =>
-            toast.info(
-              'File attachments coming soon'
-            )
-          }
-          style={({ pressed }) => [
-            styles.iconButton,
-
-            pressed &&
-              styles.pressed,
-          ]}
-        >
-          <Ionicons
-            name="attach-outline"
-            size={20}
-            color="#9CA3AF"
-          />
-        </Pressable>
 
         {/* TEXT INPUT */}
         <TextInput
@@ -95,28 +74,6 @@ export function AIInput({
 
           returnKeyType="default"
         />
-
-        {/* MICROPHONE */}
-        <Pressable
-          hitSlop={8}
-          onPress={() =>
-            toast.info(
-              'Voice input coming soon'
-            )
-          }
-          style={({ pressed }) => [
-            styles.iconButton,
-
-            pressed &&
-              styles.pressed,
-          ]}
-        >
-          <Ionicons
-            name="mic-outline"
-            size={19}
-            color="#9CA3AF"
-          />
-        </Pressable>
 
         {/* SEND */}
         <Pressable

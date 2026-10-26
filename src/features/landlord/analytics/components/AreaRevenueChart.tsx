@@ -66,13 +66,13 @@ export default function AreaRevenueChart({ data }: Props) {
   return (
     <View style={styles.card}>
       {/* Header */}
-      <Text style={styles.title}>Monthly Views &amp; Revenue</Text>
+      <Text style={styles.title}>Monthly Views &amp; Rent Roll</Text>
 
       {/* Legend */}
       <View style={styles.legend}>
         <View style={styles.legendItem}>
           <View style={[styles.legendDot, { backgroundColor: '#275DAD' }]} />
-          <Text style={styles.legendLabel}>Revenue</Text>
+          <Text style={styles.legendLabel}>Rent roll</Text>
         </View>
         <View style={[styles.legendItem, { marginLeft: 12 }]}>
           <View style={[styles.legendDot, { backgroundColor: '#22C55E' }]} />

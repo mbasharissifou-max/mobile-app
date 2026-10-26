@@ -22,6 +22,7 @@ import { colors } from '../../../../shared/theme';
 import { useAddProperty } from '../hooks/useAddProperty';
 import { DatePickerInput } from '@/features/auth/components/DatePickerInput';
 import { useListUtilityProvidersQuery } from '@/features/military/utilities/services/utilityApi';
+import { servesState } from '@/shared/utils/usStates';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Constants
@@ -266,21 +267,25 @@ const PROVIDER_UTILITIES = [
 function ProviderPicker({
   label,
   type,
+  state,
   selectedId,
   onSelect,
 }: {
   label: string;
   type: 'electricity' | 'gas' | 'water' | 'internet' | 'trash' | 'hoa';
+  state?: string;
   selectedId: string;
   onSelect: (id: string) => void;
 }) {
   const { data, isLoading, isError, refetch } = useListUtilityProvidersQuery();
   const [query, setQuery] = React.useState('');
-  const options = React.useMemo(
+  const ofType = React.useMemo(
     () => (data?.items ?? []).filter((p) => p.type === type && p.status === 'active'),
     [data, type],
   );
-  const selected = options.find((p) => p.id === selectedId);
+  // Only providers that serve this property's state are suggested.
+  const options = React.useMemo(() => ofType.filter((p) => servesState(p, state)), [ofType, state]);
+  const selected = ofType.find((p) => p.id === selectedId);
   const term = query.trim().toLowerCase();
   const suggestions = term
     ? options.filter((p) => p.displayName.toLowerCase().includes(term)).slice(0, 5)
@@ -1099,6 +1104,7 @@ export default function AddPropertyScreen() {
                   <ProviderPicker
                     label={u.label}
                     type={u.type}
+                    state={form.state}
                     selectedId={form[u.field]}
                     onSelect={(id) => updateForm(u.field, id)}
                   />

@@ -39,7 +39,7 @@ export const useLandlordVerification = () => {
   const [completeLandlordProfileDocuments, { isLoading: isSubmitting }] =
     useCompleteLandlordProfileDocumentsMutation();
   const [triggerGetMe] = useLazyGetMeQuery();
-  const { updateUser } = useAuth();
+  const { updateUser, logout } = useAuth();
 
   const businessDocuments = BUSINESS_FIELDS.map((f) => ({
     ...f,
@@ -96,8 +96,13 @@ export const useLandlordVerification = () => {
       await completeLandlordProfileDocuments(documents).unwrap();
       const freshUser = await triggerGetMe().unwrap();
       await updateUser(freshUser);
-      toastSuccess('Verification Submitted', `${totalUploaded} document${totalUploaded === 1 ? '' : 's'} submitted for review.`);
-      router.replace(ROUTES.LANDLORD.HOME);
+      toastSuccess(
+        'Documents Submitted',
+        'Your account is under review. We will email you as soon as it is approved, then you can sign in.',
+      );
+      // The account cannot be used until an admin approves it.
+      await logout();
+      router.replace(ROUTES.AUTH.LOGIN);
     } catch (error) {
       toastError(extractErrorMessage(error, 'Could not submit your documents. Try again.'));
     }

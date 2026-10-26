@@ -7,6 +7,8 @@ import {
   type ApiUtilityProvider,
 } from '../services/utilityApi';
 import { utilityConnectionStore } from '../store/utilityConnectionStore';
+import { useAuth } from '@/shared/context/AuthContext';
+import { servesState, stateCodeFrom } from '@/shared/utils/usStates';
 
 const CATEGORIES: UtilityCategory[] = ['electricity', 'water', 'gas', 'internet', 'trash', 'hoa'];
 
@@ -27,6 +29,9 @@ export function mapProvider(p: ApiUtilityProvider): Provider {
 export function useUtilityData() {
   const providersQuery = useListUtilityProvidersQuery();
   const connectionsQuery = useGetMyUtilityConnectionsQuery();
+  const { user } = useAuth();
+  // Only providers that serve the state the family is moving to.
+  const destinationState = stateCodeFrom(user?.militaryProfile?.destinationCity);
   const providerData = providersQuery.data;
   const connections = connectionsQuery.data;
   const [connectProvider] = useConnectUtilityProviderMutation();
@@ -39,8 +44,11 @@ export function useUtilityData() {
   }, [connections]);
 
   const providers = useMemo(
-    () => (providerData?.items ?? []).filter((p) => p.status === 'active').map(mapProvider),
-    [providerData],
+    () =>
+      (providerData?.items ?? [])
+        .filter((p) => p.status === 'active' && servesState(p, destinationState))
+        .map(mapProvider),
+    [providerData, destinationState],
   );
 
   /** Saves the connection on the server, then updates the shared store. */

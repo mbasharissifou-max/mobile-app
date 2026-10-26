@@ -29,6 +29,7 @@ import { PropertyFeaturesSection } from '../components/detail/PropertyFeaturesSe
 import { PropertyDescriptionSection } from '../components/detail/PropertyDescriptionSection';
 import { PropertyLandlordSection } from '../components/detail/PropertyLandlordSection';
 import { PropertyLocationSection } from '../components/detail/PropertyLocationSection';
+import { CommuteCard } from '../components/detail/CommuteCard';
 import { NearbyResourcesSection } from '../components/detail/NearbyResourcesSection';
 import { MonthlyCostSection } from '../components/detail/MonthlyCostSection';
 import { MilitaryReviewsSection } from '../components/detail/MilitaryReviewsSection';
@@ -192,6 +193,9 @@ export default function PropertyDetailsScreen() {
                 baseName: property.baseName,
               }}
             />
+
+            {/* Commute to base */}
+            {!!property.baseName && <CommuteCard propertyId={property.id} />}
 
             {/* Nearby resources */}
             {(nearby.length > 0 || (property.nearbyResources?.length ?? 0) > 0) && (

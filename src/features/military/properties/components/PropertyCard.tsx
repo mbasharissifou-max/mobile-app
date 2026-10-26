@@ -93,10 +93,12 @@ export function PropertyCard({ property, onSave, onPress }: PropertyCardProps) {
         </View>
 
         {/* Distance to base */}
-        <View style={styles.infoRow}>
-          <Ionicons name="navigate" size={12} color="#163B73" />
-          <Text style={styles.distance}>{property.baseDistance} mi to Fort Liberty</Text>
-        </View>
+        {property.baseDistance > 0 && !!property.baseName && (
+          <View style={styles.infoRow}>
+            <Ionicons name="navigate" size={12} color="#163B73" />
+            <Text style={styles.distance}>~{property.baseDistance} mi to {property.baseName}</Text>
+          </View>
+        )}
 
         {/* Beds / Baths / Sqft */}
         <View style={styles.statsRow}>

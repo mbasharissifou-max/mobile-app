@@ -19,7 +19,7 @@ export default function LandlordRevenueCard() {
         end={{ x: 1, y: 1 }}
         style={[styles.card, { padding: 20 * scale }]}
       >
-        <Text style={[styles.revenueLabel, { fontSize: 13 * scale }]}>Monthly Revenue</Text>
+        <Text style={[styles.revenueLabel, { fontSize: 13 * scale }]}>Monthly Rent Roll</Text>
         <Text style={[styles.revenueValue, { fontSize: 32 * scale }]}>
           ${stats.monthlyRevenue.toLocaleString()}
         </Text>

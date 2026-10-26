@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import { ConfirmModal } from '@/shared/components/ui/ConfirmModal';
 
 interface Props {
@@ -8,6 +9,7 @@ interface Props {
 }
 
 export function SettingsDangerZone({ onSignOut }: Props) {
+  const router = useRouter();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showSignOutConfirm, setShowSignOutConfirm] = useState(false);
 
@@ -65,14 +67,15 @@ export function SettingsDangerZone({ onSignOut }: Props) {
       <ConfirmModal
         visible={showDeleteConfirm}
         title="Delete Account?"
-        message="Are you sure you want to permanently delete your account? This action cannot be undone."
-        confirmLabel="Delete"
+        message="Deleting your account is permanent and cannot be undone. You will be asked for your password on the next screen."
+        confirmLabel="Continue"
         variant="danger"
         icon="trash-outline"
         onCancel={() => setShowDeleteConfirm(false)}
         onConfirm={() => {
           setShowDeleteConfirm(false);
-          // TODO: wire actual delete-account handler
+          // The password check and the actual deletion live on the Security screen.
+          router.push('/(landlord)/profile/settings/security' as any);
         }}
       />
 

@@ -34,6 +34,8 @@ export interface InstallationData {
   name: string;
   address: string;
   gps: string;
+  /** Typical morning wait at the gate, in minutes (as typed). */
+  gateDelay: string;
   baseType: string;
   hoursFrom: string;
   hoursTo: string;

@@ -348,6 +348,7 @@ export default function InstallationInfoScreen() {
         emergencyNumber: values.emergencyNumber,
         website: values.website,
         notes: values.notes,
+        gateDelayMinutes: values.gateDelay.trim() === '' ? null : Math.min(120, Math.max(0, Math.round(Number(values.gateDelay) || 0))),
       }).unwrap();
       for (const [id, office] of Object.entries(values.offices)) {
         await upsertOffice({
@@ -446,7 +447,7 @@ export default function InstallationInfoScreen() {
   const viewRows = [
     { id: 'name', label: 'Installation Name', value: saved.name },
     { id: 'address', label: 'Address', value: saved.address },
-    { id: 'gps', label: 'GPS Location', value: saved.gps },
+    { id: 'gps', label: 'Main Gate GPS Location', value: saved.gps },
     { id: 'baseType', label: 'Base Type', value: saved.baseType },
     {
       id: 'hours',
@@ -454,6 +455,7 @@ export default function InstallationInfoScreen() {
       value: saved.hoursFrom && saved.hoursTo ? `${saved.hoursFrom}–${saved.hoursTo}` : '',
     },
     { id: 'emergency', label: 'Emergency Number', value: saved.emergencyNumber },
+    { id: 'gateDelay', label: 'Typical Morning Gate Wait', value: saved.gateDelay ? `${saved.gateDelay} min` : '' },
     ...KEY_OFFICES.map((office) => ({
       id: office.id,
       label: office.name,
@@ -575,7 +577,7 @@ export default function InstallationInfoScreen() {
                     />
                   </FormField>
 
-                  <FormField label="GPS Location" required>
+                  <FormField label="Main Gate GPS Location" required>
                     <View style={styles.inputWrap}>
                       <Ionicons name="navigate" size={18} color="#A7B0C2" />
                       <TextInput
@@ -638,6 +640,19 @@ export default function InstallationInfoScreen() {
                       placeholder="+1 (910) 396-0000"
                       keyboardType="phone-pad"
                     />
+                  </FormField>
+
+                  <FormField label="Typical Morning Gate Wait (minutes)">
+                    <FormInput
+                      icon="time-outline"
+                      value={form.gateDelay}
+                      onChangeText={(v) => setField('gateDelay', v.replace(/[^0-9]/g, '').slice(0, 3))}
+                      placeholder="e.g. 15"
+                      keyboardType="number-pad"
+                    />
+                    <Text style={styles.miniLabel}>
+                      Shown to families as the usual wait at the gate during morning rush. Leave blank if unknown.
+                    </Text>
                   </FormField>
                 </View>
 

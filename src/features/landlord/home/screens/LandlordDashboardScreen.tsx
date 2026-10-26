@@ -300,7 +300,7 @@ export default function LandlordDashboardScreen() {
             <View style={styles.revenueCard}>
               <View>
                 <Text style={styles.revenueLabel}>
-                  Monthly Revenue
+                  Monthly Rent Roll
                 </Text>
 
                 <Text style={styles.revenueValue}>

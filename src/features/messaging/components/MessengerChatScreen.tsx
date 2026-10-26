@@ -3,14 +3,20 @@
 // One chat screen for ALL flows (military, landlord, partner): Messenger-style
 // sending states, typing bubble, attachments, voice notes, voice calls.
 import React, { useMemo, useState } from 'react';
-import { FlatList, Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
 import { colors } from '@/shared/theme/colors';
 import { useChatSession, type ChatItem } from '../hooks/useChatSession';
-import { useGetConversationQuery } from '../services/messagingApi';
+import {
+  useBlockUserMutation,
+  useGetConversationQuery,
+  useReportUserMutation,
+  useUnblockUserMutation,
+} from '../services/messagingApi';
+import { useToast } from '@/shared/hooks/useToast';
 import { ChatBubble } from './ChatBubble';
 import { TypingBubble } from './TypingDots';
 import MessengerInput from './MessengerInput';
@@ -33,6 +39,76 @@ export default function MessengerChatScreen({ idParam }: { idParam: 'id' | 'conv
   const peerName = peer?.user?.name || (params.name as string) || 'Chat';
   const isOnline = !!peer?.isOnline;
   const [viewerUri, setViewerUri] = useState<string | null>(null);
+
+  const toast = useToast();
+  const [blockUser] = useBlockUserMutation();
+  const [unblockUser] = useUnblockUserMutation();
+  const [reportUser] = useReportUserMutation();
+  const blockedByMe = !!conversation?.blockedByMe;
+
+  const confirmBlock = () => {
+    if (!peer) return;
+    Alert.alert(
+      `Block ${peerName}?`,
+      'You will not be able to message or call each other. You can unblock them from this chat at any time.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Block',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await blockUser(peer.userId).unwrap();
+              toast.success('Blocked', `${peerName} can no longer contact you.`);
+            } catch {
+              toast.error('Could not block', 'Please try again.');
+            }
+          },
+        },
+      ],
+    );
+  };
+
+  const onUnblock = async () => {
+    if (!peer) return;
+    try {
+      await unblockUser(peer.userId).unwrap();
+      toast.success('Unblocked', `You can message ${peerName} again.`);
+    } catch {
+      toast.error('Could not unblock', 'Please try again.');
+    }
+  };
+
+  const sendReport = async (reason: string) => {
+    if (!peer) return;
+    try {
+      await reportUser({
+        userId: peer.userId,
+        description: `${reason}. Reported from chat ${conversationId}.`,
+      }).unwrap();
+      toast.success('Report sent', 'Thank you. Our team will review it.');
+    } catch {
+      toast.error('Could not send report', 'Please try again.');
+    }
+  };
+
+  const openReport = () => {
+    if (!peer) return;
+    Alert.alert(`Report ${peerName}`, 'What is the problem?', [
+      { text: 'Spam or scam', onPress: () => sendReport('Spam or scam') },
+      { text: 'Harassment or abuse', onPress: () => sendReport('Harassment or abuse') },
+      { text: 'Cancel', style: 'cancel' },
+    ]);
+  };
+
+  const openMenu = () => {
+    if (!peer) return;
+    Alert.alert(peerName, undefined, [
+      { text: 'Report', onPress: openReport },
+      { text: 'Block', style: 'destructive', onPress: confirmBlock },
+      { text: 'Cancel', style: 'cancel' },
+    ]);
+  };
 
   const data = useMemo(() => [...session.items].reverse(), [session.items]);
   const lastMineKey = useMemo(() => {
@@ -95,11 +171,15 @@ export default function MessengerChatScreen({ idParam }: { idParam: 'id' | 'conv
 
         <Pressable
           onPress={onCall}
-          disabled={!peer || call.phase !== 'idle'}
+          disabled={!peer || blockedByMe || call.phase !== 'idle'}
           hitSlop={8}
           style={[styles.headerBtn, call.phase !== 'idle' && { opacity: 0.4 }]}
         >
           <Ionicons name="call-outline" size={22} color={colors.primary} />
+        </Pressable>
+
+        <Pressable onPress={openMenu} disabled={!peer} hitSlop={8} style={styles.headerBtn}>
+          <Ionicons name="ellipsis-vertical" size={20} color={colors.textPrimary} />
         </Pressable>
       </View>
 
@@ -115,12 +195,21 @@ export default function MessengerChatScreen({ idParam }: { idParam: 'id' | 'conv
         keyboardShouldPersistTaps="handled"
       />
 
-      <MessengerInput
-        value={session.input}
-        onChangeText={session.onChangeText}
-        onSend={() => session.sendText()}
-        onAttachment={session.sendAttachment}
-      />
+      {blockedByMe ? (
+        <View style={[styles.blockedBar, { paddingBottom: insets.bottom + 12 }]}>
+          <Text style={styles.blockedText}>You blocked this person</Text>
+          <Pressable onPress={onUnblock} style={styles.unblockBtn}>
+            <Text style={styles.unblockText}>Unblock</Text>
+          </Pressable>
+        </View>
+      ) : (
+        <MessengerInput
+          value={session.input}
+          onChangeText={session.onChangeText}
+          onSend={() => session.sendText()}
+          onAttachment={session.sendAttachment}
+        />
+      )}
 
       <Modal visible={!!viewerUri} transparent animationType="fade" onRequestClose={() => setViewerUri(null)}>
         <Pressable style={styles.viewer} onPress={() => setViewerUri(null)}>
@@ -145,6 +234,24 @@ const styles = StyleSheet.create({
     borderBottomColor: 'rgba(0,0,0,0.06)',
   },
   headerBtn: { width: 40, height: 40, justifyContent: 'center', alignItems: 'center' },
+  blockedBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    backgroundColor: '#FFFFFF',
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(0,0,0,0.06)',
+  },
+  blockedText: { fontSize: 14, color: colors.textSecondary },
+  unblockBtn: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 999,
+    backgroundColor: colors.primary,
+  },
+  unblockText: { color: '#FFFFFF', fontWeight: '600', fontSize: 14 },
   headerCenter: { flex: 1, alignItems: 'center', gap: 2 },
   avatarRow: { position: 'relative' },
   avatar: {

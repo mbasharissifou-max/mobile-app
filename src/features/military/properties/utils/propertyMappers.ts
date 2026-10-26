@@ -1,4 +1,5 @@
 import type { ApiPropertyFull } from '../services/propertiesApi';
+import { straightLineMilesToBase } from './geo';
 import type {
   CostLineItem,
   Property,
@@ -108,7 +109,7 @@ export function mapProperty(api: ApiPropertyFull, isSaved: boolean): Property {
     price,
     priceDisplay: `${money(price)}/mo`,
     location: [api.address, `${api.city}, ${api.state}`, api.zip].filter(Boolean).join(', '),
-    baseDistance: 0,
+    baseDistance: straightLineMilesToBase(api),
     baseName: api.nearestInstallation?.name ?? '',
     beds: api.beds,
     baths,

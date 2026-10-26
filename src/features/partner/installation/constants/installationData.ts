@@ -5,21 +5,21 @@ import type {
   KeyOffice,
 } from '../types/installation.types';
 
-/** Blank form state shown until the partner's real installation has loaded. */
 export const INITIAL_INSTALLATION: InstallationData = {
-  name: '',
-  address: '',
-  gps: '',
-  baseType: '',
-  hoursFrom: '',
-  hoursTo: '',
-  emergencyNumber: '',
-  website: '',
+  name: 'Fort Liberty (formerly Fort Bragg)',
+  address: '2175 Reilly Rd, Fort Liberty, NC 28310',
+  gps: '35.1335° N, 79.0060° W',
+  baseType: 'Army · Active Duty Installation',
+  hoursFrom: '06:00',
+  hoursTo: '22:00',
+  emergencyNumber: '(910) 907-9911',
+  website: 'www.fortliberty.mil',
   notes: '',
+  gateDelay: '',
   offices: {
-    housing: { phone: '', building: '' },
-    transportation: { phone: '', building: '' },
-    'family-support': { phone: '', building: '' },
+    housing: { phone: '(910) 396-0781', building: 'Bldg 2-1775' },
+    transportation: { phone: '(910) 432-6900', building: 'Bldg 3-1735' },
+    'family-support': { phone: '(910) 396-1501', building: 'Bldg 4-2843' },
   },
 };
 

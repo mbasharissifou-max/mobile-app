@@ -56,6 +56,8 @@ export interface ApiConversation {
   participants: ApiConversationParticipant[];
   lastMessage: ApiMessage | null;
   unreadCount: number;
+  /** Only filled in by GET /conversations/:id. */
+  blockedByMe?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -150,6 +152,24 @@ export const messagingApi = createApi({
       }),
     }),
 
+    blockUser: builder.mutation<{ message: string }, string>({
+      query: (userId) => ({ url: `/blocks/${userId}`, method: 'POST' }),
+      invalidatesTags: ['Conversation'],
+    }),
+
+    unblockUser: builder.mutation<{ message: string }, string>({
+      query: (userId) => ({ url: `/blocks/${userId}`, method: 'DELETE' }),
+      invalidatesTags: ['Conversation'],
+    }),
+
+    reportUser: builder.mutation<unknown, { userId: string; description: string }>({
+      query: ({ userId, description }) => ({
+        url: '/reports',
+        method: 'POST',
+        body: { targetType: 'user', targetId: userId, description },
+      }),
+    }),
+
     registerPushToken: builder.mutation<unknown, { token: string }>({
       query: (body) => ({ url: '/push/token', method: 'POST', body }),
     }),
@@ -166,4 +186,7 @@ export const {
   useMarkConversationReadMutation,
   useLazySearchUsersQuery,
   useRegisterPushTokenMutation,
+  useBlockUserMutation,
+  useUnblockUserMutation,
+  useReportUserMutation,
 } = messagingApi;

@@ -35,6 +35,7 @@ export function mapInstallation(api: ApiMyInstallation): InstallationData {
     name: api.name,
     address: api.address ?? '',
     gps: api.gpsCoordinates ?? '',
+    gateDelay: api.gateDelayMinutes == null ? '' : String(api.gateDelayMinutes),
     baseType: api.baseType || `${label} · Active Duty Installation`,
     hoursFrom: api.hoursFrom ?? '',
     hoursTo: api.hoursTo ?? '',

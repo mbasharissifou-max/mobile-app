@@ -30,7 +30,7 @@ export interface ApiPropertyFull {
   zip?: string | null;
   lat?: number | string | null;
   lng?: number | string | null;
-    nearestInstallation?: { id: string; name: string } | null;
+    nearestInstallation?: { id: string; name: string; gpsCoordinates?: string | null } | null;
   electricityProvider?: { id: string; displayName: string } | null;
     gasProvider?: { id: string; displayName: string } | null;
   waterProvider?: { id: string; displayName: string } | null;

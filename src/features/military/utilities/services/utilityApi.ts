@@ -12,6 +12,8 @@ export interface ApiUtilityProvider {
   type: string;
   status: string;
   coverageArea?: string | null;
+  /** US state codes served; empty or missing = every state. */
+  states?: string[] | null;
   militaryDiscount?: string | null;
   rating?: number | string | null;
   reviewCount?: number | null;
