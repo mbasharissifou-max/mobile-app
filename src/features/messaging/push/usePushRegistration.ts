@@ -40,6 +40,10 @@ export function usePushRegistration() {
             name: 'Messages',
             importance: Notifications.AndroidImportance.HIGH,
           });
+          await Notifications.setNotificationChannelAsync('reminders', {
+            name: 'Reminders',
+            importance: Notifications.AndroidImportance.DEFAULT,
+          });
           await Notifications.setNotificationChannelAsync('calls', {
             name: 'Incoming calls',
             importance: Notifications.AndroidImportance.MAX,
@@ -75,6 +79,10 @@ export function usePushRegistration() {
       const data = response.notification.request.content.data as any;
       if (data?.conversationId) {
         router.push(chatRoute(user?.role, String(data.conversationId)) as any);
+      } else if (data?.type === 'pcs_reminder') {
+        router.push('/(military)/pcs' as any);
+      } else if (data?.type === 'event' && data?.eventId) {
+        router.push(('/(military)/events/' + String(data.eventId)) as any);
       }
     });
     return () => sub.remove();

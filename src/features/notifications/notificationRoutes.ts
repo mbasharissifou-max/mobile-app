@@ -64,6 +64,8 @@ export function militaryNotificationRoute(n: Pick<ApiNotification, 'type' | 'dat
     case 'job':
     case 'job_posted':
       return d.jobId ? `/(military)/jobs/${d.jobId}` : '/(military)/jobs';
+    case 'event':
+      return d.eventId ? `/(military)/events/${d.eventId}` : '/(military)/events';
     case 'pcs_reminder':
       return '/(military)/pcs';
     case 'utility_setup':
