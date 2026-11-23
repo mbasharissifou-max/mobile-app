@@ -132,7 +132,7 @@ export default function ServiceProviderHomeScreen() {
             </View>
 
             <Pressable
-              onPress={() => router.push('/(military)/notifications' as any)}
+              onPress={() => router.push('/(service-provider)/notifications' as any)}
               style={styles.notifBtn}
             >
               <Ionicons name="notifications-outline" size={22} color="#163B73" />

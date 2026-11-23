@@ -23,6 +23,7 @@ const TAB_BAR_STYLE = {
 const HIDE_TAB_ON: string[] = [
   '/listings/create',
   '/messages/',
+  '/notifications',
 ];
 
 export default function ServiceProviderLayout() {
@@ -94,6 +95,13 @@ export default function ServiceProviderLayout() {
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="person-outline" size={size} color={color} />
           ),
+        }}
+      />
+      <Tabs.Screen
+        name="notifications"
+        options={{
+          href: null,
+          tabBarStyle: { display: 'none' },
         }}
       />
     </Tabs>
