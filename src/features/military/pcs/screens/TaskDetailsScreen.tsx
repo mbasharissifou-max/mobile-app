@@ -7,7 +7,6 @@ import {
   ScrollView,
   TouchableOpacity,
   StyleSheet,
-  Alert,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -16,6 +15,7 @@ import { colors } from '@/shared/theme/colors';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
 import { usePCSDashboard } from '../hooks/usePCSDashboard';
 import { useToast } from '@/shared/hooks/useToast';
+import { ConfirmModal } from '@/shared/components/ui/ConfirmModal';
 import TaskInfoRow from '../components/TaskInfoRow';
 import TaskBadges from '../components/TaskBadges';
 
@@ -29,6 +29,7 @@ export default function TaskDetailsScreen() {
 
   const task = allTasks.find((t) => t.id === id);
   const [descExpanded, setDescExpanded] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   if (!task) {
     return (
@@ -52,14 +53,7 @@ export default function TaskDetailsScreen() {
   };
 
   const handleDelete = () => {
-    Alert.alert('Delete Task', 'Are you sure you want to delete this task?', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: () => { deleteTask(task.id); router.back(); },
-      },
-    ]);
+    setShowDeleteModal(true);
   };
 
   const descPreview = (task.description ?? '').slice(0, 120);
@@ -176,6 +170,21 @@ export default function TaskDetailsScreen() {
       </View>
       </ScrollView>
 
+      <ConfirmModal
+        visible={showDeleteModal}
+        title="Delete Task"
+        message="Are you sure you want to delete this task? This cannot be undone."
+        confirmLabel="Delete Task"
+        cancelLabel="Keep Task"
+        icon="trash-outline"
+        variant="danger"
+        onConfirm={() => {
+          deleteTask(task.id);
+          setShowDeleteModal(false);
+          router.back();
+        }}
+        onCancel={() => setShowDeleteModal(false)}
+      />
     </ScreenWrapper>
   );
 }

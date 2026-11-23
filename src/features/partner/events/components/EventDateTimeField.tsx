@@ -12,6 +12,7 @@ import React, { useState } from 'react';
 import { Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
+import { CustomCalendar } from '@/features/auth/components/CustomCalendar';
 
 interface Props {
   label: string;
@@ -85,47 +86,62 @@ export default function EventDateTimeField({
       </Pressable>
       {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
-      {open && Platform.OS === 'android' && (
-        <DateTimePicker
-          value={value ?? new Date()}
-          mode={mode}
-          is24Hour={false}
-          display="default"
-          minimumDate={mode === 'date' ? minimumDate : undefined}
-          onChange={handleAndroid}
+      {mode === 'date' ? (
+        <CustomCalendar
+          visible={open}
+          onClose={() => setOpen(false)}
+          selectedDate={value}
+          onSelectDate={(picked) => {
+            const next = value ? new Date(value) : new Date();
+            next.setFullYear(picked.getFullYear(), picked.getMonth(), picked.getDate());
+            onChange(next);
+            setOpen(false);
+          }}
+          minimumDate={minimumDate}
         />
-      )}
+      ) : (
+        <>
+          {open && Platform.OS === 'android' && (
+            <DateTimePicker
+              value={value ?? new Date()}
+              mode="time"
+              is24Hour={false}
+              display="default"
+              onChange={handleAndroid}
+            />
+          )}
 
-      {Platform.OS === 'ios' && (
-        <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
-          <Pressable style={styles.overlay} onPress={() => setOpen(false)}>
-            <Pressable style={styles.sheet} onPress={(e) => e.stopPropagation()}>
-              <View style={styles.sheetHeader}>
-                <Pressable onPress={() => setOpen(false)} hitSlop={8}>
-                  <Text style={styles.cancel}>Cancel</Text>
+          {Platform.OS === 'ios' && (
+            <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
+              <Pressable style={styles.overlay} onPress={() => setOpen(false)}>
+                <Pressable style={styles.sheet} onPress={(e) => e.stopPropagation()}>
+                  <View style={styles.sheetHeader}>
+                    <Pressable onPress={() => setOpen(false)} hitSlop={8}>
+                      <Text style={styles.cancel}>Cancel</Text>
+                    </Pressable>
+                    <Pressable
+                      onPress={() => {
+                        onChange(draft);
+                        setOpen(false);
+                      }}
+                      hitSlop={8}
+                    >
+                      <Text style={styles.done}>Done</Text>
+                    </Pressable>
+                  </View>
+                  <DateTimePicker
+                    value={draft}
+                    mode="time"
+                    is24Hour={false}
+                    display="spinner"
+                    onChange={(_e, d) => d && setDraft(d)}
+                    style={styles.spinner}
+                  />
                 </Pressable>
-                <Pressable
-                  onPress={() => {
-                    onChange(draft);
-                    setOpen(false);
-                  }}
-                  hitSlop={8}
-                >
-                  <Text style={styles.done}>Done</Text>
-                </Pressable>
-              </View>
-              <DateTimePicker
-                value={draft}
-                mode={mode}
-                is24Hour={false}
-                display="spinner"
-                minimumDate={mode === 'date' ? minimumDate : undefined}
-                onChange={(_e, d) => d && setDraft(d)}
-                style={styles.spinner}
-              />
-            </Pressable>
-          </Pressable>
-        </Modal>
+              </Pressable>
+            </Modal>
+          )}
+        </>
       )}
     </View>
   );

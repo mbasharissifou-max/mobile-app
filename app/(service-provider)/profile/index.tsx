@@ -1,11 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
   Pressable,
   ActivityIndicator,
   StyleSheet,
-  Alert,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -13,18 +12,17 @@ import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
 import { useGetProviderProfileQuery } from '@/features/service-provider/services/serviceProviderApi';
 import { useAuth } from '@/shared/context/AuthContext';
 import { ROUTES } from '@/constants/routes';
+import { ConfirmModal } from '@/shared/components/ui/ConfirmModal';
 import ServiceProviderProfileSkeleton from '@/features/service-provider/components/ServiceProviderProfile.skeleton';
 
 export default function ProviderProfileScreen() {
   const router = useRouter();
   const { logout, user } = useAuth();
   const { data: profile, isLoading, refetch } = useGetProviderProfileQuery();
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
 
   function handleLogout() {
-    Alert.alert('Sign Out', 'Are you sure you want to log out of your provider account?', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Log Out', style: 'destructive', onPress: () => logout() },
-    ]);
+    setShowLogoutModal(true);
   }
 
   const businessName = profile?.businessName || user?.name || 'Service Provider';
@@ -175,6 +173,20 @@ export default function ProviderProfileScreen() {
           </>
         )}
       </View>
+      <ConfirmModal
+        visible={showLogoutModal}
+        title="Sign Out"
+        message="Are you sure you want to log out of your provider account?"
+        confirmLabel="Sign Out"
+        cancelLabel="Cancel"
+        icon="log-out-outline"
+        variant="danger"
+        onConfirm={async () => {
+          setShowLogoutModal(false);
+          await logout();
+        }}
+        onCancel={() => setShowLogoutModal(false)}
+      />
     </ScreenWrapper>
   );
 }

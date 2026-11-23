@@ -12,7 +12,7 @@ interface CustomCalendarProps {
   onClose?: () => void;
   selectedDate: Date | null;
   onSelectDate?: (date: Date) => void;
-  minimumDate?: Date;
+  minimumDate?: Date | null;
 }
 
 export const CustomCalendar = ({
@@ -22,8 +22,19 @@ export const CustomCalendar = ({
   onSelectDate,
   minimumDate = new Date(),
 }: CustomCalendarProps) => {
-  const [currentMonth, setCurrentMonth] = useState(new Date().getMonth());
-  const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
+  const [currentMonth, setCurrentMonth] = useState(
+    selectedDate ? selectedDate.getMonth() : new Date().getMonth()
+  );
+  const [currentYear, setCurrentYear] = useState(
+    selectedDate ? selectedDate.getFullYear() : new Date().getFullYear()
+  );
+
+  React.useEffect(() => {
+    if (selectedDate && !isNaN(selectedDate.getTime())) {
+      setCurrentMonth(selectedDate.getMonth());
+      setCurrentYear(selectedDate.getFullYear());
+    }
+  }, [visible, selectedDate]);
 
   const monthName = new Date(currentYear, currentMonth).toLocaleString("default", {
     month: "long",
@@ -48,6 +59,7 @@ export const CustomCalendar = ({
   };
 
   const isDisabled = (day: number) => {
+    if (!minimumDate) return false;
     const dateToCheck = new Date(currentYear, currentMonth, day);
     return dateToCheck < new Date(minimumDate.getFullYear(), minimumDate.getMonth(), minimumDate.getDate());
   };

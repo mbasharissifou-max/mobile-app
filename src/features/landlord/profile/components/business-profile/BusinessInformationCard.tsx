@@ -29,7 +29,7 @@ const FIELDS: {
   key: Exclude<keyof BusinessEditForm, 'about'>;
   label: string;
   icon: string;
-  keyboard?: 'default' | 'phone-pad' | 'url';
+  keyboard?: 'default' | 'phone-pad' | 'url' | 'numeric';
   autoCapitalize?: 'none' | 'words' | 'sentences';
 }[] = [
   { key: 'companyName', label: 'Company Name', icon: 'briefcase-outline', autoCapitalize: 'words' },
@@ -37,7 +37,7 @@ const FIELDS: {
   { key: 'website', label: 'Website', icon: 'globe-outline', keyboard: 'url', autoCapitalize: 'none' },
   { key: 'address', label: 'Address', icon: 'location-outline', autoCapitalize: 'words' },
   { key: 'licenseNumber', label: 'License #', icon: 'document-text-outline', autoCapitalize: 'none' },
-  { key: 'yearsExperience', label: 'Experience', icon: 'business-outline' },
+  { key: 'yearsExperience', label: 'Experience (Years)', icon: 'business-outline', keyboard: 'numeric' },
 ];
 
 export function BusinessInformationCard({

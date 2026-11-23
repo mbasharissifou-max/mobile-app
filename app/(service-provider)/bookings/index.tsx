@@ -1,11 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
   Pressable,
   ActivityIndicator,
   StyleSheet,
-  Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
@@ -15,12 +14,14 @@ import {
   type ServiceBooking,
 } from '@/features/service-provider/services/serviceProviderApi';
 import { useToast } from '@/shared/hooks/useToast';
+import { ConfirmModal } from '@/shared/components/ui/ConfirmModal';
 import ServiceListingCardSkeleton from '@/features/service-provider/components/ServiceListingCard.skeleton';
 
 export default function ProviderBookingsScreen() {
   const toast = useToast();
   const { data: bookings = [], isLoading, refetch } = useGetMyBookingsQuery();
   const [updateStatus] = useUpdateBookingStatusMutation();
+  const [bookingToCancel, setBookingToCancel] = useState<ServiceBooking | null>(null);
 
   async function handleSetStatus(item: ServiceBooking, newStatus: string) {
     try {
@@ -171,16 +172,7 @@ export default function ProviderBookingsScreen() {
 
                 {b.status !== 'cancelled' && b.status !== 'completed' && (
                   <Pressable
-                    onPress={() => {
-                      Alert.alert('Cancel Booking', 'Are you sure you want to cancel this booking?', [
-                        { text: 'No', style: 'cancel' },
-                        {
-                          text: 'Yes, Cancel',
-                          style: 'destructive',
-                          onPress: () => handleSetStatus(b, 'cancelled'),
-                        },
-                      ]);
-                    }}
+                    onPress={() => setBookingToCancel(b)}
                     style={[styles.btn, styles.btnCancel]}
                   >
                     <Text style={styles.btnCancelText}>Cancel</Text>
@@ -191,6 +183,22 @@ export default function ProviderBookingsScreen() {
           ))
         )}
       </View>
+
+      <ConfirmModal
+        visible={!!bookingToCancel}
+        title="Cancel Booking"
+        message="Are you sure you want to cancel this booking? The customer will be notified."
+        confirmLabel="Cancel Booking"
+        cancelLabel="Keep Booking"
+        icon="close-circle-outline"
+        variant="danger"
+        onConfirm={() => {
+          if (!bookingToCancel) return;
+          handleSetStatus(bookingToCancel, 'cancelled');
+          setBookingToCancel(null);
+        }}
+        onCancel={() => setBookingToCancel(null)}
+      />
     </ScreenWrapper>
   );
 }

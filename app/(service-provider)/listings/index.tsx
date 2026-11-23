@@ -1,11 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
   Pressable,
   ActivityIndicator,
   StyleSheet,
-  Alert,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -18,6 +17,7 @@ import {
 } from '@/features/service-provider/services/serviceProviderApi';
 import { ROUTES } from '@/constants/routes';
 import { useToast } from '@/shared/hooks/useToast';
+import { ConfirmModal } from '@/shared/components/ui/ConfirmModal';
 import ServiceListingCardSkeleton from '@/features/service-provider/components/ServiceListingCard.skeleton';
 
 export default function MyListingsScreen() {
@@ -26,6 +26,7 @@ export default function MyListingsScreen() {
   const { data: listings = [], isLoading, refetch } = useGetMyListingsQuery();
   const [updateListing] = useUpdateListingMutation();
   const [deleteListing] = useDeleteListingMutation();
+  const [listingToDelete, setListingToDelete] = useState<ServiceListing | null>(null);
 
   async function handleToggleActive(item: ServiceListing) {
     try {
@@ -40,25 +41,7 @@ export default function MyListingsScreen() {
   }
 
   function handleDelete(item: ServiceListing) {
-    Alert.alert(
-      'Delete Listing',
-      `Are you sure you want to delete "${item.title}"?`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await deleteListing(item.id).unwrap();
-              toast.success('Deleted', 'Listing removed.');
-            } catch {
-              toast.error('Error', 'Could not delete listing.');
-            }
-          },
-        },
-      ],
-    );
+    setListingToDelete(item);
   }
 
   return (
@@ -162,6 +145,27 @@ export default function MyListingsScreen() {
           ))
         )}
       </View>
+      <ConfirmModal
+        visible={!!listingToDelete}
+        title="Delete Listing"
+        message={`Are you sure you want to delete "${listingToDelete?.title || 'this listing'}"? This action cannot be undone.`}
+        confirmLabel="Delete Listing"
+        cancelLabel="Keep Listing"
+        icon="trash-outline"
+        variant="danger"
+        onConfirm={async () => {
+          if (!listingToDelete) return;
+          try {
+            await deleteListing(listingToDelete.id).unwrap();
+            toast.success('Deleted', 'Listing removed.');
+          } catch {
+            toast.error('Error', 'Could not delete listing.');
+          } finally {
+            setListingToDelete(null);
+          }
+        }}
+        onCancel={() => setListingToDelete(null)}
+      />
     </ScreenWrapper>
   );
 }

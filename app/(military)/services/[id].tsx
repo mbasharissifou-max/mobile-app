@@ -20,6 +20,7 @@ import {
 } from '@/features/marketplace/services/marketplaceApi';
 import { useToast } from '@/shared/hooks/useToast';
 import { ROUTES } from '@/constants/routes';
+import { CustomCalendar } from '@/features/auth/components/CustomCalendar';
 
 export default function ServiceDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -35,12 +36,22 @@ export default function ServiceDetailScreen() {
 
   // Booking & payment modal
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [showDatePicker, setShowDatePicker] = useState(false);
   const [scheduledDate, setScheduledDate] = useState('');
   const [contactPhone, setContactPhone] = useState('');
   const [customerAddress, setCustomerAddress] = useState('');
   const [notes, setNotes] = useState('');
   const [step, setStep] = useState<'details' | 'payment' | 'confirmed'>('details');
   const [bookingResult, setBookingResult] = useState<any>(null);
+
+  const displayScheduledDate = scheduledDate
+    ? new Date(scheduledDate + 'T12:00:00').toLocaleDateString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      })
+    : '';
 
   if (isLoading || !service) {
     return (
@@ -235,13 +246,22 @@ export default function ServiceDetailScreen() {
               {step === 'details' && (
                 <ScrollView showsVerticalScrollIndicator={false}>
                   <Text style={styles.inputLabel}>Requested Date</Text>
-                  <TextInput
-                    value={scheduledDate}
-                    onChangeText={setScheduledDate}
-                    placeholder="YYYY-MM-DD (e.g. 2026-12-01)"
-                    placeholderTextColor="#94A3B8"
-                    style={styles.modalInput}
-                  />
+                  <Pressable
+                    onPress={() => setShowDatePicker(true)}
+                    style={[styles.modalInput, styles.dateTrigger]}
+                  >
+                    <Ionicons name="calendar-outline" size={18} color="#163B73" style={{ marginRight: 8 }} />
+                    <Text
+                      style={[
+                        styles.dateTriggerText,
+                        !displayScheduledDate && styles.dateTriggerPlaceholder,
+                      ]}
+                      numberOfLines={1}
+                    >
+                      {displayScheduledDate || 'Select service date'}
+                    </Text>
+                    <Ionicons name="chevron-down" size={16} color="#94A3B8" style={{ marginLeft: 'auto' }} />
+                  </Pressable>
 
                   <Text style={styles.inputLabel}>Contact Phone Number *</Text>
                   <TextInput
@@ -358,6 +378,20 @@ export default function ServiceDetailScreen() {
             </View>
           </View>
         </Modal>
+
+        <CustomCalendar
+          visible={showDatePicker}
+          onClose={() => setShowDatePicker(false)}
+          selectedDate={scheduledDate ? new Date(scheduledDate + 'T12:00:00') : null}
+          onSelectDate={(d) => {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            setScheduledDate(`${y}-${m}-${day}`);
+            setShowDatePicker(false);
+          }}
+          minimumDate={new Date()}
+        />
       </View>
     </ScreenWrapper>
   );
@@ -587,6 +621,19 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#0F172A',
     backgroundColor: '#F8FAFC',
+  },
+  dateTrigger: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  dateTriggerText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#0F172A',
+  },
+  dateTriggerPlaceholder: {
+    fontWeight: '400',
+    color: '#94A3B8',
   },
   summaryBox: {
     backgroundColor: '#F8FAFC',

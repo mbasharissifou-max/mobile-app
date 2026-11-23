@@ -3,12 +3,13 @@
 // One chat screen for ALL flows (military, landlord, partner): Messenger-style
 // sending states, typing bubble, attachments, voice notes, voice calls.
 import React, { useMemo, useState } from 'react';
-import { Alert, FlatList, Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
 import { colors } from '@/shared/theme/colors';
+import { ConfirmModal } from '@/shared/components/ui/ConfirmModal';
 import { useChatSession, type ChatItem } from '../hooks/useChatSession';
 import {
   useBlockUserMutation,
@@ -46,27 +47,25 @@ export default function MessengerChatScreen({ idParam }: { idParam: 'id' | 'conv
   const [reportUser] = useReportUserMutation();
   const blockedByMe = !!conversation?.blockedByMe;
 
+  const [showBlockModal, setShowBlockModal] = useState(false);
+  const [showMenuModal, setShowMenuModal] = useState(false);
+  const [showReportModal, setShowReportModal] = useState(false);
+
   const confirmBlock = () => {
+    setShowMenuModal(false);
+    setShowBlockModal(true);
+  };
+
+  const handleBlockUser = async () => {
     if (!peer) return;
-    Alert.alert(
-      `Block ${peerName}?`,
-      'You will not be able to message or call each other. You can unblock them from this chat at any time.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Block',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await blockUser(peer.userId).unwrap();
-              toast.success('Blocked', `${peerName} can no longer contact you.`);
-            } catch {
-              toast.error('Could not block', 'Please try again.');
-            }
-          },
-        },
-      ],
-    );
+    try {
+      await blockUser(peer.userId).unwrap();
+      toast.success('Blocked', `${peerName} can no longer contact you.`);
+    } catch {
+      toast.error('Could not block', 'Please try again.');
+    } finally {
+      setShowBlockModal(false);
+    }
   };
 
   const onUnblock = async () => {
@@ -81,6 +80,7 @@ export default function MessengerChatScreen({ idParam }: { idParam: 'id' | 'conv
 
   const sendReport = async (reason: string) => {
     if (!peer) return;
+    setShowReportModal(false);
     try {
       await reportUser({
         userId: peer.userId,
@@ -93,21 +93,13 @@ export default function MessengerChatScreen({ idParam }: { idParam: 'id' | 'conv
   };
 
   const openReport = () => {
-    if (!peer) return;
-    Alert.alert(`Report ${peerName}`, 'What is the problem?', [
-      { text: 'Spam or scam', onPress: () => sendReport('Spam or scam') },
-      { text: 'Harassment or abuse', onPress: () => sendReport('Harassment or abuse') },
-      { text: 'Cancel', style: 'cancel' },
-    ]);
+    setShowMenuModal(false);
+    setShowReportModal(true);
   };
 
   const openMenu = () => {
     if (!peer) return;
-    Alert.alert(peerName, undefined, [
-      { text: 'Report', onPress: openReport },
-      { text: 'Block', style: 'destructive', onPress: confirmBlock },
-      { text: 'Cancel', style: 'cancel' },
-    ]);
+    setShowMenuModal(true);
   };
 
   const data = useMemo(() => [...session.items].reverse(), [session.items]);
@@ -219,6 +211,74 @@ export default function MessengerChatScreen({ idParam }: { idParam: 'id' | 'conv
           </View>
         </Pressable>
       </Modal>
+
+      {/* Block Confirmation Modal */}
+      <ConfirmModal
+        visible={showBlockModal}
+        title={`Block ${peerName}?`}
+        message="You will not be able to message or call each other. You can unblock them from this chat at any time."
+        confirmLabel="Block"
+        cancelLabel="Cancel"
+        icon="ban-outline"
+        variant="danger"
+        onConfirm={handleBlockUser}
+        onCancel={() => setShowBlockModal(false)}
+      />
+
+      {/* Chat Options Menu Modal */}
+      <Modal
+        visible={showMenuModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowMenuModal(false)}
+      >
+        <Pressable style={styles.sheetOverlay} onPress={() => setShowMenuModal(false)}>
+          <View style={styles.sheetContent}>
+            <Text style={styles.sheetTitle}>{peerName}</Text>
+            
+            <Pressable style={styles.sheetBtn} onPress={openReport}>
+              <Ionicons name="flag-outline" size={18} color={colors.textPrimary} />
+              <Text style={styles.sheetBtnText}>Report User</Text>
+            </Pressable>
+
+            <Pressable style={styles.sheetBtn} onPress={confirmBlock}>
+              <Ionicons name="ban-outline" size={18} color="#EF4444" />
+              <Text style={[styles.sheetBtnText, { color: '#EF4444' }]}>Block User</Text>
+            </Pressable>
+
+            <Pressable style={[styles.sheetBtn, styles.sheetCancelBtn]} onPress={() => setShowMenuModal(false)}>
+              <Text style={styles.sheetCancelText}>Cancel</Text>
+            </Pressable>
+          </View>
+        </Pressable>
+      </Modal>
+
+      {/* Report Options Modal */}
+      <Modal
+        visible={showReportModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowReportModal(false)}
+      >
+        <Pressable style={styles.sheetOverlay} onPress={() => setShowReportModal(false)}>
+          <View style={styles.sheetContent}>
+            <Text style={styles.sheetTitle}>Report {peerName}</Text>
+            <Text style={styles.sheetSub}>Select the reason for reporting this user:</Text>
+
+            <Pressable style={styles.sheetBtn} onPress={() => sendReport('Spam or scam')}>
+              <Text style={styles.sheetBtnText}>Spam or scam</Text>
+            </Pressable>
+
+            <Pressable style={styles.sheetBtn} onPress={() => sendReport('Harassment or abuse')}>
+              <Text style={styles.sheetBtnText}>Harassment or abuse</Text>
+            </Pressable>
+
+            <Pressable style={[styles.sheetBtn, styles.sheetCancelBtn]} onPress={() => setShowReportModal(false)}>
+              <Text style={styles.sheetCancelText}>Cancel</Text>
+            </Pressable>
+          </View>
+        </Pressable>
+      </Modal>
     </ScreenWrapper>
   );
 }
@@ -287,4 +347,53 @@ const styles = StyleSheet.create({
   viewer: { flex: 1, backgroundColor: 'rgba(0,0,0,0.95)', justifyContent: 'center' },
   viewerImage: { width: '100%', height: '85%' },
   viewerClose: { position: 'absolute', right: 16 },
+  sheetOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    justifyContent: 'flex-end',
+  },
+  sheetContent: {
+    backgroundColor: '#FFFFFF',
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    padding: 20,
+    gap: 8,
+  },
+  sheetTitle: {
+    fontSize: 17,
+    fontFamily: 'Inter_700Bold',
+    color: colors.textPrimary,
+    marginBottom: 4,
+    textAlign: 'center',
+  },
+  sheetSub: {
+    fontSize: 13,
+    fontFamily: 'Inter_400Regular',
+    color: colors.textSecondary,
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  sheetBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 14,
+    borderRadius: 14,
+    backgroundColor: '#F8FAFC',
+    gap: 8,
+  },
+  sheetBtnText: {
+    fontSize: 15,
+    fontFamily: 'Inter_600SemiBold',
+    color: colors.textPrimary,
+  },
+  sheetCancelBtn: {
+    marginTop: 6,
+    backgroundColor: 'transparent',
+  },
+  sheetCancelText: {
+    fontSize: 15,
+    fontFamily: 'Inter_600SemiBold',
+    color: colors.textSecondary,
+  },
 });

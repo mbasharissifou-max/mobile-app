@@ -8,9 +8,9 @@
 // `value` is a "YYYY-MM-DD" string ('' = nothing selected).
 
 import React, { useState } from 'react';
-import { Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import DateTimePicker from '@react-native-community/datetimepicker';
+import { CustomCalendar } from '@/features/auth/components/CustomCalendar';
 
 interface DateFieldProps {
   value: string;
@@ -53,25 +53,12 @@ export default function DateField({
   minimumDate,
 }: DateFieldProps) {
   const [open, setOpen] = useState(false);
-  // iOS: hold the spinner's value until the user taps Done.
-  const [draft, setDraft] = useState<Date>(new Date());
-
   const selected = fromDateString(value);
   const min = minimumDate ?? new Date();
 
-  const openPicker = () => {
-    setDraft(selected ?? new Date());
-    setOpen(true);
-  };
-
-  const handleAndroid = (event: { type: string }, date?: Date) => {
-    setOpen(false);
-    if (event.type === 'set' && date) onChange(toDateString(date));
-  };
-
   return (
     <View>
-      <Pressable style={styles.field} onPress={openPicker} accessibilityRole="button">
+      <Pressable style={styles.field} onPress={() => setOpen(true)} accessibilityRole="button">
         <Text style={[styles.text, !value && styles.placeholder]} numberOfLines={1}>
           {display(value) || placeholder}
         </Text>
@@ -89,51 +76,16 @@ export default function DateField({
         </View>
       </Pressable>
 
-      {open && Platform.OS === 'android' && (
-        <DateTimePicker
-          value={selected ?? new Date()}
-          mode="date"
-          display="default"
-          minimumDate={min}
-          onChange={handleAndroid}
-        />
-      )}
-
-      {Platform.OS === 'ios' && (
-        <Modal
-          visible={open}
-          transparent
-          animationType="fade"
-          onRequestClose={() => setOpen(false)}
-        >
-          <Pressable style={styles.overlay} onPress={() => setOpen(false)}>
-            <Pressable style={styles.sheet} onPress={(e) => e.stopPropagation()}>
-              <View style={styles.sheetHeader}>
-                <Pressable onPress={() => setOpen(false)} hitSlop={8}>
-                  <Text style={styles.cancel}>Cancel</Text>
-                </Pressable>
-                <Pressable
-                  onPress={() => {
-                    onChange(toDateString(draft));
-                    setOpen(false);
-                  }}
-                  hitSlop={8}
-                >
-                  <Text style={styles.done}>Done</Text>
-                </Pressable>
-              </View>
-              <DateTimePicker
-                value={draft}
-                mode="date"
-                display="spinner"
-                minimumDate={min}
-                onChange={(_e, d) => d && setDraft(d)}
-                style={styles.spinner}
-              />
-            </Pressable>
-          </Pressable>
-        </Modal>
-      )}
+      <CustomCalendar
+        visible={open}
+        onClose={() => setOpen(false)}
+        selectedDate={selected}
+        onSelectDate={(d) => {
+          onChange(toDateString(d));
+          setOpen(false);
+        }}
+        minimumDate={min}
+      />
     </View>
   );
 }
