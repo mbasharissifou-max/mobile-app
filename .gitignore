@@ -32,7 +32,6 @@ yarn-error.*
 
 # env files
 .env*.local
-.env*
 
 #AI Helper
 repomix-output*
