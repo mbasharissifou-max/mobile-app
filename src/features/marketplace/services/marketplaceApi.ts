@@ -68,12 +68,23 @@ export const marketplaceApi = createApi({
 
     confirmBookingPayment: builder.mutation<
       ServiceBooking,
-      { bookingId: string; paymentIntentId?: string }
+      {
+        bookingId: string;
+        paymentIntentId?: string;
+        card?: {
+          number: string;
+          expMonth: number;
+          expYear: number;
+          cvc: string;
+          name?: string;
+          postalCode?: string;
+        };
+      }
     >({
-      query: ({ bookingId, paymentIntentId }) => ({
+      query: ({ bookingId, ...body }) => ({
         url: `/marketplace/bookings/${bookingId}/confirm-payment`,
         method: 'POST',
-        body: { paymentIntentId },
+        body,
       }),
       invalidatesTags: ['MyServiceBookings'],
     }),

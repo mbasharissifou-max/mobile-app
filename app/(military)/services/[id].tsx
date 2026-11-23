@@ -9,6 +9,8 @@ import {
   TextInput,
   Modal,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -43,6 +45,36 @@ export default function ServiceDetailScreen() {
   const [notes, setNotes] = useState('');
   const [step, setStep] = useState<'details' | 'payment' | 'confirmed'>('details');
   const [bookingResult, setBookingResult] = useState<any>(null);
+
+  // Card payment form state
+  const [cardName, setCardName] = useState('');
+  const [cardNumber, setCardNumber] = useState('');
+  const [cardExpiry, setCardExpiry] = useState('');
+  const [cardCvc, setCardCvc] = useState('');
+  const [cardZip, setCardZip] = useState('');
+
+  const handleCardNumberChange = (text: string) => {
+    const cleaned = text.replace(/\D/g, '').slice(0, 16);
+    const formatted = cleaned.match(/.{1,4}/g)?.join(' ') || cleaned;
+    setCardNumber(formatted);
+  };
+
+  const handleExpiryChange = (text: string) => {
+    const cleaned = text.replace(/\D/g, '').slice(0, 4);
+    if (cleaned.length >= 3) {
+      setCardExpiry(`${cleaned.slice(0, 2)}/${cleaned.slice(2)}`);
+    } else {
+      setCardExpiry(cleaned);
+    }
+  };
+
+  const handleCvcChange = (text: string) => {
+    setCardCvc(text.replace(/\D/g, '').slice(0, 4));
+  };
+
+  const handleZipChange = (text: string) => {
+    setCardZip(text.slice(0, 10));
+  };
 
   const displayScheduledDate = scheduledDate
     ? new Date(scheduledDate + 'T12:00:00').toLocaleDateString('en-US', {
@@ -106,18 +138,48 @@ export default function ServiceDetailScreen() {
     }
   }
 
-  async function handleSimulateStripePayment() {
+  async function handleConfirmStripePayment() {
     if (!bookingResult) return;
+
+    const rawCardNumber = cardNumber.replace(/\s+/g, '');
+    if (!rawCardNumber || rawCardNumber.length < 15) {
+      toast.error('Card Error', 'Please enter a valid 16-digit card number.');
+      return;
+    }
+
+    const [monthStr, yearStr] = cardExpiry.split('/');
+    const expMonth = parseInt(monthStr, 10);
+    let expYear = parseInt(yearStr, 10);
+    if (!expMonth || !expYear || expMonth < 1 || expMonth > 12) {
+      toast.error('Expiry Error', 'Please enter a valid expiration date (MM/YY).');
+      return;
+    }
+    if (expYear < 100) expYear += 2000;
+
+    if (!cardCvc || cardCvc.length < 3) {
+      toast.error('CVC Error', 'Please enter a valid 3 or 4 digit CVC security code.');
+      return;
+    }
+
     try {
       await confirmPayment({
         bookingId: bookingResult.booking.id,
         paymentIntentId: bookingResult.paymentIntentId,
+        card: {
+          number: rawCardNumber,
+          expMonth,
+          expYear,
+          cvc: cardCvc,
+          name: cardName.trim() || undefined,
+          postalCode: cardZip.trim() || undefined,
+        },
       }).unwrap();
 
       setStep('confirmed');
-      toast.success('Payment Succeeded', 'Your booking is confirmed with the provider!');
-    } catch {
-      toast.error('Payment Error', 'Could not complete transaction.');
+      toast.success('Payment Succeeded', 'Your card was charged and booking is confirmed!');
+    } catch (err: any) {
+      const msg = err?.data?.message || err?.message || 'Could not complete transaction.';
+      toast.error('Payment Error', msg);
     }
   }
 
@@ -228,7 +290,10 @@ export default function ServiceDetailScreen() {
           transparent
           onRequestClose={() => setIsModalOpen(false)}
         >
-          <View style={styles.modalOverlay}>
+          <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+            style={styles.modalOverlay}
+          >
             <View style={styles.modalContent}>
               <View style={styles.modalHeader}>
                 <Text style={styles.modalTitle}>
@@ -244,7 +309,11 @@ export default function ServiceDetailScreen() {
               </View>
 
               {step === 'details' && (
-                <ScrollView showsVerticalScrollIndicator={false}>
+                <ScrollView
+                  showsVerticalScrollIndicator={false}
+                  keyboardShouldPersistTaps="handled"
+                  contentContainerStyle={{ paddingBottom: 24 }}
+                >
                   <Text style={styles.inputLabel}>Requested Date</Text>
                   <Pressable
                     onPress={() => setShowDatePicker(true)}
@@ -316,13 +385,90 @@ export default function ServiceDetailScreen() {
               )}
 
               {step === 'payment' && (
-                <View style={{ gap: 14 }}>
+                <ScrollView
+                  showsVerticalScrollIndicator={false}
+                  keyboardShouldPersistTaps="handled"
+                  contentContainerStyle={{ paddingBottom: 24 }}
+                >
                   <View style={styles.stripeCardBox}>
-                    <Ionicons name="card" size={24} color="#1E3A8A" />
+                    <Ionicons name="shield-checkmark" size={22} color="#059669" />
                     <View style={{ flex: 1 }}>
-                      <Text style={styles.stripeMethodTitle}>Stripe In-App Payment Gateway</Text>
-                      <Text style={styles.stripeMethodSub}>Card ending in 4242 (Encrypted)</Text>
+                      <Text style={styles.stripeMethodTitle}>Stripe Secure Checkout</Text>
+                      <Text style={styles.stripeMethodSub}>Card payments are encrypted end-to-end</Text>
                     </View>
+                  </View>
+
+                  <Text style={styles.inputLabel}>Cardholder Name *</Text>
+                  <TextInput
+                    value={cardName}
+                    onChangeText={setCardName}
+                    placeholder="e.g. John Doe"
+                    placeholderTextColor="#94A3B8"
+                    autoCapitalize="words"
+                    style={styles.modalInput}
+                  />
+
+                  <Text style={styles.inputLabel}>Card Number *</Text>
+                  <View style={[styles.modalInput, styles.cardInputRow]}>
+                    <Ionicons name="card-outline" size={18} color="#1E3A8A" style={{ marginRight: 8 }} />
+                    <TextInput
+                      value={cardNumber}
+                      onChangeText={handleCardNumberChange}
+                      placeholder="4242 4242 4242 4242"
+                      placeholderTextColor="#94A3B8"
+                      keyboardType="numeric"
+                      maxLength={19}
+                      style={styles.cardTextInput}
+                    />
+                  </View>
+
+                  <View style={{ flexDirection: 'row', gap: 10 }}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.inputLabel}>Expires *</Text>
+                      <TextInput
+                        value={cardExpiry}
+                        onChangeText={handleExpiryChange}
+                        placeholder="MM/YY"
+                        placeholderTextColor="#94A3B8"
+                        keyboardType="numeric"
+                        maxLength={5}
+                        style={styles.modalInput}
+                      />
+                    </View>
+
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.inputLabel}>CVC *</Text>
+                      <TextInput
+                        value={cardCvc}
+                        onChangeText={handleCvcChange}
+                        placeholder="123"
+                        placeholderTextColor="#94A3B8"
+                        keyboardType="numeric"
+                        maxLength={4}
+                        secureTextEntry
+                        style={styles.modalInput}
+                      />
+                    </View>
+
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.inputLabel}>Postal Code</Text>
+                      <TextInput
+                        value={cardZip}
+                        onChangeText={handleZipChange}
+                        placeholder="78234"
+                        placeholderTextColor="#94A3B8"
+                        keyboardType="numeric"
+                        maxLength={8}
+                        style={styles.modalInput}
+                      />
+                    </View>
+                  </View>
+
+                  <View style={styles.testHintBox}>
+                    <Ionicons name="information-circle-outline" size={16} color="#2563EB" />
+                    <Text style={styles.testHintText}>
+                      Stripe Test Mode: Use 4242 4242 4242 4242 with any future MM/YY &amp; CVC.
+                    </Text>
                   </View>
 
                   <View style={styles.summaryBox}>
@@ -348,16 +494,26 @@ export default function ServiceDetailScreen() {
 
                   <Pressable
                     disabled={confirmingLoading}
-                    onPress={handleSimulateStripePayment}
+                    onPress={handleConfirmStripePayment}
                     style={[styles.modalBtn, { backgroundColor: '#059669' }]}
                   >
                     {confirmingLoading ? (
                       <ActivityIndicator color="#FFFFFF" />
                     ) : (
-                      <Text style={styles.modalBtnText}>Pay &amp; Confirm Booking</Text>
+                      <Text style={styles.modalBtnText}>
+                        Pay ${Number(service.price).toFixed(2)} &amp; Confirm Booking
+                      </Text>
                     )}
                   </Pressable>
-                </View>
+
+                  <Pressable
+                    onPress={() => setStep('details')}
+                    style={styles.backStepBtn}
+                  >
+                    <Ionicons name="arrow-back" size={14} color="#64748B" />
+                    <Text style={styles.backStepText}>Back to Schedule</Text>
+                  </Pressable>
+                </ScrollView>
               )}
 
               {step === 'confirmed' && (
@@ -376,7 +532,7 @@ export default function ServiceDetailScreen() {
                 </View>
               )}
             </View>
-          </View>
+          </KeyboardAvoidingView>
         </Modal>
 
         <CustomCalendar
@@ -592,7 +748,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     padding: 20,
-    maxHeight: '85%',
+    maxHeight: '90%',
   },
   modalHeader: {
     flexDirection: 'row',
@@ -621,6 +777,47 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#0F172A',
     backgroundColor: '#F8FAFC',
+  },
+  cardInputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  cardTextInput: {
+    flex: 1,
+    fontSize: 14,
+    color: '#0F172A',
+    height: '100%',
+    padding: 0,
+  },
+  testHintBox: {
+    flexDirection: 'row',
+    backgroundColor: '#EFF6FF',
+    borderRadius: 8,
+    padding: 10,
+    gap: 8,
+    alignItems: 'center',
+    marginTop: 10,
+    borderWidth: 1,
+    borderColor: '#DBEAFE',
+  },
+  testHintText: {
+    fontSize: 11,
+    color: '#1E40AF',
+    flex: 1,
+    lineHeight: 16,
+  },
+  backStepBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 12,
+    gap: 6,
+    marginTop: 6,
+  },
+  backStepText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#64748B',
   },
   dateTrigger: {
     flexDirection: 'row',
