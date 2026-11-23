@@ -13,6 +13,7 @@ export const MOCK_STATS: LandlordStats = {
   totalListings: 3,
   occupiedCount: 2,
   vacantCount: 1,
+  pendingCount: 0,
   monthlyRevenue: 5450,
   revenueChange: 12.4,
 };

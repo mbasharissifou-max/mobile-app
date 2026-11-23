@@ -23,6 +23,8 @@ import { partnerInstallationApi } from '@/features/partner/installation/services
 import { partnerReportsApi } from '@/features/partner/reports/services/partnerReportsApi'; // Partner reports
 import { bahApi } from '@/features/military/bah/services/bahApi'; // Military BAH
 import { resourcesApi } from '@/features/military/resources/services/resourcesApi'; // Military resources
+import { serviceProviderApi } from '@/features/service-provider/services/serviceProviderApi';
+import { marketplaceApi } from '@/features/marketplace/services/marketplaceApi';
 
 export const store = configureStore({
   reducer: {
@@ -49,6 +51,8 @@ export const store = configureStore({
     [cmsApi.reducerPath]: cmsApi.reducer, // CMS content
     [aiChatApi.reducerPath]: aiChatApi.reducer, // Military AI assistant
     [notificationsApi.reducerPath]: notificationsApi.reducer, // Notifications
+    [serviceProviderApi.reducerPath]: serviceProviderApi.reducer,
+    [marketplaceApi.reducerPath]: marketplaceApi.reducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().concat(
@@ -75,6 +79,8 @@ export const store = configureStore({
       cmsApi.middleware, // CMS content
       aiChatApi.middleware, // Military AI assistant
       notificationsApi.middleware, // Notifications
+      serviceProviderApi.middleware,
+      marketplaceApi.middleware,
     ),
 });
 

@@ -22,6 +22,8 @@ export function getPostAuthRoute(user: User | null | undefined): string {
     switch (user.role) {
       case UserRole.LANDLORD:
         return ROUTES.AUTH.LANDLORD_VERIFICATION;
+      case UserRole.SERVICE_PROVIDER:
+        return ROUTES.AUTH.SERVICE_PROVIDER_SETUP;
       case UserRole.PARTNER:
         return ROUTES.AUTH.PARTNER_SETUP;
       case UserRole.MILITARY:
@@ -34,6 +36,8 @@ export function getPostAuthRoute(user: User | null | undefined): string {
   switch (user.role) {
     case UserRole.LANDLORD:
       return ROUTES.LANDLORD.HOME;
+    case UserRole.SERVICE_PROVIDER:
+      return ROUTES.SERVICE_PROVIDER.HOME;
     case UserRole.PARTNER:
       return ROUTES.PARTNER.HOME;
     case UserRole.MILITARY:

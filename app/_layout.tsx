@@ -70,7 +70,7 @@ export default function RootLayout() {
         <Stack.Screen name="(onboarding)" />
         <Stack.Screen name="(military)" />
         <Stack.Screen name="(landlord)" />
-        <Stack.Screen name="(partner)" />
+        <Stack.Screen name="(service-provider)" />
       </Stack>
       <MessengerBootstrap />
       <CallOverlay />

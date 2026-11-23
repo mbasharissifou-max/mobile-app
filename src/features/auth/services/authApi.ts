@@ -123,6 +123,19 @@ export interface PartnerSelfSetupInput {
   notes?: string;
 }
 
+export interface CompleteServiceProviderProfileInput {
+  businessName: string;
+  category: 'moving' | 'cleaning' | 'storage' | 'daycare' | 'school';
+  description?: string;
+  contactPhone?: string;
+  contactEmail?: string;
+  website?: string;
+  address?: string;
+  city?: string;
+  state?: string;
+  zip?: string;
+}
+
 export interface PartnerSelfSetupResult {
   id: string;
   installationName: string;
@@ -256,6 +269,10 @@ export const authApi = createApi({
       },
     }),
 
+    completeServiceProviderProfile: builder.mutation<any, CompleteServiceProviderProfileInput>({
+      query: (body) => ({ url: '/service-provider/profile', method: 'POST', body }),
+    }),
+
     partnerSelfSetup: builder.mutation<PartnerSelfSetupResult, PartnerSelfSetupInput>({
       query: (body) => ({ url: '/partner/installations/self-setup', method: 'POST', body }),
     }),
@@ -280,6 +297,7 @@ export const {
   useSelectRoleMutation,
   useCompleteMilitaryProfileMutation,
   useCompleteLandlordProfileDocumentsMutation,
+  useCompleteServiceProviderProfileMutation,
   usePartnerSelfSetupMutation,
   useClearRoleMutation,
     useLazyGetMeQuery, 

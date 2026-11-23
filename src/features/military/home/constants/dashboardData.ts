@@ -1,13 +1,14 @@
-﻿import { QuickAction, Property, Message, Reminder } from "../types/home.types";
+import { QuickAction, Property, Message, Reminder } from "../types/home.types";
 import { colors } from '../../../../shared/theme';
 
 export const QUICK_ACTIONS: QuickAction[] = [
   { id: "1", title: "Find Housing", icon: "home-outline", gradient: [colors.primary, colors.primaryLight] , route: '/(military)/properties'},
-  { id: "2", title: "BAH Calculator", icon: "calculator-outline", gradient: [colors.primaryLight, colors.primaryLight] , route: '/(military)/bah'},
-  { id: "3", title: "Utilities", icon: "flash-outline", gradient: [colors.primaryDark, colors.primaryLight] , route: '/(military)/utilities'},
-  { id: "4", title: "Spouse Jobs", icon: "briefcase-outline", gradient: [colors.primaryDarker, colors.primaryLight] , route: '/(military)/jobs'},
-  { id: "5", title: "Nearby Resources", icon: "map-outline", gradient: [colors.primaryMedium, colors.primaryLight] , route: '/(military)/resources'},
-  { id: "6", title: "AI Assistant", icon: "sparkles-outline", gradient: [colors.accent, colors.accentXLight], isYellow: true, route: '/(military)/ai' },
+  { id: "2", title: "Services", icon: "storefront-outline", gradient: [colors.primary, colors.primaryDark] , route: '/(military)/services'},
+  { id: "3", title: "BAH Calculator", icon: "calculator-outline", gradient: [colors.primaryLight, colors.primaryLight] , route: '/(military)/bah'},
+  { id: "4", title: "Utilities", icon: "flash-outline", gradient: [colors.primaryDark, colors.primaryLight] , route: '/(military)/utilities'},
+  { id: "5", title: "Spouse Jobs", icon: "briefcase-outline", gradient: [colors.primaryDarker, colors.primaryLight] , route: '/(military)/jobs'},
+  { id: "6", title: "Nearby Resources", icon: "map-outline", gradient: [colors.primaryMedium, colors.primaryLight] , route: '/(military)/resources'},
+  { id: "7", title: "AI Assistant", icon: "sparkles-outline", gradient: [colors.accent, colors.accentXLight], isYellow: true, route: '/(military)/ai' },
 ];
 
 export const FEATURED_PROPERTIES: Property[] = [
@@ -21,6 +22,7 @@ export const FEATURED_PROPERTIES: Property[] = [
     baths: "2 ba",
     distance: "1.2 mi",
     verified: true,
+    isSaved: false,
   },
   {
     id: "2",
@@ -32,6 +34,7 @@ export const FEATURED_PROPERTIES: Property[] = [
     baths: "2 ba",
     distance: "2.4 mi",
     verified: true,
+    isSaved: false,
   },
   {
     id: "3",
@@ -43,12 +46,14 @@ export const FEATURED_PROPERTIES: Property[] = [
     baths: "3 ba",
     distance: "3.1 mi",
     verified: false,
+    isSaved: false,
   },
 ];
 
 export const RECENT_MESSAGES: Message[] = [
   {
     id: "1",
+    conversationId: "conv-1",
     sender: "Sarah Johnson",
     message: "Yes, the unit is available from August 1st. Would you like to schedule a tour?",
     time: "2m ago",
@@ -58,6 +63,7 @@ export const RECENT_MESSAGES: Message[] = [
   },
   {
     id: "2",
+    conversationId: "conv-2",
     sender: "Base Housing Office",
     message: "Your application #4521 has been approved.",
     time: "1h ago",

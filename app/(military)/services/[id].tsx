@@ -1,0 +1,636 @@
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  Pressable,
+  ActivityIndicator,
+  StyleSheet,
+  TextInput,
+  Modal,
+  Alert,
+} from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
+import {
+  useGetServiceByIdQuery,
+  useBookServiceMutation,
+  useConfirmBookingPaymentMutation,
+} from '@/features/marketplace/services/marketplaceApi';
+import { useToast } from '@/shared/hooks/useToast';
+import { ROUTES } from '@/constants/routes';
+
+export default function ServiceDetailScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
+  const toast = useToast();
+
+  const { data: service, isLoading } = useGetServiceByIdQuery(id as string, {
+    skip: !id,
+  });
+
+  const [bookService, { isLoading: bookingLoading }] = useBookServiceMutation();
+  const [confirmPayment, { isLoading: confirmingLoading }] = useConfirmBookingPaymentMutation();
+
+  // Booking & payment modal
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [scheduledDate, setScheduledDate] = useState('');
+  const [contactPhone, setContactPhone] = useState('');
+  const [customerAddress, setCustomerAddress] = useState('');
+  const [notes, setNotes] = useState('');
+  const [step, setStep] = useState<'details' | 'payment' | 'confirmed'>('details');
+  const [bookingResult, setBookingResult] = useState<any>(null);
+
+  if (isLoading || !service) {
+    return (
+      <ScreenWrapper safeTop safeBottom>
+        <View style={styles.center}>
+          <ActivityIndicator size="large" color="#1E3A8A" />
+        </View>
+      </ScreenWrapper>
+    );
+  }
+
+  function handleContactProvider() {
+    // Navigate to messages
+    router.push(ROUTES.MILITARY.MESSAGES as any);
+  }
+
+  async function handleProceedToPayment() {
+    if (!service) return;
+    try {
+      const res = await bookService({
+        listingId: service.id,
+        dto: {
+          scheduledDate: scheduledDate.trim() || undefined,
+          contactPhone: contactPhone.trim() || undefined,
+          customerAddress: customerAddress.trim() || undefined,
+          notes: notes.trim() || undefined,
+        },
+      }).unwrap();
+
+      setBookingResult(res);
+      setStep('payment');
+    } catch {
+      toast.error('Error', 'Could not initiate booking.');
+    }
+  }
+
+  async function handleSimulateStripePayment() {
+    if (!bookingResult) return;
+    try {
+      await confirmPayment({
+        bookingId: bookingResult.booking.id,
+        paymentIntentId: bookingResult.paymentIntentId,
+      }).unwrap();
+
+      setStep('confirmed');
+      toast.success('Payment Succeeded', 'Your booking is confirmed with the provider!');
+    } catch {
+      toast.error('Payment Error', 'Could not complete transaction.');
+    }
+  }
+
+  return (
+    <ScreenWrapper scrollable contentPadding={16} safeTop safeBottom>
+      <View style={styles.container}>
+        {/* Nav header */}
+        <View style={styles.navRow}>
+          <Pressable onPress={() => router.back()} style={styles.backBtn}>
+            <Ionicons name="arrow-back" size={20} color="#0F172A" />
+          </Pressable>
+          <Text style={styles.categoryBadge}>{service.category.toUpperCase()}</Text>
+        </View>
+
+        {/* Title & Price Card */}
+        <View style={styles.headerCard}>
+          <Text style={styles.title}>{service.title}</Text>
+          <View style={styles.priceRow}>
+            <Text style={styles.price}>${Number(service.price).toFixed(2)}</Text>
+            <Text style={styles.pricingType}>/ {service.pricingType}</Text>
+          </View>
+          <View style={styles.locationRow}>
+            <Ionicons name="location-outline" size={14} color="#64748B" />
+            <Text style={styles.locationText}>
+              {service.location || 'Local Military Base & Surrounding Area'}
+            </Text>
+          </View>
+        </View>
+
+        {/* Provider Profile Snippet */}
+        <View style={styles.card}>
+          <Text style={styles.cardHeading}>Service Provider</Text>
+          <View style={styles.providerRow}>
+            <View style={styles.providerAvatar}>
+              <Ionicons name="business" size={24} color="#FFFFFF" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Text style={styles.providerName}>{service.provider?.businessName}</Text>
+                {service.provider?.isVerified && (
+                  <Ionicons name="shield-checkmark" size={16} color="#059669" />
+                )}
+              </View>
+              <Text style={styles.providerCategory}>
+                {service.provider?.category?.toUpperCase()}
+              </Text>
+              <Text style={styles.ratingText}>
+                ★ {Number(service.provider?.rating || 5).toFixed(1)} (
+                {service.provider?.reviewCount || 0} reviews)
+              </Text>
+            </View>
+          </View>
+
+          <Pressable onPress={handleContactProvider} style={styles.contactBtn}>
+            <Ionicons name="chatbubble-ellipses-outline" size={16} color="#1E3A8A" />
+            <Text style={styles.contactBtnText}>Contact Provider Directly</Text>
+          </Pressable>
+        </View>
+
+        {/* Description */}
+        <View style={styles.card}>
+          <Text style={styles.cardHeading}>Service Details &amp; Scope</Text>
+          <Text style={styles.description}>{service.description}</Text>
+
+          {service.features && service.features.length > 0 && (
+            <View style={styles.featuresList}>
+              {service.features.map((feat, idx) => (
+                <View key={idx} style={styles.featureItem}>
+                  <Ionicons name="checkmark-circle" size={16} color="#059669" />
+                  <Text style={styles.featureText}>{feat}</Text>
+                </View>
+              ))}
+            </View>
+          )}
+        </View>
+
+        {/* In-app payment guarantee */}
+        <View style={styles.guaranteeBox}>
+          <Ionicons name="lock-closed-outline" size={20} color="#1E3A8A" />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.guaranteeTitle}>Protected In-App Payment</Text>
+            <Text style={styles.guaranteeSub}>
+              Transactions are powered by Stripe. Funds are secured and only transferred to the provider upon confirmed booking.
+            </Text>
+          </View>
+        </View>
+
+        {/* Floating Book Button */}
+        <View style={styles.actionFooter}>
+          <Pressable
+            onPress={() => {
+              setStep('details');
+              setIsModalOpen(true);
+            }}
+            style={styles.bookBtn}
+          >
+            <Ionicons name="card-outline" size={18} color="#FFFFFF" />
+            <Text style={styles.bookBtnText}>
+              Acquire Service - ${Number(service.price).toFixed(2)}
+            </Text>
+          </Pressable>
+        </View>
+
+        {/* Booking & Checkout Modal */}
+        <Modal
+          visible={isModalOpen}
+          animationType="slide"
+          transparent
+          onRequestClose={() => setIsModalOpen(false)}
+        >
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalContent}>
+              <View style={styles.modalHeader}>
+                <Text style={styles.modalTitle}>
+                  {step === 'details'
+                    ? 'Service Details & Schedule'
+                    : step === 'payment'
+                    ? 'Stripe In-App Checkout'
+                    : 'Order Confirmed!'}
+                </Text>
+                <Pressable onPress={() => setIsModalOpen(false)}>
+                  <Ionicons name="close" size={22} color="#0F172A" />
+                </Pressable>
+              </View>
+
+              {step === 'details' && (
+                <ScrollView showsVerticalScrollIndicator={false}>
+                  <Text style={styles.inputLabel}>Requested Date</Text>
+                  <TextInput
+                    value={scheduledDate}
+                    onChangeText={setScheduledDate}
+                    placeholder="YYYY-MM-DD (e.g. 2026-12-01)"
+                    placeholderTextColor="#94A3B8"
+                    style={styles.modalInput}
+                  />
+
+                  <Text style={styles.inputLabel}>Contact Phone Number *</Text>
+                  <TextInput
+                    value={contactPhone}
+                    onChangeText={setContactPhone}
+                    placeholder="(555) 000-0000"
+                    placeholderTextColor="#94A3B8"
+                    keyboardType="phone-pad"
+                    style={styles.modalInput}
+                  />
+
+                  <Text style={styles.inputLabel}>Service / Delivery Address</Text>
+                  <TextInput
+                    value={customerAddress}
+                    onChangeText={setCustomerAddress}
+                    placeholder="123 Base Housing Way, Fort Liberty, NC"
+                    placeholderTextColor="#94A3B8"
+                    style={styles.modalInput}
+                  />
+
+                  <Text style={styles.inputLabel}>Instructions / Special Requests</Text>
+                  <TextInput
+                    value={notes}
+                    onChangeText={setNotes}
+                    placeholder="Provide gate pass info, pets on premises, specific hours..."
+                    placeholderTextColor="#94A3B8"
+                    multiline
+                    numberOfLines={3}
+                    style={[styles.modalInput, { height: 75, textAlignVertical: 'top' }]}
+                  />
+
+                  {/* Summary */}
+                  <View style={styles.summaryBox}>
+                    <View style={styles.summaryRow}>
+                      <Text style={styles.summaryLabel}>Total Due:</Text>
+                      <Text style={styles.summaryVal}>${Number(service.price).toFixed(2)}</Text>
+                    </View>
+                  </View>
+
+                  <Pressable
+                    disabled={bookingLoading}
+                    onPress={handleProceedToPayment}
+                    style={styles.modalBtn}
+                  >
+                    {bookingLoading ? (
+                      <ActivityIndicator color="#FFFFFF" />
+                    ) : (
+                      <Text style={styles.modalBtnText}>Proceed to Payment</Text>
+                    )}
+                  </Pressable>
+                </ScrollView>
+              )}
+
+              {step === 'payment' && (
+                <View style={{ gap: 14 }}>
+                  <View style={styles.stripeCardBox}>
+                    <Ionicons name="card" size={24} color="#1E3A8A" />
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.stripeMethodTitle}>Stripe In-App Payment Gateway</Text>
+                      <Text style={styles.stripeMethodSub}>Card ending in 4242 (Encrypted)</Text>
+                    </View>
+                  </View>
+
+                  <View style={styles.summaryBox}>
+                    <View style={styles.summaryRow}>
+                      <Text style={styles.summaryLabel}>Subtotal:</Text>
+                      <Text style={styles.summaryVal}>${Number(service.price).toFixed(2)}</Text>
+                    </View>
+                    <View style={styles.summaryRow}>
+                      <Text style={styles.summaryLabel}>Platform Fee Deduction:</Text>
+                      <Text style={styles.summaryVal}>
+                        -${Number(bookingResult?.calculation?.platformFee || 0).toFixed(2)}
+                      </Text>
+                    </View>
+                    <View style={[styles.summaryRow, { borderTopWidth: 1, borderTopColor: '#E2E8F0', paddingTop: 6 }]}>
+                      <Text style={[styles.summaryLabel, { fontWeight: '700', color: '#0F172A' }]}>
+                        Total Charged:
+                      </Text>
+                      <Text style={[styles.summaryVal, { fontSize: 16, color: '#1E3A8A' }]}>
+                        ${Number(service.price).toFixed(2)}
+                      </Text>
+                    </View>
+                  </View>
+
+                  <Pressable
+                    disabled={confirmingLoading}
+                    onPress={handleSimulateStripePayment}
+                    style={[styles.modalBtn, { backgroundColor: '#059669' }]}
+                  >
+                    {confirmingLoading ? (
+                      <ActivityIndicator color="#FFFFFF" />
+                    ) : (
+                      <Text style={styles.modalBtnText}>Pay &amp; Confirm Booking</Text>
+                    )}
+                  </Pressable>
+                </View>
+              )}
+
+              {step === 'confirmed' && (
+                <View style={{ alignItems: 'center', paddingVertical: 20 }}>
+                  <Ionicons name="checkmark-circle" size={60} color="#059669" />
+                  <Text style={styles.successTitle}>Service Booked Successfully!</Text>
+                  <Text style={styles.successSub}>
+                    The provider has been notified. You can track this booking and message them anytime.
+                  </Text>
+                  <Pressable
+                    onPress={() => setIsModalOpen(false)}
+                    style={[styles.modalBtn, { marginTop: 20, width: '100%' }]}
+                  >
+                    <Text style={styles.modalBtnText}>Done</Text>
+                  </Pressable>
+                </View>
+              )}
+            </View>
+          </View>
+        </Modal>
+      </View>
+    </ScreenWrapper>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    paddingBottom: 40,
+  },
+  center: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  navRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  backBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#F1F5F9',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  categoryBadge: {
+    backgroundColor: '#EFF6FF',
+    color: '#1E3A8A',
+    fontWeight: '700',
+    fontSize: 11,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  headerCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    padding: 18,
+    marginBottom: 14,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+  },
+  title: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: '#0F172A',
+  },
+  priceRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    marginTop: 8,
+    gap: 4,
+  },
+  price: {
+    fontSize: 24,
+    fontWeight: '800',
+    color: '#1E3A8A',
+  },
+  pricingType: {
+    fontSize: 13,
+    color: '#64748B',
+    textTransform: 'uppercase',
+  },
+  locationRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 8,
+    gap: 4,
+  },
+  locationText: {
+    fontSize: 12,
+    color: '#64748B',
+  },
+  card: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 14,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+  },
+  cardHeading: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#0F172A',
+    marginBottom: 10,
+  },
+  providerRow: {
+    flexDirection: 'row',
+    gap: 12,
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  providerAvatar: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#1E3A8A',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  providerName: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#0F172A',
+  },
+  providerCategory: {
+    fontSize: 11,
+    color: '#64748B',
+  },
+  ratingText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#D97706',
+    marginTop: 2,
+  },
+  contactBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#EFF6FF',
+    paddingVertical: 10,
+    borderRadius: 8,
+    gap: 6,
+  },
+  contactBtnText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#1E3A8A',
+  },
+  description: {
+    fontSize: 13,
+    color: '#475569',
+    lineHeight: 20,
+  },
+  featuresList: {
+    marginTop: 12,
+    gap: 6,
+  },
+  featureItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  featureText: {
+    fontSize: 12,
+    color: '#334155',
+  },
+  guaranteeBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F8FAFC',
+    borderRadius: 10,
+    padding: 14,
+    gap: 12,
+    marginBottom: 20,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+  },
+  guaranteeTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#0F172A',
+  },
+  guaranteeSub: {
+    fontSize: 11,
+    color: '#64748B',
+    marginTop: 2,
+    lineHeight: 15,
+  },
+  actionFooter: {
+    marginTop: 10,
+  },
+  bookBtn: {
+    backgroundColor: '#1E3A8A',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 14,
+    borderRadius: 10,
+    gap: 8,
+  },
+  bookBtnText: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(15, 23, 42, 0.6)',
+    justifyContent: 'flex-end',
+  },
+  modalContent: {
+    backgroundColor: '#FFFFFF',
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    padding: 20,
+    maxHeight: '85%',
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  modalTitle: {
+    fontSize: 17,
+    fontWeight: '800',
+    color: '#0F172A',
+  },
+  inputLabel: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#1E293B',
+    marginBottom: 4,
+    marginTop: 8,
+  },
+  modalInput: {
+    height: 44,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    fontSize: 14,
+    color: '#0F172A',
+    backgroundColor: '#F8FAFC',
+  },
+  summaryBox: {
+    backgroundColor: '#F8FAFC',
+    borderRadius: 8,
+    padding: 12,
+    marginVertical: 14,
+    gap: 6,
+  },
+  summaryRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  summaryLabel: {
+    fontSize: 12,
+    color: '#64748B',
+  },
+  summaryVal: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#0F172A',
+  },
+  modalBtn: {
+    height: 46,
+    backgroundColor: '#1E3A8A',
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 8,
+  },
+  modalBtnText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  stripeCardBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F1F5F9',
+    borderRadius: 8,
+    padding: 12,
+    gap: 10,
+  },
+  stripeMethodTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#0F172A',
+  },
+  stripeMethodSub: {
+    fontSize: 11,
+    color: '#64748B',
+  },
+  successTitle: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: '#059669',
+    marginTop: 10,
+  },
+  successSub: {
+    fontSize: 13,
+    color: '#64748B',
+    textAlign: 'center',
+    marginTop: 6,
+    lineHeight: 18,
+  },
+});

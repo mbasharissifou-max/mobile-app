@@ -28,9 +28,9 @@ const ROLES: Role[] = [
     iconName: 'business',
   },
   {
-    id: UserRole.PARTNER,
-    title: 'Base Partner',
-    subtitle: 'Provide housing, services, schools, and support to military families.',
+    id: UserRole.SERVICE_PROVIDER,
+    title: 'Service Provider',
+    subtitle: 'Moving companies, cleaning services, storage facilities, daycare centers & schools.',
     iconName: 'briefcase',
   },
 ];
@@ -59,6 +59,10 @@ export const useRoleSelection = () => {
 
       if (selectedRole === UserRole.LANDLORD) {
         router.push(ROUTES.AUTH.LANDLORD_VERIFICATION);
+        return;
+      }
+      if (selectedRole === UserRole.SERVICE_PROVIDER) {
+        router.push(ROUTES.AUTH.SERVICE_PROVIDER_SETUP);
         return;
       }
       if (selectedRole === UserRole.PARTNER) {

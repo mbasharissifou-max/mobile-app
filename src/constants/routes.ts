@@ -8,7 +8,8 @@ AUTH: {
   ROLE_SELECTION: '/(auth)/role-selection' as const,
   LOCATION_INFO: '/(auth)/location-info' as const,
   LANDLORD_VERIFICATION: '/(auth)/landlord-verification' as const,
-  PARTNER_SETUP: '/(auth)/partner-setup' as const,  // ← add this
+  SERVICE_PROVIDER_SETUP: '/(auth)/service-provider-setup' as const,
+  PARTNER_SETUP: '/(auth)/partner-setup' as const,
   SUCCESS: '/(auth)/success' as const,
 },
 
@@ -79,6 +80,17 @@ AUTH: {
     UTILITY_CATEGORY:
       (category: string) =>
         `/(military)/utilities/${category}` as const,
+
+    SERVICES:
+      '/(military)/services' as const,
+
+    SERVICE_DETAILS:
+      (id: string) =>
+        `/(military)/services/${id}` as const,
+
+    SERVICE_PROVIDER_DETAILS:
+      (id: string) =>
+        `/(military)/services/provider/${id}` as const,
   },
 
 LANDLORD: {
@@ -135,6 +147,20 @@ ADD_PROPERTY:
    BUSINESS_PROFILE:
     '/(landlord)/profile/businessProfile' as const,
 },
+
+  SERVICE_PROVIDER: {
+    HOME: '/(service-provider)' as const,
+    LISTINGS: '/(service-provider)/listings' as const,
+    CREATE_LISTING: '/(service-provider)/listings/create' as const,
+    LISTING_DETAILS: (id: string) => `/(service-provider)/listings/${id}` as const,
+    BOOKINGS: '/(service-provider)/bookings' as const,
+    MESSAGES: '/(service-provider)/messages' as const,
+    CHAT: (id: string) => `/(service-provider)/messages/${id}` as const,
+    NOTIFICATIONS: '/(service-provider)/notifications' as const,
+    PROFILE: '/(service-provider)/profile' as const,
+    EDIT_PROFILE: '/(service-provider)/profile/edit' as const,
+    PAYOUTS: '/(service-provider)/profile/payouts' as const,
+  },
 
   PARTNER: {
     HOME:

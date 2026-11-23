@@ -27,6 +27,7 @@ const HIDE_TAB_ON: string[] = [
   '/messages/',
   '/pcs/new-task',
   '/pcs/',
+  '/services/',
   '/profile/edit',
   '/profile/saved-properties',
   '/profile/membership',
@@ -91,6 +92,7 @@ export default function MilitaryLayout() {
       <Tabs.Screen name="resources"     options={{ href: null, tabBarStyle: { display: 'none' } }} />
       <Tabs.Screen name="events"        options={{ href: null, tabBarStyle: { display: 'none' } }} />
       <Tabs.Screen name="properties"    options={{ href: null, tabBarStyle: { display: 'none' } }} />
+      <Tabs.Screen name="services"      options={{ href: null, tabBarStyle: { display: 'none' } }} />
     </Tabs>
   );
 }

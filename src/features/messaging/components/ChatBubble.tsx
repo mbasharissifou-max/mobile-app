@@ -194,7 +194,11 @@ const styles = StyleSheet.create({
   time: { fontSize: 10, color: '#A0A8B8', marginTop: 3, marginHorizontal: 4, fontFamily: 'Inter_400Regular' },
   image: { width: 220, height: 220, borderRadius: 18, backgroundColor: '#E5E7EB' },
   imageOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
     backgroundColor: 'rgba(0,0,0,0.35)',
     alignItems: 'center',
     justifyContent: 'center',
