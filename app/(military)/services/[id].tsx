@@ -47,6 +47,7 @@ export default function ServiceDetailScreen() {
   const [notes, setNotes] = useState('');
   const [step, setStep] = useState<'details' | 'payment' | 'confirmed'>('details');
   const [bookingResult, setBookingResult] = useState<any>(null);
+  const [isPaying, setIsPaying] = useState(false);
 
   // Card payment form state
   const [cardName, setCardName] = useState('');
@@ -141,11 +142,13 @@ export default function ServiceDetailScreen() {
   }
 
   async function handleConfirmStripePayment() {
-    if (!bookingResult) return;
+    if (!bookingResult || isPaying || confirmingLoading) return;
+    setIsPaying(true);
 
     const rawCardNumber = cardNumber.replace(/\s+/g, '');
     if (!rawCardNumber || rawCardNumber.length < 15) {
       toast.error('Card Error', 'Please enter a valid 16-digit card number.');
+      setIsPaying(false);
       return;
     }
 
@@ -154,12 +157,14 @@ export default function ServiceDetailScreen() {
     let expYear = parseInt(yearStr, 10);
     if (!expMonth || !expYear || expMonth < 1 || expMonth > 12) {
       toast.error('Expiry Error', 'Please enter a valid expiration date (MM/YY).');
+      setIsPaying(false);
       return;
     }
     if (expYear < 100) expYear += 2000;
 
     if (!cardCvc || cardCvc.length < 3) {
       toast.error('CVC Error', 'Please enter a valid 3 or 4 digit CVC security code.');
+      setIsPaying(false);
       return;
     }
 
@@ -221,6 +226,8 @@ export default function ServiceDetailScreen() {
     } catch (err: any) {
       const msg = err?.data?.message || err?.message || 'Could not complete transaction.';
       toast.error('Payment Error', msg);
+    } finally {
+      setIsPaying(false);
     }
   }
 
@@ -541,11 +548,11 @@ export default function ServiceDetailScreen() {
                   </View>
 
                   <Pressable
-                    disabled={confirmingLoading}
+                    disabled={confirmingLoading || isPaying}
                     onPress={handleConfirmStripePayment}
-                    style={[styles.modalBtn, { backgroundColor: '#059669' }]}
+                    style={[styles.modalBtn, { backgroundColor: '#059669' }, (confirmingLoading || isPaying) && { opacity: 0.7 }]}
                   >
-                    {confirmingLoading ? (
+                    {confirmingLoading || isPaying ? (
                       <ActivityIndicator color="#FFFFFF" />
                     ) : (
                       <Text style={styles.modalBtnText}>
