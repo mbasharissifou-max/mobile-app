@@ -29,13 +29,19 @@ export default function ServicesMarketplaceScreen() {
   const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>('all');
   const [search, setSearch] = useState('');
 
-  const { data: services = [], isLoading } = useGetServicesQuery({
+  const { data: services = [], isLoading, refetch } = useGetServicesQuery({
     category: selectedCategory === 'all' ? undefined : selectedCategory,
     search: search.trim() || undefined,
   });
 
   return (
-    <ScreenWrapper scrollable contentPadding={16} safeTop safeBottom={false}>
+    <ScreenWrapper
+      scrollable
+      onRefresh={refetch}
+      contentPadding={16}
+      safeTop
+      safeBottom={false}
+    >
       <View style={styles.container}>
         {/* Header */}
         <View style={styles.header}>

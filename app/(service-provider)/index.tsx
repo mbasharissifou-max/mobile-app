@@ -1,15 +1,19 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import {
   View,
   Text,
-  ScrollView,
   Pressable,
   ActivityIndicator,
   StyleSheet,
+  Image,
+  useWindowDimensions,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
+import { useAuth } from '@/shared/context/AuthContext';
 import {
   useGetProviderProfileQuery,
   useGetMyListingsQuery,
@@ -19,15 +23,39 @@ import { ROUTES } from '@/constants/routes';
 
 export default function ServiceProviderHomeScreen() {
   const router = useRouter();
-  const { data: profile, isLoading: loadingProfile } = useGetProviderProfileQuery();
-  const { data: listings = [] } = useGetMyListingsQuery();
-  const { data: bookings = [] } = useGetMyBookingsQuery();
+  const insets = useSafeAreaInsets();
+  const { user } = useAuth();
+  const { width } = useWindowDimensions();
+
+  const {
+    data: profile,
+    isLoading: loadingProfile,
+    refetch: refetchProfile,
+  } = useGetProviderProfileQuery();
+
+  const {
+    data: listings = [],
+    refetch: refetchListings,
+  } = useGetMyListingsQuery();
+
+  const {
+    data: bookings = [],
+    refetch: refetchBookings,
+  } = useGetMyBookingsQuery();
+
+  const handleRefresh = useCallback(async () => {
+    await Promise.allSettled([
+      refetchProfile(),
+      refetchListings(),
+      refetchBookings(),
+    ]);
+  }, [refetchProfile, refetchListings, refetchBookings]);
 
   if (loadingProfile) {
     return (
       <ScreenWrapper safeTop safeBottom>
         <View style={styles.center}>
-          <ActivityIndicator size="large" color="#1E3A8A" />
+          <ActivityIndicator size="large" color="#163B73" />
         </View>
       </ScreenWrapper>
     );
@@ -35,124 +63,276 @@ export default function ServiceProviderHomeScreen() {
 
   const activeListingsCount = listings.filter((l) => l.isActive).length;
   const pendingBookings = bookings.filter((b) => b.status === 'pending');
+  const recentBookings = bookings.slice(0, 3);
+
+  const businessName = profile?.businessName || user?.name || 'Service Provider';
+  const hour = new Date().getHours();
+  const timeGreeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+
+  const initials = businessName
+    ? businessName
+        .split(/\s+/)
+        .map((w) => w.charAt(0))
+        .join('')
+        .slice(0, 2)
+        .toUpperCase()
+    : 'SP';
 
   return (
-    <ScreenWrapper scrollable contentPadding={16} safeTop safeBottom={false}>
-      <View style={styles.container}>
-        {/* Header */}
-        <View style={styles.headerRow}>
-          <View>
-            <Text style={styles.greeting}>Welcome back,</Text>
-            <Text style={styles.businessName}>
-              {profile?.businessName || 'Service Provider'}
-            </Text>
+    <ScreenWrapper
+      scrollable
+      onRefresh={handleRefresh}
+      paddingHorizontal={0}
+      safeTop={false}
+      safeBottom={false}
+    >
+      <View style={[styles.container, { paddingTop: insets.top + 8, paddingBottom: 100 }]}>
+        {/* =====================================================
+            HEADER (Matches Landlord & Military flow)
+        ===================================================== */}
+        <View style={styles.header}>
+          <View style={styles.headerLeft}>
+            <Pressable
+              onPress={() => router.push(ROUTES.SERVICE_PROVIDER.PROFILE as any)}
+              style={styles.avatarButton}
+            >
+              <View style={styles.avatarFallback}>
+                <Text style={styles.avatarInitials}>{initials}</Text>
+              </View>
+            </Pressable>
+
+            <View style={styles.headerTextCol}>
+              <Text style={styles.greetingText}>{timeGreeting},</Text>
+              <Text style={styles.businessTitle} numberOfLines={1}>
+                {businessName}
+              </Text>
+            </View>
           </View>
-          <View style={styles.verifiedBadge}>
-            <Ionicons
-              name={profile?.isVerified ? 'shield-checkmark' : 'shield-outline'}
-              size={14}
-              color={profile?.isVerified ? '#059669' : '#D97706'}
-            />
-            <Text
+
+          <View style={styles.headerRight}>
+            <View
               style={[
-                styles.verifiedText,
-                { color: profile?.isVerified ? '#059669' : '#D97706' },
+                styles.badgePill,
+                profile?.isVerified ? styles.badgeVerified : styles.badgePending,
               ]}
             >
-              {profile?.isVerified ? 'Verified' : 'Pending'}
-            </Text>
+              <Ionicons
+                name={profile?.isVerified ? 'shield-checkmark' : 'time-outline'}
+                size={13}
+                color={profile?.isVerified ? '#059669' : '#D97706'}
+              />
+              <Text
+                style={[
+                  styles.badgeText,
+                  { color: profile?.isVerified ? '#059669' : '#D97706' },
+                ]}
+              >
+                {profile?.isVerified ? 'Verified' : 'Pending'}
+              </Text>
+            </View>
+
+            <Pressable
+              onPress={() => router.push('/(military)/notifications' as any)}
+              style={styles.notifBtn}
+            >
+              <Ionicons name="notifications-outline" size={22} color="#163B73" />
+            </Pressable>
           </View>
         </View>
 
-        {/* Stats Grid */}
-        <View style={styles.statsGrid}>
-          <View style={styles.statCard}>
-            <Text style={styles.statLabel}>Total Earnings</Text>
-            <Text style={styles.statNumber}>
-              ${Number(profile?.totalEarnings || 0).toLocaleString()}
-            </Text>
-            <Text style={styles.statSub}>Via Stripe Connect</Text>
+        {/* =====================================================
+            HERO CARD (LinearGradient brand card)
+        ===================================================== */}
+        <View style={styles.sectionWrap}>
+          <LinearGradient
+            colors={['#163B73', '#2563EB']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.heroCard}
+          >
+            <View style={styles.heroTop}>
+              <View>
+                <Text style={styles.heroSubLabel}>TOTAL REVENUE</Text>
+                <Text style={styles.heroAmount}>
+                  ${Number(profile?.totalEarnings || 0).toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
+                </Text>
+              </View>
+              <View style={styles.stripeTag}>
+                <Ionicons name="card-outline" size={12} color="#FFFFFF" />
+                <Text style={styles.stripeTagText}>Stripe Connect</Text>
+              </View>
+            </View>
+
+            <View style={styles.heroDivider} />
+
+            <View style={styles.heroStatsRow}>
+              <View style={styles.heroStatItem}>
+                <Text style={styles.heroStatVal}>{activeListingsCount}</Text>
+                <Text style={styles.heroStatLabel}>Active Listings</Text>
+              </View>
+              <View style={styles.heroStatItem}>
+                <Text style={styles.heroStatVal}>
+                  {profile?.totalOrders || bookings.length}
+                </Text>
+                <Text style={styles.heroStatLabel}>Total Orders</Text>
+              </View>
+              <View style={styles.heroStatItem}>
+                <Text style={styles.heroStatVal}>
+                  ★ {Number(profile?.rating || 5.0).toFixed(1)}
+                </Text>
+                <Text style={styles.heroStatLabel}>Rating</Text>
+              </View>
+            </View>
+          </LinearGradient>
+        </View>
+
+        {/* =====================================================
+            PRIMARY ACTION (Create Listing)
+        ===================================================== */}
+        <View style={styles.sectionWrap}>
+          <Pressable
+            onPress={() => router.push(ROUTES.SERVICE_PROVIDER.CREATE_LISTING as any)}
+            style={({ pressed }) => [styles.actionButton, pressed && { opacity: 0.9 }]}
+          >
+            <LinearGradient
+              colors={['#1E3A8A', '#1D4ED8']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.actionGradient}
+            >
+              <Ionicons name="add-circle-outline" size={20} color="#FFFFFF" />
+              <Text style={styles.actionBtnText}>Publish New Service Listing</Text>
+            </LinearGradient>
+          </Pressable>
+        </View>
+
+        {/* =====================================================
+            METRICS GRID (4-Box Summary)
+        ===================================================== */}
+        <View style={styles.sectionWrap}>
+          <View style={styles.gridRow}>
+            <View style={styles.miniCard}>
+              <View style={[styles.iconCircle, { backgroundColor: '#EFF6FF' }]}>
+                <Ionicons name="pricetag-outline" size={18} color="#2563EB" />
+              </View>
+              <Text style={styles.cardVal}>{listings.length}</Text>
+              <Text style={styles.cardLabel}>All Listings</Text>
+              <Text style={styles.cardSub}>{activeListingsCount} Published</Text>
+            </View>
+
+            <View style={styles.miniCard}>
+              <View style={[styles.iconCircle, { backgroundColor: '#FEF3C7' }]}>
+                <Ionicons name="time-outline" size={18} color="#D97706" />
+              </View>
+              <Text style={styles.cardVal}>{pendingBookings.length}</Text>
+              <Text style={styles.cardLabel}>Pending Inquiries</Text>
+              <Text style={styles.cardSub}>Needs Action</Text>
+            </View>
           </View>
-          <View style={styles.statCard}>
-            <Text style={styles.statLabel}>Active Listings</Text>
-            <Text style={styles.statNumber}>{activeListingsCount}</Text>
-            <Text style={styles.statSub}>{listings.length} Total</Text>
-          </View>
-          <View style={styles.statCard}>
-            <Text style={styles.statLabel}>Total Orders</Text>
-            <Text style={styles.statNumber}>{profile?.totalOrders || bookings.length}</Text>
-            <Text style={styles.statSub}>{pendingBookings.length} Pending</Text>
-          </View>
-          <View style={styles.statCard}>
-            <Text style={styles.statLabel}>Rating</Text>
-            <Text style={styles.statNumber}>
-              ★ {Number(profile?.rating || 5.0).toFixed(1)}
-            </Text>
-            <Text style={styles.statSub}>{profile?.reviewCount || 0} Reviews</Text>
+
+          <View style={[styles.gridRow, { marginTop: 12 }]}>
+            <View style={styles.miniCard}>
+              <View style={[styles.iconCircle, { backgroundColor: '#ECFDF5' }]}>
+                <Ionicons name="checkmark-done-outline" size={18} color="#059669" />
+              </View>
+              <Text style={styles.cardVal}>
+                {bookings.filter((b) => b.status === 'completed').length}
+              </Text>
+              <Text style={styles.cardLabel}>Completed Jobs</Text>
+              <Text style={styles.cardSub}>Delivered</Text>
+            </View>
+
+            <View style={styles.miniCard}>
+              <View style={[styles.iconCircle, { backgroundColor: '#F5F3FF' }]}>
+                <Ionicons name="star-outline" size={18} color="#7C3AED" />
+              </View>
+              <Text style={styles.cardVal}>{profile?.reviewCount || 0}</Text>
+              <Text style={styles.cardLabel}>Client Reviews</Text>
+              <Text style={styles.cardSub}>Military Families</Text>
+            </View>
           </View>
         </View>
 
-        {/* Action Button */}
-        <Pressable
-          onPress={() => router.push(ROUTES.SERVICE_PROVIDER.CREATE_LISTING as any)}
-          style={styles.actionBtn}
-        >
-          <Ionicons name="add-circle-outline" size={20} color="#FFFFFF" />
-          <Text style={styles.actionBtnText}>Publish New Service Listing</Text>
-        </Pressable>
-
-        {/* Recent Orders Section */}
-        <View style={styles.section}>
-          <View style={styles.sectionHeaderRow}>
+        {/* =====================================================
+            RECENT BOOKINGS
+        ===================================================== */}
+        <View style={styles.sectionWrap}>
+          <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Recent Booking Inquiries</Text>
-            <Pressable onPress={() => router.push(ROUTES.SERVICE_PROVIDER.BOOKINGS as any)}>
+            <Pressable
+              onPress={() => router.push(ROUTES.SERVICE_PROVIDER.BOOKINGS as any)}
+            >
               <Text style={styles.seeAllText}>See all ({bookings.length})</Text>
             </Pressable>
           </View>
 
-          {bookings.length === 0 ? (
+          {recentBookings.length === 0 ? (
             <View style={styles.emptyCard}>
-              <Ionicons name="calendar-outline" size={32} color="#94A3B8" />
+              <View style={styles.emptyIconCircle}>
+                <Ionicons name="calendar-outline" size={32} color="#94A3B8" />
+              </View>
               <Text style={styles.emptyTitle}>No bookings yet</Text>
               <Text style={styles.emptySub}>
-                When military families request your services, their orders will appear here.
+                When military families request your services, their orders and scheduled dates will appear here.
               </Text>
             </View>
           ) : (
-            bookings.slice(0, 3).map((b) => (
-              <View key={b.id} style={styles.bookingCard}>
-                <View style={styles.bookingRow}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.bookingTitle}>{b.listing?.title || 'Service Request'}</Text>
-                    <Text style={styles.bookingCustomer}>
-                      Customer: {b.customer?.name || 'Military Member'}
-                    </Text>
-                    {b.scheduledDate && (
-                      <Text style={styles.bookingDate}>
-                        Date: {new Date(b.scheduledDate).toLocaleDateString()}
-                      </Text>
-                    )}
-                  </View>
-                  <View style={{ alignItems: 'flex-end' }}>
-                    <Text style={styles.bookingAmount}>${Number(b.totalAmount).toFixed(2)}</Text>
-                    <Text style={styles.bookingNet}>
-                      Net: ${Number(b.providerAmount).toFixed(2)}
-                    </Text>
-                    <View
+            recentBookings.map((b) => (
+              <Pressable
+                key={b.id}
+                onPress={() => router.push(ROUTES.SERVICE_PROVIDER.BOOKINGS as any)}
+                style={styles.bookingRowCard}
+              >
+                <View style={styles.bookingCardHeader}>
+                  <Text style={styles.bookingServiceTitle} numberOfLines={1}>
+                    {b.listing?.title || 'Service Booking'}
+                  </Text>
+                  <View
+                    style={[
+                      styles.orderBadge,
+                      b.status === 'confirmed'
+                        ? styles.orderBadgeConfirmed
+                        : b.status === 'completed'
+                        ? styles.orderBadgeCompleted
+                        : styles.orderBadgePending,
+                    ]}
+                  >
+                    <Text
                       style={[
-                        styles.statusTag,
+                        styles.orderBadgeText,
                         b.status === 'confirmed'
-                          ? styles.statusTagConfirmed
+                          ? { color: '#059669' }
                           : b.status === 'completed'
-                          ? styles.statusTagCompleted
-                          : styles.statusTagPending,
+                          ? { color: '#2563EB' }
+                          : { color: '#D97706' },
                       ]}
                     >
-                      <Text style={styles.statusTagText}>{b.status}</Text>
-                    </View>
+                      {b.status.toUpperCase()}
+                    </Text>
                   </View>
                 </View>
-              </View>
+
+                <View style={styles.bookingCardMeta}>
+                  <View style={styles.metaRow}>
+                    <Ionicons name="person-outline" size={13} color="#64748B" />
+                    <Text style={styles.metaText}>{b.customer?.name || 'Military Client'}</Text>
+                  </View>
+                  <View style={styles.metaRow}>
+                    <Ionicons name="calendar-outline" size={13} color="#64748B" />
+                    <Text style={styles.metaText}>{b.scheduledDate || 'Date pending'}</Text>
+                  </View>
+                </View>
+
+                <View style={styles.bookingCardFooter}>
+                  <Text style={styles.payoutLabel}>Net Payout:</Text>
+                  <Text style={styles.payoutVal}>
+                    ${Number(b.providerNetPayout || b.totalAmount).toFixed(2)}
+                  </Text>
+                </View>
+              </Pressable>
             ))
           )}
         </View>
@@ -163,188 +343,330 @@ export default function ServiceProviderHomeScreen() {
 
 const styles = StyleSheet.create({
   container: {
-    paddingBottom: 100,
+    flex: 1,
+    backgroundColor: '#F8FAFC',
   },
   center: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  headerRow: {
+  sectionWrap: {
+    paddingHorizontal: 20,
+    marginTop: 16,
+  },
+  header: {
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 20,
-    marginTop: 8,
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 12,
   },
-  greeting: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#64748B',
-    textTransform: 'uppercase',
-  },
-  businessName: {
-    fontSize: 22,
-    fontWeight: '800',
-    color: '#0F172A',
-    marginTop: 2,
-  },
-  verifiedBadge: {
+  headerLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F1F5F9',
+    flex: 1,
+  },
+  avatarButton: {
+    marginRight: 12,
+  },
+  avatarFallback: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#163B73',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarInitials: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  headerTextCol: {
+    flex: 1,
+  },
+  greetingText: {
+    fontSize: 13,
+    color: '#64748B',
+    fontWeight: '500',
+  },
+  businessTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#0F172A',
+  },
+  headerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  badgePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 20,
     gap: 4,
   },
-  verifiedText: {
-    fontSize: 11,
+  badgeVerified: {
+    backgroundColor: '#ECFDF5',
+  },
+  badgePending: {
+    backgroundColor: '#FEF3C7',
+  },
+  badgeText: {
+    fontSize: 12,
     fontWeight: '700',
-    textTransform: 'uppercase',
   },
-  statsGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-    marginBottom: 18,
-  },
-  statCard: {
-    flex: 1,
-    minWidth: '47%',
+  notifBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    padding: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
     borderWidth: 1,
     borderColor: '#E2E8F0',
   },
-  statLabel: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#64748B',
-    textTransform: 'uppercase',
+  heroCard: {
+    borderRadius: 20,
+    padding: 20,
+    shadowColor: '#163B73',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.15,
+    shadowRadius: 16,
+    elevation: 8,
   },
-  statNumber: {
-    fontSize: 20,
+  heroTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+  },
+  heroSubLabel: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: 'rgba(255, 255, 255, 0.75)',
+    letterSpacing: 0.8,
+  },
+  heroAmount: {
+    fontSize: 32,
     fontWeight: '800',
-    color: '#0F172A',
+    color: '#FFFFFF',
     marginTop: 4,
   },
-  statSub: {
-    fontSize: 10,
-    color: '#94A3B8',
+  stripeTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: 'rgba(255, 255, 255, 0.18)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  stripeTagText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#FFFFFF',
+  },
+  heroDivider: {
+    height: 1,
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    marginVertical: 16,
+  },
+  heroStatsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  heroStatItem: {
+    flex: 1,
+  },
+  heroStatVal: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  heroStatLabel: {
+    fontSize: 12,
+    color: 'rgba(255, 255, 255, 0.75)',
     marginTop: 2,
   },
-  actionBtn: {
-    backgroundColor: '#1E3A8A',
+  actionButton: {
+    borderRadius: 16,
+    overflow: 'hidden',
+    shadowColor: '#1E3A8A',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 10,
+    elevation: 4,
+  },
+  actionGradient: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 14,
-    borderRadius: 10,
     gap: 8,
-    marginBottom: 24,
   },
   actionBtnText: {
-    color: '#FFFFFF',
     fontSize: 15,
     fontWeight: '700',
+    color: '#FFFFFF',
   },
-  section: {
-    marginBottom: 20,
+  gridRow: {
+    flexDirection: 'row',
+    gap: 12,
   },
-  sectionHeaderRow: {
+  miniCard: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  iconCircle: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 8,
+  },
+  cardVal: {
+    fontSize: 22,
+    fontWeight: '800',
+    color: '#0F172A',
+  },
+  cardLabel: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#334155',
+    marginTop: 2,
+  },
+  cardSub: {
+    fontSize: 11,
+    color: '#94A3B8',
+    marginTop: 2,
+  },
+  sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 12,
   },
   sectionTitle: {
-    fontSize: 16,
+    fontSize: 17,
     fontWeight: '700',
     color: '#0F172A',
   },
   seeAllText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '600',
     color: '#2563EB',
   },
   emptyCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    padding: 24,
+    borderRadius: 16,
+    padding: 28,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: '#E2E8F0',
   },
+  emptyIconCircle: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: '#F1F5F9',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 12,
+  },
   emptyTitle: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '700',
-    color: '#0F172A',
-    marginTop: 8,
+    color: '#1E293B',
   },
   emptySub: {
-    fontSize: 12,
+    fontSize: 13,
     color: '#64748B',
     textAlign: 'center',
-    marginTop: 4,
+    marginTop: 6,
+    lineHeight: 18,
   },
-  bookingCard: {
+  bookingRowCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 10,
-    padding: 14,
+    borderRadius: 16,
+    padding: 16,
     marginBottom: 10,
     borderWidth: 1,
     borderColor: '#E2E8F0',
   },
-  bookingRow: {
+  bookingCardHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
   },
-  bookingTitle: {
-    fontSize: 14,
+  bookingServiceTitle: {
+    fontSize: 15,
     fontWeight: '700',
     color: '#0F172A',
+    flex: 1,
+    marginRight: 8,
   },
-  bookingCustomer: {
-    fontSize: 12,
-    color: '#64748B',
-    marginTop: 2,
-  },
-  bookingDate: {
-    fontSize: 11,
-    color: '#94A3B8',
-    marginTop: 2,
-  },
-  bookingAmount: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#0F172A',
-  },
-  bookingNet: {
-    fontSize: 11,
-    color: '#059669',
-    fontWeight: '600',
-  },
-  statusTag: {
+  orderBadge: {
     paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 12,
-    marginTop: 4,
+    paddingVertical: 3,
+    borderRadius: 8,
   },
-  statusTagPending: {
+  orderBadgeConfirmed: {
+    backgroundColor: '#ECFDF5',
+  },
+  orderBadgeCompleted: {
+    backgroundColor: '#EFF6FF',
+  },
+  orderBadgePending: {
     backgroundColor: '#FEF3C7',
   },
-  statusTagConfirmed: {
-    backgroundColor: '#DBEAFE',
-  },
-  statusTagCompleted: {
-    backgroundColor: '#D1FAE5',
-  },
-  statusTagText: {
-    fontSize: 10,
+  orderBadgeText: {
+    fontSize: 11,
     fontWeight: '700',
-    textTransform: 'uppercase',
-    color: '#1E293B',
+  },
+  bookingCardMeta: {
+    flexDirection: 'row',
+    gap: 16,
+    marginVertical: 4,
+  },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  metaText: {
+    fontSize: 12,
+    color: '#64748B',
+  },
+  bookingCardFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 8,
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: '#F1F5F9',
+  },
+  payoutLabel: {
+    fontSize: 12,
+    color: '#64748B',
+  },
+  payoutVal: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#059669',
   },
 });

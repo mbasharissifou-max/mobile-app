@@ -25,6 +25,7 @@ export interface ServiceBooking {
   totalAmount: number;
   platformFee: number;
   providerAmount: number;
+  providerNetPayout?: number;
   commissionRate: number;
   paymentStatus: 'pending' | 'succeeded' | 'failed';
   scheduledDate?: string;
@@ -47,6 +48,8 @@ export interface ServiceProviderProfile {
   website?: string;
   city?: string;
   state?: string;
+  serviceArea?: string;
+  licenseNumber?: string;
   rating: number;
   reviewCount: number;
   isVerified: boolean;

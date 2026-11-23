@@ -2,7 +2,6 @@ import React from 'react';
 import {
   View,
   Text,
-  ScrollView,
   Pressable,
   ActivityIndicator,
   StyleSheet,
@@ -18,18 +17,34 @@ import { ROUTES } from '@/constants/routes';
 export default function ProviderProfileScreen() {
   const router = useRouter();
   const { logout, user } = useAuth();
-  const { data: profile, isLoading } = useGetProviderProfileQuery();
+  const { data: profile, isLoading, refetch } = useGetProviderProfileQuery();
 
   function handleLogout() {
-    Alert.alert('Sign Out', 'Are you sure you want to log out?', [
+    Alert.alert('Sign Out', 'Are you sure you want to log out of your provider account?', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Log Out', style: 'destructive', onPress: () => logout() },
     ]);
   }
 
+  const businessName = profile?.businessName || user?.name || 'Service Provider';
+  const initials = businessName
+    ? businessName
+        .split(/\s+/)
+        .map((w) => w.charAt(0))
+        .join('')
+        .slice(0, 2)
+        .toUpperCase()
+    : 'SP';
+
   return (
-    <ScreenWrapper scrollable contentPadding={16} safeTop safeBottom={false}>
-      <View style={styles.container}>
+    <ScreenWrapper
+      scrollable
+      onRefresh={refetch}
+      contentPadding={16}
+      safeTop
+      safeBottom={false}
+    >
+      <View style={[styles.container, { paddingBottom: 100 }]}>
         <View style={styles.header}>
           <Text style={styles.title}>Provider Profile</Text>
           <Text style={styles.subtitle}>
@@ -39,7 +54,7 @@ export default function ProviderProfileScreen() {
 
         {isLoading ? (
           <View style={styles.center}>
-            <ActivityIndicator size="large" color="#1E3A8A" />
+            <ActivityIndicator size="large" color="#163B73" />
           </View>
         ) : (
           <>
@@ -47,7 +62,7 @@ export default function ProviderProfileScreen() {
             <View style={styles.card}>
               <View style={styles.avatarRow}>
                 <View style={styles.avatar}>
-                  <Ionicons name="business" size={28} color="#FFFFFF" />
+                  <Text style={styles.avatarInitials}>{initials}</Text>
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.businessName}>{profile?.businessName}</Text>
@@ -71,57 +86,93 @@ export default function ProviderProfileScreen() {
 
               <View style={styles.infoRow}>
                 <Ionicons name="mail-outline" size={16} color="#64748B" />
-                <Text style={styles.infoText}>{user?.email || profile?.contactEmail}</Text>
+                <Text style={styles.infoText}>{profile?.contactEmail || user?.email || 'No email'}</Text>
               </View>
 
-              {profile?.city && (
-                <View style={styles.infoRow}>
-                  <Ionicons name="location-outline" size={16} color="#64748B" />
-                  <Text style={styles.infoText}>
-                    {profile.city}, {profile.state}
-                  </Text>
-                </View>
-              )}
-
-              {profile?.description && (
-                <Text style={styles.aboutText}>{profile.description}</Text>
-              )}
-            </View>
-
-            {/* Payout & Stripe Status */}
-            <View style={styles.card}>
-              <Text style={styles.sectionHeader}>Stripe Payouts &amp; Commission</Text>
-              <Text style={styles.sectionSub}>
-                Customer payments are processed securely via Stripe. Commission is deducted automatically and remaining funds transfer directly.
-              </Text>
-
-              <View style={styles.stripeStatusBox}>
-                <Ionicons name="card-outline" size={22} color="#059669" />
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.stripeStatusTitle}>Payout Status: Active</Text>
-                  <Text style={styles.stripeStatusSub}>
-                    Direct transfers enabled for verified bookings
-                  </Text>
-                </View>
-              </View>
-
-              <View style={styles.feeInfoRow}>
-                <Text style={styles.feeLabel}>Effective Commission Rate:</Text>
-                <Text style={styles.feeValue}>
-                  {profile?.commissionRateOverride != null
-                    ? `${profile.commissionRateOverride}% (Custom Rate)`
-                    : profile?.isTopPerforming
-                    ? '5.0% (Top-Performer Tier)'
-                    : '10.0% (Platform Standard)'}
+              <View style={styles.infoRow}>
+                <Ionicons name="location-outline" size={16} color="#64748B" />
+                <Text style={styles.infoText}>
+                  {profile?.serviceArea || [profile?.city, profile?.state].filter(Boolean).join(', ') || 'Base local area'}
                 </Text>
               </View>
+
+              {profile?.licenseNumber ? (
+                <View style={styles.infoRow}>
+                  <Ionicons name="document-text-outline" size={16} color="#64748B" />
+                  <Text style={styles.infoText}>Lic: {profile.licenseNumber}</Text>
+                </View>
+              ) : null}
             </View>
 
-            {/* Sign out */}
-            <Pressable onPress={handleLogout} style={styles.logoutBtn}>
-              <Ionicons name="log-out-outline" size={18} color="#DC2626" />
-              <Text style={styles.logoutText}>Log Out</Text>
-            </Pressable>
+            {/* Payouts & Stripe Connect */}
+            <View style={styles.card}>
+              <Text style={styles.cardHeading}>Stripe Payments &amp; Payouts</Text>
+              <Text style={styles.cardSub}>
+                Earnings are processed via Stripe Connect with automatic deduction of platform commissions.
+              </Text>
+
+              <View style={styles.payoutStatusBox}>
+                <Ionicons name="card" size={24} color="#163B73" />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.payoutStatusTitle}>Stripe Connect Account</Text>
+                  <Text style={styles.payoutStatusSub}>
+                    {profile?.stripeAccountId ? 'Connected' : 'Platform Managed (Active)'}
+                  </Text>
+                </View>
+                <View style={styles.activePill}>
+                  <Text style={styles.activePillText}>Active</Text>
+                </View>
+              </View>
+
+              <View style={styles.tierBox}>
+                <Ionicons
+                  name={profile?.isTopPerforming ? 'ribbon' : 'pricetag-outline'}
+                  size={18}
+                  color={profile?.isTopPerforming ? '#D97706' : '#2563EB'}
+                />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.tierTitle}>
+                    {profile?.isTopPerforming
+                      ? 'Top-Performing Provider (Reduced 5% Commission)'
+                      : 'Standard Provider Tier (10% Commission)'}
+                  </Text>
+                  <Text style={styles.tierSub}>
+                    Top ratings and high order completion unlock reduced commission take-rates.
+                  </Text>
+                </View>
+              </View>
+            </View>
+
+            {/* Actions */}
+            <View style={styles.card}>
+              <Pressable
+                onPress={() => router.push(ROUTES.SERVICE_PROVIDER.CREATE_LISTING as any)}
+                style={styles.menuItem}
+              >
+                <Ionicons name="add-circle-outline" size={20} color="#163B73" />
+                <Text style={styles.menuText}>Publish a New Listing</Text>
+                <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+              </Pressable>
+
+              <View style={styles.menuDivider} />
+
+              <Pressable
+                onPress={() => router.push(ROUTES.SERVICE_PROVIDER.LISTINGS as any)}
+                style={styles.menuItem}
+              >
+                <Ionicons name="pricetags-outline" size={20} color="#163B73" />
+                <Text style={styles.menuText}>Manage Existing Listings</Text>
+                <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+              </Pressable>
+
+              <View style={styles.menuDivider} />
+
+              <Pressable onPress={handleLogout} style={styles.menuItem}>
+                <Ionicons name="log-out-outline" size={20} color="#DC2626" />
+                <Text style={[styles.menuText, { color: '#DC2626' }]}>Sign Out</Text>
+                <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+              </Pressable>
+            </View>
           </>
         )}
       </View>
@@ -131,63 +182,84 @@ export default function ProviderProfileScreen() {
 
 const styles = StyleSheet.create({
   container: {
-    paddingBottom: 100,
+    flex: 1,
   },
   center: {
-    paddingVertical: 50,
+    paddingVertical: 40,
     alignItems: 'center',
   },
   header: {
     marginBottom: 16,
-    marginTop: 8,
   },
   title: {
-    fontSize: 22,
-    fontWeight: '800',
+    fontSize: 20,
+    fontWeight: '700',
     color: '#0F172A',
   },
   subtitle: {
-    fontSize: 12,
+    fontSize: 13,
     color: '#64748B',
     marginTop: 2,
   },
   card: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 12,
+    borderRadius: 16,
     padding: 16,
     marginBottom: 14,
     borderWidth: 1,
     borderColor: '#E2E8F0',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  cardHeading: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#0F172A',
+  },
+  cardSub: {
+    fontSize: 12,
+    color: '#64748B',
+    marginTop: 4,
+    lineHeight: 18,
   },
   avatarRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
+    gap: 12,
   },
   avatar: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: '#1E3A8A',
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: '#163B73',
     alignItems: 'center',
     justifyContent: 'center',
   },
+  avatarInitials: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
   businessName: {
     fontSize: 17,
-    fontWeight: '800',
+    fontWeight: '700',
     color: '#0F172A',
   },
   categoryName: {
     fontSize: 11,
     fontWeight: '700',
     color: '#2563EB',
-    marginTop: 1,
+    marginTop: 2,
+    letterSpacing: 0.5,
   },
   ratingBadge: {
     marginTop: 4,
   },
   ratingText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
     color: '#D97706',
   },
@@ -200,78 +272,76 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    marginBottom: 8,
+    marginVertical: 4,
   },
   infoText: {
     fontSize: 13,
-    color: '#334155',
+    color: '#475569',
   },
-  aboutText: {
-    fontSize: 12,
-    color: '#64748B',
-    lineHeight: 18,
-    marginTop: 8,
-    backgroundColor: '#F8FAFC',
-    padding: 10,
-    borderRadius: 8,
-  },
-  sectionHeader: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#0F172A',
-    marginBottom: 4,
-  },
-  sectionSub: {
-    fontSize: 12,
-    color: '#64748B',
-    marginBottom: 12,
-    lineHeight: 16,
-  },
-  stripeStatusBox: {
+  payoutStatusBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#F8FAFC',
     padding: 12,
-    borderRadius: 8,
-    gap: 10,
-    marginBottom: 12,
+    borderRadius: 12,
+    marginTop: 12,
+    gap: 12,
   },
-  stripeStatusTitle: {
+  payoutStatusTitle: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#065F46',
-  },
-  stripeStatusSub: {
-    fontSize: 11,
-    color: '#047857',
-  },
-  feeInfoRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingVertical: 6,
-  },
-  feeLabel: {
-    fontSize: 12,
-    color: '#64748B',
-  },
-  feeValue: {
-    fontSize: 12,
-    fontWeight: '700',
     color: '#0F172A',
   },
-  logoutBtn: {
+  payoutStatusSub: {
+    fontSize: 11,
+    color: '#64748B',
+    marginTop: 2,
+  },
+  activePill: {
+    backgroundColor: '#ECFDF5',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 8,
+  },
+  activePillText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#059669',
+  },
+  tierBox: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    backgroundColor: '#EFF6FF',
+    padding: 12,
+    borderRadius: 12,
+    marginTop: 10,
+    gap: 10,
+  },
+  tierTitle: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#1E40AF',
+  },
+  tierSub: {
+    fontSize: 11,
+    color: '#3B82F6',
+    marginTop: 2,
+    lineHeight: 16,
+  },
+  menuItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#FEF2F2',
-    paddingVertical: 14,
-    borderRadius: 10,
-    gap: 6,
-    marginTop: 10,
+    paddingVertical: 12,
+    gap: 12,
   },
-  logoutText: {
-    color: '#DC2626',
-    fontWeight: '700',
+  menuText: {
     fontSize: 14,
+    fontWeight: '600',
+    color: '#1E293B',
+    flex: 1,
+  },
+  menuDivider: {
+    height: 1,
+    backgroundColor: '#F1F5F9',
   },
 });

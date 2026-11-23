@@ -2,7 +2,6 @@ import React from 'react';
 import {
   View,
   Text,
-  ScrollView,
   Pressable,
   ActivityIndicator,
   StyleSheet,
@@ -62,10 +61,16 @@ export default function MyListingsScreen() {
   }
 
   return (
-    <ScreenWrapper scrollable contentPadding={16} safeTop safeBottom={false}>
-      <View style={styles.container}>
+    <ScreenWrapper
+      scrollable
+      onRefresh={refetch}
+      contentPadding={16}
+      safeTop
+      safeBottom={false}
+    >
+      <View style={[styles.container, { paddingBottom: 100 }]}>
         <View style={styles.headerRow}>
-          <View>
+          <View style={{ flex: 1 }}>
             <Text style={styles.title}>My Service Listings</Text>
             <Text style={styles.subtitle}>
               Manage your services published to military families.
@@ -82,70 +87,71 @@ export default function MyListingsScreen() {
 
         {isLoading ? (
           <View style={styles.center}>
-            <ActivityIndicator size="large" color="#1E3A8A" />
+            <ActivityIndicator size="large" color="#163B73" />
           </View>
         ) : listings.length === 0 ? (
           <View style={styles.emptyCard}>
-            <Ionicons name="pricetags-outline" size={40} color="#94A3B8" />
-            <Text style={styles.emptyTitle}>No service listings yet</Text>
+            <View style={styles.emptyIconCircle}>
+              <Ionicons name="pricetag-outline" size={32} color="#94A3B8" />
+            </View>
+            <Text style={styles.emptyTitle}>No listings created yet</Text>
             <Text style={styles.emptySub}>
-              Create your first listing to start receiving booking requests.
+              Publish your first moving, cleaning, storage, or childcare service to reach military families relocating to your area.
             </Text>
             <Pressable
               onPress={() => router.push(ROUTES.SERVICE_PROVIDER.CREATE_LISTING as any)}
-              style={styles.emptyBtn}
+              style={styles.emptyActionBtn}
             >
-              <Text style={styles.emptyBtnText}>Create Listing</Text>
+              <Ionicons name="add-circle-outline" size={18} color="#FFFFFF" />
+              <Text style={styles.emptyActionBtnText}>Create Listing</Text>
             </Pressable>
           </View>
         ) : (
           listings.map((item) => (
             <View key={item.id} style={styles.card}>
               <View style={styles.cardHeader}>
-                <View style={styles.categoryBadge}>
-                  <Text style={styles.categoryBadgeText}>{item.category}</Text>
+                <View style={{ flex: 1, marginRight: 8 }}>
+                  <Text style={styles.listingTitle}>{item.title}</Text>
+                  <Text style={styles.categoryBadge}>{item.category.toUpperCase()}</Text>
                 </View>
-                <View
+                <Pressable
+                  onPress={() => handleToggleActive(item)}
                   style={[
-                    styles.activeBadge,
-                    item.isActive ? styles.badgeActive : styles.badgeInactive,
+                    styles.statusPill,
+                    item.isActive ? styles.statusActive : styles.statusInactive,
                   ]}
                 >
-                  <Text style={styles.activeBadgeText}>
+                  <Text
+                    style={[
+                      styles.statusPillText,
+                      { color: item.isActive ? '#059669' : '#64748B' },
+                    ]}
+                  >
                     {item.isActive ? 'Active' : 'Inactive'}
                   </Text>
-                </View>
+                </Pressable>
               </View>
 
-              <Text style={styles.cardTitle}>{item.title}</Text>
-              <Text style={styles.cardDescription} numberOfLines={2}>
+              <Text style={styles.description} numberOfLines={2}>
                 {item.description}
               </Text>
 
+              <View style={styles.priceRow}>
+                <Text style={styles.price}>${Number(item.price).toFixed(2)}</Text>
+                <Text style={styles.pricingType}>/ {item.pricingType}</Text>
+              </View>
+
               <View style={styles.cardFooter}>
-                <View>
-                  <Text style={styles.cardPrice}>${Number(item.price).toFixed(2)}</Text>
-                  <Text style={styles.cardPricingType}>
-                    {item.pricingType.toUpperCase()}
+                <View style={styles.locationWrap}>
+                  <Ionicons name="location-outline" size={13} color="#64748B" />
+                  <Text style={styles.locationText}>
+                    {item.location || 'Local Base & Region'}
                   </Text>
                 </View>
 
-                <View style={styles.actionsRow}>
-                  <Pressable
-                    onPress={() => handleToggleActive(item)}
-                    style={styles.actionIconBtn}
-                  >
-                    <Ionicons
-                      name={item.isActive ? 'eye-off-outline' : 'eye-outline'}
-                      size={20}
-                      color="#475569"
-                    />
-                  </Pressable>
-                  <Pressable
-                    onPress={() => handleDelete(item)}
-                    style={[styles.actionIconBtn, { backgroundColor: '#FEE2E2' }]}
-                  >
-                    <Ionicons name="trash-outline" size={20} color="#DC2626" />
+                <View style={styles.actions}>
+                  <Pressable onPress={() => handleDelete(item)} style={styles.delBtn}>
+                    <Ionicons name="trash-outline" size={16} color="#DC2626" />
                   </Pressable>
                 </View>
               </View>
@@ -159,158 +165,183 @@ export default function MyListingsScreen() {
 
 const styles = StyleSheet.create({
   container: {
-    paddingBottom: 100,
+    flex: 1,
   },
   center: {
-    paddingVertical: 50,
+    paddingVertical: 40,
     alignItems: 'center',
   },
   headerRow: {
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 20,
-    marginTop: 8,
+    alignItems: 'center',
+    marginBottom: 16,
   },
   title: {
-    fontSize: 22,
-    fontWeight: '800',
+    fontSize: 20,
+    fontWeight: '700',
     color: '#0F172A',
   },
   subtitle: {
-    fontSize: 12,
+    fontSize: 13,
     color: '#64748B',
     marginTop: 2,
   },
   addBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1E3A8A',
-    paddingVertical: 8,
+    backgroundColor: '#163B73',
     paddingHorizontal: 14,
-    borderRadius: 8,
+    paddingVertical: 8,
+    borderRadius: 12,
     gap: 4,
+    shadowColor: '#163B73',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 2,
   },
   addBtnText: {
-    color: '#FFFFFF',
-    fontWeight: '700',
     fontSize: 13,
+    fontWeight: '700',
+    color: '#FFFFFF',
   },
   emptyCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    borderRadius: 16,
     padding: 32,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: '#E2E8F0',
-    marginTop: 20,
+    marginTop: 12,
+  },
+  emptyIconCircle: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: '#F1F5F9',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 14,
   },
   emptyTitle: {
     fontSize: 16,
     fontWeight: '700',
     color: '#0F172A',
-    marginTop: 12,
   },
   emptySub: {
     fontSize: 13,
     color: '#64748B',
     textAlign: 'center',
-    marginTop: 4,
-    marginBottom: 16,
+    marginTop: 6,
+    lineHeight: 18,
   },
-  emptyBtn: {
-    backgroundColor: '#1E3A8A',
+  emptyActionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#163B73',
+    paddingHorizontal: 16,
     paddingVertical: 10,
-    paddingHorizontal: 20,
-    borderRadius: 8,
+    borderRadius: 12,
+    gap: 6,
+    marginTop: 20,
   },
-  emptyBtnText: {
-    color: '#FFFFFF',
-    fontWeight: '700',
+  emptyActionBtnText: {
     fontSize: 14,
+    fontWeight: '700',
+    color: '#FFFFFF',
   },
   card: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 12,
+    borderRadius: 16,
     padding: 16,
-    marginBottom: 14,
+    marginBottom: 12,
     borderWidth: 1,
     borderColor: '#E2E8F0',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 2,
   },
   cardHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
+    alignItems: 'flex-start',
   },
-  categoryBadge: {
-    backgroundColor: '#EFF6FF',
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    borderRadius: 12,
-  },
-  categoryBadgeText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: '#1E3A8A',
-    textTransform: 'uppercase',
-  },
-  activeBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 10,
-  },
-  badgeActive: {
-    backgroundColor: '#D1FAE5',
-  },
-  badgeInactive: {
-    backgroundColor: '#F1F5F9',
-  },
-  activeBadgeText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: '#1E293B',
-  },
-  cardTitle: {
+  listingTitle: {
     fontSize: 16,
     fontWeight: '700',
     color: '#0F172A',
-    marginBottom: 4,
   },
-  cardDescription: {
+  categoryBadge: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#2563EB',
+    marginTop: 2,
+    letterSpacing: 0.5,
+  },
+  statusPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 20,
+  },
+  statusActive: {
+    backgroundColor: '#ECFDF5',
+  },
+  statusInactive: {
+    backgroundColor: '#F1F5F9',
+  },
+  statusPillText: {
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  description: {
     fontSize: 13,
-    color: '#64748B',
+    color: '#475569',
+    marginTop: 8,
     lineHeight: 18,
-    marginBottom: 12,
+  },
+  priceRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 4,
+    marginTop: 10,
+  },
+  price: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: '#163B73',
+  },
+  pricingType: {
+    fontSize: 12,
+    color: '#64748B',
   },
   cardFooter: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    marginTop: 12,
+    paddingTop: 10,
     borderTopWidth: 1,
     borderTopColor: '#F1F5F9',
-    paddingTop: 10,
   },
-  cardPrice: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: '#0F172A',
-  },
-  cardPricingType: {
-    fontSize: 10,
-    color: '#94A3B8',
-    fontWeight: '600',
-  },
-  actionsRow: {
+  locationWrap: {
     flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    flex: 1,
+  },
+  locationText: {
+    fontSize: 12,
+    color: '#64748B',
+  },
+  actions: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 8,
   },
-  actionIconBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 8,
-    backgroundColor: '#F1F5F9',
-    alignItems: 'center',
-    justifyContent: 'center',
+  delBtn: {
+    padding: 6,
   },
 });
