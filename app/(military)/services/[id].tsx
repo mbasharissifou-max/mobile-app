@@ -163,10 +163,49 @@ export default function ServiceDetailScreen() {
       return;
     }
 
+    const STRIPE_PK =
+      process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY ||
+      'pk_test_51UenGXL0fwsVyRDkmnVwEbtQy5CegE89lYFyqIbYzL52FsF9g5cs6FjqSuVrSCKsUQz4SmPVKajWeIbU5pH3QZp700TO5nKSAd';
+
+    let paymentMethodId: string | undefined;
+
+    try {
+      const formBody = [
+        'type=card',
+        `card[number]=${encodeURIComponent(rawCardNumber)}`,
+        `card[exp_month]=${encodeURIComponent(String(expMonth))}`,
+        `card[exp_year]=${encodeURIComponent(String(expYear))}`,
+        `card[cvc]=${encodeURIComponent(cardCvc)}`,
+      ];
+      if (cardName.trim()) {
+        formBody.push(`billing_details[name]=${encodeURIComponent(cardName.trim())}`);
+      }
+      if (cardZip.trim()) {
+        formBody.push(`billing_details[address][postal_code]=${encodeURIComponent(cardZip.trim())}`);
+      }
+
+      const stripeRes = await fetch('https://api.stripe.com/v1/payment_methods', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${STRIPE_PK}`,
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: formBody.join('&'),
+      });
+
+      const stripeJson = await stripeRes.json();
+      if (stripeJson?.id) {
+        paymentMethodId = stripeJson.id;
+      }
+    } catch {
+      // Fallback to backend test-token mapping
+    }
+
     try {
       await confirmPayment({
         bookingId: bookingResult.booking.id,
         paymentIntentId: bookingResult.paymentIntentId,
+        paymentMethodId,
         card: {
           number: rawCardNumber,
           expMonth,

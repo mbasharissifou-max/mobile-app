@@ -71,6 +71,7 @@ export const marketplaceApi = createApi({
       {
         bookingId: string;
         paymentIntentId?: string;
+        paymentMethodId?: string;
         card?: {
           number: string;
           expMonth: number;
