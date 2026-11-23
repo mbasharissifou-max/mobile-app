@@ -13,6 +13,7 @@ import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
 import { useGetProviderProfileQuery } from '@/features/service-provider/services/serviceProviderApi';
 import { useAuth } from '@/shared/context/AuthContext';
 import { ROUTES } from '@/constants/routes';
+import ServiceProviderProfileSkeleton from '@/features/service-provider/components/ServiceProviderProfile.skeleton';
 
 export default function ProviderProfileScreen() {
   const router = useRouter();
@@ -53,9 +54,7 @@ export default function ProviderProfileScreen() {
         </View>
 
         {isLoading ? (
-          <View style={styles.center}>
-            <ActivityIndicator size="large" color="#163B73" />
-          </View>
+          <ServiceProviderProfileSkeleton />
         ) : (
           <>
             {/* Business Info Card */}

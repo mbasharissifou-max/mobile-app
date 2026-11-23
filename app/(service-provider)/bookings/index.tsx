@@ -15,6 +15,7 @@ import {
   type ServiceBooking,
 } from '@/features/service-provider/services/serviceProviderApi';
 import { useToast } from '@/shared/hooks/useToast';
+import ServiceListingCardSkeleton from '@/features/service-provider/components/ServiceListingCard.skeleton';
 
 export default function ProviderBookingsScreen() {
   const toast = useToast();
@@ -47,8 +48,9 @@ export default function ProviderBookingsScreen() {
         </View>
 
         {isLoading ? (
-          <View style={styles.center}>
-            <ActivityIndicator size="large" color="#163B73" />
+          <View style={{ gap: 4, marginTop: 4 }}>
+            <ServiceListingCardSkeleton />
+            <ServiceListingCardSkeleton />
           </View>
         ) : bookings.length === 0 ? (
           <View style={styles.emptyCard}>

@@ -18,6 +18,7 @@ import {
 } from '@/features/service-provider/services/serviceProviderApi';
 import { ROUTES } from '@/constants/routes';
 import { useToast } from '@/shared/hooks/useToast';
+import ServiceListingCardSkeleton from '@/features/service-provider/components/ServiceListingCard.skeleton';
 
 export default function MyListingsScreen() {
   const router = useRouter();
@@ -86,8 +87,10 @@ export default function MyListingsScreen() {
         </View>
 
         {isLoading ? (
-          <View style={styles.center}>
-            <ActivityIndicator size="large" color="#163B73" />
+          <View style={{ gap: 4, marginTop: 4 }}>
+            <ServiceListingCardSkeleton />
+            <ServiceListingCardSkeleton />
+            <ServiceListingCardSkeleton />
           </View>
         ) : listings.length === 0 ? (
           <View style={styles.emptyCard}>

@@ -5,11 +5,13 @@ import {
   Pressable,
   ActivityIndicator,
   StyleSheet,
-  StatusBar,
+  Image,
+  useWindowDimensions,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
 import { useAuth } from '@/shared/context/AuthContext';
 import {
@@ -19,9 +21,13 @@ import {
 } from '@/features/service-provider/services/serviceProviderApi';
 import { ROUTES } from '@/constants/routes';
 
+import ServiceProviderHomeSkeleton from '@/features/service-provider/components/ServiceProviderHome.skeleton';
+
 export default function ServiceProviderHomeScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { user } = useAuth();
+  const { width } = useWindowDimensions();
 
   const {
     data: profile,
@@ -49,10 +55,9 @@ export default function ServiceProviderHomeScreen() {
 
   if (loadingProfile) {
     return (
-      <ScreenWrapper safeTop safeBottom statusBarStyle="dark-content">
-        <StatusBar barStyle="dark-content" backgroundColor="#F2F4F8" translucent={false} />
-        <View style={styles.center}>
-          <ActivityIndicator size="large" color="#163B73" />
+      <ScreenWrapper scrollable safeTop safeBottom={false} contentPadding={0}>
+        <View style={{ paddingTop: insets.top + 8 }}>
+          <ServiceProviderHomeSkeleton />
         </View>
       </ScreenWrapper>
     );
@@ -80,15 +85,12 @@ export default function ServiceProviderHomeScreen() {
       scrollable
       onRefresh={handleRefresh}
       paddingHorizontal={0}
-      contentPadding={0}
-      safeTop
+      safeTop={false}
       safeBottom={false}
-      statusBarStyle="dark-content"
     >
-      <StatusBar barStyle="dark-content" backgroundColor="#F2F4F8" />
-      <View style={styles.container}>
+      <View >
         {/* =====================================================
-            HEADER (Clean, no double padding)
+            HEADER (Matches Landlord & Military flow)
         ===================================================== */}
         <View style={styles.header}>
           <View style={styles.headerLeft}>
@@ -118,7 +120,7 @@ export default function ServiceProviderHomeScreen() {
             >
               <Ionicons
                 name={profile?.isVerified ? 'shield-checkmark' : 'time-outline'}
-                size={12}
+                size={13}
                 color={profile?.isVerified ? '#059669' : '#D97706'}
               />
               <Text
@@ -135,19 +137,19 @@ export default function ServiceProviderHomeScreen() {
               onPress={() => router.push('/(service-provider)/notifications' as any)}
               style={styles.notifBtn}
             >
-              <Ionicons name="notifications-outline" size={20} color="#163B73" />
+              <Ionicons name="notifications-outline" size={22} color="#163B73" />
             </Pressable>
           </View>
         </View>
 
         {/* =====================================================
-            HERO CARD (Integrated Revenue & Fast Add Action)
+            HERO CARD (LinearGradient brand card)
         ===================================================== */}
         <View style={styles.sectionWrap}>
           <LinearGradient
             colors={['#163B73', '#2563EB']}
-            start={{ x: 0.05, y: 0.05 }}
-            end={{ x: 0.95, y: 0.95 }}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
             style={styles.heroCard}
           >
             <View style={styles.heroTop}>
@@ -160,34 +162,25 @@ export default function ServiceProviderHomeScreen() {
                   })}
                 </Text>
               </View>
-
-              <Pressable
-                onPress={() => router.push(ROUTES.SERVICE_PROVIDER.CREATE_LISTING as any)}
-                style={({ pressed }) => [styles.heroActionPill, pressed && { opacity: 0.85 }]}
-              >
-                <Ionicons name="add" size={16} color="#163B73" />
-                <Text style={styles.heroActionPillText}>New Listing</Text>
-              </Pressable>
+              <View style={styles.stripeTag}>
+                <Ionicons name="card-outline" size={12} color="#FFFFFF" />
+                <Text style={styles.stripeTagText}>Stripe Connect</Text>
+              </View>
             </View>
 
-            {/* Inner Translucent Highlights */}
+            <View style={styles.heroDivider} />
+
             <View style={styles.heroStatsRow}>
               <View style={styles.heroStatItem}>
                 <Text style={styles.heroStatVal}>{activeListingsCount}</Text>
                 <Text style={styles.heroStatLabel}>Active Listings</Text>
               </View>
-
-              <View style={styles.heroStatDivider} />
-
               <View style={styles.heroStatItem}>
                 <Text style={styles.heroStatVal}>
                   {profile?.totalOrders || bookings.length}
                 </Text>
                 <Text style={styles.heroStatLabel}>Total Orders</Text>
               </View>
-
-              <View style={styles.heroStatDivider} />
-
               <View style={styles.heroStatItem}>
                 <Text style={styles.heroStatVal}>
                   ★ {Number(profile?.rating || 5.0).toFixed(1)}
@@ -199,51 +192,33 @@ export default function ServiceProviderHomeScreen() {
         </View>
 
         {/* =====================================================
-            QUICK ACTIONS (Matches LandlordQuickActions)
+            PRIMARY ACTION (Create Listing)
         ===================================================== */}
         <View style={styles.sectionWrap}>
-          <Text style={styles.sectionTitle}>Quick Actions</Text>
-          <View style={styles.quickActionsRow}>
-            <Pressable
-              onPress={() => router.push(ROUTES.SERVICE_PROVIDER.CREATE_LISTING as any)}
-              style={({ pressed }) => [styles.quickActionCard, pressed && styles.cardPressed]}
+          <Pressable
+            onPress={() => router.push(ROUTES.SERVICE_PROVIDER.CREATE_LISTING as any)}
+            style={({ pressed }) => [styles.actionButton, pressed && { opacity: 0.9 }]}
+          >
+            <LinearGradient
+              colors={['#1E3A8A', '#1D4ED8']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.actionGradient}
             >
-              <View style={[styles.quickActionIcon, { backgroundColor: 'rgba(22, 59, 115, 0.08)' }]}>
-                <Ionicons name="add-circle-outline" size={20} color="#163B73" />
-              </View>
-              <Text style={styles.quickActionTitle}>Create Listing</Text>
-            </Pressable>
-
-            <Pressable
-              onPress={() => router.push(ROUTES.SERVICE_PROVIDER.BOOKINGS as any)}
-              style={({ pressed }) => [styles.quickActionCard, pressed && styles.cardPressed]}
-            >
-              <View style={[styles.quickActionIcon, { backgroundColor: 'rgba(5, 150, 105, 0.08)' }]}>
-                <Ionicons name="calendar-outline" size={20} color="#059669" />
-              </View>
-              <Text style={styles.quickActionTitle}>Orders</Text>
-            </Pressable>
-
-            <Pressable
-              onPress={() => router.push(ROUTES.SERVICE_PROVIDER.MESSAGES as any)}
-              style={({ pressed }) => [styles.quickActionCard, pressed && styles.cardPressed]}
-            >
-              <View style={[styles.quickActionIcon, { backgroundColor: 'rgba(8, 145, 178, 0.08)' }]}>
-                <Ionicons name="chatbubbles-outline" size={20} color="#0891B2" />
-              </View>
-              <Text style={styles.quickActionTitle}>Client Chat</Text>
-            </Pressable>
-          </View>
+              <Ionicons name="add-circle-outline" size={20} color="#FFFFFF" />
+              <Text style={styles.actionBtnText}>Publish New Service Listing</Text>
+            </LinearGradient>
+          </Pressable>
         </View>
 
         {/* =====================================================
-            METRICS GRID (2x2 Summary)
+            METRICS GRID (4-Box Summary)
         ===================================================== */}
         <View style={styles.sectionWrap}>
           <View style={styles.gridRow}>
             <View style={styles.miniCard}>
               <View style={[styles.iconCircle, { backgroundColor: '#EFF6FF' }]}>
-                <Ionicons name="pricetag-outline" size={17} color="#2563EB" />
+                <Ionicons name="pricetag-outline" size={18} color="#2563EB" />
               </View>
               <Text style={styles.cardVal}>{listings.length}</Text>
               <Text style={styles.cardLabel}>All Listings</Text>
@@ -252,18 +227,18 @@ export default function ServiceProviderHomeScreen() {
 
             <View style={styles.miniCard}>
               <View style={[styles.iconCircle, { backgroundColor: '#FEF3C7' }]}>
-                <Ionicons name="time-outline" size={17} color="#D97706" />
+                <Ionicons name="time-outline" size={18} color="#D97706" />
               </View>
               <Text style={styles.cardVal}>{pendingBookings.length}</Text>
-              <Text style={styles.cardLabel}>Pending Orders</Text>
+              <Text style={styles.cardLabel}>Pending Inquiries</Text>
               <Text style={styles.cardSub}>Needs Action</Text>
             </View>
           </View>
 
-          <View style={[styles.gridRow, { marginTop: 10 }]}>
+          <View style={[styles.gridRow, { marginTop: 12 }]}>
             <View style={styles.miniCard}>
               <View style={[styles.iconCircle, { backgroundColor: '#ECFDF5' }]}>
-                <Ionicons name="checkmark-done-outline" size={17} color="#059669" />
+                <Ionicons name="checkmark-done-outline" size={18} color="#059669" />
               </View>
               <Text style={styles.cardVal}>
                 {bookings.filter((b) => b.status === 'completed').length}
@@ -274,7 +249,7 @@ export default function ServiceProviderHomeScreen() {
 
             <View style={styles.miniCard}>
               <View style={[styles.iconCircle, { backgroundColor: '#F5F3FF' }]}>
-                <Ionicons name="star-outline" size={17} color="#7C3AED" />
+                <Ionicons name="star-outline" size={18} color="#7C3AED" />
               </View>
               <Text style={styles.cardVal}>{profile?.reviewCount || 0}</Text>
               <Text style={styles.cardLabel}>Client Reviews</Text>
@@ -286,7 +261,7 @@ export default function ServiceProviderHomeScreen() {
         {/* =====================================================
             RECENT BOOKINGS
         ===================================================== */}
-        <View style={[styles.sectionWrap, { marginTop: 16 }]}>
+        <View style={styles.sectionWrap}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Recent Booking Inquiries</Text>
             <Pressable
@@ -299,7 +274,7 @@ export default function ServiceProviderHomeScreen() {
           {recentBookings.length === 0 ? (
             <View style={styles.emptyCard}>
               <View style={styles.emptyIconCircle}>
-                <Ionicons name="calendar-outline" size={28} color="#94A3B8" />
+                <Ionicons name="calendar-outline" size={32} color="#94A3B8" />
               </View>
               <Text style={styles.emptyTitle}>No bookings yet</Text>
               <Text style={styles.emptySub}>
@@ -356,7 +331,7 @@ export default function ServiceProviderHomeScreen() {
                 <View style={styles.bookingCardFooter}>
                   <Text style={styles.payoutLabel}>Net Payout:</Text>
                   <Text style={styles.payoutVal}>
-                    ${Number(b.providerAmount || b.providerNetPayout || b.totalAmount).toFixed(2)}
+                    ${Number(b.providerNetPayout || b.totalAmount).toFixed(2)}
                   </Text>
                 </View>
               </Pressable>
@@ -371,8 +346,7 @@ export default function ServiceProviderHomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F2F4F8',
-    paddingBottom: 100,
+    backgroundColor: '#F8FAFC',
   },
   center: {
     flex: 1,
@@ -381,15 +355,14 @@ const styles = StyleSheet.create({
   },
   sectionWrap: {
     paddingHorizontal: 20,
-    marginTop: 14,
+    marginTop: 16,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 20,
-    paddingTop: 6,
-    paddingBottom: 8,
+    paddingVertical: 12,
   },
   headerLeft: {
     flexDirection: 'row',
@@ -397,23 +370,18 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   avatarButton: {
-    marginRight: 10,
+    marginRight: 12,
   },
   avatarFallback: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: '#163B73',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#163B73',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-    elevation: 2,
   },
   avatarInitials: {
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: '700',
     color: '#FFFFFF',
   },
@@ -421,26 +389,26 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   greetingText: {
-    fontSize: 12,
+    fontSize: 13,
     color: '#64748B',
     fontWeight: '500',
   },
   businessTitle: {
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: '700',
     color: '#0F172A',
   },
   headerRight: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 10,
   },
   badgePill: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: 16,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 20,
     gap: 4,
   },
   badgeVerified: {
@@ -450,172 +418,134 @@ const styles = StyleSheet.create({
     backgroundColor: '#FEF3C7',
   },
   badgeText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
   },
   notifBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: '#E2E8F0',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-    elevation: 1,
   },
   heroCard: {
-    borderRadius: 22,
-    padding: 18,
+    borderRadius: 20,
+    padding: 20,
     shadowColor: '#163B73',
     shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.16,
-    shadowRadius: 14,
-    elevation: 6,
+    shadowOpacity: 0.15,
+    shadowRadius: 16,
+    elevation: 8,
   },
   heroTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-start',
   },
   heroSubLabel: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
-    color: 'rgba(255, 255, 255, 0.7)',
+    color: 'rgba(255, 255, 255, 0.75)',
     letterSpacing: 0.8,
   },
   heroAmount: {
-    fontSize: 28,
+    fontSize: 32,
     fontWeight: '800',
     color: '#FFFFFF',
-    marginTop: 2,
+    marginTop: 4,
   },
-  heroActionPill: {
+  stripeTag: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 20,
     gap: 4,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.12,
-    shadowRadius: 4,
-    elevation: 3,
+    backgroundColor: 'rgba(255, 255, 255, 0.18)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
   },
-  heroActionPillText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#163B73',
+  stripeTagText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#FFFFFF',
+  },
+  heroDivider: {
+    height: 1,
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    marginVertical: 16,
   },
   heroStatsRow: {
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
-    borderRadius: 14,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    marginTop: 14,
   },
   heroStatItem: {
     flex: 1,
-    alignItems: 'center',
-  },
-  heroStatDivider: {
-    width: 1,
-    height: 24,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
   },
   heroStatVal: {
-    fontSize: 15,
+    fontSize: 17,
     fontWeight: '700',
     color: '#FFFFFF',
   },
   heroStatLabel: {
-    fontSize: 11,
+    fontSize: 12,
     color: 'rgba(255, 255, 255, 0.75)',
     marginTop: 2,
   },
-  sectionTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#1A2A3A',
-    marginBottom: 8,
-  },
-  quickActionsRow: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  quickActionCard: {
-    flex: 1,
-    backgroundColor: '#FFFFFF',
+  actionButton: {
     borderRadius: 16,
-    paddingVertical: 12,
-    paddingHorizontal: 10,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 4,
-    elevation: 2,
+    overflow: 'hidden',
+    shadowColor: '#1E3A8A',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 10,
+    elevation: 4,
   },
-  cardPressed: {
-    opacity: 0.85,
-    transform: [{ scale: 0.98 }],
-  },
-  quickActionIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
+  actionGradient: {
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 6,
+    paddingVertical: 14,
+    gap: 8,
   },
-  quickActionTitle: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#1E293B',
+  actionBtnText: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#FFFFFF',
   },
   gridRow: {
     flexDirection: 'row',
-    gap: 10,
+    gap: 12,
   },
   miniCard: {
     flex: 1,
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
-    padding: 14,
+    padding: 16,
     borderWidth: 1,
     borderColor: '#E2E8F0',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
-    shadowRadius: 5,
+    shadowRadius: 6,
     elevation: 2,
   },
   iconCircle: {
-    width: 32,
-    height: 32,
+    width: 34,
+    height: 34,
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 6,
+    marginBottom: 8,
   },
   cardVal: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: '800',
     color: '#0F172A',
   },
   cardLabel: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '600',
     color: '#334155',
     marginTop: 2,
@@ -629,47 +559,52 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 10,
+    marginBottom: 12,
+  },
+  sectionTitle: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: '#0F172A',
   },
   seeAllText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '600',
     color: '#2563EB',
   },
   emptyCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
-    padding: 24,
+    padding: 28,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: '#E2E8F0',
   },
   emptyIconCircle: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     backgroundColor: '#F1F5F9',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 10,
+    marginBottom: 12,
   },
   emptyTitle: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '700',
     color: '#1E293B',
   },
   emptySub: {
-    fontSize: 12,
+    fontSize: 13,
     color: '#64748B',
     textAlign: 'center',
-    marginTop: 4,
-    lineHeight: 16,
+    marginTop: 6,
+    lineHeight: 18,
   },
   bookingRowCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
-    padding: 14,
-    marginBottom: 8,
+    padding: 16,
+    marginBottom: 10,
     borderWidth: 1,
     borderColor: '#E2E8F0',
   },
@@ -677,10 +612,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 6,
+    marginBottom: 8,
   },
   bookingServiceTitle: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '700',
     color: '#0F172A',
     flex: 1,
@@ -688,8 +623,8 @@ const styles = StyleSheet.create({
   },
   orderBadge: {
     paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 6,
+    paddingVertical: 3,
+    borderRadius: 8,
   },
   orderBadgeConfirmed: {
     backgroundColor: '#ECFDF5',
@@ -701,12 +636,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#FEF3C7',
   },
   orderBadgeText: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '700',
   },
   bookingCardMeta: {
     flexDirection: 'row',
-    gap: 14,
+    gap: 16,
     marginVertical: 4,
   },
   metaRow: {
@@ -722,17 +657,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 6,
-    paddingTop: 6,
+    marginTop: 8,
+    paddingTop: 8,
     borderTopWidth: 1,
     borderTopColor: '#F1F5F9',
   },
   payoutLabel: {
-    fontSize: 11,
+    fontSize: 12,
     color: '#64748B',
   },
   payoutVal: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
     color: '#059669',
   },
