@@ -99,7 +99,7 @@ export default function EditProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { paddingBottom: 40 },
+  content: { paddingBottom: 100 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 56, paddingHorizontal: 20, paddingBottom: 16 },
   headerTitle: { fontSize: 18, fontFamily: 'Inter_600SemiBold', color: colors.textPrimary },
   saveLink: { fontSize: 14, fontFamily: 'Inter_600SemiBold', color: colors.primary },

@@ -174,7 +174,7 @@ export default function CreateListingScreen() {
 
 const styles = StyleSheet.create({
   container: {
-    paddingBottom: 40,
+    paddingBottom: 100,
   },
   navRow: {
     flexDirection: 'row',

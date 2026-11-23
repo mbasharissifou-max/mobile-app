@@ -335,7 +335,7 @@ export default function CreateJobScreen() {
         style={styles.scroll}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 120 }}
       >
               {/* ═══════════════════════════════════════════
           HEADER — Figma: 385×57 · padding 12/20

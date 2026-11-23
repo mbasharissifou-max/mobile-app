@@ -23,11 +23,13 @@ import {
 import { useToast } from '@/shared/hooks/useToast';
 import { ROUTES } from '@/constants/routes';
 import { CustomCalendar } from '@/features/auth/components/CustomCalendar';
+import { useKeyboardHeight } from '@/shared/hooks/useKeyboardHeight';
 
 export default function ServiceDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const toast = useToast();
+  const keyboardHeight = useKeyboardHeight();
 
   const { data: service, isLoading } = useGetServiceByIdQuery(id as string, {
     skip: !id,
@@ -290,11 +292,18 @@ export default function ServiceDetailScreen() {
           transparent
           onRequestClose={() => setIsModalOpen(false)}
         >
-          <KeyboardAvoidingView
-            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-            style={styles.modalOverlay}
+          <View
+            style={[
+              styles.modalOverlay,
+              keyboardHeight > 0 && { paddingBottom: keyboardHeight },
+            ]}
           >
-            <View style={styles.modalContent}>
+            <View
+              style={[
+                styles.modalContent,
+                keyboardHeight > 0 && { maxHeight: '65%' },
+              ]}
+            >
               <View style={styles.modalHeader}>
                 <Text style={styles.modalTitle}>
                   {step === 'details'
@@ -532,7 +541,7 @@ export default function ServiceDetailScreen() {
                 </View>
               )}
             </View>
-          </KeyboardAvoidingView>
+          </View>
         </Modal>
 
         <CustomCalendar

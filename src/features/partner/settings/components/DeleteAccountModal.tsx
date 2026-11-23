@@ -12,6 +12,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '@/shared/theme/colors';
 import { PasswordField } from './PasswordField';
+import { useKeyboardHeight } from '@/shared/hooks/useKeyboardHeight';
 
 interface Props {
   visible: boolean;
@@ -33,11 +34,15 @@ export function DeleteAccountModal({
   onConfirm,
   onCancel,
 }: Props) {
+  const keyboardHeight = useKeyboardHeight();
+
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onCancel}>
-      <KeyboardAvoidingView
-        style={styles.overlay}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      <View
+        style={[
+          styles.overlay,
+          keyboardHeight > 0 && { paddingBottom: keyboardHeight },
+        ]}
       >
         <View style={styles.content}>
           <View style={styles.iconCircle}>
@@ -82,7 +87,7 @@ export function DeleteAccountModal({
             </Pressable>
           </View>
         </View>
-      </KeyboardAvoidingView>
+      </View>
     </Modal>
   );
 }

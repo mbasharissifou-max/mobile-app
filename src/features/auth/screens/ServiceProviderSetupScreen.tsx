@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingTop: 12,
-    paddingBottom: 24,
+    paddingBottom: 100,
   },
   header: {
     marginBottom: 18,

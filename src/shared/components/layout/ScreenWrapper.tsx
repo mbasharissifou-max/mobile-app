@@ -21,7 +21,7 @@ interface ScreenWrapperProps {
 export const ScreenWrapper = ({ 
   children, 
   scrollable = false, 
-  keyboardAware = false, 
+  keyboardAware = true, 
   padding, 
   contentPadding, 
   paddingHorizontal = 20, 
@@ -40,13 +40,14 @@ export const ScreenWrapper = ({
     <ScrollView 
       style={{ flex: 1 }}
       contentContainerStyle={{ 
-        paddingTop: insets.top + (effectivePadding ?? 0), 
-        paddingBottom: insets.bottom + 24, 
+        paddingTop: safeTop ? insets.top + (effectivePadding ?? 0) : (effectivePadding ?? 0), 
+        paddingBottom: safeBottom ? insets.bottom + 60 : 60, 
         paddingHorizontal: effectivePadding, 
         flexGrow: 1 
       }} 
       showsVerticalScrollIndicator={false} 
       keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
       refreshControl={onRefresh ? refreshControl : undefined}
     >
       {children}
@@ -67,7 +68,7 @@ export const ScreenWrapper = ({
   const wrappedContent = keyboardAware ? (
     <KeyboardAvoidingView 
       style={{ flex: 1 }}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       {content}
     </KeyboardAvoidingView>
