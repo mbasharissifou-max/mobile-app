@@ -197,16 +197,24 @@ export default function ServiceProviderHomeScreen() {
         <View style={styles.sectionWrap}>
           <Pressable
             onPress={() => router.push(ROUTES.SERVICE_PROVIDER.CREATE_LISTING as any)}
-            style={({ pressed }) => [styles.actionButton, pressed && { opacity: 0.9 }]}
+            style={({ pressed }) => [styles.actionButton, pressed && styles.actionButtonPressed]}
           >
             <LinearGradient
-              colors={['#1E3A8A', '#1D4ED8']}
+              colors={['#163B73', '#2563EB']}
               start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
+              end={{ x: 1, y: 0.8 }}
               style={styles.actionGradient}
             >
-              <Ionicons name="add-circle-outline" size={20} color="#FFFFFF" />
-              <Text style={styles.actionBtnText}>Publish New Service Listing</Text>
+              <View style={styles.actionIconContainer}>
+                <Ionicons name="add" size={22} color="#FFFFFF" />
+              </View>
+              <View style={styles.actionTextColumn}>
+                <Text style={styles.actionBtnTitle}>Publish New Service Listing</Text>
+                <Text style={styles.actionBtnSub}>Offer services to relocating military families</Text>
+              </View>
+              <View style={styles.actionChevronCircle}>
+                <Ionicons name="arrow-forward" size={15} color="#FFFFFF" />
+              </View>
             </LinearGradient>
           </Pressable>
         </View>
@@ -494,25 +502,56 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   actionButton: {
-    borderRadius: 16,
+    borderRadius: 20,
     overflow: 'hidden',
-    shadowColor: '#1E3A8A',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 10,
-    elevation: 4,
+    shadowColor: '#163B73',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.22,
+    shadowRadius: 14,
+    elevation: 6,
+  },
+  actionButtonPressed: {
+    transform: [{ scale: 0.98 }],
+    opacity: 0.95,
   },
   actionGradient: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
     paddingVertical: 14,
-    gap: 8,
+    paddingHorizontal: 16,
   },
-  actionBtnText: {
+  actionIconContainer: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 14,
+  },
+  actionTextColumn: {
+    flex: 1,
+  },
+  actionBtnTitle: {
     fontSize: 15,
     fontWeight: '700',
     color: '#FFFFFF',
+    letterSpacing: 0.2,
+  },
+  actionBtnSub: {
+    fontSize: 12,
+    color: 'rgba(255, 255, 255, 0.8)',
+    marginTop: 2,
+    fontWeight: '500',
+  },
+  actionChevronCircle: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: 'rgba(255, 255, 255, 0.18)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 8,
   },
   gridRow: {
     flexDirection: 'row',
