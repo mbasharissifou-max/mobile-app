@@ -57,13 +57,31 @@ export default function ServiceDetailScreen() {
     router.push(ROUTES.MILITARY.MESSAGES as any);
   }
 
+  function normalizeDateInput(val: string): string | undefined {
+    const trimmed = val.trim();
+    if (!trimmed) return undefined;
+    const parts = trimmed.split(/[-/.]/);
+    if (parts.length === 3) {
+      if (parts[2].length === 4) {
+        const year = parts[2];
+        const month = parts[1].padStart(2, '0');
+        const day = parts[0].padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      }
+      if (parts[0].length === 4) {
+        return `${parts[0]}-${parts[1].padStart(2, '0')}-${parts[2].padStart(2, '0')}`;
+      }
+    }
+    return trimmed;
+  }
+
   async function handleProceedToPayment() {
     if (!service) return;
     try {
       const res = await bookService({
         listingId: service.id,
         dto: {
-          scheduledDate: scheduledDate.trim() || undefined,
+          scheduledDate: normalizeDateInput(scheduledDate),
           contactPhone: contactPhone.trim() || undefined,
           customerAddress: customerAddress.trim() || undefined,
           notes: notes.trim() || undefined,
