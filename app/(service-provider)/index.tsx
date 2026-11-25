@@ -90,7 +90,7 @@ export default function ServiceProviderHomeScreen() {
       scrollable
       onRefresh={handleRefresh}
       paddingHorizontal={0}
-      safeTop={false}
+      safeTop
       safeBottom={false}
     >
       <View >
