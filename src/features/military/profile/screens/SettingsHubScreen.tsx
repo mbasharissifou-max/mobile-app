@@ -19,14 +19,6 @@ const ACCOUNT_SECTION: MenuSectionData = {
       route: '/(military)/profile/edit',
     },
     {
-      id: 'membership',
-      icon: 'card-outline',
-      label: 'Membership',
-      iconBg: '#FDFAF0',
-      iconColor: '#BFA92A',
-      route: '/(military)/profile/membership',
-    },
-    {
       id: 'change-password',
       icon: 'lock-closed-outline',
       label: 'Change Password',

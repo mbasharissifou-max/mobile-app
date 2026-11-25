@@ -33,7 +33,6 @@ const HIDE_TAB_ON: string[] = [
   '/profile/settings/',
   '/profile/settings-hub',
   '/profile/edit',
-  '/profile/membership',
 ];
 export default function LandlordLayout() {
   const pathname = usePathname();

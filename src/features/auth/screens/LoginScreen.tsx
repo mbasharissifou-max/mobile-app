@@ -75,30 +75,6 @@ export default function LoginScreen() {
             <Button title="Sign In to HouseOps" onPress={handleLogin} loading={isLoading} />
           </View>
 
-          {/* --- DIVIDER --- */}
-          <View className="flex-row items-center mt-5 gap-3">
-            <View className="flex-1 h-px bg-[#E5E7EB]" />
-            <Text className="text-[13px] text-[#6B7280] leading-[20px]">or continue with</Text>
-            <View className="flex-1 h-px bg-[#E5E7EB]" />
-          </View>
-
-          {/* --- SOCIAL BUTTONS --- */}
-          <Pressable 
-            className="flex-row items-center justify-center gap-2.5 h-[56px] rounded-[18px] border-[1.2px] border-[#E5E7EB] bg-white mt-5"
-            style={{ shadowColor: '#000', shadowOpacity: 0.04, shadowRadius: 8, elevation: 2 }}
-          >
-            <Ionicons name="logo-google" size={20} color="#4285F4" />
-            <Text className="text-[16px] font-medium text-[#111827]">Continue with Google</Text>
-          </Pressable>
-
-          <Pressable 
-            className="flex-row items-center justify-center gap-2.5 h-[56px] rounded-[18px] border-[1.2px] border-[#E5E7EB] bg-white mt-2.5"
-            style={{ shadowColor: '#000', shadowOpacity: 0.04, shadowRadius: 8, elevation: 2 }}
-          >
-            <Ionicons name="logo-apple" size={20} color="#111827" />
-            <Text className="text-[16px] font-medium text-[#111827]">Continue with Apple</Text>
-          </Pressable>
-
         </AuthWrapperContainer>
 
         {/* --- FOOTER --- */}

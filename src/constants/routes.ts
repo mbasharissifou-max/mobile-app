@@ -143,9 +143,6 @@ ADD_PROPERTY:
   CHANGE_PASSWORD:
     '/(landlord)/profile/change-password' as const,
 
-  MEMBERSHIP:
-    '/(landlord)/profile/membership' as const,
-
    BUSINESS_PROFILE:
     '/(landlord)/profile/businessProfile' as const,
 },
