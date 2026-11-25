@@ -4,10 +4,9 @@ import { AuthServiceResponse } from '../types/auth.types';
 const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 // Mock credential map — swap role by email
-const MOCK_USERS: Record<string, { id: string; name: string; role: 'military_family' | 'landlord' | 'base_partner' }> = {
+const MOCK_USERS: Record<string, { id: string; name: string; role: 'military_family' | 'landlord' }> = {
   'military@test.com':  { id: 'usr_001', name: 'Sgt. Bashar',   role: 'military_family' },
   'landlord@test.com':  { id: 'usr_002', name: 'John Landlord',  role: 'landlord' },
-  'partner@test.com':   { id: 'usr_003', name: 'Base Partner',   role: 'base_partner' },
 };
 
 export const authService = {

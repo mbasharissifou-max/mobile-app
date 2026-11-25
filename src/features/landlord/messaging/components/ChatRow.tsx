@@ -14,19 +14,16 @@ interface ChatRowProps {
 // Keys are the roles the API sends (users.role).
 const ROLE_GRADIENTS: Record<string, [string, string]> = {
   military_family: ['#62748E', '#314158'],
-  base_partner:    ['#4F39F6', '#163B73'],
   support:         ['#FFB900', '#FE9A00'],
 };
 
 const ROLE_BADGE_STYLES: Record<string, { bg: string; border: string; text: string }> = {
   military_family: { bg: '#F3F4F6', border: '#D1D5DB', text: '#374151' },
-  base_partner:    { bg: '#EFF6FF', border: '#BEDBFF', text: '#1447E6' },
   support:         { bg: '#FFFBEB', border: '#FEE685', text: '#BB4D00' },
 };
 
 const ROLE_LABELS: Record<string, string> = {
   military_family: 'Military',
-  base_partner:    'Base Partner',
   support:         'Support',
 };
 

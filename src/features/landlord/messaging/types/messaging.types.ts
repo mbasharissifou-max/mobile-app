@@ -2,7 +2,7 @@ export type MessageFilter = 'all' | 'unread' | 'military' | 'support' | 'archive
 
 export interface Participant {
   name: string;
-  role: 'military_family' | 'support' | 'base_partner' | 'landlord';
+  role: 'military_family' | 'support' | 'landlord';
   avatar?: string;
   isOnline: boolean;
 }

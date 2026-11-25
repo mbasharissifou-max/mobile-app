@@ -4,10 +4,9 @@ import { ScreenWrapper } from "../../../shared/components/layout/ScreenWrapper";
 import { OptionCard } from "../components/OptionCard";
 import { Button } from "../../../shared/components/ui/Button";
 import { useRoleSelection } from "../hooks/useRoleSelection";
-import { UserRole } from "@/constants/enums";
 export default function RoleSelectionScreen() {
   const { selectedRole, setSelectedRole, roles, isLoading, handleContinue } = useRoleSelection();
-  const totalSteps = selectedRole === UserRole.PARTNER ? 2 : 2; // all roles are 2 steps now
+  const totalSteps = 2; // every role is a 2-step setup
 
   return (
     <ScreenWrapper scrollable keyboardAware contentPadding={20} safeTop={false} safeBottom={false}>

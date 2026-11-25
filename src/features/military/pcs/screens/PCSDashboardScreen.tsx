@@ -14,7 +14,7 @@ export default function PCSDashboardScreen() {
   const { currentMove, pendingTasks, loading, error, hasMove, refetch } = usePCSDashboard();
 
   return (
-    <ScreenWrapper scrollable paddingHorizontal={0} contentPadding={0} safeTop={false} safeBottom={false} onRefresh={refetch}>
+    <ScreenWrapper scrollable paddingHorizontal={0} contentPadding={0} safeBottom={false} onRefresh={refetch}>
       {/* Header */}
       <View style={styles.header}>
         <Text style={styles.heading}>PCS Dashboard</Text>

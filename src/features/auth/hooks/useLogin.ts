@@ -3,16 +3,20 @@ import { router } from 'expo-router';
 import { useLoginMutation } from '../services/authApi';
 import { useToast } from '../../../shared/hooks/useToast';
 import { useAuth } from '../../../shared/context/AuthContext';
-import { ROUTES } from '../../../constants/routes';
-import { UserRole } from '../../../constants/enums';
 import { validateEmail } from '../../../shared/utils/validation';
+import {
+  getPostAuthRoute,
+  isSupportedRole,
+  UNSUPPORTED_ROLE_MESSAGE,
+  UNSUPPORTED_ROLE_TITLE,
+} from '../../../shared/utils/postAuthRoutes';
 
 export const useLogin = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const toast = useToast();
-  const { login } = useAuth();
+  const { login, logout } = useAuth();
   const [loginMutation, { isLoading }] = useLoginMutation();
 
   const handleLogin = async () => {
@@ -21,38 +25,29 @@ export const useLogin = () => {
 
     try {
       const result = await loginMutation({ email, password, rememberMe }).unwrap();
+
+      // A role the app no longer supports (e.g. a retired base partner
+      // account): the login mutation already stored tokens, so sign out
+      // server-side and locally, and never navigate.
+      if (!isSupportedRole(result.user.role)) {
+        await logout();
+        toast.error(UNSUPPORTED_ROLE_TITLE, UNSUPPORTED_ROLE_MESSAGE);
+        return;
+      }
+
       await login(result.user, result.accessToken, result.refreshToken);
       toast.success(result.message);
 
       // The backend tells us whether role-selection / profile-completion
-      // still needs to happen before the user can reach their home screen.
-      if (!result.profileComplete) {
-        if (!result.user.role) {
-          router.replace(ROUTES.AUTH.ROLE_SELECTION);
-        } else {
-          // Role is set but the role-specific profile step wasn't
-          // finished — route back into that flow.
-          switch (result.user.role) {
-            case UserRole.MILITARY:
-              router.replace(ROUTES.AUTH.LOCATION_INFO);
-              break;
-            case UserRole.LANDLORD:
-              router.replace(ROUTES.AUTH.LANDLORD_VERIFICATION);
-              break;
-            case UserRole.PARTNER:
-              router.replace(ROUTES.AUTH.PARTNER_SETUP);
-              break;
-          }
-        }
-        return;
-      }
-
-      switch (result.user.role) {
-        case UserRole.MILITARY: router.replace(ROUTES.MILITARY.HOME); break;
-        case UserRole.LANDLORD: router.replace(ROUTES.LANDLORD.HOME); break;
-        case UserRole.PARTNER: router.replace(ROUTES.PARTNER.HOME); break;
-        default: toast.error('Error', 'Unknown user role. Please contact support.');
-      }
+      // still needs to happen; getPostAuthRoute picks the screen.
+      router.replace(
+        getPostAuthRoute({
+          ...result.user,
+          profileCompletedAt: result.profileComplete
+            ? result.user.profileCompletedAt ?? new Date().toISOString()
+            : null,
+        }),
+      );
     } catch (error) {
       const message =
         error && typeof error === 'object' && 'message' in error

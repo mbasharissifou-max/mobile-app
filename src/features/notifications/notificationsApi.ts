@@ -1,4 +1,4 @@
-// Shared by the military, landlord and partner notification screens.
+// Shared by the military and landlord notification screens.
 // GET /notifications, PATCH /notifications/:id/read, PATCH /notifications/read-all.
 
 import { createApi } from '@reduxjs/toolkit/query/react';

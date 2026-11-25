@@ -77,15 +77,15 @@ export function useResources() {
   );
 
   const filteredResources = useMemo(() => {
-    const partner = (data?.items ?? [])
+    const posted = (data?.items ?? [])
       .filter((r) => r.category === activeCategory)
       .map((r) => mapResource(r, coords));
-    const partnerNames = new Set(partner.map((r) => r.name.toLowerCase()));
+    const postedNames = new Set(posted.map((r) => r.name.toLowerCase()));
     const found = (nearby?.items ?? [])
-      .filter((p) => !partnerNames.has(p.name.toLowerCase()))
+      .filter((p) => !postedNames.has(p.name.toLowerCase()))
       .map((p) => mapNearby(p, activeCategory));
 
-    let result = [...partner, ...found];
+    let result = [...posted, ...found];
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase();
       result = result.filter(

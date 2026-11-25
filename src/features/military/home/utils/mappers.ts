@@ -222,7 +222,7 @@ export function mapProperty(
 
 /**
  * Reuses the shared `messagingApi`'s conversation shape — same
- * `/conversations` table every flow (military/landlord/partner) reads
+ * `/conversations` table every flow (military/landlord) reads
  * from, so there's nothing new to fetch here, only to reshape for this
  * card's `Message` view model.
  */

@@ -2,7 +2,7 @@ export interface Job {
   id: string;
   title: string;
   company: string;
-  /** Uploaded by the partner; null when none was provided. */
+  /** Company logo; null when none was provided. */
   companyLogoUrl: string | null;
   industry: string;
   workMode: 'remote' | 'hybrid' | 'onsite';
@@ -20,7 +20,7 @@ export interface Job {
   // ---- NEW: real values from the backend (previously hardcoded in the UI) ----
   location: string | null;
   experience: string | null;
-  /** Partner's official apply link. null when the partner didn't provide one. */
+  /** Official apply link. null when the listing has none. */
   applyLink: string | null;
   /** Display string like "Sep 15, 2026". null = no deadline. */
   applicationDeadline: string | null;

@@ -1,6 +1,6 @@
 // src/features/messaging/components/MessengerChatScreen.tsx
 //
-// One chat screen for ALL flows (military, landlord, partner): Messenger-style
+// One chat screen for ALL flows (military, landlord): Messenger-style
 // sending states, typing bubble, attachments, voice notes, voice calls.
 import React, { useMemo, useState } from 'react';
 import { FlatList, Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native';

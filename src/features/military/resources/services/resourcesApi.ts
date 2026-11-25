@@ -1,5 +1,5 @@
 // Real resources (schools, hospitals, hotels, childcare, storage, emergency)
-// posted by base partners. GET /installations/resources is public.
+// managed by admins in the dashboard. GET /installations/resources is public.
 
 import { createApi } from '@reduxjs/toolkit/query/react';
 import { apiBaseQuery } from '../../../../store/baseQuery';

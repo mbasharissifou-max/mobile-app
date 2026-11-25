@@ -25,7 +25,6 @@ export interface ApiMe {
   avatarUrl?: string | null;
   idVerified: boolean;
   landlordProfile?: ApiLandlordProfile | null;
-  partnerProfile?: { rank?: string | null; title?: string | null; installationId?: string | null } | null;
 }
 
 export const landlordProfileApi = createApi({

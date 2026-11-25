@@ -2,7 +2,6 @@
 export enum UserRole {
   MILITARY = "military_family",   // was "military"
   LANDLORD = "landlord",
-  PARTNER = "base_partner",
   SERVICE_PROVIDER = "service_provider",
 }
 export enum ToastType {

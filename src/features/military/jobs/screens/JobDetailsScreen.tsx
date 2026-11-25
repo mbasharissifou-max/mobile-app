@@ -169,7 +169,7 @@ export default function JobDetailsScreen() {
     .slice(0, 2)
     .toUpperCase();
 
-  // Real link from the partner. No fake URL is invented when there isn't one.
+  // Real link from the job listing. No fake URL is invented when there isn't one.
   const applyUrl = job.applyLink
     ? /^https?:\/\//i.test(job.applyLink)
       ? job.applyLink
@@ -416,7 +416,7 @@ export default function JobDetailsScreen() {
               </View>
             </View>
 
-            {/* Apply Link (only when the partner provided one) */}
+            {/* Apply Link (only when the listing has one) */}
             {applyUrl && (
               <Pressable
                 style={styles.linkPill}

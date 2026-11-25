@@ -1,7 +1,7 @@
 // src/features/messaging/hooks/useMessagingSocket.ts
 //
 // ONE shared Socket.IO connection to the backend's `/messaging` namespace,
-// used by all flows (military, landlord, partner).
+// used by all flows (military, landlord).
 //
 // REALTIME_V2: the socket object is created once and never replaced, so every
 // listener stays attached. Connection is driven by connectMessagingSocket()

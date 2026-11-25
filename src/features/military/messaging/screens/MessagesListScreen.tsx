@@ -25,8 +25,8 @@ export default function MessagesListScreen() {
     useConversations();
   const { refreshControl } = usePullToRefresh(refetch);
 
-  // Military users can search both landlords and base partners to start a chat.
-  // Omit the role filter so both show up; pass a role string here instead if
+  // Military users can search other users (e.g. landlords) to start a chat.
+  // Omit the role filter so every role shows up; pass a role string here instead if
   // you want to scope it (e.g. 'landlord').
   const { query, onQueryChange, results, isSearching } = useUserSearch();
   const [getOrCreateConversation, { isLoading: isStartingChat }] =

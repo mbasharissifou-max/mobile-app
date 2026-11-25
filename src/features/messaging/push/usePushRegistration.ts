@@ -21,7 +21,6 @@ Notifications.setNotificationHandler({
 
 function chatRoute(role: string | null | undefined, conversationId: string): string {
   if (role === 'landlord') return ROUTES.LANDLORD.CHAT(conversationId);
-  if (role === 'base_partner') return ROUTES.PARTNER.CHAT(conversationId);
   return ROUTES.MILITARY.CHAT(conversationId);
 }
 

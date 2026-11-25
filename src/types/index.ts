@@ -38,7 +38,7 @@ export interface User {
   name: string;
   email: string;
   phone?: string;
-  role: 'military_family' | 'landlord' | 'base_partner' | 'service_provider' | null;
+  role: 'military_family' | 'landlord' | 'service_provider' | null;
   avatarUrl?: string;
   dutyStation?: string;
   pcsStatus?: string;

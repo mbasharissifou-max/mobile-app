@@ -12,6 +12,12 @@ import { registerSessionExpiredHandler } from '../../store/baseQuery';
 import { useLogoutMutation, useLazyGetMeQuery } from '../../features/auth/services/authApi';
 import { ROUTES } from '../../constants/routes';
 import { disconnectMessagingSocket } from '@/features/messaging/hooks/useMessagingSocket';
+import { toastError } from '../utils/toast';
+import {
+  isSupportedRole,
+  UNSUPPORTED_ROLE_MESSAGE,
+  UNSUPPORTED_ROLE_TITLE,
+} from '../utils/postAuthRoutes';
 
 const USER_CACHE_KEY = 'houseops_user';
 
@@ -120,6 +126,20 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setUser(null);
     setToken(null);
   };
+
+  // A role the app no longer has (e.g. the retired base partner role) has no
+  // screens to open. Covers a fresh login, a cached user on cold start and the
+  // /users/me refresh above: sign out and explain, instead of navigating to a
+  // route that doesn't exist.
+  useEffect(() => {
+    if (!user || isSupportedRole(user.role)) return;
+    (async () => {
+      await logout();
+      toastError(UNSUPPORTED_ROLE_TITLE, UNSUPPORTED_ROLE_MESSAGE);
+      router.replace(ROUTES.AUTH.LOGIN);
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   return (
     <AuthContext.Provider
