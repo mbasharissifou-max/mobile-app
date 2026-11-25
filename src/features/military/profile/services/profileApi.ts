@@ -6,6 +6,7 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
 import { apiBaseQuery } from '../../../../store/baseQuery';
 import { uploadImageRequest } from '../../../../shared/utils/uploadImage';
+import { homeApi } from '../../home/services/homeApi';
 import type { User } from '../../../../types';
 
 export interface ApiProfileDetails {
@@ -32,6 +33,19 @@ export type UpdateProfileArgs = Partial<{
   emergencyRelation: string;
 }>;
 
+export interface UpdateMilitaryProfileArgs {
+  currentLatitude?: number;
+  currentLongitude?: number;
+  destinationLatitude?: number;
+  destinationLongitude?: number;
+  movingDate?: string;
+  currentCity?: string;
+  destinationCity?: string;
+  destinationInstallationId?: string | null;
+  currentInstallationId?: string | null;
+  destinationZip?: string | null;
+}
+
 export const profileApi = createApi({
   reducerPath: 'profileApi',
   baseQuery: apiBaseQuery,
@@ -50,6 +64,15 @@ export const profileApi = createApi({
       query: (body) => ({ url: '/users/me/details', method: 'PATCH', body }),
       invalidatesTags: ['ProfileDetails', 'Account'],
     }),
+    /** Destination / move date / current base. The server keeps the PCS move in sync. */
+    updateMilitaryProfile: builder.mutation<unknown, UpdateMilitaryProfileArgs>({
+      query: (body) => ({ url: '/users/me/military-profile', method: 'PATCH', body }),
+      invalidatesTags: ['Account'],
+      onQueryStarted: async (_args, { queryFulfilled, dispatch }) => {
+        await queryFulfilled;
+        dispatch(homeApi.util.invalidateTags(['PcsDashboard', 'FeaturedProperties']));
+      },
+    }),
     uploadAvatar: builder.mutation<{ avatarUrl: string }, { uri: string }>({
       async queryFn({ uri }, _api, _extra, baseQuery) {
         return uploadImageRequest<{ avatarUrl: string }>('/users/me/avatar', uri, baseQuery as never, 'avatar') as never;
@@ -66,6 +89,7 @@ export const {
   useGetAccountQuery,
   useGetProfileDetailsQuery,
   useUpdateProfileDetailsMutation,
+  useUpdateMilitaryProfileMutation,
   useUploadAvatarMutation,
   useGetMyMovesQuery,
 } = profileApi;

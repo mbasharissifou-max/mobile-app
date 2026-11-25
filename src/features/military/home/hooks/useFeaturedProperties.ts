@@ -16,10 +16,17 @@ import {
   useTogglePropertySaveMutation,
 } from '../services/homeApi';
 import { mapProperty } from '../utils/mappers';
+import { useDestination } from '../../destination/useDestination';
 
 export function useFeaturedProperties() {
   const { user } = useAuth();
-  const propertiesQuery = useGetFeaturedPropertiesQuery({ page: 1, pageSize: 6 });
+  // "Homes near your destination": the newest listings in the destination city
+  // (or the newest overall when no destination is set).
+  const destination = useDestination();
+  const propertiesQuery = useGetFeaturedPropertiesQuery(
+    { page: 1, pageSize: 6, ...(destination.city ? { city: destination.city } : {}) },
+    { skip: destination.loading },
+  );
   const savedQuery = useGetSavedPropertyIdsQuery();
   const [togglePropertySave] = useTogglePropertySaveMutation();
 
@@ -48,7 +55,8 @@ export function useFeaturedProperties() {
     // Only the property list drives the skeleton — a slow saved-ids call
     // shouldn't block the whole carousel from rendering; hearts would
     // just briefly show as unsaved and settle once that query resolves.
-    loading: propertiesQuery.isLoading,
+    loading: propertiesQuery.isLoading || destination.loading,
+    destinationLabel: destination.hasDestination ? destination.label : null,
     error: propertiesQuery.error
       ? ((propertiesQuery.error as { message?: string }).message ?? 'Could not load properties.')
       : null,

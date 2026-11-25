@@ -33,6 +33,9 @@ export function useBAHCalculator() {
     setZipCode,
   ] = useState('');
 
+  // City of the chosen duty station — used to look for homes in the right place.
+  const [stationCity, setStationCity] = useState('');
+
   const [
     withDependents,
     setWithDependents,
@@ -128,6 +131,8 @@ export function useBAHCalculator() {
 
       setDutyStation('');
 
+      setStationCity('');
+
       setZipCode('');
 
       setWithDependents(true);
@@ -145,6 +150,9 @@ export function useBAHCalculator() {
 
     dutyStation,
     setDutyStation,
+
+    stationCity,
+    setStationCity,
 
     zipCode,
     setZipCode,

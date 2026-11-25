@@ -51,6 +51,7 @@ export const useSignUp = () => {
         email,
         password,
         phone,
+        acceptedTerms,
         image: avatarUri
           ? {
               uri: avatarUri,

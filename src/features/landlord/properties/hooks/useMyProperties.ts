@@ -4,13 +4,16 @@ import {
   useCreateMyPropertyMutation,
   useDeleteMyPropertyMutation,
   useListMyPropertiesQuery,
+  useSetListingStatusMutation,
 } from '../services/landlordPropertiesApi';
 import { mapLandlordProperty } from '../utils/landlordPropertyMappers';
+import { shareProperty } from '../utils/shareProperty';
 
 export function useMyProperties(): UseMyPropertiesReturn {
   const { data, isLoading, error, refetch } = useListMyPropertiesQuery();
   const [deleteProperty] = useDeleteMyPropertyMutation();
   const [createProperty] = useCreateMyPropertyMutation();
+  const [setListingStatus] = useSetListingStatusMutation();
   const [activeTab, setActiveTab] = useState<PropertyStatus>('all');
 
   const properties = useMemo<LandlordProperty[]>(
@@ -55,7 +58,21 @@ export function useMyProperties(): UseMyPropertiesReturn {
     [data, createProperty],
   );
 
-  const handleShare = useCallback((_id: string) => {}, []);
+  const handleShare = useCallback(
+    async (id: string) => {
+      const p = properties.find((x) => x.id === id);
+      if (p) await shareProperty(p);
+    },
+    [properties],
+  );
+
+  /** Marks an approved listing occupied or available again (feeds occupancy / revenue analytics). */
+  const handleSetOccupied = useCallback(
+    async (id: string, occupied: boolean) => {
+      await setListingStatus({ id, listingStatus: occupied ? 'occupied' : 'available' }).unwrap();
+    },
+    [setListingStatus],
+  );
 
   return {
     properties,
@@ -67,6 +84,7 @@ export function useMyProperties(): UseMyPropertiesReturn {
     handleDelete,
     handleDuplicate,
     handleShare,
+    handleSetOccupied,
     refetch: () => refetch(),
   };
 }

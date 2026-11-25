@@ -15,12 +15,15 @@ interface MiniProperty {
 
 interface BudgetPropertiesProps {
   bahRate: number;
+  /** City of the duty station — homes are looked up there. */
+  city?: string;
 }
 
-export function BudgetProperties({ bahRate }: BudgetPropertiesProps) {
+export function BudgetProperties({ bahRate, city }: BudgetPropertiesProps) {
   const router = useRouter();
 
-  const { data } = useBrowsePropertiesQuery();
+  // Rent is stored in cents; the server applies both the budget and the location.
+  const { data } = useBrowsePropertiesQuery({ maxRent: Math.round(bahRate * 100), city: city || undefined, pageSize: 10 });
   const affordable: MiniProperty[] = (data?.items ?? [])
     .map((p) => ({
       id: p.id,
@@ -28,14 +31,13 @@ export function BudgetProperties({ bahRate }: BudgetPropertiesProps) {
       price: Math.round(p.baseRent / 100),
       location: `${p.city}, ${p.state}`,
     }))
-    .filter((p) => p.price <= bahRate)
     .slice(0, 10);
 
   if (affordable.length === 0) return null;
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Properties matching your BAH</Text>
+      <Text style={styles.title}>{city ? `Homes within your BAH in ${city}` : 'Properties matching your BAH'}</Text>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.scroll}>
         {affordable.map((prop) => (

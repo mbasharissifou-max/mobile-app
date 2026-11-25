@@ -4,6 +4,7 @@ import {
   View,
   Text,
   FlatList,
+  ActivityIndicator,
   StyleSheet,
   Pressable,
 } from 'react-native';
@@ -31,6 +32,13 @@ export default function PropertyListScreen() {
     handleToggleSave,
     handleFilterChange,
     handleSearch,
+    hasDestination,
+    destinationLabel,
+    usingDestination,
+    setAnywhere,
+    hasMore,
+    loadMore,
+    loadingMore,
   } = usePropertyList();
   const { refreshControl } = usePullToRefresh(refetch);
 
@@ -62,6 +70,18 @@ export default function PropertyListScreen() {
         activeFilter={activeFilter}
         onFilterChange={handleFilterChange}
       />
+      {hasDestination && (
+        <Pressable
+          style={styles.destBanner}
+          onPress={() => setAnywhere(usingDestination)}
+        >
+          <Ionicons name={usingDestination ? 'flag' : 'globe-outline'} size={16} color="#163B73" />
+          <Text style={styles.destText} numberOfLines={1}>
+            {usingDestination ? `Showing homes near ${destinationLabel}` : 'Showing homes in all areas'}
+          </Text>
+          <Text style={styles.destAction}>{usingDestination ? 'Show all areas' : 'Near my destination'}</Text>
+        </Pressable>
+      )}
     </View>
   );
 
@@ -102,12 +122,21 @@ export default function PropertyListScreen() {
           { paddingBottom: insets.bottom + 120 },
         ]}
         ListHeaderComponent={ListHeader}
+        onEndReached={hasMore ? loadMore : undefined}
+        onEndReachedThreshold={0.4}
+        ListFooterComponent={
+          loadingMore ? <ActivityIndicator style={{ paddingVertical: 16 }} color="#163B73" /> : null
+        }
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
             <EmptyState
               icon="home-outline"
               title="No properties found"
-              subtitle="Try adjusting your filters or search query"
+              subtitle={
+                usingDestination
+                  ? `No listings near ${destinationLabel} match yet. Try showing all areas.`
+                  : 'Try adjusting your filters or search query'
+              }
             />
           </View>
         }
@@ -148,6 +177,28 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_700Bold',
     color: '#1A2332',
     lineHeight: 26,
+  },
+  destBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginHorizontal: 20,
+    marginBottom: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 12,
+    backgroundColor: 'rgba(22, 59, 115, 0.07)',
+  },
+  destText: {
+    flex: 1,
+    fontSize: 13,
+    fontFamily: 'Inter_500Medium',
+    color: '#163B73',
+  },
+  destAction: {
+    fontSize: 12,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#275DAD',
   },
   searchWrapper: {
     marginBottom: 8,

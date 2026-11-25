@@ -4,6 +4,7 @@ import { SplashScreen, Stack, useRouter, useSegments } from 'expo-router';
 import { AppProviders } from '../src/providers/AppProviders';
 import { useAuth } from '../src/shared/context/AuthContext';
 import { ROUTES } from '../src/constants/routes';
+import { UserRole } from '../src/constants/enums';
 import { getPostAuthRoute } from '@/shared/utils/postAuthRoutes';
 import {
   Inter_400Regular,
@@ -17,6 +18,13 @@ import MessengerBootstrap from '../src/features/messaging/components/MessengerBo
 import CallOverlay from '../src/features/messaging/calls/CallOverlay';
 
 SplashScreen.preventAutoHideAsync();
+
+// Which role may open which top-level route group.
+const GROUP_ROLE: Record<string, string> = {
+  '(military)': UserRole.MILITARY,
+  '(landlord)': UserRole.LANDLORD,
+  '(service-provider)': UserRole.SERVICE_PROVIDER,
+};
 
 function AuthGuard() {
   const { isAuthenticated, isReady, user } = useAuth();
@@ -37,6 +45,12 @@ function AuthGuard() {
       // kept in one shared helper (getPostAuthRoute) so the two guards
       // can never disagree with each other again.
       router.replace(getPostAuthRoute(user));
+    } else if (isAuthenticated && user) {
+      // Signed in: never let a user wander into another role's screens.
+      const requiredRole = segments[0] ? GROUP_ROLE[segments[0]] : undefined;
+      if (requiredRole && user.role !== requiredRole) {
+        router.replace(getPostAuthRoute(user));
+      }
     }
   }, [isAuthenticated, isReady, user, segments]);
 

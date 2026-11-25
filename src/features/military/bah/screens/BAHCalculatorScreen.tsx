@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import {
   View,
@@ -26,10 +26,13 @@ import {
   BAHSelectionOption,
 } from '../components/BAHSelectionSheet';
 
-import {
-  MILITARY_RANKS,
-  MILITARY_DUTY_STATIONS,
-} from '../constants/bahData';
+import { MILITARY_RANKS } from '../constants/bahData';
+
+import { InstallationPickerModal } from '../../destination/InstallationPickerModal';
+import type { ApiInstallation } from '../../destination/installationsApi';
+import { useDestination, cityName } from '../../destination/useDestination';
+import { reverseGeocodeZip } from '@/services/googlePlaces';
+import { useToast } from '@/shared/hooks/useToast';
 
 type PickerType = 'rank' | 'dutyStation' | null;
 
@@ -45,6 +48,9 @@ export default function BAHCalculatorScreen() {
 
     dutyStation,
     setDutyStation,
+
+    stationCity,
+    setStationCity,
 
     zipCode,
     setZipCode,
@@ -76,27 +82,48 @@ export default function BAHCalculatorScreen() {
     [],
   );
 
-  const stationOptions = useMemo<BAHSelectionOption[]>(
-    () =>
-      MILITARY_DUTY_STATIONS.map((station) => ({
-        value: station,
-        label: station,
-      })),
-    [],
-  );
+  const toast = useToast();
+
+  // Start from the family's destination: its installation and ZIP are the
+  // most likely thing they want a BAH rate for.
+  const destination = useDestination();
+  const prefilled = useRef(false);
+  useEffect(() => {
+    if (prefilled.current || destination.loading || !destination.hasDestination) return;
+    prefilled.current = true;
+    if (destination.installationName) setDutyStation(destination.installationName);
+    if (destination.city) setStationCity(destination.city);
+    if (destination.zip) setZipCode(destination.zip.slice(0, 5));
+  }, [destination, setDutyStation, setStationCity, setZipCode]);
 
   const handleRankSelect = (selectedRank: string) => {
-    if (selectedRank !== rank) {
-      setDutyStation('');
-    }
-
     setRank(selectedRank);
     setActivePicker(null);
   };
 
-  const handleStationSelect = (selectedStation: string) => {
-    setDutyStation(selectedStation);
+  // Picking a station sets the station AND the ZIP the rate is looked up by.
+  const handleStationSelect = async (station: ApiInstallation | null) => {
     setActivePicker(null);
+    if (!station) {
+      setDutyStation('');
+      setStationCity('');
+      return;
+    }
+    setDutyStation(station.name);
+    setStationCity(cityName(station.city));
+    const [lat, lng] = (station.gpsCoordinates ?? '').split(',').map((n) => Number(n.trim()));
+    if (Number.isFinite(lat) && Number.isFinite(lng)) {
+      try {
+        const zip = await reverseGeocodeZip(lat, lng);
+        if (zip) {
+          setZipCode(zip);
+          return;
+        }
+      } catch {
+        // fall through to the manual hint
+      }
+    }
+    toast.info('Enter the ZIP code for this station');
   };
 
   return (
@@ -150,10 +177,6 @@ export default function BAHCalculatorScreen() {
               setActivePicker('rank');
             }}
             onDutyStationPress={() => {
-              if (!rank) {
-                return;
-              }
-
               setActivePicker('dutyStation');
             }}
             onZipCodeChange={setZipCode}
@@ -217,13 +240,14 @@ export default function BAHCalculatorScreen() {
                 result={result}
                 onFindProperties={() => {
                   router.push(
-                    '/(military)/pcs' as any,
+                    '/(military)/properties' as any,
                   );
                 }}
               />
 
               <BudgetProperties
                 bahRate={result.monthlyRate}
+                city={stationCity}
               />
             </>
           )}
@@ -246,17 +270,11 @@ export default function BAHCalculatorScreen() {
       />
 
       {/* Duty Station Selector */}
-      <BAHSelectionSheet
+      <InstallationPickerModal
         visible={activePicker === 'dutyStation'}
         title="Select Duty Station"
-        subtitle={
-          rank
-            ? `Military Rank: ${rank}`
-            : undefined
-        }
-        icon="location-outline"
-        options={stationOptions}
-        selectedValue={dutyStation}
+        selectedId={null}
+        allowClear={false}
         onSelect={handleStationSelect}
         onClose={() => {
           setActivePicker(null);

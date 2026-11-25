@@ -94,7 +94,11 @@ export default function MyListingsScreen() {
           </View>
         ) : (
           listings.map((item) => (
-            <View key={item.id} style={styles.card}>
+            <Pressable
+              key={item.id}
+              onPress={() => router.push(ROUTES.SERVICE_PROVIDER.LISTING_DETAILS(item.id) as any)}
+              style={styles.card}
+            >
               <View style={styles.cardHeader}>
                 <View style={{ flex: 1, marginRight: 8 }}>
                   <Text style={styles.listingTitle}>{item.title}</Text>
@@ -136,12 +140,19 @@ export default function MyListingsScreen() {
                 </View>
 
                 <View style={styles.actions}>
+                  <Pressable
+                    onPress={() => router.push(ROUTES.SERVICE_PROVIDER.LISTING_DETAILS(item.id) as any)}
+                    style={styles.delBtn}
+                    accessibilityLabel="Edit listing"
+                  >
+                    <Ionicons name="create-outline" size={16} color="#163B73" />
+                  </Pressable>
                   <Pressable onPress={() => handleDelete(item)} style={styles.delBtn}>
                     <Ionicons name="trash-outline" size={16} color="#DC2626" />
                   </Pressable>
                 </View>
               </View>
-            </View>
+            </Pressable>
           ))
         )}
       </View>

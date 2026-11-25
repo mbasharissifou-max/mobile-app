@@ -85,7 +85,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, [isReady, token]);
 
   useEffect(() => {
-    registerSessionExpiredHandler(() => {
+    registerSessionExpiredHandler((reason) => {
+      if (reason === 'suspended') {
+        toastError('Account suspended', 'Your account has been suspended. Please contact support for help.');
+      }
       setUser(null);
       setToken(null);
       AsyncStorage.removeItem(USER_CACHE_KEY).catch(() => {});

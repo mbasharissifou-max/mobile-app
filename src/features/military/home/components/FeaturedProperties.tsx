@@ -132,9 +132,11 @@ interface FeaturedPropertiesProps {
   properties: Property[];
   /** Calls POST /properties/:id/save — replaces the old local useState. */
   onToggleSave: (id: string) => void;
+  /** Destination name when one is set, e.g. "Fort Carson". */
+  destinationLabel?: string | null;
 }
 
-export const FeaturedProperties = ({ properties, onToggleSave }: FeaturedPropertiesProps) => {
+export const FeaturedProperties = ({ properties, onToggleSave, destinationLabel }: FeaturedPropertiesProps) => {
   const router = useRouter();
 
   return (
@@ -142,9 +144,9 @@ export const FeaturedProperties = ({ properties, onToggleSave }: FeaturedPropert
       {/* --- HEADER --- */}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, marginBottom: 12 }}>
         <Text style={{ fontSize: 17, fontWeight: '700', color: colors.textPrimary }}>
-          Featured Properties
+          {destinationLabel ? `New homes near ${destinationLabel}` : 'New Listings'}
         </Text>
-       <Pressable onPress={() => router.push('/(military)/properties/featured-properties' as any)}>
+       <Pressable onPress={() => router.push('/(military)/properties' as any)}>
           <Text style={{ fontSize: 13, fontWeight: '600', color: colors.primaryLight }}>See All</Text>
         </Pressable>
       </View>

@@ -28,6 +28,8 @@ export interface RegisterInput {
   email: string;
   password: string;
   phone?: string;
+  /** Recorded server-side as termsAcceptedAt. */
+  acceptedTerms?: boolean;
   image?: { uri: string; name: string; type: string };
 }
 
@@ -142,6 +144,7 @@ function buildRegisterForm(input: RegisterInput): FormData {
   form.append('email', input.email);
   form.append('password', input.password);
   if (input.phone) form.append('phone', input.phone);
+  if (input.acceptedTerms) form.append('acceptedTerms', 'true');
   if (input.image) {
     form.append('image', toFormDataPart(input.image), input.image.name);
   }

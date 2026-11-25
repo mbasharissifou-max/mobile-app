@@ -12,6 +12,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
+import { useAuth } from '@/shared/context/AuthContext';
 
 import { useVerification } from '../hooks/useVerification';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
@@ -19,7 +20,11 @@ import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
 export default function VerificationScreen() {
   const router = useRouter();
 
+  const { logout } = useAuth();
   const {
+    status,
+    rejectionReason,
+    uploadedDocs,
     steps,
     documents,
     overallProgress,
@@ -57,8 +62,8 @@ export default function VerificationScreen() {
             <View style={s.header}>
         <View style={s.headerLeft}>
           <Pressable
-            onPress={() => router.back()}
-            style={s.backButton}
+            onPress={() => (status && status !== 'approved' ? undefined : router.back())}
+            style={[s.backButton, status && status !== 'approved' ? { opacity: 0 } : null]}
             hitSlop={8}
           >
             <Ionicons
@@ -73,6 +78,32 @@ export default function VerificationScreen() {
           </Text>
         </View>
       </View>
+        {status === 'rejected' ? (
+          <View style={s.rejectCard}>
+            <View style={s.rejectHeader}>
+              <Ionicons name="alert-circle" size={18} color="#DC2626" />
+              <Text style={s.rejectTitle}>Your verification was not approved</Text>
+            </View>
+            <Text style={s.rejectReason}>
+              {rejectionReason?.trim() || 'No reason was given. Please contact support if you need details.'}
+            </Text>
+            <Text style={s.rejectHint}>
+              Upload corrected or additional documents below, then resubmit for review.
+            </Text>
+          </View>
+        ) : status === 'pending' ? (
+          <View style={[s.rejectCard, s.pendingCard]}>
+            <View style={s.rejectHeader}>
+              <Ionicons name="time-outline" size={18} color="#D97706" />
+              <Text style={[s.rejectTitle, { color: '#B45309' }]}>Under review</Text>
+            </View>
+            <Text style={s.rejectHint}>
+              Our team is reviewing your documents. You will get a notification as soon as it is decided.
+              You can still add documents below.
+            </Text>
+          </View>
+        ) : null}
+
         {/* ── Verification Status ───────────────────────────── */}
         <View style={s.statusCard}>
           <View style={s.statusHeader}>
@@ -86,9 +117,21 @@ export default function VerificationScreen() {
               </Text>
             </View>
 
-            <View style={s.reviewBadge}>
-              <Text style={s.reviewBadgeText}>
-                In Review
+            <View
+              style={[
+                s.reviewBadge,
+                status === 'rejected' && { backgroundColor: 'rgba(239, 68, 68, 0.12)' },
+                status === 'approved' && { backgroundColor: 'rgba(34, 197, 94, 0.15)' },
+              ]}
+            >
+              <Text
+                style={[
+                  s.reviewBadgeText,
+                  status === 'rejected' && { color: '#DC2626' },
+                  status === 'approved' && { color: '#16A34A' },
+                ]}
+              >
+                {status === 'rejected' ? 'Needs changes' : status === 'approved' ? 'Verified' : 'In Review'}
               </Text>
             </View>
           </View>
@@ -119,6 +162,18 @@ export default function VerificationScreen() {
             </Text>
           </View>
         </View>
+
+        {uploadedDocs.length > 0 ? (
+          <View style={s.uploadedCard}>
+            <Text style={s.uploadedHeading}>Documents on file</Text>
+            {uploadedDocs.map((d) => (
+              <View key={d.id} style={s.uploadedRow}>
+                <Ionicons name="document-text-outline" size={14} color="#6B7FA3" />
+                <Text style={s.documentText}>{d.label}</Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
 
         {/* ── Property Verification ─────────────────────────── */}
         <View style={s.propertyCard}>
@@ -355,16 +410,64 @@ export default function VerificationScreen() {
             style={s.submitButton}
           >
             <Text style={s.submitButtonText}>
-              Submit Verification
+              {status === 'rejected' ? 'Resubmit for Review' : 'Submit Verification'}
             </Text>
           </LinearGradient>
         </Pressable>
+
+        {status && status !== 'approved' ? (
+          <Pressable onPress={() => void logout()} style={s.signOut}>
+            <Text style={s.signOutText}>Sign out</Text>
+          </Pressable>
+        ) : null}
       </ScrollView>
     </ScreenWrapper>
   );
 }
 
 const s = StyleSheet.create({
+  rejectCard: {
+    padding: 16,
+    marginBottom: 16,
+    backgroundColor: '#FEF2F2',
+    borderWidth: 1,
+    borderColor: 'rgba(239, 68, 68, 0.25)',
+    borderRadius: 16,
+  },
+  pendingCard: {
+    backgroundColor: '#FFFBEB',
+    borderColor: 'rgba(245, 158, 11, 0.3)',
+  },
+  rejectHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  rejectTitle: { fontFamily: 'Inter_700Bold', fontSize: 14, color: '#B91C1C' },
+  rejectReason: {
+    marginTop: 8,
+    fontFamily: 'Inter_500Medium',
+    fontSize: 13,
+    lineHeight: 19,
+    color: '#7F1D1D',
+  },
+  rejectHint: {
+    marginTop: 8,
+    fontFamily: 'Inter_400Regular',
+    fontSize: 12,
+    lineHeight: 18,
+    color: '#6B7FA3',
+  },
+  uploadedCard: {
+    marginTop: 16,
+    padding: 16,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(22, 59, 115, 0.1)',
+    gap: 8,
+  },
+  uploadedHeading: { fontFamily: 'Inter_700Bold', fontSize: 14, color: '#1A2A3A' },
+  uploadedRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  signOut: { marginTop: 16, alignItems: 'center', padding: 8 },
+  signOutText: { fontFamily: 'Inter_600SemiBold', fontSize: 13, color: '#6B7FA3' },
+
   // ── Header ───────────────────────────────────────────────────
   header: {
     minHeight: 100,

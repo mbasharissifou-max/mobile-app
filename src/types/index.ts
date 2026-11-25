@@ -31,6 +31,9 @@ export interface MilitaryProfileSummary {
   movingDate: string;
   currentCity?: string;
   destinationCity?: string;
+  destinationInstallationId?: string | null;
+  currentInstallationId?: string | null;
+  destinationZip?: string | null;
 }
 
 export interface User {

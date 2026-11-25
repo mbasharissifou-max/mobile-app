@@ -5,9 +5,9 @@
 // so mounting this alongside those doesn't trigger a second network call)
 // plus the PCS tab's own create/update/delete mutations (pcsApi.ts).
 //
-// Keeps the exact same return shape the mock version had (currentMove,
-// pendingTasks, allTasks, markCompleted, deleteTask, addTask) so
-// PCSDashboardScreen, NewTaskScreen and TaskDetailsScreen need no changes.
+// The write helpers (markCompleted, reopenTask, deleteTask, addTask,
+// updateTask) return promises that REJECT when the server call fails, so
+// screens only show a success toast / navigate back after a real save.
 
 import { useCallback, useMemo } from 'react';
 import { useGetPcsDashboardQuery } from '../../home/services/homeApi';
@@ -30,25 +30,34 @@ export function usePCSDashboard() {
   const allTasks = dashboard?.tasks ?? [];
   const pendingTasks = allTasks.filter((t) => t.status !== 'Completed');
 
+  const completedTasks = allTasks.filter((t) => t.status === 'Completed');
+
   const markCompleted = useCallback(
-    (id: string) => {
-      updateTaskMutation({ taskId: id, status: statusToApi('Completed') });
+    async (id: string) => {
+      await updateTaskMutation({ taskId: id, status: statusToApi('Completed') }).unwrap();
+    },
+    [updateTaskMutation],
+  );
+
+  const reopenTask = useCallback(
+    async (id: string) => {
+      await updateTaskMutation({ taskId: id, status: statusToApi('Pending') }).unwrap();
     },
     [updateTaskMutation],
   );
 
   const deleteTask = useCallback(
-    (id: string) => {
-      deleteTaskMutation(id);
+    async (id: string) => {
+      await deleteTaskMutation(id).unwrap();
     },
     [deleteTaskMutation],
   );
 
   const addTask = useCallback(
-    (task: Omit<PCSTask, 'id' | 'createdAt'>) => {
+    async (task: Omit<PCSTask, 'id' | 'createdAt'>) => {
       const moveId = data?.move?.id;
-      if (!moveId) return; // no active move — nothing to attach the task to
-      createTaskMutation({
+      if (!moveId) throw new Error('Set up your move before adding tasks.');
+      await createTaskMutation({
         moveId,
         name: task.name,
         description: task.description || undefined,
@@ -57,21 +66,40 @@ export function usePCSDashboard() {
         dueDate: task.dueDate || undefined,
         reminder: task.reminder || undefined,
         notes: task.notes || undefined,
-      });
+      }).unwrap();
     },
     [createTaskMutation, data?.move?.id],
+  );
+
+  const updateTask = useCallback(
+    async (id: string, task: Omit<PCSTask, 'id' | 'createdAt' | 'status'>) => {
+      await updateTaskMutation({
+        taskId: id,
+        name: task.name,
+        description: task.description ?? '',
+        category: categoryToApi(task.category),
+        priority: priorityToApi(task.priority),
+        dueDate: task.dueDate || undefined,
+        reminder: task.reminder ?? '',
+        notes: task.notes ?? '',
+      }).unwrap();
+    },
+    [updateTaskMutation],
   );
 
   return {
     currentMove: dashboard?.currentMove ?? null,
     pendingTasks,
     allTasks,
+    completedTasks,
     loading: isLoading,
     error: error ? ((error as { message?: string }).message ?? 'Could not load your PCS move.') : null,
     hasMove: !!data?.move,
     refetch,
     markCompleted,
+    reopenTask,
     deleteTask,
     addTask,
+    updateTask,
   };
 }

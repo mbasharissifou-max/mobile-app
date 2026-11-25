@@ -1,6 +1,7 @@
 // app/(landlord)/_layout.tsx
 import React from 'react';
 import { Tabs, usePathname, router } from 'expo-router';
+import { useGetMyVerificationQuery } from '../../src/features/landlord/verification/services/verificationApi';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../../src/shared/theme';
 const TAB_BAR_STYLE = {
@@ -37,6 +38,19 @@ const HIDE_TAB_ON: string[] = [
 export default function LandlordLayout() {
   const pathname = usePathname();
   const shouldHide = HIDE_TAB_ON.some((seg) => pathname.includes(seg));
+
+  // Landlords whose verification is pending or was rejected can sign in, but
+  // only see the verification screen (status, rejection reason, resubmit).
+  // No record (older accounts) or a failed lookup never blocks anyone.
+  const { data: verification } = useGetMyVerificationQuery(undefined, {
+    refetchOnMountOrArgChange: true,
+  });
+  const blocked = !!verification && verification.status !== 'approved';
+  React.useEffect(() => {
+    if (blocked && !pathname.includes('/verification')) {
+      router.replace('/(landlord)/verification' as any);
+    }
+  }, [blocked, pathname]);
   return (
     <Tabs
       screenOptions={{

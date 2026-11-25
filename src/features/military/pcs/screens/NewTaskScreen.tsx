@@ -1,5 +1,5 @@
 // src/features/military/pcs/screens/NewTaskScreen.tsx
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -10,7 +10,7 @@ import {
   Modal,
   FlatList,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '@/shared/theme/colors';
@@ -19,6 +19,7 @@ import { DatePickerInput } from '@/features/auth/components/DatePickerInput';
 import { useNewTask } from '../hooks/useNewTask';
 import { usePCSDashboard } from '../hooks/usePCSDashboard';
 import { useToast } from '@/shared/hooks/useToast';
+import { apiErrorMessage } from '@/store/apiError';
 import CategoryChipGrid from '../components/CategoryChipGrid';
 import PrioritySelector from '../components/PrioritySelector';
 import { REMINDER_OPTIONS } from '../constants/pcsData';
@@ -41,8 +42,22 @@ function formatDateLabel(date: Date): string {
 export default function NewTaskScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { addTask } = usePCSDashboard();
-  const { form, setField, toggleCategory, selectPriority, reset, isValid } = useNewTask();
+  // /pcs/new-task            -> add a task
+  // /pcs/new-task?id=<taskId> -> edit that task
+  const { id: editId } = useLocalSearchParams<{ id?: string }>();
+  const { addTask, updateTask, allTasks } = usePCSDashboard();
+  const { form, setField, toggleCategory, selectPriority, reset, load, isValid } = useNewTask();
+  const editing = editId ? allTasks.find((t) => t.id === editId) : undefined;
+  const isEdit = !!editId;
+  const loaded = useRef(false);
+  const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    if (editing && !loaded.current) {
+      loaded.current = true;
+      load(editing);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editing]);
   const toast = useToast();
   const [reminderOpen, setReminderOpen] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -57,21 +72,33 @@ export default function NewTaskScreen() {
     setField('dueDate', toIsoDate(date));
   };
 
-  const handleSave = () => {
-    if (!isValid || !form.category || !form.priority) return;
-    addTask({
-      name: form.name.trim(),
-      description: form.description.trim(),
-      category: form.category,
-      priority: form.priority,
-      status: 'Pending' as TaskStatus,
-      dueDate: form.dueDate || new Date().toISOString().split('T')[0],
-      reminder: form.reminder,
-      notes: form.notes.trim(),
-    });
-    reset();
-    toast.success('Task Added!', 'Your new task has been saved.');
-    router.back();
+  const handleSave = async () => {
+    if (saving || !isValid || !form.category || !form.priority) return;
+    setSaving(true);
+    try {
+      const fields = {
+        name: form.name.trim(),
+        description: form.description.trim(),
+        category: form.category,
+        priority: form.priority,
+        dueDate: form.dueDate || new Date().toISOString().split('T')[0],
+        reminder: form.reminder,
+        notes: form.notes.trim(),
+      };
+      if (isEdit && editId) {
+        await updateTask(editId, fields);
+        toast.success('Task updated', 'Your changes have been saved.');
+      } else {
+        await addTask({ ...fields, status: 'Pending' as TaskStatus });
+        toast.success('Task Added!', 'Your new task has been saved.');
+      }
+      reset();
+      router.back();
+    } catch (e) {
+      toast.error(isEdit ? 'Could not update task' : 'Could not add task', apiErrorMessage(e, 'Please try again.'));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -90,7 +117,7 @@ export default function NewTaskScreen() {
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
           <Ionicons name="arrow-back" size={17} color="#163B73" />
         </TouchableOpacity>
-        <Text style={styles.heading}>New Task</Text>
+        <Text style={styles.heading}>{isEdit ? 'Edit Task' : 'New Task'}</Text>
         <View style={{ width: 36 }} />
       </View>
         <View style={styles.card}>
@@ -187,12 +214,12 @@ export default function NewTaskScreen() {
           <Text style={styles.cancelText}>Cancel</Text>
         </TouchableOpacity>
         <TouchableOpacity
-          style={[styles.saveBtn, !isValid && styles.saveBtnDisabled]}
+          style={[styles.saveBtn, (!isValid || saving) && styles.saveBtnDisabled]}
           onPress={handleSave}
-          disabled={!isValid}
+          disabled={!isValid || saving}
           activeOpacity={0.8}
         >
-          <Text style={styles.saveText}>Save Task</Text>
+          <Text style={styles.saveText}>{saving ? 'Saving…' : isEdit ? 'Save Changes' : 'Save Task'}</Text>
         </TouchableOpacity>
       </View>
       </ScrollView>

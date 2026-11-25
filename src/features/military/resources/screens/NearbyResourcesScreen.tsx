@@ -7,6 +7,7 @@ import {
   TextInput,
   StyleSheet,
   Linking,
+  Pressable,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -30,6 +31,10 @@ export default function NearbyResourcesScreen() {
     handleCategoryChange,
     isSearchingNearby,
     locationStatus,
+    nearLabel,
+    canSwitchLocation,
+    useMyLocation,
+    setUseMyLocation,
     refetch,
   } = useResources();
   const { refreshControl } = usePullToRefresh(refetch);
@@ -65,6 +70,16 @@ export default function NearbyResourcesScreen() {
         <View style={styles.headerSpacer} />
       </View>
 
+      {canSwitchLocation ? (
+        <Pressable style={styles.nearRow} onPress={() => setUseMyLocation(!useMyLocation)}>
+          <Ionicons name={nearLabel ? 'flag' : 'locate'} size={15} color={colors.primary} />
+          <Text style={styles.nearText} numberOfLines={1}>
+            {nearLabel ? `Near ${nearLabel}` : 'Near your current location'}
+          </Text>
+          <Text style={styles.nearAction}>{nearLabel ? 'Use my location' : 'Use my destination'}</Text>
+        </Pressable>
+      ) : null}
+
       {/* Search */}
       <View style={styles.searchContainer}>
         <GlassCard style={styles.searchBar}>
@@ -93,7 +108,7 @@ export default function NearbyResourcesScreen() {
             title={isSearchingNearby ? 'Searching near you…' : 'No resources found'}
             subtitle={
               locationStatus === 'denied'
-                ? 'Allow location access to see places near you'
+                ? 'Allow location access to see places near you, or set a destination in your profile'
                 : 'Try a different category or search'
             }
           />
@@ -131,6 +146,28 @@ const styles = StyleSheet.create({
   },
   headerSpacer: {
     width: 36,
+  },
+  nearRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginHorizontal: 20,
+    marginBottom: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 12,
+    backgroundColor: 'rgba(22, 59, 115, 0.07)',
+  },
+  nearText: {
+    flex: 1,
+    fontSize: 13,
+    fontFamily: 'Inter_500Medium',
+    color: colors.primary,
+  },
+  nearAction: {
+    fontSize: 12,
+    fontFamily: 'Inter_600SemiBold',
+    color: colors.primaryLight,
   },
   searchContainer: {
     paddingHorizontal: 20,

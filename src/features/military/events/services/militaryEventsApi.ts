@@ -23,8 +23,13 @@ export const militaryEventsApi = createApi({
   baseQuery: apiBaseQuery,
   tagTypes: ['CommunityEvents', 'MyRsvps'],
   endpoints: (builder) => ({
-    listUpcomingEvents: builder.query<{ items: ApiCommunityEvent[] }, void>({
-      query: () => ({ url: '/events', method: 'GET', params: { upcoming: true, pageSize: 50 } }),
+    /** `location` is matched (case-insensitive) against the event's location text. */
+    listUpcomingEvents: builder.query<{ items: ApiCommunityEvent[] }, { location?: string } | void>({
+      query: (args) => ({
+        url: '/events',
+        method: 'GET',
+        params: { upcoming: true, pageSize: 50, ...(args && args.location ? { location: args.location } : {}) },
+      }),
       providesTags: ['CommunityEvents'],
     }),
     getCommunityEvent: builder.query<ApiCommunityEvent, string>({

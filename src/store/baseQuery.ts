@@ -90,8 +90,9 @@ function mergeEnvelopeMessage(envelope: BackendSuccessEnvelope<unknown>): unknow
 // Called when a refresh attempt fails (refresh token itself expired/
 // invalid) — wired up by AuthContext at startup so the app can drop back
 // to the login screen.
-let onSessionExpired: (() => void) | null = null;
-export function registerSessionExpiredHandler(handler: () => void) {
+export type SessionEndReason = 'expired' | 'suspended';
+let onSessionExpired: ((reason: SessionEndReason) => void) | null = null;
+export function registerSessionExpiredHandler(handler: (reason: SessionEndReason) => void) {
   onSessionExpired = handler;
 }
 
@@ -171,6 +172,20 @@ export const apiBaseQuery: BaseQueryFn<
       url.includes('/auth/login') || url.includes('/auth/refresh') || url.includes('/auth/register');
 
     if (status === 401 && !isAuthEndpoint) {
+      // A suspended account gets its own message instead of "Session expired".
+      const first = fetchError.data as BackendErrorEnvelope | undefined;
+      if (first?.message && /suspended/i.test(first.message)) {
+        refreshPromise = null;
+        await clearStoredTokens();
+        onSessionExpired?.('suspended');
+        return {
+          error: {
+            message: 'Your account has been suspended. Please contact support for help.',
+            code: 'ACCOUNT_SUSPENDED',
+            statusCode: 401,
+          },
+        };
+      }
       try {
         refreshPromise = refreshPromise ?? refreshAccessToken();
         await refreshPromise;
@@ -190,16 +205,24 @@ export const apiBaseQuery: BaseQueryFn<
         }
         const envelope = retryResult.data as BackendSuccessEnvelope<unknown>;
         return { data: mergeEnvelopeMessage(envelope) };
-      } catch {
+      } catch (refreshError) {
         refreshPromise = null;
         await clearStoredTokens();
-        onSessionExpired?.();
+        const suspended =
+          refreshError instanceof Error && /suspended/i.test(refreshError.message);
+        onSessionExpired?.(suspended ? 'suspended' : 'expired');
         return {
-          error: {
-            message: 'Session expired. Please sign in again.',
-            code: 'SESSION_EXPIRED',
-            statusCode: 401,
-          },
+          error: suspended
+            ? {
+                message: 'Your account has been suspended. Please contact support for help.',
+                code: 'ACCOUNT_SUSPENDED',
+                statusCode: 401,
+              }
+            : {
+                message: 'Session expired. Please sign in again.',
+                code: 'SESSION_EXPIRED',
+                statusCode: 401,
+              },
         };
       }
     }

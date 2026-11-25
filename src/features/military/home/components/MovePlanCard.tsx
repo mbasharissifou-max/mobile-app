@@ -1,5 +1,6 @@
 ﻿import React from "react";
-import { View, Text, StyleSheet, useWindowDimensions } from "react-native";
+import { View, Text, StyleSheet, useWindowDimensions, Pressable } from "react-native";
+import { useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { colors } from '../../../../shared/theme';
@@ -12,6 +13,7 @@ interface MovePlanCardProps {
 
 export const MovePlanCard = ({ movePlan }: MovePlanCardProps) => {
   const { width } = useWindowDimensions();
+  const router = useRouter();
 
   // Dynamic Scaling Multiplier (Base screen width = 375px)
   const scale = width / 375;
@@ -39,7 +41,7 @@ export const MovePlanCard = ({ movePlan }: MovePlanCardProps) => {
   const progressPercent = movePlan?.progressPercent ?? 0;
 
   return (
-    <View style={styles.outerContainer}>
+    <Pressable style={styles.outerContainer} onPress={() => router.navigate('/(military)/pcs' as any)} accessibilityRole="button" accessibilityLabel="Open your PCS plan">
       <LinearGradient
         colors={["rgba(22, 59, 115, 0.92)", "rgba(39, 93, 173, 0.85)"]}
         start={{ x: 0, y: 0 }}
@@ -156,7 +158,7 @@ export const MovePlanCard = ({ movePlan }: MovePlanCardProps) => {
           </View>
         </View>
       </LinearGradient>
-    </View>
+    </Pressable>
   );
 };
 

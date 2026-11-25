@@ -15,6 +15,7 @@ import { colors } from '@/shared/theme/colors';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
 import { usePCSDashboard } from '../hooks/usePCSDashboard';
 import { useToast } from '@/shared/hooks/useToast';
+import { apiErrorMessage } from '@/store/apiError';
 import { ConfirmModal } from '@/shared/components/ui/ConfirmModal';
 import TaskInfoRow from '../components/TaskInfoRow';
 import TaskBadges from '../components/TaskBadges';
@@ -23,13 +24,14 @@ export default function TaskDetailsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { allTasks, markCompleted, deleteTask, refetch } = usePCSDashboard();
+  const { allTasks, markCompleted, reopenTask, deleteTask, refetch } = usePCSDashboard();
   const { refreshControl } = usePullToRefresh(refetch);
   const toast = useToast();
 
   const task = allTasks.find((t) => t.id === id);
   const [descExpanded, setDescExpanded] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   if (!task) {
     return (
@@ -46,10 +48,47 @@ export default function TaskDetailsScreen() {
       year: 'numeric',
     });
 
-  const handleMarkComplete = () => {
-    markCompleted(task.id);
-    toast.success('Task Completed!', 'Great job staying on top of your PCS.');
-    router.back();
+  const handleMarkComplete = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await markCompleted(task.id);
+      toast.success('Task Completed!', 'Great job staying on top of your PCS.');
+      router.back();
+    } catch (e) {
+      toast.error('Could not complete task', apiErrorMessage(e, 'Please try again.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleReopen = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await reopenTask(task.id);
+      toast.success('Task reopened', 'It is back on your to-do list.');
+      router.back();
+    } catch (e) {
+      toast.error('Could not reopen task', apiErrorMessage(e, 'Please try again.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await deleteTask(task.id);
+      setShowDeleteModal(false);
+      router.back();
+    } catch (e) {
+      setShowDeleteModal(false);
+      toast.error('Could not delete task', apiErrorMessage(e, 'Please try again.'));
+    } finally {
+      setBusy(false);
+    }
   };
 
   const handleDelete = () => {
@@ -75,7 +114,12 @@ export default function TaskDetailsScreen() {
           <Ionicons name="arrow-back" size={20} color="#1E3A5F" />
         </TouchableOpacity>
         <Text style={styles.heading}>Task Details</Text>
-        <View style={{ width: 40 }} />
+        <TouchableOpacity
+          style={styles.backBtn}
+          onPress={() => router.push({ pathname: '/(military)/pcs/new-task', params: { id: task.id } })}
+        >
+          <Ionicons name="create-outline" size={20} color="#1E3A5F" />
+        </TouchableOpacity>
       </View>
         {/* ── Card 1: Main info ── */}
         <View style={styles.card}>
@@ -158,9 +202,13 @@ export default function TaskDetailsScreen() {
         
       {/* Fixed footer */}
       <View style={[styles.footer, { paddingBottom: insets.bottom + 8 }]}>
-        {task.status !== 'Completed' && (
-          <TouchableOpacity style={styles.primaryBtn} onPress={handleMarkComplete} activeOpacity={0.8}>
+        {task.status !== 'Completed' ? (
+          <TouchableOpacity style={[styles.primaryBtn, busy && { opacity: 0.6 }]} onPress={handleMarkComplete} disabled={busy} activeOpacity={0.8}>
             <Text style={styles.primaryBtnText}>Mark as Completed</Text>
+          </TouchableOpacity>
+        ) : (
+          <TouchableOpacity style={[styles.primaryBtn, busy && { opacity: 0.6 }]} onPress={handleReopen} disabled={busy} activeOpacity={0.8}>
+            <Text style={styles.primaryBtnText}>Reopen Task</Text>
           </TouchableOpacity>
         )}
         <TouchableOpacity style={styles.deleteBtn} onPress={handleDelete} activeOpacity={0.7}>
@@ -178,11 +226,7 @@ export default function TaskDetailsScreen() {
         cancelLabel="Keep Task"
         icon="trash-outline"
         variant="danger"
-        onConfirm={() => {
-          deleteTask(task.id);
-          setShowDeleteModal(false);
-          router.back();
-        }}
+        onConfirm={handleConfirmDelete}
         onCancel={() => setShowDeleteModal(false)}
       />
     </ScreenWrapper>

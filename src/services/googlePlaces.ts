@@ -123,3 +123,14 @@ export async function reverseGeocode(lat: number, lng: number): Promise<string> 
 
   return feature.properties.formatted;
 }
+
+/** ZIP / postal code at a point, or null when Geoapify has none. */
+export async function reverseGeocodeZip(lat: number, lng: number): Promise<string | null> {
+  assertApiKey();
+  const url = `${REVERSE_URL}?lat=${lat}&lon=${lng}&apiKey=${GEOAPIFY_API_KEY}`;
+  const response = await fetch(url);
+  if (!response.ok) return null;
+  const data = (await response.json()) as { features?: { properties: { postcode?: string } }[] };
+  const zip = data.features?.[0]?.properties?.postcode?.match(/^\d{5}/)?.[0];
+  return zip ?? null;
+}

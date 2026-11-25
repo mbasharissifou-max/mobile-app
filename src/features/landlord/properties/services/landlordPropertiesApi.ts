@@ -99,6 +99,17 @@ export const landlordPropertiesApi = createApi({
       query: (id) => ({ url: `/landlord/properties/${id}/remove`, method: 'POST' }),
       invalidatesTags: ['MyProperties'],
     }),
+    setListingStatus: builder.mutation<
+      unknown,
+      { id: string; listingStatus: 'available' | 'occupied' }
+    >({
+      query: ({ id, listingStatus }) => ({
+        url: `/landlord/properties/${id}/listing-status`,
+        method: 'PATCH',
+        body: { listingStatus },
+      }),
+      invalidatesTags: ['MyProperties'],
+    }),
     submitMyProperty: builder.mutation<unknown, string>({
       query: (id) => ({ url: `/landlord/properties/${id}/submit`, method: 'POST' }),
       invalidatesTags: ['MyProperties'],
@@ -234,4 +245,5 @@ export const {
   useUploadPropertyImageMutation,
   useUploadPropertyDocumentMutation,
   useSubmitMyPropertyMutation,
+  useSetListingStatusMutation,
 } = landlordPropertiesApi;

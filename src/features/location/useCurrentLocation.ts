@@ -14,13 +14,14 @@ const FIVE_MIN = 5 * 60 * 1000;
 let cached: (Coords & { at: number }) | null = null;
 const round = (n: number) => Math.round(n * 1000) / 1000;
 
-export function useCurrentLocation(): { coords: Coords | null; status: LocationStatus } {
+/** `enabled=false` skips the permission prompt and lookup entirely. */
+export function useCurrentLocation(enabled = true): { coords: Coords | null; status: LocationStatus } {
   const fresh = cached && Date.now() - cached.at < FIVE_MIN ? cached : null;
   const [coords, setCoords] = useState<Coords | null>(fresh ? { lat: fresh.lat, lng: fresh.lng } : null);
   const [status, setStatus] = useState<LocationStatus>(fresh ? 'granted' : 'loading');
 
   useEffect(() => {
-    if (coords) return;
+    if (!enabled || coords) return;
     let cancelled = false;
     (async () => {
       try {
@@ -44,7 +45,7 @@ export function useCurrentLocation(): { coords: Coords | null; status: LocationS
     return () => {
       cancelled = true;
     };
-  }, [coords]);
+  }, [coords, enabled]);
 
   return { coords, status };
 }

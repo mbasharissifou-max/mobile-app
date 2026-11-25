@@ -102,6 +102,7 @@ export interface ApiPaginated<T> {
 export interface BrowsePropertiesArgs {
   page?: number;
   pageSize?: number;
+  city?: string;
 }
 
 export const homeApi = createApi({

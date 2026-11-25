@@ -26,6 +26,14 @@ const ACCOUNT_SECTION: MenuSectionData = {
       iconColor: '#EF4444',
       route: '/(military)/profile/settings/change-password',
     },
+    {
+      id: 'security',
+      icon: 'shield-checkmark-outline',
+      label: 'Security & Delete Account',
+      iconBg: '#FEF2F2',
+      iconColor: '#EF4444',
+      route: '/(military)/profile/settings/security',
+    },
   ],
 };
 

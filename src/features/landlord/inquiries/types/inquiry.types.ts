@@ -12,6 +12,8 @@ export interface Inquiry {
   budgetMax: number;
   familySize: number;
   message: string;
+  phone?: string;
+  withdrawn?: boolean;
   status: InquiryStatus;
   conversationId: string;
   submittedAt: string;

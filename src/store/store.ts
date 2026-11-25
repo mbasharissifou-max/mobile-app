@@ -19,6 +19,7 @@ import { landlordProfileApi } from '@/features/landlord/profile/services/landlor
 import { militaryEventsApi } from '@/features/military/events/services/militaryEventsApi'; // Military events
 import { bahApi } from '@/features/military/bah/services/bahApi'; // Military BAH
 import { resourcesApi } from '@/features/military/resources/services/resourcesApi'; // Military resources
+import { installationsApi } from '@/features/military/destination/installationsApi'; // Installations (destination picker)
 import { serviceProviderApi } from '@/features/service-provider/services/serviceProviderApi';
 import { marketplaceApi } from '@/features/marketplace/services/marketplaceApi';
 
@@ -46,6 +47,7 @@ const appReducer = combineReducers({
     [cmsApi.reducerPath]: cmsApi.reducer, // CMS content
     [aiChatApi.reducerPath]: aiChatApi.reducer, // Military AI assistant
     [notificationsApi.reducerPath]: notificationsApi.reducer, // Notifications
+    [installationsApi.reducerPath]: installationsApi.reducer,
     [serviceProviderApi.reducerPath]: serviceProviderApi.reducer,
     [marketplaceApi.reducerPath]: marketplaceApi.reducer,
   });
@@ -82,6 +84,7 @@ export const store = configureStore({
       cmsApi.middleware, // CMS content
       aiChatApi.middleware, // Military AI assistant
       notificationsApi.middleware, // Notifications
+      installationsApi.middleware,
       serviceProviderApi.middleware,
       marketplaceApi.middleware,
     ),
