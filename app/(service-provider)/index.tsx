@@ -18,6 +18,7 @@ import {
   useGetProviderProfileQuery,
   useGetMyListingsQuery,
   useGetMyBookingsQuery,
+  useGetPayoutsQuery,
 } from '@/features/service-provider/services/serviceProviderApi';
 import { ROUTES } from '@/constants/routes';
 
@@ -45,13 +46,16 @@ export default function ServiceProviderHomeScreen() {
     refetch: refetchBookings,
   } = useGetMyBookingsQuery();
 
+  const { data: payouts, refetch: refetchPayouts } = useGetPayoutsQuery();
+
   const handleRefresh = useCallback(async () => {
     await Promise.allSettled([
       refetchProfile(),
       refetchListings(),
       refetchBookings(),
+      refetchPayouts(),
     ]);
-  }, [refetchProfile, refetchListings, refetchBookings]);
+  }, [refetchProfile, refetchListings, refetchBookings, refetchPayouts]);
 
   if (loadingProfile) {
     return (
@@ -64,7 +68,8 @@ export default function ServiceProviderHomeScreen() {
   }
 
   const activeListingsCount = listings.filter((l) => l.isActive).length;
-  const pendingBookings = bookings.filter((b) => b.status === 'pending');
+  // Paid bookings still to be done.
+  const pendingBookings = bookings.filter((b) => b.status === 'confirmed');
   const recentBookings = bookings.slice(0, 3);
 
   const businessName = profile?.businessName || user?.name || 'Service Provider';
@@ -154,18 +159,28 @@ export default function ServiceProviderHomeScreen() {
           >
             <View style={styles.heroTop}>
               <View>
-                <Text style={styles.heroSubLabel}>TOTAL REVENUE</Text>
+                <Text style={styles.heroSubLabel}>PAID OUT TO YOU</Text>
                 <Text style={styles.heroAmount}>
-                  ${Number(profile?.totalEarnings || 0).toLocaleString('en-US', {
+                  ${(payouts?.earnings.paidOut ?? 0).toLocaleString('en-US', {
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2,
                   })}
                 </Text>
+                {!!payouts && payouts.earnings.held > 0 && (
+                  <Text style={styles.heroStatLabel}>
+                    + ${payouts.earnings.held.toFixed(2)} waiting for completed jobs
+                  </Text>
+                )}
               </View>
-              <View style={styles.stripeTag}>
+              <Pressable
+                onPress={() => router.push(ROUTES.SERVICE_PROVIDER.PAYOUTS as any)}
+                style={styles.stripeTag}
+              >
                 <Ionicons name="card-outline" size={12} color="#FFFFFF" />
-                <Text style={styles.stripeTagText}>Stripe Connect</Text>
-              </View>
+                <Text style={styles.stripeTagText}>
+                  {payouts?.setup.status === 'active' ? 'Payouts on' : 'Set up payouts'}
+                </Text>
+              </Pressable>
             </View>
 
             <View style={styles.heroDivider} />
@@ -176,20 +191,42 @@ export default function ServiceProviderHomeScreen() {
                 <Text style={styles.heroStatLabel}>Active Listings</Text>
               </View>
               <View style={styles.heroStatItem}>
-                <Text style={styles.heroStatVal}>
-                  {profile?.totalOrders || bookings.length}
-                </Text>
+                <Text style={styles.heroStatVal}>{bookings.length}</Text>
                 <Text style={styles.heroStatLabel}>Total Orders</Text>
               </View>
               <View style={styles.heroStatItem}>
                 <Text style={styles.heroStatVal}>
-                  ★ {Number(profile?.rating || 5.0).toFixed(1)}
+                  {profile && profile.reviewCount > 0
+                    ? `★ ${Number(profile.rating).toFixed(1)}`
+                    : 'New'}
                 </Text>
                 <Text style={styles.heroStatLabel}>Rating</Text>
               </View>
             </View>
           </LinearGradient>
         </View>
+
+        {payouts && !payouts.setup.bookable && (
+          <View style={styles.sectionWrap}>
+            <Pressable
+              onPress={() => router.push(ROUTES.SERVICE_PROVIDER.PAYOUTS as any)}
+              style={styles.visibilityBanner}
+            >
+              <Ionicons name="eye-off-outline" size={20} color="#B45309" />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.visibilityTitle}>Families can't see your services yet</Text>
+                <Text style={styles.visibilityText}>
+                  {!payouts.setup.isVerified && payouts.setup.status !== 'active'
+                    ? 'HouseOps is reviewing your business, and you still need to set up payouts.'
+                    : !payouts.setup.isVerified
+                      ? 'HouseOps is reviewing your business. We will notify you when you are approved.'
+                      : 'Set up payouts so families can book and pay you.'}
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color="#B45309" />
+            </Pressable>
+          </View>
+        )}
 
         {/* =====================================================
             PRIMARY ACTION (Create Listing)
@@ -238,7 +275,7 @@ export default function ServiceProviderHomeScreen() {
                 <Ionicons name="time-outline" size={18} color="#D97706" />
               </View>
               <Text style={styles.cardVal}>{pendingBookings.length}</Text>
-              <Text style={styles.cardLabel}>Pending Inquiries</Text>
+              <Text style={styles.cardLabel}>Upcoming Jobs</Text>
               <Text style={styles.cardSub}>Needs Action</Text>
             </View>
           </View>
@@ -332,15 +369,22 @@ export default function ServiceProviderHomeScreen() {
                   </View>
                   <View style={styles.metaRow}>
                     <Ionicons name="calendar-outline" size={13} color="#64748B" />
-                    <Text style={styles.metaText}>{b.scheduledDate || 'Date pending'}</Text>
+                    <Text style={styles.metaText}>
+                      {b.scheduledDate
+                        ? new Date(b.scheduledDate).toLocaleDateString('en-US', {
+                            month: 'short',
+                            day: 'numeric',
+                          })
+                        : 'Date pending'}
+                    </Text>
                   </View>
                 </View>
 
                 <View style={styles.bookingCardFooter}>
-                  <Text style={styles.payoutLabel}>Net Payout:</Text>
-                  <Text style={styles.payoutVal}>
-                    ${Number(b.providerNetPayout || b.totalAmount).toFixed(2)}
+                  <Text style={styles.payoutLabel}>
+                    {b.releasedAt ? 'Paid to you:' : 'You will receive:'}
                   </Text>
+                  <Text style={styles.payoutVal}>${b.providerAmount.toFixed(2)}</Text>
                 </View>
               </Pressable>
             ))
@@ -352,6 +396,18 @@ export default function ServiceProviderHomeScreen() {
 }
 
 const styles = StyleSheet.create({
+  visibilityBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: '#FFFBEB',
+    borderColor: '#FDE68A',
+    borderWidth: 1,
+    borderRadius: 16,
+    padding: 14,
+  },
+  visibilityTitle: { fontSize: 14, fontWeight: '700', color: '#92400E' },
+  visibilityText: { fontSize: 12, color: '#92400E', marginTop: 2, lineHeight: 17 },
   container: {
     flex: 1,
     backgroundColor: '#F8FAFC',

@@ -87,6 +87,9 @@ AUTH: {
       (id: string) =>
         `/(military)/services/${id}` as const,
 
+    SERVICE_BOOKINGS:
+      '/(military)/services/bookings' as const,
+
     SERVICE_PROVIDER_DETAILS:
       (id: string) =>
         `/(military)/services/provider/${id}` as const,
@@ -158,6 +161,6 @@ ADD_PROPERTY:
     NOTIFICATIONS: '/(service-provider)/notifications' as const,
     PROFILE: '/(service-provider)/profile' as const,
     EDIT_PROFILE: '/(service-provider)/profile/edit' as const,
-    PAYOUTS: '/(service-provider)/profile/payouts' as const,
+    PAYOUTS: '/(service-provider)/payouts' as const,
   },
 } as const;

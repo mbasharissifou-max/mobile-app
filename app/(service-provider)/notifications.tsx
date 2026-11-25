@@ -7,9 +7,10 @@ import { BackButton } from '@/shared/components/ui/BackButton/BackButton';
 import NotificationSection from '@/features/landlord/notifications/components/NotificationSection';
 import NotificationCardSkeleton from '@/features/landlord/notifications/components/NotificationCard.skeleton';
 import { router } from 'expo-router';
+import { serviceProviderNotificationRoute } from '@/features/notifications/notificationRoutes';
 
 export default function ServiceProviderNotificationsScreen() {
-  const { notifications, markAsRead, markAllRead, loading, refetch } = useNotifications();
+  const { notifications, markAsRead, markAllRead, loading, refetch } = useNotifications(serviceProviderNotificationRoute);
 
   const unread = notifications.filter((n) => !n.isRead);
   const read = notifications.filter((n) => n.isRead);

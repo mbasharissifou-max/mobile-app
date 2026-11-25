@@ -1,6 +1,9 @@
 import { useMemo } from 'react';
 import { LandlordNotification } from '../types/notification.types';
-import { landlordNotificationRoute } from '../../../notifications/notificationRoutes';
+import {
+  landlordNotificationRoute,
+  type NotificationRouteFn,
+} from '../../../notifications/notificationRoutes';
 import {
   timeAgo,
   useListNotificationsQuery,
@@ -10,7 +13,8 @@ import {
 
 const LANDLORD_TYPES = ['inquiry', 'property', 'verification', 'payment', 'message'] as const;
 
-export function useNotifications() {
+/** `routeFor` maps a notification to a screen; landlords by default (service providers pass their own). */
+export function useNotifications(routeFor: NotificationRouteFn = landlordNotificationRoute) {
   const { data, isLoading, error, refetch } = useListNotificationsQuery(undefined, { pollingInterval: 20000, refetchOnMountOrArgChange: true });
   const [markRead] = useMarkNotificationReadMutation();
   const [markAll] = useMarkAllNotificationsReadMutation();
@@ -23,12 +27,12 @@ export function useNotifications() {
         description: n.description ?? '',
         timestamp: timeAgo(n.createdAt),
         isRead: n.isRead,
-        route: landlordNotificationRoute(n),
+        route: routeFor(n),
         type: (LANDLORD_TYPES as readonly string[]).includes(n.type)
           ? (n.type as LandlordNotification['type'])
           : 'message',
       })),
-    [data],
+    [data, routeFor],
   );
 
   return {

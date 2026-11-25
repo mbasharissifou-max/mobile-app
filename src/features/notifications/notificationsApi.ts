@@ -23,6 +23,7 @@ export interface NotificationData {
   applicationId?: string;
   eventId?: string;
   reportId?: string;
+  bookingId?: string;
 }
 
 interface ApiPage<T> {

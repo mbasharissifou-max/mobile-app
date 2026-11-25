@@ -52,7 +52,8 @@
           "photosPermission": "Allow HouseOps to attach photos to messages.",
           "cameraPermission": "Allow HouseOps to take photos to send in messages."
         }
-      ]
+      ],
+      "@stripe/stripe-react-native"
     ],
     "ios": {
       "supportsTablet": true,

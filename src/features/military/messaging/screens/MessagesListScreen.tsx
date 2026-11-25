@@ -12,6 +12,7 @@ import { useConversations } from '../hooks/useConversations';
 import { ChatRow } from '../components/ChatRow';
 import { MessageFilterChips } from '../components/MessageFilterChips';
 import { ROUTES } from '@/constants/routes';
+import { useAuth } from '@/shared/context/AuthContext';
 import type { Conversation } from '../types/messaging.types';
 
 import { useUserSearch } from '@/features/messaging/hooks/useUserSearch';
@@ -20,6 +21,10 @@ import UserSearchResultRow from '@/features/messaging/components/UserSearchResul
 
 export default function MessagesListScreen() {
   const router = useRouter();
+  const { user } = useAuth();
+  // Shared by families and service providers: open the chat inside the caller's own area.
+  const chatRoute = (id: string) =>
+    user?.role === 'service_provider' ? ROUTES.SERVICE_PROVIDER.CHAT(id) : ROUTES.MILITARY.CHAT(id);
   const insets = useSafeAreaInsets();
   const { conversations, activeFilter, totalUnread, handleFilterChange, markAsRead, refetch } =
     useConversations();
@@ -36,7 +41,7 @@ export default function MessagesListScreen() {
 
   const handleConversationPress = (conversationId: string) => {
     markAsRead(conversationId);
-    router.push(ROUTES.MILITARY.CHAT(conversationId));
+    router.push(chatRoute(conversationId) as never);
   };
 
   const handleUserResultPress = async (userId: string) => {
@@ -45,7 +50,7 @@ export default function MessagesListScreen() {
       const conversation = await getOrCreateConversation({
         participantIds: [userId],
       }).unwrap();
-      router.push(ROUTES.MILITARY.CHAT(conversation.id));
+      router.push(chatRoute(conversation.id) as never);
     } catch {
       // No-op on failure; user can retry the tap.
     }

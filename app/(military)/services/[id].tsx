@@ -8,22 +8,37 @@ import {
   StyleSheet,
   TextInput,
   Modal,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
 import {
   useGetServiceByIdQuery,
+  useGetMarketplaceConfigQuery,
   useBookServiceMutation,
-  useConfirmBookingPaymentMutation,
+  useSyncBookingPaymentMutation,
+  type CustomerBooking,
 } from '@/features/marketplace/services/marketplaceApi';
+import { useStripeCheckout } from '@/features/marketplace/hooks/useStripeCheckout';
+import { useGetOrCreateConversationMutation } from '@/features/messaging/services/messagingApi';
 import { useToast } from '@/shared/hooks/useToast';
 import { ROUTES } from '@/constants/routes';
 import { CustomCalendar } from '@/features/auth/components/CustomCalendar';
 import { useKeyboardHeight } from '@/shared/hooks/useKeyboardHeight';
+
+const PRICE_SUFFIX: Record<string, string> = {
+  hourly: '/ hour',
+  fixed: '',
+  custom_quote: 'starting price',
+};
+
+function errorMessage(err: unknown, fallback: string): string {
+  if (err && typeof err === 'object' && 'message' in err) {
+    const m = (err as { message?: unknown }).message;
+    if (typeof m === 'string' && m) return m;
+  }
+  return fallback;
+}
 
 export default function ServiceDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -31,62 +46,23 @@ export default function ServiceDetailScreen() {
   const toast = useToast();
   const keyboardHeight = useKeyboardHeight();
 
-  const { data: service, isLoading } = useGetServiceByIdQuery(id as string, {
-    skip: !id,
-  });
+  const { data: service, isLoading } = useGetServiceByIdQuery(id as string, { skip: !id });
+  const { data: config } = useGetMarketplaceConfigQuery();
+  const [bookService] = useBookServiceMutation();
+  const [syncPayment] = useSyncBookingPaymentMutation();
+  const [openConversation, { isLoading: openingChat }] = useGetOrCreateConversationMutation();
+  const checkout = useStripeCheckout();
 
-  const [bookService, { isLoading: bookingLoading }] = useBookServiceMutation();
-  const [confirmPayment, { isLoading: confirmingLoading }] = useConfirmBookingPaymentMutation();
-
-  // Booking & payment modal
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [scheduledDate, setScheduledDate] = useState('');
+  const [hours, setHours] = useState(2);
   const [contactPhone, setContactPhone] = useState('');
   const [customerAddress, setCustomerAddress] = useState('');
   const [notes, setNotes] = useState('');
-  const [step, setStep] = useState<'details' | 'payment' | 'confirmed'>('details');
-  const [bookingResult, setBookingResult] = useState<any>(null);
-  const [isPaying, setIsPaying] = useState(false);
-
-  // Card payment form state
-  const [cardName, setCardName] = useState('');
-  const [cardNumber, setCardNumber] = useState('');
-  const [cardExpiry, setCardExpiry] = useState('');
-  const [cardCvc, setCardCvc] = useState('');
-  const [cardZip, setCardZip] = useState('');
-
-  const handleCardNumberChange = (text: string) => {
-    const cleaned = text.replace(/\D/g, '').slice(0, 16);
-    const formatted = cleaned.match(/.{1,4}/g)?.join(' ') || cleaned;
-    setCardNumber(formatted);
-  };
-
-  const handleExpiryChange = (text: string) => {
-    const cleaned = text.replace(/\D/g, '').slice(0, 4);
-    if (cleaned.length >= 3) {
-      setCardExpiry(`${cleaned.slice(0, 2)}/${cleaned.slice(2)}`);
-    } else {
-      setCardExpiry(cleaned);
-    }
-  };
-
-  const handleCvcChange = (text: string) => {
-    setCardCvc(text.replace(/\D/g, '').slice(0, 4));
-  };
-
-  const handleZipChange = (text: string) => {
-    setCardZip(text.slice(0, 10));
-  };
-
-  const displayScheduledDate = scheduledDate
-    ? new Date(scheduledDate + 'T12:00:00').toLocaleDateString('en-US', {
-        weekday: 'short',
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-      })
-    : '';
+  const [step, setStep] = useState<'details' | 'confirmed'>('details');
+  const [paying, setPaying] = useState(false);
+  const [booked, setBooked] = useState<CustomerBooking | null>(null);
 
   if (isLoading || !service) {
     return (
@@ -98,143 +74,82 @@ export default function ServiceDetailScreen() {
     );
   }
 
-  function handleContactProvider() {
-    // Navigate to messages
-    router.push(ROUTES.MILITARY.MESSAGES as any);
-  }
+  const isHourly = service.pricingType === 'hourly';
+  const isQuote = service.pricingType === 'custom_quote';
+  const maxHours = config?.maxHours ?? 24;
+  const quantity = isHourly ? hours : 1;
+  const total = Number(service.price) * quantity;
+  const paymentsOn = !!config?.enabled;
 
-  function normalizeDateInput(val: string): string | undefined {
-    const trimmed = val.trim();
-    if (!trimmed) return undefined;
-    const parts = trimmed.split(/[-/.]/);
-    if (parts.length === 3) {
-      if (parts[2].length === 4) {
-        const year = parts[2];
-        const month = parts[1].padStart(2, '0');
-        const day = parts[0].padStart(2, '0');
-        return `${year}-${month}-${day}`;
-      }
-      if (parts[0].length === 4) {
-        return `${parts[0]}-${parts[1].padStart(2, '0')}-${parts[2].padStart(2, '0')}`;
-      }
-    }
-    return trimmed;
-  }
+  const displayScheduledDate = scheduledDate
+    ? new Date(scheduledDate + 'T12:00:00').toLocaleDateString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      })
+    : '';
 
-  async function handleProceedToPayment() {
-    if (!service) return;
+  async function handleMessageProvider() {
+    if (!service?.provider?.userId) return;
     try {
-      const res = await bookService({
+      const conversation = await openConversation({
+        participantIds: [service.provider.userId],
+      }).unwrap();
+      router.push(ROUTES.MILITARY.CHAT(conversation.id) as never);
+    } catch (err) {
+      toast.error('Could not open chat', errorMessage(err, 'Please try again.'));
+    }
+  }
+
+  async function handlePay() {
+    if (!service) return;
+    if (!contactPhone.trim()) {
+      toast.error('Phone number needed', 'The provider needs a number to reach you.');
+      return;
+    }
+    setPaying(true);
+    try {
+      const { booking, payment } = await bookService({
         listingId: service.id,
         dto: {
-          scheduledDate: normalizeDateInput(scheduledDate),
-          contactPhone: contactPhone.trim() || undefined,
+          // Noon local time, so the date can't shift across time zones.
+          scheduledDate: scheduledDate
+            ? new Date(scheduledDate + 'T12:00:00').toISOString()
+            : undefined,
+          quantity: isHourly ? hours : undefined,
+          contactPhone: contactPhone.trim(),
           customerAddress: customerAddress.trim() || undefined,
           notes: notes.trim() || undefined,
         },
       }).unwrap();
 
-      setBookingResult(res);
-      setStep('payment');
-    } catch {
-      toast.error('Error', 'Could not initiate booking.');
-    }
-  }
-
-  async function handleConfirmStripePayment() {
-    if (!bookingResult || isPaying || confirmingLoading) return;
-    setIsPaying(true);
-
-    const rawCardNumber = cardNumber.replace(/\s+/g, '');
-    if (!rawCardNumber || rawCardNumber.length < 15) {
-      toast.error('Card Error', 'Please enter a valid 16-digit card number.');
-      setIsPaying(false);
-      return;
-    }
-
-    const [monthStr, yearStr] = cardExpiry.split('/');
-    const expMonth = parseInt(monthStr, 10);
-    let expYear = parseInt(yearStr, 10);
-    if (!expMonth || !expYear || expMonth < 1 || expMonth > 12) {
-      toast.error('Expiry Error', 'Please enter a valid expiration date (MM/YY).');
-      setIsPaying(false);
-      return;
-    }
-    if (expYear < 100) expYear += 2000;
-
-    if (!cardCvc || cardCvc.length < 3) {
-      toast.error('CVC Error', 'Please enter a valid 3 or 4 digit CVC security code.');
-      setIsPaying(false);
-      return;
-    }
-
-    const STRIPE_PK =
-      process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY ||
-      'pk_test_51UenGXL0fwsVyRDkmnVwEbtQy5CegE89lYFyqIbYzL52FsF9g5cs6FjqSuVrSCKsUQz4SmPVKajWeIbU5pH3QZp700TO5nKSAd';
-
-    let paymentMethodId: string | undefined;
-
-    try {
-      const formBody = [
-        'type=card',
-        `card[number]=${encodeURIComponent(rawCardNumber)}`,
-        `card[exp_month]=${encodeURIComponent(String(expMonth))}`,
-        `card[exp_year]=${encodeURIComponent(String(expYear))}`,
-        `card[cvc]=${encodeURIComponent(cardCvc)}`,
-      ];
-      if (cardName.trim()) {
-        formBody.push(`billing_details[name]=${encodeURIComponent(cardName.trim())}`);
+      const result = await checkout(payment);
+      if (result.status === 'cancelled') {
+        toast.info('Payment cancelled', 'You were not charged.');
+        return;
       }
-      if (cardZip.trim()) {
-        formBody.push(`billing_details[address][postal_code]=${encodeURIComponent(cardZip.trim())}`);
+      if (result.status === 'failed') {
+        toast.error('Payment failed', result.message);
+        return;
       }
 
-      const stripeRes = await fetch('https://api.stripe.com/v1/payment_methods', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${STRIPE_PK}`,
-          'Content-Type': 'application/x-www-form-urlencoded',
-        },
-        body: formBody.join('&'),
-      });
-
-      const stripeJson = await stripeRes.json();
-      if (stripeJson?.id) {
-        paymentMethodId = stripeJson.id;
-      }
-    } catch {
-      // Fallback to backend test-token mapping
-    }
-
-    try {
-      await confirmPayment({
-        bookingId: bookingResult.booking.id,
-        paymentIntentId: bookingResult.paymentIntentId,
-        paymentMethodId,
-        card: {
-          number: rawCardNumber,
-          expMonth,
-          expYear,
-          cvc: cardCvc,
-          name: cardName.trim() || undefined,
-          postalCode: cardZip.trim() || undefined,
-        },
-      }).unwrap();
-
+      // The server checks the payment with Stripe before confirming.
+      const confirmed = await syncPayment(booking.id).unwrap();
+      setBooked(confirmed);
       setStep('confirmed');
-      toast.success('Payment Succeeded', 'Your card was charged and booking is confirmed!');
-    } catch (err: any) {
-      const msg = err?.data?.message || err?.message || 'Could not complete transaction.';
-      toast.error('Payment Error', msg);
+    } catch (err) {
+      toast.error('Booking failed', errorMessage(err, 'Could not start the booking.'));
     } finally {
-      setIsPaying(false);
+      setPaying(false);
     }
   }
+
+  const provider = service.provider;
 
   return (
     <ScreenWrapper scrollable contentPadding={16} safeTop safeBottom>
       <View style={styles.container}>
-        {/* Nav header */}
         <View style={styles.navRow}>
           <Pressable onPress={() => router.back()} style={styles.backBtn}>
             <Ionicons name="arrow-back" size={20} color="#0F172A" />
@@ -242,57 +157,62 @@ export default function ServiceDetailScreen() {
           <Text style={styles.categoryBadge}>{service.category.toUpperCase()}</Text>
         </View>
 
-        {/* Title & Price Card */}
         <View style={styles.headerCard}>
           <Text style={styles.title}>{service.title}</Text>
           <View style={styles.priceRow}>
             <Text style={styles.price}>${Number(service.price).toFixed(2)}</Text>
-            <Text style={styles.pricingType}>/ {service.pricingType}</Text>
+            {!!PRICE_SUFFIX[service.pricingType] && (
+              <Text style={styles.pricingType}>{PRICE_SUFFIX[service.pricingType]}</Text>
+            )}
           </View>
-          <View style={styles.locationRow}>
-            <Ionicons name="location-outline" size={14} color="#64748B" />
-            <Text style={styles.locationText}>
-              {service.location || 'Local Military Base & Surrounding Area'}
-            </Text>
-          </View>
+          {!!service.location && (
+            <View style={styles.locationRow}>
+              <Ionicons name="location-outline" size={14} color="#64748B" />
+              <Text style={styles.locationText}>{service.location}</Text>
+            </View>
+          )}
         </View>
 
-        {/* Provider Profile Snippet */}
-        <View style={styles.card}>
-          <Text style={styles.cardHeading}>Service Provider</Text>
-          <View style={styles.providerRow}>
-            <View style={styles.providerAvatar}>
-              <Ionicons name="business" size={24} color="#FFFFFF" />
-            </View>
-            <View style={{ flex: 1 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Text style={styles.providerName}>{service.provider?.businessName}</Text>
-                {service.provider?.isVerified && (
-                  <Ionicons name="shield-checkmark" size={16} color="#059669" />
-                )}
+        {provider && (
+          <View style={styles.card}>
+            <Text style={styles.cardHeading}>Service Provider</Text>
+            <View style={styles.providerRow}>
+              <View style={styles.providerAvatar}>
+                <Ionicons name="business" size={24} color="#FFFFFF" />
               </View>
-              <Text style={styles.providerCategory}>
-                {service.provider?.category?.toUpperCase()}
-              </Text>
-              <Text style={styles.ratingText}>
-                ★ {Number(service.provider?.rating || 5).toFixed(1)} (
-                {service.provider?.reviewCount || 0} reviews)
-              </Text>
+              <View style={{ flex: 1 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <Text style={styles.providerName}>{provider.businessName}</Text>
+                  {provider.isVerified && (
+                    <Ionicons name="shield-checkmark" size={16} color="#059669" />
+                  )}
+                </View>
+                <Text style={styles.providerCategory}>{provider.category.toUpperCase()}</Text>
+                <Text style={styles.ratingText}>
+                  {provider.rating != null
+                    ? `★ ${provider.rating.toFixed(1)} (${provider.reviewCount} reviews)`
+                    : 'New on HouseOps'}
+                </Text>
+              </View>
             </View>
+
+            <Pressable
+              onPress={handleMessageProvider}
+              disabled={openingChat}
+              style={styles.contactBtn}
+            >
+              <Ionicons name="chatbubble-ellipses-outline" size={16} color="#1E3A8A" />
+              <Text style={styles.contactBtnText}>
+                {openingChat ? 'Opening chat…' : 'Message Provider'}
+              </Text>
+            </Pressable>
           </View>
+        )}
 
-          <Pressable onPress={handleContactProvider} style={styles.contactBtn}>
-            <Ionicons name="chatbubble-ellipses-outline" size={16} color="#1E3A8A" />
-            <Text style={styles.contactBtnText}>Contact Provider Directly</Text>
-          </Pressable>
-        </View>
-
-        {/* Description */}
         <View style={styles.card}>
-          <Text style={styles.cardHeading}>Service Details &amp; Scope</Text>
+          <Text style={styles.cardHeading}>Service Details</Text>
           <Text style={styles.description}>{service.description}</Text>
-
-          {service.features && service.features.length > 0 && (
+          {service.features.length > 0 && (
             <View style={styles.featuresList}>
               {service.features.map((feat, idx) => (
                 <View key={idx} style={styles.featureItem}>
@@ -304,61 +224,58 @@ export default function ServiceDetailScreen() {
           )}
         </View>
 
-        {/* In-app payment guarantee */}
-        <View style={styles.guaranteeBox}>
-          <Ionicons name="lock-closed-outline" size={20} color="#1E3A8A" />
-          <View style={{ flex: 1 }}>
-            <Text style={styles.guaranteeTitle}>Protected In-App Payment</Text>
-            <Text style={styles.guaranteeSub}>
-              Transactions are powered by Stripe. Funds are secured and only transferred to the provider upon confirmed booking.
-            </Text>
+        {!isQuote && (
+          <View style={styles.guaranteeBox}>
+            <Ionicons name="lock-closed-outline" size={20} color="#1E3A8A" />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.guaranteeTitle}>Protected payment</Text>
+              <Text style={styles.guaranteeSub}>
+                Paid securely through Stripe. HouseOps holds your payment and only pays the
+                provider after the job is done. Free cancellation up to{' '}
+                {config?.freeCancelHours ?? 24} hours before your booking.
+              </Text>
+            </View>
           </View>
-        </View>
+        )}
 
-        {/* Floating Book Button */}
         <View style={styles.actionFooter}>
-          <Pressable
-            onPress={() => {
-              setStep('details');
-              setIsModalOpen(true);
-            }}
-            style={styles.bookBtn}
-          >
-            <Ionicons name="card-outline" size={18} color="#FFFFFF" />
-            <Text style={styles.bookBtnText}>
-              Acquire Service - ${Number(service.price).toFixed(2)}
-            </Text>
-          </Pressable>
+          {isQuote ? (
+            <Pressable onPress={handleMessageProvider} style={styles.bookBtn}>
+              <Ionicons name="chatbubbles-outline" size={18} color="#FFFFFF" />
+              <Text style={styles.bookBtnText}>Request a Quote</Text>
+            </Pressable>
+          ) : (
+            <Pressable
+              onPress={() => {
+                setStep('details');
+                setIsModalOpen(true);
+              }}
+              disabled={!paymentsOn}
+              style={[styles.bookBtn, !paymentsOn && { opacity: 0.5 }]}
+            >
+              <Ionicons name="calendar-outline" size={18} color="#FFFFFF" />
+              <Text style={styles.bookBtnText}>
+                {paymentsOn ? 'Book & Pay' : 'Booking unavailable right now'}
+              </Text>
+            </Pressable>
+          )}
         </View>
 
-        {/* Booking & Checkout Modal */}
         <Modal
           visible={isModalOpen}
           animationType="slide"
           transparent
-          onRequestClose={() => setIsModalOpen(false)}
+          onRequestClose={() => !paying && setIsModalOpen(false)}
         >
           <View
-            style={[
-              styles.modalOverlay,
-              keyboardHeight > 0 && { paddingBottom: keyboardHeight },
-            ]}
+            style={[styles.modalOverlay, keyboardHeight > 0 && { paddingBottom: keyboardHeight }]}
           >
-            <View
-              style={[
-                styles.modalContent,
-                keyboardHeight > 0 && { maxHeight: '65%' },
-              ]}
-            >
+            <View style={[styles.modalContent, keyboardHeight > 0 && { maxHeight: '65%' }]}>
               <View style={styles.modalHeader}>
                 <Text style={styles.modalTitle}>
-                  {step === 'details'
-                    ? 'Service Details & Schedule'
-                    : step === 'payment'
-                    ? 'Stripe In-App Checkout'
-                    : 'Order Confirmed!'}
+                  {step === 'details' ? 'Book this service' : 'Booking confirmed!'}
                 </Text>
-                <Pressable onPress={() => setIsModalOpen(false)}>
+                <Pressable onPress={() => !paying && setIsModalOpen(false)}>
                   <Ionicons name="close" size={22} color="#0F172A" />
                 </Pressable>
               </View>
@@ -369,12 +286,17 @@ export default function ServiceDetailScreen() {
                   keyboardShouldPersistTaps="handled"
                   contentContainerStyle={{ paddingBottom: 24 }}
                 >
-                  <Text style={styles.inputLabel}>Requested Date</Text>
+                  <Text style={styles.inputLabel}>Date</Text>
                   <Pressable
                     onPress={() => setShowDatePicker(true)}
                     style={[styles.modalInput, styles.dateTrigger]}
                   >
-                    <Ionicons name="calendar-outline" size={18} color="#163B73" style={{ marginRight: 8 }} />
+                    <Ionicons
+                      name="calendar-outline"
+                      size={18}
+                      color="#163B73"
+                      style={{ marginRight: 8 }}
+                    />
                     <Text
                       style={[
                         styles.dateTriggerText,
@@ -382,10 +304,38 @@ export default function ServiceDetailScreen() {
                       ]}
                       numberOfLines={1}
                     >
-                      {displayScheduledDate || 'Select service date'}
+                      {displayScheduledDate || 'Select a date'}
                     </Text>
-                    <Ionicons name="chevron-down" size={16} color="#94A3B8" style={{ marginLeft: 'auto' }} />
+                    <Ionicons
+                      name="chevron-down"
+                      size={16}
+                      color="#94A3B8"
+                      style={{ marginLeft: 'auto' }}
+                    />
                   </Pressable>
+
+                  {isHourly && (
+                    <>
+                      <Text style={styles.inputLabel}>Hours</Text>
+                      <View style={[styles.modalInput, styles.dateTrigger]}>
+                        <Pressable
+                          onPress={() => setHours((h) => Math.max(1, h - 1))}
+                          hitSlop={10}
+                        >
+                          <Ionicons name="remove-circle-outline" size={24} color="#163B73" />
+                        </Pressable>
+                        <Text style={[styles.dateTriggerText, { flex: 1, textAlign: 'center' }]}>
+                          {hours} {hours === 1 ? 'hour' : 'hours'}
+                        </Text>
+                        <Pressable
+                          onPress={() => setHours((h) => Math.min(maxHours, h + 1))}
+                          hitSlop={10}
+                        >
+                          <Ionicons name="add-circle-outline" size={24} color="#163B73" />
+                        </Pressable>
+                      </View>
+                    </>
+                  )}
 
                   <Text style={styles.inputLabel}>Contact Phone Number *</Text>
                   <TextInput
@@ -397,192 +347,76 @@ export default function ServiceDetailScreen() {
                     style={styles.modalInput}
                   />
 
-                  <Text style={styles.inputLabel}>Service / Delivery Address</Text>
+                  <Text style={styles.inputLabel}>Service Address</Text>
                   <TextInput
                     value={customerAddress}
                     onChangeText={setCustomerAddress}
-                    placeholder="123 Base Housing Way, Fort Liberty, NC"
+                    placeholder="Where the service should happen"
                     placeholderTextColor="#94A3B8"
                     style={styles.modalInput}
                   />
 
-                  <Text style={styles.inputLabel}>Instructions / Special Requests</Text>
+                  <Text style={styles.inputLabel}>Notes for the provider</Text>
                   <TextInput
                     value={notes}
                     onChangeText={setNotes}
-                    placeholder="Provide gate pass info, pets on premises, specific hours..."
+                    placeholder="Gate access, pets, preferred time…"
                     placeholderTextColor="#94A3B8"
                     multiline
                     numberOfLines={3}
                     style={[styles.modalInput, { height: 75, textAlignVertical: 'top' }]}
                   />
 
-                  {/* Summary */}
                   <View style={styles.summaryBox}>
+                    {isHourly && (
+                      <View style={styles.summaryRow}>
+                        <Text style={styles.summaryLabel}>
+                          ${Number(service.price).toFixed(2)} × {hours} hours
+                        </Text>
+                        <Text style={styles.summaryVal}>${total.toFixed(2)}</Text>
+                      </View>
+                    )}
                     <View style={styles.summaryRow}>
-                      <Text style={styles.summaryLabel}>Total Due:</Text>
-                      <Text style={styles.summaryVal}>${Number(service.price).toFixed(2)}</Text>
+                      <Text style={[styles.summaryLabel, { fontWeight: '700' }]}>Total</Text>
+                      <Text style={[styles.summaryVal, { fontWeight: '800' }]}>
+                        ${total.toFixed(2)}
+                      </Text>
                     </View>
                   </View>
 
                   <Pressable
-                    disabled={bookingLoading}
-                    onPress={handleProceedToPayment}
-                    style={styles.modalBtn}
+                    onPress={handlePay}
+                    disabled={paying}
+                    style={[styles.modalBtn, paying && { opacity: 0.7 }]}
                   >
-                    {bookingLoading ? (
+                    {paying ? (
                       <ActivityIndicator color="#FFFFFF" />
                     ) : (
-                      <Text style={styles.modalBtnText}>Proceed to Payment</Text>
+                      <Text style={styles.modalBtnText}>Pay ${total.toFixed(2)}</Text>
                     )}
-                  </Pressable>
-                </ScrollView>
-              )}
-
-              {step === 'payment' && (
-                <ScrollView
-                  showsVerticalScrollIndicator={false}
-                  keyboardShouldPersistTaps="handled"
-                  contentContainerStyle={{ paddingBottom: 24 }}
-                >
-                  <View style={styles.stripeCardBox}>
-                    <Ionicons name="shield-checkmark" size={22} color="#059669" />
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.stripeMethodTitle}>Stripe Secure Checkout</Text>
-                      <Text style={styles.stripeMethodSub}>Card payments are encrypted end-to-end</Text>
-                    </View>
-                  </View>
-
-                  <Text style={styles.inputLabel}>Cardholder Name *</Text>
-                  <TextInput
-                    value={cardName}
-                    onChangeText={setCardName}
-                    placeholder="e.g. John Doe"
-                    placeholderTextColor="#94A3B8"
-                    autoCapitalize="words"
-                    style={styles.modalInput}
-                  />
-
-                  <Text style={styles.inputLabel}>Card Number *</Text>
-                  <View style={[styles.modalInput, styles.cardInputRow]}>
-                    <Ionicons name="card-outline" size={18} color="#1E3A8A" style={{ marginRight: 8 }} />
-                    <TextInput
-                      value={cardNumber}
-                      onChangeText={handleCardNumberChange}
-                      placeholder="4242 4242 4242 4242"
-                      placeholderTextColor="#94A3B8"
-                      keyboardType="numeric"
-                      maxLength={19}
-                      style={styles.cardTextInput}
-                    />
-                  </View>
-
-                  <View style={{ flexDirection: 'row', gap: 10 }}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.inputLabel}>Expires *</Text>
-                      <TextInput
-                        value={cardExpiry}
-                        onChangeText={handleExpiryChange}
-                        placeholder="MM/YY"
-                        placeholderTextColor="#94A3B8"
-                        keyboardType="numeric"
-                        maxLength={5}
-                        style={styles.modalInput}
-                      />
-                    </View>
-
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.inputLabel}>CVC *</Text>
-                      <TextInput
-                        value={cardCvc}
-                        onChangeText={handleCvcChange}
-                        placeholder="123"
-                        placeholderTextColor="#94A3B8"
-                        keyboardType="numeric"
-                        maxLength={4}
-                        secureTextEntry
-                        style={styles.modalInput}
-                      />
-                    </View>
-
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.inputLabel}>Postal Code</Text>
-                      <TextInput
-                        value={cardZip}
-                        onChangeText={handleZipChange}
-                        placeholder="78234"
-                        placeholderTextColor="#94A3B8"
-                        keyboardType="numeric"
-                        maxLength={8}
-                        style={styles.modalInput}
-                      />
-                    </View>
-                  </View>
-
-                  <View style={styles.testHintBox}>
-                    <Ionicons name="information-circle-outline" size={16} color="#2563EB" />
-                    <Text style={styles.testHintText}>
-                      Stripe Test Mode: Use 4242 4242 4242 4242 with any future MM/YY &amp; CVC.
-                    </Text>
-                  </View>
-
-                  <View style={styles.summaryBox}>
-                    <View style={styles.summaryRow}>
-                      <Text style={styles.summaryLabel}>Subtotal:</Text>
-                      <Text style={styles.summaryVal}>${Number(service.price).toFixed(2)}</Text>
-                    </View>
-                    <View style={styles.summaryRow}>
-                      <Text style={styles.summaryLabel}>Platform Fee Deduction:</Text>
-                      <Text style={styles.summaryVal}>
-                        -${Number(bookingResult?.calculation?.platformFee || 0).toFixed(2)}
-                      </Text>
-                    </View>
-                    <View style={[styles.summaryRow, { borderTopWidth: 1, borderTopColor: '#E2E8F0', paddingTop: 6 }]}>
-                      <Text style={[styles.summaryLabel, { fontWeight: '700', color: '#0F172A' }]}>
-                        Total Charged:
-                      </Text>
-                      <Text style={[styles.summaryVal, { fontSize: 16, color: '#1E3A8A' }]}>
-                        ${Number(service.price).toFixed(2)}
-                      </Text>
-                    </View>
-                  </View>
-
-                  <Pressable
-                    disabled={confirmingLoading || isPaying}
-                    onPress={handleConfirmStripePayment}
-                    style={[styles.modalBtn, { backgroundColor: '#059669' }, (confirmingLoading || isPaying) && { opacity: 0.7 }]}
-                  >
-                    {confirmingLoading || isPaying ? (
-                      <ActivityIndicator color="#FFFFFF" />
-                    ) : (
-                      <Text style={styles.modalBtnText}>
-                        Pay ${Number(service.price).toFixed(2)} &amp; Confirm Booking
-                      </Text>
-                    )}
-                  </Pressable>
-
-                  <Pressable
-                    onPress={() => setStep('details')}
-                    style={styles.backStepBtn}
-                  >
-                    <Ionicons name="arrow-back" size={14} color="#64748B" />
-                    <Text style={styles.backStepText}>Back to Schedule</Text>
                   </Pressable>
                 </ScrollView>
               )}
 
               {step === 'confirmed' && (
-                <View style={{ alignItems: 'center', paddingVertical: 20 }}>
-                  <Ionicons name="checkmark-circle" size={60} color="#059669" />
-                  <Text style={styles.successTitle}>Service Booked Successfully!</Text>
+                <View style={{ alignItems: 'center', paddingVertical: 16 }}>
+                  <Ionicons name="checkmark-circle" size={64} color="#059669" />
+                  <Text style={styles.successTitle}>
+                    {booked?.status === 'confirmed' ? 'You’re booked!' : 'Payment received'}
+                  </Text>
                   <Text style={styles.successSub}>
-                    The provider has been notified. You can track this booking and message them anytime.
+                    {booked?.status === 'confirmed'
+                      ? `${provider?.businessName ?? 'The provider'} has been notified. We hold your payment until the job is done.`
+                      : 'We’re confirming your payment with Stripe. Your booking will update in a moment.'}
                   </Text>
                   <Pressable
-                    onPress={() => setIsModalOpen(false)}
-                    style={[styles.modalBtn, { marginTop: 20, width: '100%' }]}
+                    onPress={() => {
+                      setIsModalOpen(false);
+                      router.push(ROUTES.MILITARY.SERVICE_BOOKINGS as never);
+                    }}
+                    style={[styles.modalBtn, { alignSelf: 'stretch', marginTop: 16 }]}
                   >
-                    <Text style={styles.modalBtnText}>Done</Text>
+                    <Text style={styles.modalBtnText}>View My Bookings</Text>
                   </Pressable>
                 </View>
               )}

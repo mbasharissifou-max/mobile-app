@@ -24,6 +24,7 @@ const HIDE_TAB_ON: string[] = [
   '/listings/create',
   '/messages/',
   '/notifications',
+  '/payouts',
 ];
 
 export default function ServiceProviderLayout() {
@@ -99,6 +100,13 @@ export default function ServiceProviderLayout() {
       />
       <Tabs.Screen
         name="notifications"
+        options={{
+          href: null,
+          tabBarStyle: { display: 'none' },
+        }}
+      />
+      <Tabs.Screen
+        name="payouts"
         options={{
           href: null,
           tabBarStyle: { display: 'none' },
