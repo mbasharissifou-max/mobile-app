@@ -19,6 +19,8 @@ export interface ServiceListing {
   features?: string[];
   images?: string[];
   isActive: boolean;
+  approvalStatus?: 'pending' | 'approved' | 'rejected';
+  rejectionReason?: string | null;
   createdByAdmin: boolean;
   createdAt: string;
 }

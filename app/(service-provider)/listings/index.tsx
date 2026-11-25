@@ -126,6 +126,17 @@ export default function MyListingsScreen() {
                 {item.description}
               </Text>
 
+              {item.approvalStatus === 'pending' && (
+                <Text style={{ color: '#B45309', fontSize: 12, marginTop: 6 }}>
+                  Pending review. Families can't see this listing yet.
+                </Text>
+              )}
+              {item.approvalStatus === 'rejected' && (
+                <Text style={{ color: '#B91C1C', fontSize: 12, marginTop: 6 }}>
+                  Needs changes{item.rejectionReason ? `: ${item.rejectionReason}` : '.'} Edit it to resubmit.
+                </Text>
+              )}
+
               <View style={styles.priceRow}>
                 <Text style={styles.price}>${Number(item.price).toFixed(2)}</Text>
                 <Text style={styles.pricingType}>/ {item.pricingType}</Text>

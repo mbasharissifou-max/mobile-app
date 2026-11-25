@@ -73,7 +73,9 @@ export function serviceProviderNotificationRoute(n: Pick<ApiNotification, 'type'
   const d = n.data ?? {};
   switch (n.type) {
     case 'payment':
-      return '/(service-provider)/bookings';
+      return d.listingId
+        ? `/(service-provider)/listings/${d.listingId}`
+        : '/(service-provider)/bookings';
     case 'verification':
       return '/(service-provider)/payouts';
     case 'message':

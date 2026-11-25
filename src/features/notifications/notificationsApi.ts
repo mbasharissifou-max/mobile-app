@@ -24,6 +24,7 @@ export interface NotificationData {
   eventId?: string;
   reportId?: string;
   bookingId?: string;
+  listingId?: string;
 }
 
 interface ApiPage<T> {

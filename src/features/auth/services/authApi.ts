@@ -30,6 +30,8 @@ export interface RegisterInput {
   phone?: string;
   /** Recorded server-side as termsAcceptedAt. */
   acceptedTerms?: boolean;
+  /** Optional PCS updates / housing news opt-in. */
+  marketingOptIn?: boolean;
   image?: { uri: string; name: string; type: string };
 }
 
@@ -145,6 +147,7 @@ function buildRegisterForm(input: RegisterInput): FormData {
   form.append('password', input.password);
   if (input.phone) form.append('phone', input.phone);
   if (input.acceptedTerms) form.append('acceptedTerms', 'true');
+  form.append('marketingOptIn', input.marketingOptIn ? 'true' : 'false');
   if (input.image) {
     form.append('image', toFormDataPart(input.image), input.image.name);
   }

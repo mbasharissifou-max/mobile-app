@@ -52,6 +52,7 @@ export const useSignUp = () => {
         password,
         phone,
         acceptedTerms,
+        marketingOptIn: optInUpdates,
         image: avatarUri
           ? {
               uri: avatarUri,
@@ -60,15 +61,12 @@ export const useSignUp = () => {
             }
           : undefined,
       }).unwrap();
-      console.log('SIGNUP SUCCESS:', result);
       toast.success('Success', result.message);
       // Pass email through so the OTP screen knows which address to verify.
       router.replace(
         `${ROUTES.AUTH.VERIFY_OTP}?flow=signup&email=${encodeURIComponent(result.email)}`,
       );
    } catch (error) {
-  console.log('SIGNUP ERROR RAW:', JSON.stringify(error));
-  console.log('SIGNUP ERROR TYPEOF:', typeof error, error);
   const message =
     error && typeof error === 'object' && 'message' in error
       ? String((error as { message?: unknown }).message)
