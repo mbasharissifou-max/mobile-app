@@ -8,7 +8,9 @@ import {
   setStoredTokens,
   clearStoredTokens,
 } from '../../services/tokenStorage';
+import { useDispatch } from 'react-redux';
 import { registerSessionExpiredHandler } from '../../store/baseQuery';
+import { RESET_STORE } from '../../store/store';
 import { useLogoutMutation, useLazyGetMeQuery } from '../../features/auth/services/authApi';
 import { ROUTES } from '../../constants/routes';
 import { disconnectMessagingSocket } from '@/features/messaging/hooks/useMessagingSocket';
@@ -30,6 +32,7 @@ interface AuthContextType extends AuthState {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
+  const dispatch = useDispatch();
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -123,6 +126,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
     disconnectMessagingSocket();
     await Promise.all([clearStoredTokens(), AsyncStorage.removeItem(USER_CACHE_KEY)]);
+    // Drop every cached API response so the next account on this phone
+    // never sees this user's conversations, properties or bookings.
+    dispatch({ type: RESET_STORE });
     setUser(null);
     setToken(null);
   };

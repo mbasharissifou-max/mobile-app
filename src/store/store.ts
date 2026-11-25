@@ -1,4 +1,4 @@
-import { configureStore } from '@reduxjs/toolkit';
+import { combineReducers, configureStore, type UnknownAction } from '@reduxjs/toolkit';
 import { setupListeners } from '@reduxjs/toolkit/query';
 import { authApi } from '../features/auth/services/authApi';
 import { messagingApi } from '@/features/messaging/services/messagingApi';
@@ -22,8 +22,11 @@ import { resourcesApi } from '@/features/military/resources/services/resourcesAp
 import { serviceProviderApi } from '@/features/service-provider/services/serviceProviderApi';
 import { marketplaceApi } from '@/features/marketplace/services/marketplaceApi';
 
-export const store = configureStore({
-  reducer: {
+/** Dispatched on logout: wipes every cached API response, so the next
+ * account on this device never sees the previous user's data. */
+export const RESET_STORE = 'app/resetStore';
+
+const appReducer = combineReducers({
     [authApi.reducerPath]: authApi.reducer,
     [messagingApi.reducerPath]: messagingApi.reducer, // add
     [homeApi.reducerPath]: homeApi.reducer, // STEP 1: add
@@ -45,7 +48,15 @@ export const store = configureStore({
     [notificationsApi.reducerPath]: notificationsApi.reducer, // Notifications
     [serviceProviderApi.reducerPath]: serviceProviderApi.reducer,
     [marketplaceApi.reducerPath]: marketplaceApi.reducer,
-  },
+  });
+
+const rootReducer = (
+  state: ReturnType<typeof appReducer> | undefined,
+  action: UnknownAction,
+) => appReducer(action.type === RESET_STORE ? undefined : state, action);
+
+export const store = configureStore({
+  reducer: rootReducer,
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
       // Dev-only checks; many RTK Query caches push them past the 32ms default.
