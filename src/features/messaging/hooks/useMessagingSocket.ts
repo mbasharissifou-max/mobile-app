@@ -9,13 +9,14 @@
 // reconnects on its own — including after the SERVER drops it (for example a
 // rejected / expired token), which Socket.IO does not retry by itself.
 
+import { API_URL } from '@/constants/apiUrl';
 import { useEffect, useCallback, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 import { io, Socket } from 'socket.io-client';
 import { getStoredAccessToken } from '../../../services/tokenStorage';
 import type { ApiMessage, MessageStatus } from '../services/messagingApi';
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000/api/v1';
+
 const SOCKET_HOST = API_URL.replace(/\/api\/v1\/?$/, '');
 
 export interface IncomingCallPayload {

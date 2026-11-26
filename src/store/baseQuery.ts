@@ -23,6 +23,7 @@
 //     fetch (e.g. a malformed multipart body) can't leave a mutation's
 //     isLoading stuck true forever with no error ever surfacing
 
+import { API_URL } from '@/constants/apiUrl';
 import { fetchBaseQuery, FetchBaseQueryError } from '@reduxjs/toolkit/query';
 import type { BaseQueryFn } from '@reduxjs/toolkit/query';
 import {
@@ -36,7 +37,7 @@ import {
 // .env / app config (e.g. EXPO_PUBLIC_API_URL=http://192.168.1.10:3000/api/v1
 // for a physical device on the same network as your dev machine; NOT
 // localhost, since the device isn't the host running the backend).
-const BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000/api/v1';
+const BASE_URL = API_URL;
 
 const REQUEST_TIMEOUT_MS = 20_000;
 

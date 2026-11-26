@@ -4,10 +4,11 @@
 // (not fetchBaseQuery), so uploads live here. On a 401 we make one cheap
 // authenticated call through the base query (which refreshes the token) and retry.
 
+import { API_URL } from '@/constants/apiUrl';
 import { File } from 'expo-file-system';
 import { getStoredAccessToken } from '../../services/tokenStorage';
 
-const BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000/api/v1';
+const BASE_URL = API_URL;
 
 const IMAGE_MIME_EXT = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'heic', 'heif'];
 

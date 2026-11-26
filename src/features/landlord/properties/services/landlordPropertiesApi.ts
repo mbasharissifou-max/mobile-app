@@ -2,12 +2,13 @@
 // GET/POST /landlord/properties, GET/PATCH/DELETE /landlord/properties/:id,
 // PATCH .../:id/listing-status, POST .../:id/images (multipart "file").
 
+import { API_URL } from '@/constants/apiUrl';
 import { createApi } from '@reduxjs/toolkit/query/react';
 import { apiBaseQuery } from '../../../../store/baseQuery';
 import { File } from 'expo-file-system';
 import { getStoredAccessToken } from '../../../../services/tokenStorage';
 
-const UPLOAD_BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000/api/v1';
+const UPLOAD_BASE_URL = API_URL;
 
 export interface ApiLandlordProperty {
   id: string;
