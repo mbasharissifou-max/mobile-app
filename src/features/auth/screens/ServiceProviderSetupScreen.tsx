@@ -17,16 +17,6 @@ import { useAuth } from '@/shared/context/AuthContext';
 import { useToast } from '@/shared/hooks/useToast';
 import { ROUTES } from '@/constants/routes';
 
-type CategoryType = 'moving' | 'cleaning' | 'storage' | 'daycare' | 'school';
-
-const CATEGORIES: { id: CategoryType; label: string; icon: React.ComponentProps<typeof Ionicons>['name'] }[] = [
-  { id: 'moving', label: 'Moving Company', icon: 'car-outline' },
-  { id: 'cleaning', label: 'Cleaning Service', icon: 'sparkles-outline' },
-  { id: 'storage', label: 'Storage Facility', icon: 'cube-outline' },
-  { id: 'daycare', label: 'Daycare Center', icon: 'happy-outline' },
-  { id: 'school', label: 'School / Education', icon: 'school-outline' },
-];
-
 export default function ServiceProviderSetupScreen() {
   const router = useRouter();
   const toast = useToast();
@@ -35,7 +25,6 @@ export default function ServiceProviderSetupScreen() {
   const [triggerGetMe] = useLazyGetMeQuery();
 
   const [businessName, setBusinessName] = useState('');
-  const [category, setCategory] = useState<CategoryType>('moving');
   const [contactPhone, setContactPhone] = useState('');
   const [contactEmail, setContactEmail] = useState('');
   const [website, setWebsite] = useState('');
@@ -50,7 +39,6 @@ export default function ServiceProviderSetupScreen() {
     try {
       await completeProfile({
         businessName: businessName.trim(),
-        category,
         contactPhone: contactPhone.trim(),
         contactEmail: contactEmail.trim() || undefined,
         website: website.trim() || undefined,
@@ -78,30 +66,6 @@ export default function ServiceProviderSetupScreen() {
           <Text style={styles.subtitle}>
             Register your business to connect directly with military families during relocation.
           </Text>
-        </View>
-
-        {/* Category selector */}
-        <Text style={styles.sectionHeader}>Service Category</Text>
-        <View style={styles.categoryGrid}>
-          {CATEGORIES.map((cat) => {
-            const isSelected = category === cat.id;
-            return (
-              <Pressable
-                key={cat.id}
-                onPress={() => setCategory(cat.id)}
-                style={[styles.categoryCard, isSelected && styles.categoryCardSelected]}
-              >
-                <Ionicons
-                  name={cat.icon}
-                  size={20}
-                  color={isSelected ? '#1E3A8A' : '#6B7280'}
-                />
-                <Text style={[styles.categoryLabel, isSelected && styles.categoryLabelSelected]}>
-                  {cat.label}
-                </Text>
-              </Pressable>
-            );
-          })}
         </View>
 
         {/* Business details */}

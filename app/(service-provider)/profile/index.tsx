@@ -70,9 +70,6 @@ export default function ProviderProfileScreen() {
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.businessName}>{profile?.businessName}</Text>
-                  <Text style={styles.categoryName}>
-                    {profile?.category?.toUpperCase()}
-                  </Text>
                   <View style={styles.ratingBadge}>
                     <Text style={styles.ratingText}>
                       ★ {Number(profile?.rating || 5).toFixed(1)} ({profile?.reviewCount || 0} reviews)

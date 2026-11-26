@@ -187,7 +187,6 @@ export default function ServiceDetailScreen() {
                     <Ionicons name="shield-checkmark" size={16} color="#059669" />
                   )}
                 </View>
-                <Text style={styles.providerCategory}>{provider.category.toUpperCase()}</Text>
                 <Text style={styles.ratingText}>
                   {provider.rating != null
                     ? `★ ${provider.rating.toFixed(1)} (${provider.reviewCount} reviews)`

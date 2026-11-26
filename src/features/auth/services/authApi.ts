@@ -111,7 +111,7 @@ export interface LandlordProfileResult {
 
 export interface CompleteServiceProviderProfileInput {
   businessName: string;
-  category: 'moving' | 'cleaning' | 'storage' | 'daycare' | 'school';
+  category?: 'moving' | 'cleaning' | 'storage' | 'daycare' | 'school';
   description?: string;
   contactPhone?: string;
   contactEmail?: string;
