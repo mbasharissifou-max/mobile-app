@@ -1,5 +1,5 @@
 // src/features/military/properties/utils/geo.ts
-// Small geo helpers: parse the "lat, lng" text partners save for their gate and
+// Small geo helpers: parse the "lat, lng" text admins save for their gate and
 // work out a straight-line distance. Driving distance/time comes from the server.
 
 const toNum = (v: unknown): number | null => {

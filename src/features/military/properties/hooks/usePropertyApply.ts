@@ -1,50 +1,29 @@
 // src/features/military/properties/hooks/usePropertyApply.ts
 //
-// "Apply Now" for one listing.
+// "Apply Now" for one listing. The button opens the application form
+// (app/(military)/properties/apply); the form itself submits the inquiry.
 //   - hasApplied  : true once the server says this user already applied
 //                   (survives leaving and re-opening the screen).
-//   - isApplying  : the request is in flight -> the button is disabled.
+//   - isApplying  : always false here (the form owns the request); kept so
+//                   the detail screen's button logic stays unchanged.
 //   - checking    : the applied list hasn't arrived yet -> button disabled so
 //                   an already-applied listing never flashes as "Apply Now".
 
-import { useCallback, useState } from 'react';
-import { useToast } from '@/shared/hooks/useToast';
-import {
-  useCreateInquiryMutation,
-  useGetAppliedPropertyIdsQuery,
-} from '../services/propertiesApi';
+import { useCallback } from 'react';
+import { router } from 'expo-router';
+import { useGetAppliedPropertyIdsQuery } from '../services/propertiesApi';
 
 export function usePropertyApply(propertyId: string) {
-  const toast = useToast();
-
   const { data: appliedIds, isLoading: checking } = useGetAppliedPropertyIdsQuery(undefined, {
     skip: !propertyId,
   });
-  const [createInquiry, { isLoading: isApplying }] = useCreateInquiryMutation();
 
-  // Flips the button the instant the call succeeds, before the applied list
-  // has refetched. Keyed by id so it never leaks onto another listing.
-  const [appliedNow, setAppliedNow] = useState<string | null>(null);
+  const hasApplied = Boolean(appliedIds?.includes(propertyId));
 
-  const hasApplied = appliedNow === propertyId || Boolean(appliedIds?.includes(propertyId));
+  const apply = useCallback(() => {
+    if (!propertyId || hasApplied || checking) return;
+    router.push({ pathname: '/(military)/properties/apply', params: { id: propertyId } } as any);
+  }, [propertyId, hasApplied, checking]);
 
-  const apply = useCallback(async () => {
-    if (!propertyId || hasApplied || isApplying || checking) return;
-    try {
-      await createInquiry({ propertyId }).unwrap();
-      setAppliedNow(propertyId);
-      toast.success('Application submitted!', 'The landlord will be in touch soon.');
-    } catch (e) {
-      const err = e as { message?: string; statusCode?: number; code?: string };
-      // 409 = the server already has an application from this user.
-      if (err.statusCode === 409 || err.code === 'CONFLICT') {
-        setAppliedNow(propertyId);
-        toast.info('Already applied', 'You have already applied to this property.');
-        return;
-      }
-      toast.error('Could not submit', err.message ?? 'Please try again.');
-    }
-  }, [propertyId, hasApplied, isApplying, checking, createInquiry, toast]);
-
-  return { hasApplied, isApplying, checking, apply };
+  return { hasApplied, isApplying: false, checking, apply };
 }

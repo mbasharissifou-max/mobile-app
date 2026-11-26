@@ -1,50 +1,93 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  Pressable,
-  ActivityIndicator,
-  StyleSheet,
-} from 'react-native';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
 import {
   useGetMyBookingsQuery,
-  useUpdateBookingStatusMutation,
-  type ServiceBooking,
+  useCompleteBookingMutation,
+  useDeclineBookingMutation,
+  type ProviderBooking,
 } from '@/features/service-provider/services/serviceProviderApi';
+import { useGetOrCreateConversationMutation } from '@/features/messaging/services/messagingApi';
 import { useToast } from '@/shared/hooks/useToast';
 import { ConfirmModal } from '@/shared/components/ui/ConfirmModal';
+import { ROUTES } from '@/constants/routes';
 import ServiceListingCardSkeleton from '@/features/service-provider/components/ServiceListingCard.skeleton';
+
+const fmtDate = (iso: string | null) =>
+  iso
+    ? new Date(iso).toLocaleDateString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      })
+    : null;
+
+type Badge = 'confirmed' | 'completed' | 'pending';
+
+function statusOf(b: ProviderBooking): { label: string; color: string; badge: Badge } {
+  if (b.paymentStatus === 'disputed') return { label: 'DISPUTED', color: '#D97706', badge: 'pending' };
+  if (b.status === 'refunded') return { label: 'REFUNDED', color: '#64748B', badge: 'pending' };
+  if (b.status === 'cancelled') return { label: 'CANCELLED', color: '#64748B', badge: 'pending' };
+  if (b.releasedAt) return { label: 'PAID OUT', color: '#2563EB', badge: 'completed' };
+  if (b.status === 'completed') return { label: 'DONE', color: '#2563EB', badge: 'completed' };
+  return { label: 'CONFIRMED', color: '#059669', badge: 'confirmed' };
+}
+
+function errorMessage(err: unknown, fallback: string): string {
+  if (err && typeof err === 'object' && 'message' in err) {
+    const m = (err as { message?: unknown }).message;
+    if (typeof m === 'string' && m) return m;
+  }
+  return fallback;
+}
 
 export default function ProviderBookingsScreen() {
   const toast = useToast();
   const { data: bookings = [], isLoading, refetch } = useGetMyBookingsQuery();
-  const [updateStatus] = useUpdateBookingStatusMutation();
-  const [bookingToCancel, setBookingToCancel] = useState<ServiceBooking | null>(null);
+  const [completeBooking] = useCompleteBookingMutation();
+  const [declineBooking] = useDeclineBookingMutation();
+  const [openConversation] = useGetOrCreateConversationMutation();
+  const [toDecline, setToDecline] = useState<ProviderBooking | null>(null);
+  const [toComplete, setToComplete] = useState<ProviderBooking | null>(null);
 
-  async function handleSetStatus(item: ServiceBooking, newStatus: string) {
+  async function handleComplete(b: ProviderBooking) {
     try {
-      await updateStatus({ id: item.id, status: newStatus }).unwrap();
-      toast.success('Updated', `Order marked as ${newStatus}.`);
-    } catch {
-      toast.error('Error', 'Could not update status.');
+      await completeBooking(b.id).unwrap();
+      toast.success('Marked as done', 'The family has been asked to confirm. Payout follows.');
+    } catch (err) {
+      toast.error('Could not update', errorMessage(err, 'Please try again.'));
+    }
+  }
+
+  async function handleDecline(b: ProviderBooking) {
+    try {
+      await declineBooking({ id: b.id }).unwrap();
+      toast.success('Booking declined', 'The family has been refunded in full.');
+    } catch (err) {
+      toast.error('Could not decline', errorMessage(err, 'Please try again.'));
+    }
+  }
+
+  async function handleMessage(b: ProviderBooking) {
+    if (!b.customer?.id) return;
+    try {
+      const c = await openConversation({ participantIds: [b.customer.id] }).unwrap();
+      router.push(ROUTES.SERVICE_PROVIDER.CHAT(c.id) as never);
+    } catch (err) {
+      toast.error('Could not open chat', errorMessage(err, 'Please try again.'));
     }
   }
 
   return (
-    <ScreenWrapper
-      scrollable
-      onRefresh={refetch}
-      contentPadding={16}
-      safeTop
-      safeBottom={false}
-    >
+    <ScreenWrapper scrollable onRefresh={refetch} contentPadding={16} safeTop safeBottom={false}>
       <View style={[styles.container, { paddingBottom: 100 }]}>
         <View style={styles.header}>
           <Text style={styles.title}>Orders &amp; Bookings</Text>
           <Text style={styles.subtitle}>
-            Manage service requests from military families and track payouts.
+            Paid bookings from military families. Mark a job done when it is finished to get paid.
           </Text>
         </View>
 
@@ -58,146 +101,156 @@ export default function ProviderBookingsScreen() {
             <View style={styles.emptyIconCircle}>
               <Ionicons name="calendar-outline" size={36} color="#94A3B8" />
             </View>
-            <Text style={styles.emptyTitle}>No service orders yet</Text>
+            <Text style={styles.emptyTitle}>No bookings yet</Text>
             <Text style={styles.emptySub}>
-              When military families book and pay for your services, their orders and scheduled dates will appear here.
+              When military families book and pay for your services, they appear here.
             </Text>
           </View>
         ) : (
-          bookings.map((b) => (
-            <View key={b.id} style={styles.card}>
-              <View style={styles.cardHeader}>
-                <View style={{ flex: 1, marginRight: 8 }}>
-                  <Text style={styles.listingTitle}>{b.listing?.title || 'Service Order'}</Text>
-                  <Text style={styles.customerName}>
-                    Customer: {b.customer?.name || 'Military Family Member'}
-                  </Text>
-                </View>
-                <View
-                  style={[
-                    styles.statusBadge,
-                    b.status === 'confirmed'
-                      ? styles.badgeConfirmed
-                      : b.status === 'completed'
-                      ? styles.badgeCompleted
-                      : styles.badgePending,
-                  ]}
-                >
-                  <Text
+          bookings.map((b) => {
+            const s = statusOf(b);
+            return (
+              <View key={b.id} style={styles.card}>
+                <View style={styles.cardHeader}>
+                  <View style={{ flex: 1, marginRight: 8 }}>
+                    <Text style={styles.listingTitle}>{b.listing?.title || 'Service Order'}</Text>
+                    <Text style={styles.customerName}>
+                      Customer: {b.customer?.name || 'Military family'}
+                    </Text>
+                  </View>
+                  <View
                     style={[
-                      styles.statusText,
-                      b.status === 'confirmed'
-                        ? { color: '#059669' }
-                        : b.status === 'completed'
-                        ? { color: '#2563EB' }
-                        : { color: '#D97706' },
+                      styles.statusBadge,
+                      s.badge === 'confirmed'
+                        ? styles.badgeConfirmed
+                        : s.badge === 'completed'
+                          ? styles.badgeCompleted
+                          : styles.badgePending,
                     ]}
                   >
-                    {b.status.toUpperCase()}
-                  </Text>
+                    <Text style={[styles.statusText, { color: s.color }]}>{s.label}</Text>
+                  </View>
+                </View>
+
+                <View style={styles.infoGrid}>
+                  <View style={styles.infoItem}>
+                    <Text style={styles.infoLabel}>Date:</Text>
+                    <Text style={styles.infoVal}>{fmtDate(b.scheduledDate) || 'Not specified'}</Text>
+                  </View>
+                  <View style={styles.infoItem}>
+                    <Text style={styles.infoLabel}>Phone:</Text>
+                    <Text style={styles.infoVal}>{b.contactPhone || 'N/A'}</Text>
+                  </View>
+                  {b.quantity > 1 && (
+                    <View style={styles.infoItem}>
+                      <Text style={styles.infoLabel}>Hours:</Text>
+                      <Text style={styles.infoVal}>{b.quantity}</Text>
+                    </View>
+                  )}
+                </View>
+
+                {b.customerAddress ? (
+                  <View style={styles.addressBox}>
+                    <Ionicons name="location-outline" size={14} color="#64748B" />
+                    <Text style={styles.addressText} numberOfLines={2}>
+                      {b.customerAddress}
+                    </Text>
+                  </View>
+                ) : null}
+
+                {b.notes ? (
+                  <View style={styles.notesBox}>
+                    <Text style={styles.notesLabel}>Notes / Instructions:</Text>
+                    <Text style={styles.notesText}>{b.notes}</Text>
+                  </View>
+                ) : null}
+
+                <View style={styles.payoutCard}>
+                  <View style={styles.payoutRow}>
+                    <Text style={styles.payoutLabel}>Customer paid:</Text>
+                    <Text style={styles.payoutVal}>${b.totalAmount.toFixed(2)}</Text>
+                  </View>
+                  <View style={styles.payoutRow}>
+                    <Text style={styles.payoutLabel}>HouseOps commission ({b.commissionRate}%):</Text>
+                    <Text style={[styles.payoutVal, { color: '#DC2626' }]}>
+                      -${b.platformFee.toFixed(2)}
+                    </Text>
+                  </View>
+                  {b.refundedAmount > 0 && (
+                    <View style={styles.payoutRow}>
+                      <Text style={styles.payoutLabel}>Refunded to customer:</Text>
+                      <Text style={[styles.payoutVal, { color: '#DC2626' }]}>
+                        -${b.refundedAmount.toFixed(2)}
+                      </Text>
+                    </View>
+                  )}
+                  <View style={styles.payoutDivider} />
+                  <View style={styles.payoutRow}>
+                    <Text style={styles.payoutNetLabel}>
+                      {b.releasedAt ? 'Paid to you:' : 'You will receive:'}
+                    </Text>
+                    <Text style={styles.payoutNetVal}>${b.providerAmount.toFixed(2)}</Text>
+                  </View>
+                  {b.status === 'completed' && !b.releasedAt && b.autoReleaseAt && (
+                    <Text style={[styles.payoutLabel, { marginTop: 6 }]}>
+                      Paid when the family confirms, or automatically on {fmtDate(b.autoReleaseAt)}.
+                    </Text>
+                  )}
+                </View>
+
+                <View style={styles.btnRow}>
+                  {b.customer && (
+                    <Pressable onPress={() => handleMessage(b)} style={[styles.btn, styles.btnCancel]}>
+                      <Ionicons name="chatbubble-ellipses-outline" size={16} color="#163B73" />
+                      <Text style={styles.btnCancelText}>Message</Text>
+                    </Pressable>
+                  )}
+                  {b.canComplete && (
+                    <Pressable onPress={() => setToComplete(b)} style={[styles.btn, styles.btnComplete]}>
+                      <Ionicons name="checkmark-done" size={16} color="#FFFFFF" />
+                      <Text style={styles.btnText}>Mark Done</Text>
+                    </Pressable>
+                  )}
+                  {b.canDecline && (
+                    <Pressable onPress={() => setToDecline(b)} style={[styles.btn, styles.btnCancel]}>
+                      <Text style={styles.btnCancelText}>Decline</Text>
+                    </Pressable>
+                  )}
                 </View>
               </View>
-
-              <View style={styles.infoGrid}>
-                <View style={styles.infoItem}>
-                  <Text style={styles.infoLabel}>Scheduled Date:</Text>
-                  <Text style={styles.infoVal}>{b.scheduledDate || 'Not specified'}</Text>
-                </View>
-                <View style={styles.infoItem}>
-                  <Text style={styles.infoLabel}>Phone:</Text>
-                  <Text style={styles.infoVal}>{b.contactPhone || 'N/A'}</Text>
-                </View>
-              </View>
-
-              {b.customerAddress ? (
-                <View style={styles.addressBox}>
-                  <Ionicons name="location-outline" size={14} color="#64748B" />
-                  <Text style={styles.addressText} numberOfLines={2}>
-                    {b.customerAddress}
-                  </Text>
-                </View>
-              ) : null}
-
-              {b.notes ? (
-                <View style={styles.notesBox}>
-                  <Text style={styles.notesLabel}>Notes / Instructions:</Text>
-                  <Text style={styles.notesText}>{b.notes}</Text>
-                </View>
-              ) : null}
-
-              {/* Financial Breakdown */}
-              <View style={styles.payoutCard}>
-                <View style={styles.payoutRow}>
-                  <Text style={styles.payoutLabel}>Total Customer Charged:</Text>
-                  <Text style={styles.payoutVal}>${Number(b.totalAmount).toFixed(2)}</Text>
-                </View>
-                <View style={styles.payoutRow}>
-                  <Text style={styles.payoutLabel}>
-                    Platform Commission ({Number(b.commissionRate)}%):
-                  </Text>
-                  <Text style={[styles.payoutVal, { color: '#DC2626' }]}>
-                    -${Number(b.platformFee).toFixed(2)}
-                  </Text>
-                </View>
-                <View style={styles.payoutDivider} />
-                <View style={styles.payoutRow}>
-                  <Text style={styles.payoutNetLabel}>Your Net Payout:</Text>
-                  <Text style={styles.payoutNetVal}>
-                    ${Number(b.providerNetPayout).toFixed(2)}
-                  </Text>
-                </View>
-              </View>
-
-              {/* Action Buttons */}
-              <View style={styles.btnRow}>
-                {b.status === 'pending' && (
-                  <Pressable
-                    onPress={() => handleSetStatus(b, 'confirmed')}
-                    style={[styles.btn, styles.btnConfirm]}
-                  >
-                    <Ionicons name="checkmark" size={16} color="#FFFFFF" />
-                    <Text style={styles.btnText}>Accept Booking</Text>
-                  </Pressable>
-                )}
-
-                {b.status === 'confirmed' && (
-                  <Pressable
-                    onPress={() => handleSetStatus(b, 'completed')}
-                    style={[styles.btn, styles.btnComplete]}
-                  >
-                    <Ionicons name="checkmark-done" size={16} color="#FFFFFF" />
-                    <Text style={styles.btnText}>Mark Completed</Text>
-                  </Pressable>
-                )}
-
-                {b.status !== 'cancelled' && b.status !== 'completed' && (
-                  <Pressable
-                    onPress={() => setBookingToCancel(b)}
-                    style={[styles.btn, styles.btnCancel]}
-                  >
-                    <Text style={styles.btnCancelText}>Cancel</Text>
-                  </Pressable>
-                )}
-              </View>
-            </View>
-          ))
+            );
+          })
         )}
       </View>
 
       <ConfirmModal
-        visible={!!bookingToCancel}
-        title="Cancel Booking"
-        message="Are you sure you want to cancel this booking? The customer will be notified."
-        confirmLabel="Cancel Booking"
+        visible={!!toComplete}
+        title="Mark this job done?"
+        message="Only mark it done once the work is finished. The family is asked to confirm, and you are paid after that."
+        confirmLabel="Mark Done"
+        cancelLabel="Not yet"
+        icon="checkmark-done-outline"
+        variant="default"
+        onConfirm={() => {
+          if (toComplete) void handleComplete(toComplete);
+          setToComplete(null);
+        }}
+        onCancel={() => setToComplete(null)}
+      />
+
+      <ConfirmModal
+        visible={!!toDecline}
+        title="Decline this booking?"
+        message="The family will be refunded in full and notified."
+        confirmLabel="Decline & Refund"
         cancelLabel="Keep Booking"
         icon="close-circle-outline"
         variant="danger"
         onConfirm={() => {
-          if (!bookingToCancel) return;
-          handleSetStatus(bookingToCancel, 'cancelled');
-          setBookingToCancel(null);
+          if (toDecline) void handleDecline(toDecline);
+          setToDecline(null);
         }}
-        onCancel={() => setBookingToCancel(null)}
+        onCancel={() => setToDecline(null)}
       />
     </ScreenWrapper>
   );

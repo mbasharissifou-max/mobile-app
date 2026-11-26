@@ -94,7 +94,11 @@ export default function MyListingsScreen() {
           </View>
         ) : (
           listings.map((item) => (
-            <View key={item.id} style={styles.card}>
+            <Pressable
+              key={item.id}
+              onPress={() => router.push(ROUTES.SERVICE_PROVIDER.LISTING_DETAILS(item.id) as any)}
+              style={styles.card}
+            >
               <View style={styles.cardHeader}>
                 <View style={{ flex: 1, marginRight: 8 }}>
                   <Text style={styles.listingTitle}>{item.title}</Text>
@@ -122,6 +126,17 @@ export default function MyListingsScreen() {
                 {item.description}
               </Text>
 
+              {item.approvalStatus === 'pending' && (
+                <Text style={{ color: '#B45309', fontSize: 12, marginTop: 6 }}>
+                  Pending review. Families can't see this listing yet.
+                </Text>
+              )}
+              {item.approvalStatus === 'rejected' && (
+                <Text style={{ color: '#B91C1C', fontSize: 12, marginTop: 6 }}>
+                  Needs changes{item.rejectionReason ? `: ${item.rejectionReason}` : '.'} Edit it to resubmit.
+                </Text>
+              )}
+
               <View style={styles.priceRow}>
                 <Text style={styles.price}>${Number(item.price).toFixed(2)}</Text>
                 <Text style={styles.pricingType}>/ {item.pricingType}</Text>
@@ -136,12 +151,19 @@ export default function MyListingsScreen() {
                 </View>
 
                 <View style={styles.actions}>
+                  <Pressable
+                    onPress={() => router.push(ROUTES.SERVICE_PROVIDER.LISTING_DETAILS(item.id) as any)}
+                    style={styles.delBtn}
+                    accessibilityLabel="Edit listing"
+                  >
+                    <Ionicons name="create-outline" size={16} color="#163B73" />
+                  </Pressable>
                   <Pressable onPress={() => handleDelete(item)} style={styles.delBtn}>
                     <Ionicons name="trash-outline" size={16} color="#DC2626" />
                   </Pressable>
                 </View>
               </View>
-            </View>
+            </Pressable>
           ))
         )}
       </View>

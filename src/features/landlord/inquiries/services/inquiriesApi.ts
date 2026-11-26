@@ -16,7 +16,8 @@ export interface ApiInquiry {
   budgetMax?: number | null;
   familySize?: number | null;
   message?: string | null;
-  status: 'new' | 'accepted' | 'rejected';
+  phone?: string | null;
+  status: 'new' | 'accepted' | 'rejected' | 'withdrawn';
   submittedAt: string;
 }
 

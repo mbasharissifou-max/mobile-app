@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 
-export type UserRole = 'military_family' | 'landlord' | 'base_partner';
+export type UserRole = 'military_family' | 'landlord' | 'service_provider';
 
 export interface Role {
   id: UserRole;

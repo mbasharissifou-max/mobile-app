@@ -75,6 +75,7 @@ export interface UseMyPropertiesReturn {
   /** Resolve on success, reject with the API error on failure. */
   handleDelete: (id: string) => Promise<void>;
   handleDuplicate: (id: string) => Promise<void>;
-  handleShare: (id: string) => void;
+  handleShare: (id: string) => Promise<void>;
+  handleSetOccupied: (id: string, occupied: boolean) => Promise<void>;
   refetch: () => void;
 }

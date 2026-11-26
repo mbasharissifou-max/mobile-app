@@ -19,7 +19,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { apiErrorMessage } from '@/store/apiError';
-import { useDeleteMyPropertyMutation, useGetMyPropertyQuery } from '../services/landlordPropertiesApi';
+import {
+  useDeleteMyPropertyMutation,
+  useGetMyPropertyQuery,
+  useSetListingStatusMutation,
+} from '../services/landlordPropertiesApi';
+import { shareProperty } from '../utils/shareProperty';
 import { mapLandlordProperty } from '../utils/landlordPropertyMappers';
 
 import { useToast } from '../../../../shared/hooks/useToast';
@@ -60,6 +65,7 @@ export default function PropertyDetailManageScreen() {
     useToast();
 
   const [deleteProperty] = useDeleteMyPropertyMutation();
+  const [setListingStatus, { isLoading: togglingStatus }] = useSetListingStatusMutation();
   const { data: propertyData, refetch } = useGetMyPropertyQuery(String(id ?? ''), { skip: !id });
   const { refreshControl } = usePullToRefresh(refetch);
   const property = propertyData ? mapLandlordProperty(propertyData) : undefined;
@@ -110,10 +116,30 @@ export default function PropertyDetailManageScreen() {
     }
   };
 
-  const handleShare = () =>
-    toast.info(
-      'Link copied — share with military families.',
-    );
+  const handleShare = async () => {
+    try {
+      await shareProperty(property);
+    } catch (e) {
+      toast.error('Could not share', apiErrorMessage(e, 'Please try again.'));
+    }
+  };
+
+  const canToggleOccupied = property.status === 'available' || property.status === 'occupied';
+  const handleToggleOccupied = async () => {
+    const occupied = property.status !== 'occupied';
+    try {
+      await setListingStatus({
+        id: property.id,
+        listingStatus: occupied ? 'occupied' : 'available',
+      }).unwrap();
+      toast.success(
+        occupied ? 'Marked as occupied' : 'Marked as available',
+        occupied ? 'It is hidden from search and counts toward occupancy.' : 'It is open for applications again.',
+      );
+    } catch (e) {
+      toast.error('Could not update the listing', apiErrorMessage(e, 'Please try again.'));
+    }
+  };
 
   // ------------------------------------------------------------------------
   // Render
@@ -211,6 +237,9 @@ export default function PropertyDetailManageScreen() {
             <PropertyDetailActions
               onEdit={handleEdit}
               onDelete={handleDelete}
+              occupied={property.status === 'occupied'}
+              onToggleOccupied={canToggleOccupied ? handleToggleOccupied : undefined}
+              toggling={togglingStatus}
             />
           </View>
         </View>

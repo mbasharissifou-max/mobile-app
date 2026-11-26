@@ -21,7 +21,7 @@ Notifications.setNotificationHandler({
 
 function chatRoute(role: string | null | undefined, conversationId: string): string {
   if (role === 'landlord') return ROUTES.LANDLORD.CHAT(conversationId);
-  if (role === 'base_partner') return ROUTES.PARTNER.CHAT(conversationId);
+  if (role === 'service_provider') return ROUTES.SERVICE_PROVIDER.CHAT(conversationId);
   return ROUTES.MILITARY.CHAT(conversationId);
 }
 
@@ -83,6 +83,12 @@ export function usePushRegistration() {
         router.push('/(military)/pcs' as any);
       } else if (data?.type === 'event' && data?.eventId) {
         router.push(('/(military)/events/' + String(data.eventId)) as any);
+      } else if (data?.type === 'payment') {
+        router.push(
+          (user?.role === 'service_provider'
+            ? '/(service-provider)/bookings'
+            : '/(military)/services/bookings') as any,
+        );
       }
     });
     return () => sub.remove();

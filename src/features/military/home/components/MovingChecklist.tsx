@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text, useWindowDimensions, StyleSheet, Platform } from "react-native";
+import { View, Text, useWindowDimensions, StyleSheet, Platform, Pressable } from "react-native";
+import { useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Path } from "react-native-svg";
 import { colors } from "@/shared/theme/colors";
@@ -24,6 +25,7 @@ interface MovingChecklistProps {
 
 export const MovingChecklist = ({ checklist }: MovingChecklistProps) => {
   const { width } = useWindowDimensions();
+  const router = useRouter();
   const sc = width / 393;
 
   const completedSteps = checklist.completedCount;
@@ -37,7 +39,7 @@ export const MovingChecklist = ({ checklist }: MovingChecklistProps) => {
   }));
 
   return (
-    <View style={[styles.outerContainer, { paddingHorizontal: 20 * sc }]}>
+    <Pressable style={[styles.outerContainer, { paddingHorizontal: 20 * sc }]} onPress={() => router.navigate('/(military)/pcs' as any)} accessibilityRole="button" accessibilityLabel="Open your moving checklist">
       <View style={[styles.glassCard, { borderRadius: 28 * sc, padding: 20 * sc }]}>
         {/* Header Row: Title/Subtitle vs Count */}
         <View style={styles.headerRow}>
@@ -88,7 +90,7 @@ export const MovingChecklist = ({ checklist }: MovingChecklistProps) => {
           )}
         </View>
       </View>
-    </View>
+    </Pressable>
   );
 };
 

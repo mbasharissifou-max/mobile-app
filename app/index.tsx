@@ -1,10 +1,12 @@
 import React, { useEffect } from 'react';
 import { View, Text } from 'react-native';
 import { router } from 'expo-router';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ScreenWrapper } from '../src/shared/components/layout/ScreenWrapper';
 import Logo from '@assets/illustrations/houseops_logo.svg';
 import { useAuth } from '../src/shared/context/AuthContext';
 import { ROUTES } from '../src/constants/routes';
+import { STORAGE_KEYS } from '../src/constants/storageKeys';
 import { getPostAuthRoute } from '@/shared/utils/postAuthRoutes';
 
 export default function SplashScreen() {
@@ -13,9 +15,19 @@ export default function SplashScreen() {
   useEffect(() => {
     if (!isReady) return;
 
-    const timer = setTimeout(() => {
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      if (cancelled) return;
       if (!isAuthenticated) {
-        router.replace(ROUTES.ONBOARDING.ROOT);
+        // The intro carousel is shown once; after that go straight to sign in.
+        let seen = false;
+        try {
+          seen = (await AsyncStorage.getItem(STORAGE_KEYS.ONBOARDING_COMPLETE)) === 'true';
+        } catch {
+          seen = false;
+        }
+        if (cancelled) return;
+        router.replace(seen ? ROUTES.AUTH.LOGIN : ROUTES.ONBOARDING.ROOT);
         return;
       }
 
@@ -27,9 +39,12 @@ export default function SplashScreen() {
       // check for role + profileCompletedAt — also used by AuthGuard in
       // app/_layout.tsx — so this can't drift out of sync again.
       router.replace(getPostAuthRoute(user));
-    }, 3000);
+    }, 1200);
 
-    return () => clearTimeout(timer);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [isReady, isAuthenticated, user]);
 
   return (

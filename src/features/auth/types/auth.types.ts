@@ -10,7 +10,7 @@ export interface AuthServiceResponse {
     id: string;
     name: string;
     email: string;
-    role: 'military_family' | 'landlord' | 'base_partner'; // was 'military'
+    role: 'military_family' | 'landlord' | 'service_provider'; // was 'military'
   };
   message?: string;
 }

@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import { useRouter } from 'expo-router';
 import * as DocumentPicker from 'expo-document-picker';
 import { useToast } from '@/shared/hooks/useToast';
 import { apiErrorMessage } from '@/store/apiError';
@@ -16,15 +15,16 @@ const shortDate = (iso?: string | null) =>
 
 export function useVerification() {
   const toast = useToast();
-  const router = useRouter();
   const { data, isLoading, refetch } = useGetMyVerificationQuery();
   const [uploadDoc] = useUploadVerificationDocMutation();
   const [submit] = useSubmitVerificationMutation();
 
   const uploaded = data?.documents ?? [];
   const approved = data?.status === 'approved';
+  const rejected = data?.status === 'rejected';
+  const pending = data?.status === 'pending';
   const hasDocs = uploaded.length > 0;
-  const reviewed = Boolean(data?.reviewedAt);
+  const reviewed = Boolean(data?.reviewedAt) && !pending;
 
   const documents = useMemo<VerificationDocument[]>(
     () =>
@@ -80,20 +80,23 @@ export function useVerification() {
   };
 
   const handleSubmitVerification = async () => {
-    if (!documents.every((d) => d.isUploaded)) {
-      toast.warning('Documents Required', 'Please upload all property verification documents first.');
+    if (!hasDocs) {
+      toast.warning('Documents Required', 'Please upload at least one document first.');
       return;
     }
     try {
       await submit().unwrap();
       toast.success('Verification Submitted', 'Your documents have been submitted for review.');
-      router.replace('/(landlord)/properties' as any);
+      await refetch();
     } catch (e) {
       toast.error('Could not submit', apiErrorMessage(e, 'Please try again.'));
     }
   };
 
   return {
+    status: data?.status,
+    rejectionReason: data?.rejectionReason ?? null,
+    uploadedDocs: uploaded,
     steps,
     documents,
     overallProgress,

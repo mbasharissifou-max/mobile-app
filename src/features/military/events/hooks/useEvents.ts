@@ -49,8 +49,9 @@ export function toEventView(e: ApiCommunityEvent, rsvps: string[]): CommunityEve
   };
 }
 
-export function useUpcomingEvents() {
-  const list = useListUpcomingEventsQuery();
+/** `location`: only events whose location contains this text (e.g. the destination city). */
+export function useUpcomingEvents(location?: string) {
+  const list = useListUpcomingEventsQuery(location ? { location } : undefined);
   const rsvps = useListMyRsvpsQuery();
   const events = useMemo(
     () => (list.data?.items ?? []).map((e) => toEventView(e, rsvps.data ?? [])),

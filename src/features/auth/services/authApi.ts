@@ -3,7 +3,7 @@
 // RTK Query slice for /auth and /users/me endpoints. Replaces the old
 // imperative authService — screens now use the generated hooks
 // (useRegisterMutation, useLoginMutation, etc). See auth.controller.ts /
-// auth.service.ts / users.controller.ts / partner-self-setup.controller.ts
+// auth.service.ts / users.controller.ts
 // on the backend for the source of truth on each endpoint's contract.
 //
 // Endpoints that return tokens (verifyRegistrationOtp, login, refresh)
@@ -28,6 +28,10 @@ export interface RegisterInput {
   email: string;
   password: string;
   phone?: string;
+  /** Recorded server-side as termsAcceptedAt. */
+  acceptedTerms?: boolean;
+  /** Optional PCS updates / housing news opt-in. */
+  marketingOptIn?: boolean;
   image?: { uri: string; name: string; type: string };
 }
 
@@ -105,24 +109,6 @@ export interface LandlordProfileResult {
   drivingLicenseUrl?: string;
 }
 
-export interface PartnerSelfSetupInput {
-  installationName: string;
-  address: string;
-  gpsLocation?: string;
-  branch: string;
-  hoursFrom?: string;
-  hoursTo?: string;
-  emergencyNumber?: string;
-  housingPhone?: string;
-  housingBuilding?: string;
-  transportPhone?: string;
-  transportBuilding?: string;
-  familyPhone?: string;
-  familyBuilding?: string;
-  website?: string;
-  notes?: string;
-}
-
 export interface CompleteServiceProviderProfileInput {
   businessName: string;
   category: 'moving' | 'cleaning' | 'storage' | 'daycare' | 'school';
@@ -134,13 +120,6 @@ export interface CompleteServiceProviderProfileInput {
   city?: string;
   state?: string;
   zip?: string;
-}
-
-export interface PartnerSelfSetupResult {
-  id: string;
-  installationName: string;
-  address: string;
-  [key: string]: unknown;
 }
 
 // SDK 57 replaced the global `fetch` with Expo's WinterCG-compliant
@@ -167,6 +146,8 @@ function buildRegisterForm(input: RegisterInput): FormData {
   form.append('email', input.email);
   form.append('password', input.password);
   if (input.phone) form.append('phone', input.phone);
+  if (input.acceptedTerms) form.append('acceptedTerms', 'true');
+  form.append('marketingOptIn', input.marketingOptIn ? 'true' : 'false');
   if (input.image) {
     form.append('image', toFormDataPart(input.image), input.image.name);
   }
@@ -273,9 +254,6 @@ export const authApi = createApi({
       query: (body) => ({ url: '/service-provider/profile', method: 'POST', body }),
     }),
 
-    partnerSelfSetup: builder.mutation<PartnerSelfSetupResult, PartnerSelfSetupInput>({
-      query: (body) => ({ url: '/partner/installations/self-setup', method: 'POST', body }),
-    }),
     getMe: builder.query<User, void>({
   query: () => ({ url: '/users/me', method: 'GET' }),
 }),
@@ -298,7 +276,6 @@ export const {
   useCompleteMilitaryProfileMutation,
   useCompleteLandlordProfileDocumentsMutation,
   useCompleteServiceProviderProfileMutation,
-  usePartnerSelfSetupMutation,
   useClearRoleMutation,
     useLazyGetMeQuery, 
       useGetMilitaryBranchesQuery,

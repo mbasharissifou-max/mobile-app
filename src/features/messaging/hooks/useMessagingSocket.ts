@@ -1,7 +1,7 @@
 // src/features/messaging/hooks/useMessagingSocket.ts
 //
 // ONE shared Socket.IO connection to the backend's `/messaging` namespace,
-// used by all flows (military, landlord, partner).
+// used by all flows (military, landlord).
 //
 // REALTIME_V2: the socket object is created once and never replaced, so every
 // listener stays attached. Connection is driven by connectMessagingSocket()
@@ -9,13 +9,14 @@
 // reconnects on its own — including after the SERVER drops it (for example a
 // rejected / expired token), which Socket.IO does not retry by itself.
 
+import { API_URL } from '@/constants/apiUrl';
 import { useEffect, useCallback, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 import { io, Socket } from 'socket.io-client';
 import { getStoredAccessToken } from '../../../services/tokenStorage';
 import type { ApiMessage, MessageStatus } from '../services/messagingApi';
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000/api/v1';
+
 const SOCKET_HOST = API_URL.replace(/\/api\/v1\/?$/, '');
 
 export interface IncomingCallPayload {

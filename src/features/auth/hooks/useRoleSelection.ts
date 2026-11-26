@@ -65,10 +65,6 @@ export const useRoleSelection = () => {
         router.push(ROUTES.AUTH.SERVICE_PROVIDER_SETUP);
         return;
       }
-      if (selectedRole === UserRole.PARTNER) {
-        router.push(ROUTES.AUTH.PARTNER_SETUP);
-        return;
-      }
       // Military
       router.push(ROUTES.AUTH.LOCATION_INFO);
     } catch (error) {

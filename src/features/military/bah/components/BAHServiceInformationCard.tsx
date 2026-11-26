@@ -90,8 +90,6 @@ export function BAHServiceInformationCard({
             <BAHSelectField
               value={dutyStation}
               placeholder="Select Duty Station"
-              disabled={!rank}
-              disabledText="Select Military Rank First"
               onPress={onDutyStationPress}
             />
           </View>

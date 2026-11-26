@@ -30,7 +30,6 @@ const HIDE_TAB_ON: string[] = [
   '/services/',
   '/profile/edit',
   '/profile/saved-properties',
-  '/profile/membership',
   '/profile/settings/',
   '/profile/settings-hub',
   '/properties/',

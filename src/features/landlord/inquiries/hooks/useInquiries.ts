@@ -7,6 +7,7 @@ import {
   useRejectInquiryMutation,
   type ApiInquiry,
 } from '../services/inquiriesApi';
+import { useToast } from '@/shared/hooks/useToast';
 import { timeAgo } from '../../../notifications/notificationsApi';
 
 const initialsOf = (name: string) =>
@@ -31,9 +32,11 @@ function mapInquiry(i: ApiInquiry): Inquiry {
       : 'Flexible',
     budgetMin: i.budgetMin ?? 0,
     budgetMax: i.budgetMax ?? 0,
+    phone: i.phone ?? '',
     familySize: i.familySize ?? 1,
     message: i.message ?? '',
-    status: i.status,
+    status: i.status === 'withdrawn' ? 'rejected' : i.status,
+    withdrawn: i.status === 'withdrawn',
     conversationId: i.conversationId ?? '',
     submittedAt: timeAgo(i.submittedAt),
   };
@@ -52,14 +55,40 @@ export function useInquiries() {
     [inquiries, activeTab],
   );
 
-  const handleAccept = (id: string) => {
-    void accept(id);
+  const toast = useToast();
+  const [rejectTarget, setRejectTarget] = useState<Inquiry | null>(null);
+
+  const errMsg = (e: unknown) =>
+    (e as { message?: string } | undefined)?.message ?? 'Please try again.';
+
+  const handleAccept = async (id: string) => {
+    try {
+      await accept(id).unwrap();
+      toast.success('Inquiry accepted', 'The family has been notified.');
+    } catch (e) {
+      toast.error('Could not accept', errMsg(e));
+    }
   };
-  const handleReject = (id: string) => {
-    void reject(id);
+  // Rejecting is final, so it asks first (the screen renders the modal).
+  const handleReject = (inquiry: Inquiry) => setRejectTarget(inquiry);
+  const cancelReject = () => setRejectTarget(null);
+  const confirmReject = async () => {
+    const target = rejectTarget;
+    if (!target) return;
+    setRejectTarget(null);
+    try {
+      await reject(target.id).unwrap();
+      toast.success('Inquiry declined', 'The family has been notified.');
+    } catch (e) {
+      toast.error('Could not decline', errMsg(e));
+    }
   };
   const handleChat = (inquiry: Inquiry) => {
-    router.push(`/(landlord)/inquiries/chat/${inquiry.conversationId}` as any);
+    if (!inquiry.conversationId) {
+      toast.info('No conversation', 'This inquiry has no message thread yet.');
+      return;
+    }
+    router.push(`/(landlord)/messages/${inquiry.conversationId}` as any);
   };
 
   return {
@@ -70,6 +99,9 @@ export function useInquiries() {
     handleAccept,
     handleReject,
     handleChat,
+    rejectTarget,
+    confirmReject,
+    cancelReject,
     loading: isLoading,
     error: error ? 'Could not load inquiries' : (null as string | null),
     refetch: () => refetch(),

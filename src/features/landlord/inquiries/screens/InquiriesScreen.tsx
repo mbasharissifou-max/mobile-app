@@ -19,6 +19,7 @@ import { useInquiries } from '../hooks/useInquiries';
 import { InquiryStatus } from '../types/inquiry.types';
 import InquiryCard from '../components/InquiryCard';
 import InquiryCardSkeleton from '../components/InquiryCard.skeleton';
+import { ConfirmModal } from '@/shared/components/ui/ConfirmModal';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 
 // Figma shows 5 tabs: All, New, Accepted, Pending, Rejected
@@ -43,6 +44,9 @@ export default function InquiriesScreen() {
     handleAccept,
     handleReject,
     handleChat,
+    rejectTarget,
+    confirmReject,
+    cancelReject,
     refetch,
   } = useInquiries();
   const { refreshControl } = usePullToRefresh(refetch);
@@ -142,8 +146,8 @@ const handleTabChange = (tab: TabFilter) => {
           renderItem={({ item }) => (
             <InquiryCard
               inquiry={item}
-              onAccept={() => handleAccept(item.id)}
-              onReject={() => handleReject(item.id)}
+              onAccept={() => void handleAccept(item.id)}
+              onReject={() => handleReject(item)}
               onChat={() => handleChat(item)}
             />
           )}
@@ -167,6 +171,17 @@ const handleTabChange = (tab: TabFilter) => {
           alwaysBounceVertical
         />
       </View>
+      <ConfirmModal
+        visible={!!rejectTarget}
+        title="Decline inquiry"
+        message={`Decline ${rejectTarget?.militaryName ?? 'this family'}'s inquiry for ${rejectTarget?.propertyName ?? 'this property'}? They will be notified and this cannot be undone.`}
+        confirmLabel="Decline"
+        cancelLabel="Cancel"
+        icon="close-circle-outline"
+        variant="danger"
+        onConfirm={confirmReject}
+        onCancel={cancelReject}
+      />
     </View>
   );
 }

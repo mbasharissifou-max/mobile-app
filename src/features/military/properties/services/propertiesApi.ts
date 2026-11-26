@@ -73,7 +73,15 @@ export interface ApiPage<T> {
 export interface BrowseArgs {
   page?: number;
   pageSize?: number;
+  /** Server-side filters (GET /properties). */
+  search?: string;
+  city?: string;
+  minRent?: number;
+  maxRent?: number;
+  beds?: number;
   petFriendly?: boolean;
+  furnished?: boolean;
+  nearestInstallationId?: string;
 }
 
 export interface InquiryArgs {
@@ -83,6 +91,30 @@ export interface InquiryArgs {
   budgetMax?: number;
   familySize?: number;
   message?: string;
+  phone?: string;
+}
+
+export type ApplicationStatus = 'new' | 'accepted' | 'rejected' | 'withdrawn';
+
+export interface ApiApplication {
+  id: string;
+  propertyId: string;
+  status: ApplicationStatus;
+  moveInDate?: string | null;
+  familySize?: number | null;
+  message?: string | null;
+  phone?: string | null;
+  conversationId?: string | null;
+  submittedAt: string;
+  property: {
+    id: string;
+    title: string;
+    city: string;
+    state: string;
+    baseRent: number;
+    listingStatus: string;
+    images: { url: string }[];
+  } | null;
 }
 
 export interface ReportArgs {
@@ -93,13 +125,13 @@ export interface ReportArgs {
 export const propertiesApi = createApi({
   reducerPath: 'propertiesApi',
   baseQuery: apiBaseQuery,
-  tagTypes: ['PropertyList', 'PropertyDetail', 'AppliedPropertyIds'],
+  tagTypes: ['PropertyList', 'PropertyDetail', 'AppliedPropertyIds', 'MyApplications'],
   endpoints: (builder) => ({
     browseProperties: builder.query<ApiPage<ApiPropertyFull>, BrowseArgs | void>({
       query: (args) => ({
         url: '/properties',
         method: 'GET',
-        params: { pageSize: 100, ...(args ?? {}) },
+        params: { pageSize: 20, ...(args ?? {}) },
       }),
       providesTags: ['PropertyList'],
     }),
@@ -119,7 +151,18 @@ export const propertiesApi = createApi({
         method: 'POST',
         body,
       }),
-      invalidatesTags: ['AppliedPropertyIds'],
+      invalidatesTags: ['AppliedPropertyIds', 'MyApplications'],
+    }),
+    getMyApplications: builder.query<ApiApplication[], void>({
+      query: () => ({ url: '/properties/applications/mine', method: 'GET' }),
+      providesTags: ['MyApplications'],
+    }),
+    withdrawApplication: builder.mutation<unknown, string>({
+      query: (inquiryId) => ({
+        url: `/properties/applications/${inquiryId}/withdraw`,
+        method: 'PATCH',
+      }),
+      invalidatesTags: ['AppliedPropertyIds', 'MyApplications'],
     }),
     createReview: builder.mutation<unknown, { propertyId: string; rating: number; body?: string }>({
       query: ({ propertyId, ...body }) => ({
@@ -144,6 +187,8 @@ export const {
   useGetPropertyQuery,
   useGetAppliedPropertyIdsQuery,
   useCreateInquiryMutation,
+  useGetMyApplicationsQuery,
+  useWithdrawApplicationMutation,
   useCreateReviewMutation,
   useReportPropertyMutation,
 } = propertiesApi;

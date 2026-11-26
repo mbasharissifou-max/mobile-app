@@ -3,11 +3,14 @@ import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useUpcomingEvents } from '../hooks/useEvents';
+import { useDestination } from '../../destination/useDestination';
 
 /** Home section: the next few community events. Renders nothing when there are none. */
 export function UpcomingEvents() {
   const router = useRouter();
-  const { events, loading } = useUpcomingEvents();
+  // Events near the family's destination (all events when none is set).
+  const destination = useDestination();
+  const { events, loading } = useUpcomingEvents(destination.city || undefined);
   if (loading || events.length === 0) return null;
   const shown = events.slice(0, 3);
 

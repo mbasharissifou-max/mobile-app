@@ -74,9 +74,12 @@ export default function LandlordPropertiesScreen() {
     }
   };
 
-  const onShare = (id: string) => {
-    handleShare(id);
-    toast.info('Link copied — share with military families.');
+  const onShare = async (id: string) => {
+    try {
+      await handleShare(id);
+    } catch (e) {
+      toast.error('Could not share', apiErrorMessage(e, 'Please try again.'));
+    }
   };
 
   return (

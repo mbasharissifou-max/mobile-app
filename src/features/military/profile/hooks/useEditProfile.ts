@@ -5,10 +5,14 @@ import { useToast } from '@/shared/hooks/useToast';
 import { useImagePicker } from '@/shared/hooks/useImagePicker';
 import { useAuth } from '@/shared/context/AuthContext';
 import { apiErrorMessage } from '@/store/apiError';
+import type { PlaceSuggestion } from '@/services/googlePlaces';
+import { useGetInstallationQuery, type ApiInstallation } from '../../destination/installationsApi';
 import {
   useGetAccountQuery,
   useGetProfileDetailsQuery,
   useUpdateProfileDetailsMutation,
+  useUpdateMilitaryProfileMutation,
+  type UpdateMilitaryProfileArgs,
   useUploadAvatarMutation,
   type ApiProfileDetails,
   type UpdateProfileArgs,
@@ -39,6 +43,34 @@ const EMPTY_FORM: EditProfileForm = {
   emergencyRelation: '',
 };
 
+/** Move & destination — saved through PATCH /users/me/military-profile. */
+export interface MoveForm {
+  /** ISO date, YYYY-MM-DD */
+  movingDate: string;
+  destinationCity: string;
+  destinationLat: number | null;
+  destinationLng: number | null;
+  destinationInstallationId: string | null;
+  destinationZip: string;
+  currentCity: string;
+  currentLat: number | null;
+  currentLng: number | null;
+  currentInstallationId: string | null;
+}
+
+const EMPTY_MOVE: MoveForm = {
+  movingDate: '',
+  destinationCity: '',
+  destinationLat: null,
+  destinationLng: null,
+  destinationInstallationId: null,
+  destinationZip: '',
+  currentCity: '',
+  currentLat: null,
+  currentLng: null,
+  currentInstallationId: null,
+};
+
 export function useEditProfile() {
   const router = useRouter();
   const toast = useToast();
@@ -53,6 +85,7 @@ export function useEditProfile() {
   const details = detailsQuery.data;
 
   const [saveDetails] = useUpdateProfileDetailsMutation();
+  const [saveMilitary] = useUpdateMilitaryProfileMutation();
   const [uploadAvatar] = useUploadAvatarMutation();
 
   const [form, setForm] = useState<EditProfileForm>({
@@ -60,6 +93,25 @@ export function useEditProfile() {
     fullName: user?.name ?? '',
     email: user?.email ?? '',
   });
+  const [move, setMove] = useState<MoveForm>(EMPTY_MOVE);
+  const moveInitial = useRef<MoveForm>(EMPTY_MOVE);
+  const [showMoveDatePicker, setShowMoveDatePicker] = useState(false);
+  // Names of installations picked in this session (the saved ones are fetched).
+  const [pickedNames, setPickedNames] = useState<Record<string, string>>({});
+  const hasMilitaryProfile = !!account?.militaryProfile;
+  const destInstQuery = useGetInstallationQuery(move.destinationInstallationId ?? '', {
+    skip: !move.destinationInstallationId,
+  });
+  const currInstQuery = useGetInstallationQuery(move.currentInstallationId ?? '', {
+    skip: !move.currentInstallationId,
+  });
+  const destinationInstallationName = move.destinationInstallationId
+    ? (pickedNames[move.destinationInstallationId] ?? destInstQuery.data?.name ?? '')
+    : '';
+  const currentInstallationName = move.currentInstallationId
+    ? (pickedNames[move.currentInstallationId] ?? currInstQuery.data?.name ?? '')
+    : '';
+
   // A photo chosen in this session (previewed locally, uploaded on Save).
   const [pickedUri, setPickedUri] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -88,6 +140,23 @@ export function useEditProfile() {
     };
     initial.current = loaded;
     setForm(loaded);
+    const mp = account.militaryProfile;
+    if (mp) {
+      const loadedMove: MoveForm = {
+        movingDate: (mp.movingDate ?? '').slice(0, 10),
+        destinationCity: mp.destinationCity ?? '',
+        destinationLat: mp.destinationLatitude != null ? Number(mp.destinationLatitude) : null,
+        destinationLng: mp.destinationLongitude != null ? Number(mp.destinationLongitude) : null,
+        destinationInstallationId: mp.destinationInstallationId ?? null,
+        destinationZip: mp.destinationZip ?? '',
+        currentCity: mp.currentCity ?? '',
+        currentLat: mp.currentLatitude != null ? Number(mp.currentLatitude) : null,
+        currentLng: mp.currentLongitude != null ? Number(mp.currentLongitude) : null,
+        currentInstallationId: mp.currentInstallationId ?? null,
+      };
+      moveInitial.current = loadedMove;
+      setMove(loadedMove);
+    }
     setReady(true);
   }, [account, details, accountQuery.isFetching, detailsQuery.isFetching]);
 
@@ -108,6 +177,34 @@ export function useEditProfile() {
     },
     [],
   );
+
+  const updateMove = useCallback((patch: Partial<MoveForm>) => {
+    setMove((prev) => ({ ...prev, ...patch }));
+  }, []);
+
+  const selectDestinationPlace = useCallback((p: PlaceSuggestion) => {
+    setMove((prev) => ({ ...prev, destinationCity: p.description, destinationLat: p.lat, destinationLng: p.lng }));
+  }, []);
+  const selectCurrentPlace = useCallback((p: PlaceSuggestion) => {
+    setMove((prev) => ({ ...prev, currentCity: p.description, currentLat: p.lat, currentLng: p.lng }));
+  }, []);
+  // Typing without picking a suggestion invalidates the coordinates, so the
+  // saved text and coordinates can never disagree.
+  const typeDestination = useCallback((text: string) => {
+    setMove((prev) => ({ ...prev, destinationCity: text, destinationLat: null, destinationLng: null }));
+  }, []);
+  const typeCurrent = useCallback((text: string) => {
+    setMove((prev) => ({ ...prev, currentCity: text, currentLat: null, currentLng: null }));
+  }, []);
+
+  const pickInstallation = useCallback((which: 'destination' | 'current', inst: ApiInstallation | null) => {
+    if (inst) setPickedNames((prev) => ({ ...prev, [inst.id]: inst.name }));
+    setMove((prev) =>
+      which === 'destination'
+        ? { ...prev, destinationInstallationId: inst?.id ?? null }
+        : { ...prev, currentInstallationId: inst?.id ?? null },
+    );
+  }, []);
 
   const handleAvatarChange = useCallback(async () => {
     const uri = await pickImage({ aspect: [1, 1] });
@@ -133,13 +230,53 @@ export function useEditProfile() {
     }
     const hasChanges = Object.keys(changes).length > 0;
 
-    if (!hasChanges && !pickedUri) {
+    // Move & destination: only what changed.
+    const mb = moveInitial.current;
+    const militaryChanges: UpdateMilitaryProfileArgs = {};
+    if (hasMilitaryProfile) {
+      if (move.movingDate && move.movingDate !== mb.movingDate) militaryChanges.movingDate = move.movingDate;
+      if (move.destinationCity.trim() !== mb.destinationCity.trim()) {
+        if (!move.destinationCity.trim() || move.destinationLat == null || move.destinationLng == null) {
+          toast.error('Pick your destination city from the suggestions list');
+          return;
+        }
+        militaryChanges.destinationCity = move.destinationCity.trim();
+        militaryChanges.destinationLatitude = move.destinationLat;
+        militaryChanges.destinationLongitude = move.destinationLng;
+      }
+      if (move.currentCity.trim() !== mb.currentCity.trim()) {
+        if (!move.currentCity.trim() || move.currentLat == null || move.currentLng == null) {
+          toast.error('Pick your current location from the suggestions list');
+          return;
+        }
+        militaryChanges.currentCity = move.currentCity.trim();
+        militaryChanges.currentLatitude = move.currentLat;
+        militaryChanges.currentLongitude = move.currentLng;
+      }
+      if (move.destinationInstallationId !== mb.destinationInstallationId) {
+        militaryChanges.destinationInstallationId = move.destinationInstallationId;
+      }
+      if (move.currentInstallationId !== mb.currentInstallationId) {
+        militaryChanges.currentInstallationId = move.currentInstallationId;
+      }
+      const zip = move.destinationZip.trim();
+      if (zip !== mb.destinationZip.trim()) {
+        if (zip && !/^\d{5}(-\d{4})?$/.test(zip)) {
+          toast.error('Enter a valid 5-digit ZIP code');
+          return;
+        }
+        militaryChanges.destinationZip = zip || null;
+      }
+    }
+    const hasMilitaryChanges = Object.keys(militaryChanges).length > 0;
+
+    if (!hasChanges && !hasMilitaryChanges && !pickedUri) {
       router.back();
       return;
     }
 
     setSaving(true);
-    let stage: 'details' | 'photo' = 'details';
+    let stage: 'details' | 'move' | 'photo' = 'details';
     try {
       let saved: ApiProfileDetails | undefined;
       if (hasChanges) {
@@ -161,6 +298,12 @@ export function useEditProfile() {
         }
       }
 
+      if (hasMilitaryChanges) {
+        stage = 'move';
+        await saveMilitary(militaryChanges).unwrap();
+        moveInitial.current = { ...move };
+      }
+
       if (pickedUri) {
         stage = 'photo';
         const uploaded = await uploadAvatar({ uri: pickedUri }).unwrap();
@@ -179,13 +322,17 @@ export function useEditProfile() {
       router.back();
     } catch (e) {
       toast.error(
-        stage === 'photo' ? 'Saved, but the photo could not be uploaded' : 'Could not save your profile',
+        stage === 'photo'
+          ? 'Saved, but the photo could not be uploaded'
+          : stage === 'move'
+            ? 'Your profile was saved, but the move details were not'
+            : 'Could not save your profile',
         apiErrorMessage(e, 'Please try again.'),
       );
     } finally {
       setSaving(false);
     }
-  }, [saving, ready, form, pickedUri, saveDetails, uploadAvatar, user, updateUser, toast, router]);
+  }, [saving, ready, form, move, hasMilitaryProfile, pickedUri, saveDetails, saveMilitary, uploadAvatar, user, updateUser, toast, router]);
 
   return {
     form,
@@ -195,6 +342,18 @@ export function useEditProfile() {
     loadFailed,
     reload,
     updateField,
+    move,
+    hasMilitaryProfile,
+    updateMove,
+    typeDestination,
+    typeCurrent,
+    selectDestinationPlace,
+    selectCurrentPlace,
+    pickInstallation,
+    destinationInstallationName,
+    currentInstallationName,
+    showMoveDatePicker,
+    setShowMoveDatePicker,
     handleAvatarChange,
     handleSave,
   };

@@ -38,21 +38,6 @@ export default function WelcomeScreen() {
           }} 
           className="w-full"
         />
-
-        <View className="flex-row justify-between w-full mt-10 px-4">
-          <View className="items-center">
-            <Text className="text-xl font-black text-[#163B73]">50K+</Text>
-            <Text className="text-xs text-gray-500 mt-1">Military Families</Text>
-          </View>
-          <View className="items-center">
-            <Text className="text-xl font-black text-[#163B73]">12K+</Text>
-            <Text className="text-xs text-gray-500 mt-1">Verified Homes</Text>
-          </View>
-          <View className="items-center">
-            <Text className="text-xl font-black text-[#163B73]">98%</Text>
-            <Text className="text-xs text-gray-500 mt-1">Satisfaction</Text>
-          </View>
-        </View>
       </View>
     </ScreenWrapper>
   );

@@ -15,6 +15,13 @@ import { ROUTES } from '@/constants/routes';
 import { ConfirmModal } from '@/shared/components/ui/ConfirmModal';
 import ServiceProviderProfileSkeleton from '@/features/service-provider/components/ServiceProviderProfile.skeleton';
 
+const PAYOUT_LABEL: Record<string, string> = {
+  none: 'Not set up - tap to start',
+  onboarding: 'Stripe needs a few more details',
+  active: 'Connected - you can receive payouts',
+  restricted: 'Stripe paused payouts - action needed',
+};
+
 export default function ProviderProfileScreen() {
   const router = useRouter();
   const { logout, user } = useAuth();
@@ -89,16 +96,10 @@ export default function ProviderProfileScreen() {
               <View style={styles.infoRow}>
                 <Ionicons name="location-outline" size={16} color="#64748B" />
                 <Text style={styles.infoText}>
-                  {profile?.serviceArea || [profile?.city, profile?.state].filter(Boolean).join(', ') || 'Base local area'}
+                  {[profile?.city, profile?.state].filter(Boolean).join(', ') || 'Location not set'}
                 </Text>
               </View>
 
-              {profile?.licenseNumber ? (
-                <View style={styles.infoRow}>
-                  <Ionicons name="document-text-outline" size={16} color="#64748B" />
-                  <Text style={styles.infoText}>Lic: {profile.licenseNumber}</Text>
-                </View>
-              ) : null}
             </View>
 
             {/* Payouts & Stripe Connect */}
@@ -108,18 +109,33 @@ export default function ProviderProfileScreen() {
                 Earnings are processed via Stripe Connect with automatic deduction of platform commissions.
               </Text>
 
-              <View style={styles.payoutStatusBox}>
+              <Pressable
+                onPress={() => router.push(ROUTES.SERVICE_PROVIDER.PAYOUTS as any)}
+                style={styles.payoutStatusBox}
+              >
                 <Ionicons name="card" size={24} color="#163B73" />
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.payoutStatusTitle}>Stripe Connect Account</Text>
+                  <Text style={styles.payoutStatusTitle}>Stripe payout account</Text>
                   <Text style={styles.payoutStatusSub}>
-                    {profile?.stripeAccountId ? 'Connected' : 'Platform Managed (Active)'}
+                    {PAYOUT_LABEL[profile?.stripeAccountStatus ?? 'none']}
                   </Text>
                 </View>
-                <View style={styles.activePill}>
-                  <Text style={styles.activePillText}>Active</Text>
+                <View
+                  style={[
+                    styles.activePill,
+                    profile?.stripeAccountStatus !== 'active' && { backgroundColor: '#FEF3C7' },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.activePillText,
+                      profile?.stripeAccountStatus !== 'active' && { color: '#B45309' },
+                    ]}
+                  >
+                    {profile?.stripeAccountStatus === 'active' ? 'Active' : 'Set up'}
+                  </Text>
                 </View>
-              </View>
+              </Pressable>
 
               <View style={styles.tierBox}>
                 <Ionicons

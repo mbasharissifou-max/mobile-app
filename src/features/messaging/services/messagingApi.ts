@@ -1,7 +1,7 @@
 // src/features/messaging/services/messagingApi.ts
 //
 // Single shared RTK Query slice for the messaging backend, used by all three
-// flows (military, landlord, partner).
+// flows (military, landlord).
 
 import { createApi } from '@reduxjs/toolkit/query/react';
 import { File } from 'expo-file-system';

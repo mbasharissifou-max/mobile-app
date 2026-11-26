@@ -2,12 +2,13 @@
 // GET/POST /landlord/properties, GET/PATCH/DELETE /landlord/properties/:id,
 // PATCH .../:id/listing-status, POST .../:id/images (multipart "file").
 
+import { API_URL } from '@/constants/apiUrl';
 import { createApi } from '@reduxjs/toolkit/query/react';
 import { apiBaseQuery } from '../../../../store/baseQuery';
 import { File } from 'expo-file-system';
 import { getStoredAccessToken } from '../../../../services/tokenStorage';
 
-const UPLOAD_BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000/api/v1';
+const UPLOAD_BASE_URL = API_URL;
 
 export interface ApiLandlordProperty {
   id: string;
@@ -97,6 +98,17 @@ export const landlordPropertiesApi = createApi({
     }),
     deleteMyProperty: builder.mutation<unknown, string>({
       query: (id) => ({ url: `/landlord/properties/${id}/remove`, method: 'POST' }),
+      invalidatesTags: ['MyProperties'],
+    }),
+    setListingStatus: builder.mutation<
+      unknown,
+      { id: string; listingStatus: 'available' | 'occupied' }
+    >({
+      query: ({ id, listingStatus }) => ({
+        url: `/landlord/properties/${id}/listing-status`,
+        method: 'PATCH',
+        body: { listingStatus },
+      }),
       invalidatesTags: ['MyProperties'],
     }),
     submitMyProperty: builder.mutation<unknown, string>({
@@ -234,4 +246,5 @@ export const {
   useUploadPropertyImageMutation,
   useUploadPropertyDocumentMutation,
   useSubmitMyPropertyMutation,
+  useSetListingStatusMutation,
 } = landlordPropertiesApi;

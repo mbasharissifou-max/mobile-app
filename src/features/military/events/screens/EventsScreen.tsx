@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenWrapper } from '../../../../shared/components/layout/ScreenWrapper';
 import { usePullToRefresh } from '../../../../shared/hooks/usePullToRefresh';
 import { useUpcomingEvents, type CommunityEventView } from '../hooks/useEvents';
+import { useDestination } from '../../destination/useDestination';
 
 function EventRow({ event, onPress }: { event: CommunityEventView; onPress: () => void }) {
   return (
@@ -42,7 +43,11 @@ function EventRow({ event, onPress }: { event: CommunityEventView; onPress: () =
 export default function EventsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { events, loading, error, refetch } = useUpcomingEvents();
+  const destination = useDestination();
+  // Destination-first: events near the destination city, unless widened.
+  const [anywhere, setAnywhere] = useState(false);
+  const nearDestination = !!destination.city && !anywhere;
+  const { events, loading, error, refetch } = useUpcomingEvents(nearDestination ? destination.city : undefined);
   const { refreshControl } = usePullToRefresh(refetch);
 
   return (
@@ -56,6 +61,21 @@ export default function EventsScreen() {
         </Pressable>
         <Text style={{ fontSize: 16, fontFamily: 'Inter_700Bold', color: '#163B73' }}>Community Events</Text>
       </View>
+
+      {destination.city ? (
+        <Pressable
+          onPress={() => setAnywhere(nearDestination)}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 20, marginBottom: 12, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, backgroundColor: 'rgba(22, 59, 115, 0.07)' }}
+        >
+          <Ionicons name={nearDestination ? 'flag' : 'globe-outline'} size={16} color="#163B73" />
+          <Text numberOfLines={1} style={{ flex: 1, fontSize: 13, fontFamily: 'Inter_500Medium', color: '#163B73' }}>
+            {nearDestination ? `Events near ${destination.city}` : 'Events in all areas'}
+          </Text>
+          <Text style={{ fontSize: 12, fontFamily: 'Inter_600SemiBold', color: '#275DAD' }}>
+            {nearDestination ? 'Show all' : 'Near my destination'}
+          </Text>
+        </Pressable>
+      ) : null}
 
       {loading ? (
         <ActivityIndicator style={{ marginTop: 48 }} color="#163B73" />
@@ -80,7 +100,9 @@ export default function EventsScreen() {
           ListEmptyComponent={
             <View style={{ alignItems: 'center', marginTop: 64, gap: 10 }}>
               <Ionicons name="calendar-outline" size={36} color="#90A1B9" />
-              <Text style={{ color: '#90A1B9', fontFamily: 'Inter_400Regular' }}>No upcoming events right now</Text>
+              <Text style={{ color: '#90A1B9', fontFamily: 'Inter_400Regular', textAlign: 'center' }}>
+                {nearDestination ? `No upcoming events near ${destination.city}. Try showing all.` : 'No upcoming events right now'}
+              </Text>
             </View>
           }
         />

@@ -9,7 +9,6 @@ import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
 import { colors } from '@/shared/theme/colors';
 
 import { SettingsSection }       from '../components/SettingsSection';
-import { SettingsMembershipRow } from '../components/SettingsMembershipRow';
 import type { SettingsSectionData } from '../types/profile.types';
 
 const ACCOUNT_SECTION: SettingsSectionData = {
@@ -49,10 +48,6 @@ export default function SettingsHubScreen() {
 
         <View style={styles.body}>
           <SettingsSection section={ACCOUNT_SECTION} />
-
-          <View style={styles.rowGap}>
-            <SettingsMembershipRow />
-          </View>
         </View>
       </ScrollView>
     </ScreenWrapper>

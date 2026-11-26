@@ -5,6 +5,7 @@
 // Module-level singleton so any screen can start a call and the root overlay
 // (CallOverlay) can render it without a provider.
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { API_URL } from '@/constants/apiUrl';
 import { PermissionsAndroid, Platform, Vibration } from 'react-native';
 import { useSyncExternalStore } from 'react';
 import { getStoredAccessToken } from '../../../services/tokenStorage';
@@ -91,7 +92,7 @@ function iceServers() {
   return servers;
 }
 
-const API_BASE = (process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000/api/v1').replace(/\/$/, '');
+const API_BASE = API_URL;
 
 /** STUN + the backend's built-in TURN relay (falls back to the local list if the call fails). */
 async function loadIceServers(): Promise<any[]> {

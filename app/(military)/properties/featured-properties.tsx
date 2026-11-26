@@ -1,1 +1,1 @@
-export { default } from '../../../src/features/military/home/screens/FeaturedPropertiesScreen';
+export { default } from '../../../src/features/military/properties/screens/PropertyListScreen';

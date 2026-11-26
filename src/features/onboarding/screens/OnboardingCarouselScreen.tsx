@@ -23,6 +23,11 @@ export default function OnboardingCarouselScreen() {
   };
 
 const finishOnboarding = async () => {
+  try {
+    await AsyncStorage.setItem(STORAGE_KEYS.ONBOARDING_COMPLETE, 'true');
+  } catch {
+    // Not being able to remember it only means the intro shows again next time.
+  }
   router.replace(ROUTES.ONBOARDING.WELCOME);
 };
   const handleNext = async () => {

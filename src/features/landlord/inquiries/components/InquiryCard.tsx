@@ -62,7 +62,7 @@ export default function InquiryCard({ inquiry, onAccept, onReject, onChat }: Pro
             {/* Status badge — Figma: pill, bg+text per status */}
             <View style={[styles.statusBadge, { backgroundColor: badge.bg }]}>
               <Text style={[styles.statusBadgeText, { color: badge.text }]}>
-                {badge.label}
+                {inquiry.withdrawn ? 'Withdrawn' : badge.label}
               </Text>
             </View>
           </View>
@@ -84,17 +84,26 @@ export default function InquiryCard({ inquiry, onAccept, onReject, onChat }: Pro
         </View>
         <View style={styles.statPill}>
           <Text style={styles.statLabel}>Budget</Text>
-          <Text style={styles.statValue}>${inquiry.budgetMin}–{inquiry.budgetMax}</Text>
+          <Text style={styles.statValue}>
+            {inquiry.budgetMax > 0 ? `${inquiry.budgetMin}–${inquiry.budgetMax}` : 'Not stated'}
+          </Text>
         </View>
         <View style={styles.statPill}>
           <Text style={styles.statLabel}>Family</Text>
-          <Text style={styles.statValue}>{inquiry.familySize} members</Text>
+          <Text style={styles.statValue}>{inquiry.familySize} {inquiry.familySize === 1 ? 'person' : 'people'}</Text>
         </View>
       </View>
 
+      {inquiry.phone ? (
+        <View style={styles.propertyRow}>
+          <Ionicons name="call-outline" size={11} color="#6B7FA3" />
+          <Text style={styles.propertyName}>{inquiry.phone}</Text>
+        </View>
+      ) : null}
+
       {/* Row 3: Message preview — Figma: fontSize 12, lineHeight 20, color #6B7FA3 */}
       <View style={styles.messageBlock}>
-        <Text style={styles.messageText} numberOfLines={2}>
+        <Text style={styles.messageText} numberOfLines={4}>
           {inquiry.message}
         </Text>
       </View>

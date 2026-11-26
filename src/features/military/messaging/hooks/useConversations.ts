@@ -9,12 +9,10 @@ import { useMessagingSocket } from '@/features/messaging/hooks/useMessagingSocke
 import type { Conversation, MessageFilter } from '../types/messaging.types';
 import type { ApiConversation } from '@/features/messaging/services/messagingApi';
 
-// Server doesn't have a "category" concept (landlords/base_partners/support) —
-// derive it from the other participant's role, same values the UI already
-// expects from MOCK_CONVERSATIONS.
+// Server doesn't have a "category" concept (landlords/support) —
+// derive it from the other participant's role, matching the filter tabs.
 function categoryFromRole(role: string): MessageFilter {
   if (role === 'landlord') return 'landlords';
-  if (role === 'base_partner') return 'base_partners';
   if (role === 'support') return 'support';
   return 'all';
 }

@@ -3,4 +3,4 @@
 // Security screen logic is shared by every role: change password + delete
 // account against the real API. One implementation, so the roles can never
 // drift apart (the old military copy only showed fake toasts).
-export { useSecurity } from '@/features/partner/settings/hooks/useSecurity';
+export { useSecurity } from '@/shared/settings/hooks/useSecurity';

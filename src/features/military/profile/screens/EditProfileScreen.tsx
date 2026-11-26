@@ -16,6 +16,9 @@ import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
 import { useEditProfile } from '../hooks/useEditProfile';
 import { MILITARY_BRANCHES, RELATIONSHIP_OPTIONS } from '../constants/profileData';
 import { colors } from '@/shared/theme/colors';
+import { PlaceAutocompleteInput } from '@/features/auth/components/PlaceAutocompleteInput';
+import { DatePickerInput } from '@/features/auth/components/DatePickerInput';
+import { InstallationPickerModal } from '../../destination/InstallationPickerModal';
 
 export default function EditProfileScreen() {
   const router = useRouter();
@@ -27,12 +30,35 @@ export default function EditProfileScreen() {
     loadFailed,
     reload,
     updateField,
+    move,
+    hasMilitaryProfile,
+    updateMove,
+    typeDestination,
+    typeCurrent,
+    selectDestinationPlace,
+    selectCurrentPlace,
+    pickInstallation,
+    destinationInstallationName,
+    currentInstallationName,
+    showMoveDatePicker,
+    setShowMoveDatePicker,
     handleAvatarChange,
     handleSave,
   } = useEditProfile();
 
   const [branchModalVisible, setBranchModalVisible] = useState(false);
   const [relationModalVisible, setRelationModalVisible] = useState(false);
+  const [installationPicker, setInstallationPicker] = useState<'destination' | 'current' | null>(null);
+
+  // "2026-08-15" -> Aug 15, 2026 (read as a LOCAL date, not UTC).
+  const parseIso = (iso: string): Date | null => {
+    const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+  };
+  const moveDateObj = parseIso(move.movingDate);
+  const moveDateLabel = moveDateObj
+    ? moveDateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+    : '';
 
   const initials = form.fullName
     .split(' ')
@@ -132,6 +158,77 @@ export default function EditProfileScreen() {
           <Text style={styles.charCount}>{form.bio.length}/200</Text>
         </View>
 
+        {/* Move & Destination */}
+        {hasMilitaryProfile ? (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Move & Destination</Text>
+            <Text style={styles.sectionHint}>
+              Homes, events and nearby resources are filtered to your destination.
+            </Text>
+
+            <View style={styles.pickerGap}>
+              <PlaceAutocompleteInput
+                label="Destination city"
+                value={move.destinationCity}
+                onChangeText={typeDestination}
+                onSelectPlace={selectDestinationPlace}
+                placeholder="Where are you moving to?"
+                leftIconName="flag-outline"
+              />
+            </View>
+
+            <Text style={styles.fieldLabel}>Destination installation</Text>
+            <Pressable style={styles.dropdownField} onPress={() => setInstallationPicker('destination')}>
+              <Text style={destinationInstallationName ? styles.dropdownText : styles.dropdownPlaceholder}>
+                {destinationInstallationName || 'Select installation (optional)'}
+              </Text>
+              <Ionicons name="chevron-down" size={18} color={colors.textSecondary} />
+            </Pressable>
+
+            {renderField('Destination ZIP', move.destinationZip, (v) => updateMove({ destinationZip: v.replace(/[^\d-]/g, '') }), false, 'numeric', 10)}
+
+            <View style={styles.pickerGap}>
+              <DatePickerInput
+                label="Move date"
+                value={moveDateLabel}
+                showPicker={showMoveDatePicker}
+                onOpenPicker={() => setShowMoveDatePicker(true)}
+                onClosePicker={() => setShowMoveDatePicker(false)}
+                selectedDate={moveDateObj}
+                onSelectDate={(d) => {
+                  const iso =
+                    d.getFullYear() +
+                    '-' +
+                    String(d.getMonth() + 1).padStart(2, '0') +
+                    '-' +
+                    String(d.getDate()).padStart(2, '0');
+                  updateMove({ movingDate: iso });
+                  setShowMoveDatePicker(false);
+                }}
+              />
+            </View>
+
+            <View style={styles.pickerGap}>
+              <PlaceAutocompleteInput
+                label="Current location"
+                value={move.currentCity}
+                onChangeText={typeCurrent}
+                onSelectPlace={selectCurrentPlace}
+                placeholder="Where are you now?"
+                leftIconName="location-outline"
+              />
+            </View>
+
+            <Text style={styles.fieldLabel}>Current installation</Text>
+            <Pressable style={styles.dropdownField} onPress={() => setInstallationPicker('current')}>
+              <Text style={currentInstallationName ? styles.dropdownText : styles.dropdownPlaceholder}>
+                {currentInstallationName || 'Select installation (optional)'}
+              </Text>
+              <Ionicons name="chevron-down" size={18} color={colors.textSecondary} />
+            </Pressable>
+          </View>
+        ) : null}
+
         {/* Emergency Contact */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Emergency Contact</Text>
@@ -156,6 +253,19 @@ export default function EditProfileScreen() {
         <View style={{ height: 40 }} />
       </ScrollView>
       ) : null}
+
+      <InstallationPickerModal
+        visible={installationPicker !== null}
+        title={installationPicker === 'current' ? 'Current installation' : 'Destination installation'}
+        selectedId={
+          installationPicker === 'current' ? move.currentInstallationId : move.destinationInstallationId
+        }
+        onSelect={(inst) => {
+          if (installationPicker) pickInstallation(installationPicker, inst);
+          setInstallationPicker(null);
+        }}
+        onClose={() => setInstallationPicker(null)}
+      />
 
       {/* Branch Modal */}
       <Modal visible={branchModalVisible} animationType="slide" transparent>
@@ -243,7 +353,7 @@ function renderField(
   value: string,
   onChange: (v: string) => void,
   disabled = false,
-  keyboard: 'default' | 'phone-pad' = 'default',
+  keyboard: 'default' | 'phone-pad' | 'numeric' = 'default',
   maxLength?: number
 ) {
   return (
@@ -392,6 +502,16 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_500Medium',
     color: colors.textSecondary,
     marginBottom: 6,
+  },
+  sectionHint: {
+    fontSize: 12,
+    fontFamily: 'Inter_400Regular',
+    color: colors.textSecondary,
+    marginTop: -10,
+    marginBottom: 16,
+  },
+  pickerGap: {
+    marginBottom: 16,
   },
   textArea: {
     backgroundColor: colors.surfaceWarm,

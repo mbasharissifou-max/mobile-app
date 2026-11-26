@@ -12,6 +12,14 @@ export const ACCOUNT_SECTIONS: MenuSectionData[] = [
         iconColor: '#FE9A00',
         route: '/(military)/profile/saved-properties',
       },
+      {
+        id: 'my-applications',
+        icon: 'document-text-outline',
+        label: 'My Applications',
+        iconBg: '#EFF6FF',
+        iconColor: '#2563EB',
+        route: '/(military)/properties/applications',
+      },
     ],
   },
 ];

@@ -25,7 +25,7 @@ export default function EventDetailScreen() {
         toast.success('RSVP cancelled', 'You are no longer registered.');
       } else {
         await join();
-        toast.success("You're going!", 'The organizer has been notified.');
+        toast.success("You're going!", 'Your spot is saved.');
       }
     } catch (e) {
       toast.error('Could not update RSVP', extractErrorMessage(e, 'Please try again.'));

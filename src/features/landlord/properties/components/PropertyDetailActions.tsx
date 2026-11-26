@@ -17,10 +17,37 @@ import { LinearGradient } from 'expo-linear-gradient';
 interface Props {
   onEdit:   () => void;
   onDelete: () => void;
+  /** Shown only for approved listings (available <-> occupied). */
+  onToggleOccupied?: () => void;
+  occupied?: boolean;
+  toggling?: boolean;
 }
 
-export default function PropertyDetailActions({ onEdit, onDelete }: Props) {
+export default function PropertyDetailActions({
+  onEdit,
+  onDelete,
+  onToggleOccupied,
+  occupied,
+  toggling,
+}: Props) {
   return (
+    <View style={{ gap: 12 }}>
+    {onToggleOccupied ? (
+      <Pressable
+        onPress={onToggleOccupied}
+        disabled={toggling}
+        style={[styles.occupiedBtn, toggling && { opacity: 0.6 }]}
+      >
+        <Ionicons
+          name={occupied ? 'key-outline' : 'checkmark-done-outline'}
+          size={15}
+          color="#163B73"
+        />
+        <Text style={styles.occupiedText}>
+          {occupied ? 'Mark as Available' : 'Mark as Occupied'}
+        </Text>
+      </Pressable>
+    ) : null}
     <View style={styles.row}>
       {/* Edit — gradient primary button */}
       <LinearGradient
@@ -40,6 +67,7 @@ export default function PropertyDetailActions({ onEdit, onDelete }: Props) {
         <Ionicons name="trash-outline" size={15} color="#EF4444" />
         <Text style={styles.deleteText}>Delete Listing</Text>
       </Pressable>
+    </View>
     </View>
   );
 }
@@ -88,6 +116,21 @@ const styles = StyleSheet.create({
     borderWidth:       1,
     borderColor:       'rgba(239,68,68,0.2)',
     borderRadius:      20,
+  },
+  occupiedBtn: {
+    flexDirection:   'row',
+    alignItems:      'center',
+    justifyContent:  'center',
+    gap:             8,
+    paddingVertical: 12,
+    backgroundColor: 'rgba(22,59,115,0.07)',
+    borderRadius:    20,
+  },
+  occupiedText: {
+    color:      '#163B73',
+    fontSize:   14,
+    fontWeight: '600',
+    lineHeight: 20,
   },
   deleteText: {
     color:      '#EF4444',

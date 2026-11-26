@@ -2,7 +2,6 @@ import React from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenWrapper } from '../../../../shared/components/layout/ScreenWrapper';
-import { useDashboard } from '../hooks/useDashboard';
 import { useMovePlan } from '../hooks/useMovePlan'; // STEP 1: real PCS data
 import { useMovingChecklist } from '../hooks/useMovingChecklist'; // STEP 2: real PCS data
 import { useUpcomingReminders } from '../hooks/useUpcomingReminders'; // STEP 3: real PCS data
@@ -27,8 +26,7 @@ import { MovingChecklistSkeleton } from '../components/MovingChecklist.skeleton'
 import { UpcomingEvents } from '../../events/components/UpcomingEvents';
 
 export default function HomeScreen() {
-  // Everything below is UNCHANGED — still mock (loading is always false).
-  const { loading } = useDashboard();
+  const loading = false;
   const insets = useSafeAreaInsets();
 
   // STEP 1: MovePlanCard is real. Its skeleton is driven by its own
@@ -48,7 +46,7 @@ export default function HomeScreen() {
   // STEP 4: FeaturedProperties is real. Own hook/skeleton, own endpoints
   // (GET /properties + GET /properties/saved/mine), separate from the PCS
   // requests above.
-  const { properties, toggleSave, loading: propertiesLoading, refetch: refetchProperties } = useFeaturedProperties();
+  const { properties, toggleSave, loading: propertiesLoading, refetch: refetchProperties, destinationLabel } = useFeaturedProperties();
 
   // STEP 5: RecentMessages is real too, and this is the last mock section
   // on this screen. Reuses the shared messagingApi — no new endpoint.
@@ -88,7 +86,7 @@ export default function HomeScreen() {
         {propertiesLoading ? (
           <FeaturedPropertiesSkeleton />
         ) : (
-          <FeaturedProperties properties={properties} onToggleSave={toggleSave} />
+          <FeaturedProperties properties={properties} onToggleSave={toggleSave} destinationLabel={destinationLabel} />
         )}
 
         {/* --- WIRED TO THE BACKEND: MovingChecklist (step 2) --- */}

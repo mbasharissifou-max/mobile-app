@@ -6,6 +6,8 @@ import type { ApiNotification } from './notificationsApi';
 
 type Route = string | null;
 
+export type NotificationRouteFn = (n: Pick<ApiNotification, 'type' | 'data'>) => Route;
+
 /** Landlord flow: inquiry → inquiries, property → that property, etc. */
 export function landlordNotificationRoute(n: Pick<ApiNotification, 'type' | 'data'>): Route {
   const d = n.data ?? {};
@@ -20,24 +22,6 @@ export function landlordNotificationRoute(n: Pick<ApiNotification, 'type' | 'dat
       return d.conversationId ? `/(landlord)/messages/${d.conversationId}` : '/(landlord)/messages';
     case 'payment':
       return '/(landlord)/analytics';
-    default:
-      return null;
-  }
-}
-
-/** Base partner flow: reports, event registrations, job reviews, chat. */
-export function partnerNotificationRoute(n: Pick<ApiNotification, 'type' | 'data'>): Route {
-  const d = n.data ?? {};
-  switch (n.type) {
-    case 'report':
-      return d.reportId ? `/(partner)/reports/${d.reportId}` : '/(partner)/reports';
-    case 'event':
-      return d.eventId ? `/(partner)/events/${d.eventId}` : '/(partner)/events';
-    case 'job':
-    case 'job_posted':
-      return '/(partner)/jobs';
-    case 'message':
-      return d.conversationId ? `/(partner)/messages/${d.conversationId}` : '/(partner)/messages';
     default:
       return null;
   }
@@ -68,6 +52,8 @@ export function militaryNotificationRoute(n: Pick<ApiNotification, 'type' | 'dat
       return d.eventId ? `/(military)/events/${d.eventId}` : '/(military)/events';
     case 'pcs_reminder':
       return '/(military)/pcs';
+    case 'payment':
+      return '/(military)/services/bookings';
     case 'utility_setup':
       return '/(military)/utilities';
     case 'bah_updated':
@@ -77,6 +63,25 @@ export function militaryNotificationRoute(n: Pick<ApiNotification, 'type' | 'dat
     case 'school_info':
     case 'resource':
       return '/(military)/resources';
+    default:
+      return null;
+  }
+}
+
+/** Service provider flow: bookings and payouts. */
+export function serviceProviderNotificationRoute(n: Pick<ApiNotification, 'type' | 'data'>): Route {
+  const d = n.data ?? {};
+  switch (n.type) {
+    case 'payment':
+      return d.listingId
+        ? `/(service-provider)/listings/${d.listingId}`
+        : '/(service-provider)/bookings';
+    case 'verification':
+      return '/(service-provider)/payouts';
+    case 'message':
+      return d.conversationId
+        ? `/(service-provider)/messages/${d.conversationId}`
+        : '/(service-provider)/messages';
     default:
       return null;
   }

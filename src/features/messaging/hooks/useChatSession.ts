@@ -1,6 +1,6 @@
 // src/features/messaging/hooks/useChatSession.ts
 //
-// Everything a chat screen needs, shared by the military, landlord and partner
+// Everything a chat screen needs, shared by the military and landlord
 // flows: Messenger-style optimistic sending (sending -> sent -> delivered ->
 // seen), retry on failure, typing indicator, photos / documents / voice notes.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';

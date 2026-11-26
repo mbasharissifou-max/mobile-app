@@ -1,6 +1,6 @@
 export interface Participant {
   name: string;
-  role: 'landlord' | 'base_partner' | 'support' | 'military_family';
+  role: 'landlord' | 'support' | 'military_family';
   avatar?: string;
   isOnline: boolean;
 }
@@ -26,7 +26,7 @@ export interface Message {
   isRead: boolean;
 }
 
-export type MessageFilter = 'all' | 'unread' | 'landlords' | 'base_partners' | 'support' | 'archived';
+export type MessageFilter = 'all' | 'unread' | 'landlords' | 'support' | 'archived';
 
 export interface FilterTab {
   id: MessageFilter;
