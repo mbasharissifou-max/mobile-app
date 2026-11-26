@@ -9,7 +9,6 @@ import {
   StyleSheet,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
 import { useCompleteServiceProviderProfileMutation, useLazyGetMeQuery } from '../services/authApi';
