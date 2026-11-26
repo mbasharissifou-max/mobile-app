@@ -39,6 +39,7 @@ export default function MilitaryLayout() {
   const shouldHide = HIDE_TAB_ON.some((seg) => pathname.includes(seg));
   return (
     <Tabs
+      backBehavior="history"
       screenOptions={{
         headerShown: false,
         tabBarStyle: shouldHide ? { display: 'none' } : TAB_BAR_STYLE,
@@ -89,9 +90,10 @@ export default function MilitaryLayout() {
       <Tabs.Screen name="jobs"          options={{ href: null, tabBarStyle: { display: 'none' } }} />
       <Tabs.Screen name="bah"           options={{ href: null, tabBarStyle: { display: 'none' } }} />
       <Tabs.Screen name="resources"     options={{ href: null, tabBarStyle: { display: 'none' } }} />
-      <Tabs.Screen name="events"        options={{ href: null, tabBarStyle: { display: 'none' } }} />
-      <Tabs.Screen name="properties"    options={{ href: null, tabBarStyle: { display: 'none' } }} />
-      <Tabs.Screen name="services"      options={{ href: null, tabBarStyle: { display: 'none' } }} />
+      <Tabs.Screen name="events"        options={{ href: null, popToTopOnBlur: true, tabBarStyle: { display: 'none' } }} />
+      <Tabs.Screen name="properties"    options={{ href: null, popToTopOnBlur: true, tabBarStyle: { display: 'none' } }} />
+      <Tabs.Screen name="announcements" options={{ href: null, tabBarStyle: { display: 'none' } }} />
+      <Tabs.Screen name="services"      options={{ href: null, popToTopOnBlur: true, tabBarStyle: { display: 'none' } }} />
     </Tabs>
   );
 }

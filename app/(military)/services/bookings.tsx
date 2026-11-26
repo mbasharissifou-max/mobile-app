@@ -1,11 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
   Pressable,
   ActivityIndicator,
   StyleSheet,
-  Alert,
   RefreshControl,
   ScrollView,
 } from 'react-native';
@@ -19,6 +18,7 @@ import {
   type CustomerBooking,
 } from '@/features/marketplace/services/marketplaceApi';
 import { useGetOrCreateConversationMutation } from '@/features/messaging/services/messagingApi';
+import { ConfirmModal } from '@/shared/components/ui/ConfirmModal';
 import { useToast } from '@/shared/hooks/useToast';
 import { ROUTES } from '@/constants/routes';
 
@@ -52,6 +52,8 @@ function errorMessage(err: unknown, fallback: string): string {
 
 export default function MyServiceBookingsScreen() {
   const router = useRouter();
+  const [confirmTarget, setConfirmTarget] = useState<CustomerBooking | null>(null);
+  const [cancelTarget, setCancelTarget] = useState<CustomerBooking | null>(null);
   const toast = useToast();
   const { data, isLoading, isFetching, refetch } = useGetMyServiceBookingsQuery();
   const [cancelBooking, { isLoading: cancelling }] = useCancelServiceBookingMutation();
@@ -71,51 +73,33 @@ export default function MyServiceBookingsScreen() {
     }
   }
 
-  function askCancel(b: CustomerBooking) {
+  async function doCancel() {
+    const b = cancelTarget;
+    if (!b) return;
     const paid = b.status === 'confirmed';
-    Alert.alert(
-      'Cancel this booking?',
-      paid
-        ? `You'll get a full refund of ${fmtMoney(b.refundable)} to your card.`
-        : 'This booking has not been paid yet.',
-      [
-        { text: 'Keep booking', style: 'cancel' },
-        {
-          text: 'Cancel booking',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await cancelBooking({ id: b.id }).unwrap();
-              toast.success(paid ? 'Booking cancelled, refund on its way' : 'Booking cancelled');
-            } catch (err) {
-              toast.error('Could not cancel', errorMessage(err, 'Please try again.'));
-            }
-          },
-        },
-      ],
-    );
+    try {
+      await cancelBooking({ id: b.id }).unwrap();
+      toast.success(paid ? 'Booking cancelled, refund on its way' : 'Booking cancelled');
+    } catch (err) {
+      toast.error('Could not cancel', errorMessage(err, 'Please try again.'));
+    } finally {
+      setCancelTarget(null);
+    }
   }
 
-  function askConfirm(b: CustomerBooking) {
-    Alert.alert(
-      'Was the job done?',
-      `Confirming pays ${b.provider?.businessName ?? 'the provider'}. Only confirm once you're happy with the service.`,
-      [
-        { text: 'Not yet', style: 'cancel' },
-        {
-          text: 'Yes, confirm',
-          onPress: async () => {
-            try {
-              await confirmComplete(b.id).unwrap();
-              toast.success('Thanks for confirming!');
-            } catch (err) {
-              toast.error('Could not confirm', errorMessage(err, 'Please try again.'));
-            }
-          },
-        },
-      ],
-    );
+  async function doConfirm() {
+    const b = confirmTarget;
+    if (!b) return;
+    try {
+      await confirmComplete(b.id).unwrap();
+      toast.success('Thanks for confirming!');
+    } catch (err) {
+      toast.error('Could not confirm', errorMessage(err, 'Please try again.'));
+    } finally {
+      setConfirmTarget(null);
+    }
   }
+
 
   return (
     <ScreenWrapper safeTop safeBottom contentPadding={16}>
@@ -190,7 +174,7 @@ export default function MyServiceBookingsScreen() {
                   )}
                   {b.canConfirmComplete && b.status === 'completed' && (
                     <Pressable
-                      onPress={() => askConfirm(b)}
+                      onPress={() => setConfirmTarget(b)}
                       disabled={confirming}
                       style={styles.primaryBtn}
                     >
@@ -199,7 +183,7 @@ export default function MyServiceBookingsScreen() {
                   )}
                   {b.canCancel && (
                     <Pressable
-                      onPress={() => askCancel(b)}
+                      onPress={() => setCancelTarget(b)}
                       disabled={cancelling}
                       style={styles.dangerBtn}
                     >
@@ -217,6 +201,36 @@ export default function MyServiceBookingsScreen() {
           </Text>
         </ScrollView>
       )}
+
+      <ConfirmModal
+        visible={!!confirmTarget}
+        variant="default"
+        icon="checkmark-circle-outline"
+        title="Was the job done?"
+        message={`Confirming releases your payment to ${confirmTarget?.provider?.businessName ?? 'the provider'}. Only confirm once you're happy with the service.`}
+        confirmLabel="Yes, job is done"
+        cancelLabel="Not yet"
+        loading={confirming}
+        onConfirm={doConfirm}
+        onCancel={() => !confirming && setConfirmTarget(null)}
+      />
+
+      <ConfirmModal
+        visible={!!cancelTarget}
+        variant="danger"
+        icon="close-circle-outline"
+        title="Cancel this booking?"
+        message={
+          cancelTarget?.status === 'confirmed'
+            ? `You'll get a full refund of ${fmtMoney(cancelTarget.refundable)} to your card.`
+            : 'This booking has not been paid yet.'
+        }
+        confirmLabel="Cancel booking"
+        cancelLabel="Keep booking"
+        loading={cancelling}
+        onConfirm={doCancel}
+        onCancel={() => !cancelling && setCancelTarget(null)}
+      />
     </ScreenWrapper>
   );
 }

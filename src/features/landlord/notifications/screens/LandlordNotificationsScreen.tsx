@@ -14,7 +14,7 @@ export default function LandlordNotificationsScreen() {
   const read = notifications.filter((n) => n.isRead);
 
   return (
-    <ScreenWrapper scrollable contentPadding={0} safeTop={false} safeBottom={false} onRefresh={refetch}>
+    <ScreenWrapper scrollable contentPadding={0} safeTop safeBottom={false} onRefresh={refetch}>
       <View style={{ paddingHorizontal: 20, paddingTop: 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>

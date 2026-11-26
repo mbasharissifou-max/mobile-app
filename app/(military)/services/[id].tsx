@@ -416,7 +416,7 @@ export default function ServiceDetailScreen() {
                     }}
                     style={[styles.modalBtn, { alignSelf: 'stretch', marginTop: 16 }]}
                   >
-                    <Text style={styles.modalBtnText}>View My Bookings</Text>
+                    <Text style={styles.modalBtnText}>View booking</Text>
                   </Pressable>
                 </View>
               )}

@@ -16,12 +16,27 @@ export interface ApiCommunityEvent {
   maxParticipants?: number | null;
   coverImageUrl?: string | null;
   attendeeCount?: number;
+  /** Only present on /events/mine. */
+  approvalStatus?: 'pending' | 'approved' | 'rejected';
+  rejectionReason?: string | null;
+}
+
+export interface EventInput {
+  title: string;
+  description?: string;
+  /** 'announcement' is shown as "Gathering" in the UI. */
+  type: 'event' | 'announcement';
+  startsAt: string;
+  endsAt?: string;
+  location?: string;
+  maxParticipants?: number | null;
+  coverImageUrl?: string | null;
 }
 
 export const militaryEventsApi = createApi({
   reducerPath: 'militaryEventsApi',
   baseQuery: apiBaseQuery,
-  tagTypes: ['CommunityEvents', 'MyRsvps'],
+  tagTypes: ['CommunityEvents', 'MyRsvps', 'MyEvents'],
   endpoints: (builder) => ({
     /** `location` is matched (case-insensitive) against the event's location text. */
     listUpcomingEvents: builder.query<{ items: ApiCommunityEvent[] }, { location?: string } | void>({
@@ -31,6 +46,26 @@ export const militaryEventsApi = createApi({
         params: { upcoming: true, pageSize: 50, ...(args && args.location ? { location: args.location } : {}) },
       }),
       providesTags: ['CommunityEvents'],
+    }),
+    /** Events I created, any approval status. */
+    listMyEvents: builder.query<ApiCommunityEvent[], void>({
+      query: () => ({ url: '/events/mine', method: 'GET' }),
+      transformResponse: (res: { items?: ApiCommunityEvent[] } | ApiCommunityEvent[] | null) =>
+        Array.isArray(res) ? res : (res?.items ?? []),
+      providesTags: ['MyEvents'],
+    }),
+    /** Creates a PENDING event (admin approval required). */
+    createEvent: builder.mutation<ApiCommunityEvent, EventInput>({
+      query: (body) => ({ url: '/events', method: 'POST', body }),
+      invalidatesTags: ['MyEvents'],
+    }),
+    updateEvent: builder.mutation<ApiCommunityEvent, { id: string; body: Partial<EventInput> }>({
+      query: ({ id, body }) => ({ url: `/events/${id}`, method: 'PATCH', body }),
+      invalidatesTags: ['MyEvents', 'CommunityEvents'],
+    }),
+    deleteEvent: builder.mutation<unknown, string>({
+      query: (id) => ({ url: `/events/${id}`, method: 'DELETE' }),
+      invalidatesTags: ['MyEvents', 'CommunityEvents'],
     }),
     getCommunityEvent: builder.query<ApiCommunityEvent, string>({
       query: (id) => ({ url: `/events/${id}`, method: 'GET' }),
@@ -54,6 +89,10 @@ export const militaryEventsApi = createApi({
 export const {
   useListUpcomingEventsQuery,
   useGetCommunityEventQuery,
+  useListMyEventsQuery,
+  useCreateEventMutation,
+  useUpdateEventMutation,
+  useDeleteEventMutation,
   useListMyRsvpsQuery,
   useRsvpToEventMutation,
   useCancelRsvpMutation,

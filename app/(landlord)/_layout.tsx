@@ -105,6 +105,7 @@ export default function LandlordLayout() {
       <Tabs.Screen name="analytics"        options={{ href: null, tabBarStyle: { display: 'none' } }} />
       <Tabs.Screen name="verification"     options={{ href: null, tabBarStyle: { display: 'none' } }} />
       <Tabs.Screen name="notifications"    options={{ href: null, tabBarStyle: { display: 'none' } }} />
+      <Tabs.Screen name="announcements"    options={{ href: null, tabBarStyle: { display: 'none' } }} />
     </Tabs>
   );
 }

@@ -20,6 +20,14 @@ export const ACCOUNT_SECTIONS: MenuSectionData[] = [
         iconColor: '#2563EB',
         route: '/(military)/properties/applications',
       },
+      {
+        id: 'my-bookings',
+        icon: 'receipt-outline',
+        label: 'My Bookings',
+        iconBg: '#ECFDF5',
+        iconColor: '#059669',
+        route: '/(military)/services/bookings',
+      },
     ],
   },
 ];

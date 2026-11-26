@@ -1,6 +1,6 @@
 // src/shared/components/ui/ConfirmModal.tsx
 import React from 'react';
-import { View, Text, Pressable, Modal, StyleSheet } from 'react-native';
+import { View, Text, Pressable, Modal, StyleSheet, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '@/shared/theme/colors';
 
@@ -14,6 +14,8 @@ interface ConfirmModalProps {
   cancelLabel?: string;
   icon?: keyof typeof Ionicons.glyphMap;
   variant?: ConfirmModalVariant;
+  /** Shows a spinner on the confirm button and locks both buttons. */
+  loading?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -31,6 +33,7 @@ export function ConfirmModal({
   cancelLabel = 'Cancel',
   icon = 'warning',
   variant = 'danger',
+  loading = false,
   onConfirm,
   onCancel,
 }: ConfirmModalProps) {
@@ -48,14 +51,19 @@ export function ConfirmModal({
           <Text style={styles.message}>{message}</Text>
 
           <View style={styles.buttons}>
-            <Pressable style={styles.cancelButton} onPress={onCancel}>
+            <Pressable style={styles.cancelButton} onPress={onCancel} disabled={loading}>
               <Text style={styles.cancelText}>{cancelLabel}</Text>
             </Pressable>
             <Pressable
-              style={[styles.confirmButton, { backgroundColor: accentColor }]}
+              style={[styles.confirmButton, { backgroundColor: accentColor, opacity: loading ? 0.8 : 1 }]}
               onPress={onConfirm}
+              disabled={loading}
             >
-              <Text style={styles.confirmText}>{confirmLabel}</Text>
+              {loading ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <Text style={styles.confirmText}>{confirmLabel}</Text>
+              )}
             </Pressable>
           </View>
         </View>

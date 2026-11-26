@@ -21,6 +21,7 @@ import { bahApi } from '@/features/military/bah/services/bahApi'; // Military BA
 import { resourcesApi } from '@/features/military/resources/services/resourcesApi'; // Military resources
 import { installationsApi } from '@/features/military/destination/installationsApi'; // Installations (destination picker)
 import { serviceProviderApi } from '@/features/service-provider/services/serviceProviderApi';
+import { announcementsApi } from '@/features/announcements/announcementsApi'; // Announcements (all roles)
 import { marketplaceApi } from '@/features/marketplace/services/marketplaceApi';
 
 /** Dispatched on logout: wipes every cached API response, so the next
@@ -50,6 +51,7 @@ const appReducer = combineReducers({
     [installationsApi.reducerPath]: installationsApi.reducer,
     [serviceProviderApi.reducerPath]: serviceProviderApi.reducer,
     [marketplaceApi.reducerPath]: marketplaceApi.reducer,
+    [announcementsApi.reducerPath]: announcementsApi.reducer,
   });
 
 const rootReducer = (
@@ -87,6 +89,7 @@ export const store = configureStore({
       installationsApi.middleware,
       serviceProviderApi.middleware,
       marketplaceApi.middleware,
+      announcementsApi.middleware,
     ),
 });
 

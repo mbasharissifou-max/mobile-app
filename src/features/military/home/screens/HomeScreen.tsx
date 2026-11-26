@@ -23,6 +23,7 @@ import { UpcomingReminders } from '../components/UpcomingReminders';
 import { UpcomingRemindersSkeleton } from '../components/UpcomingReminders.skeleton';
 import { MovingChecklist } from '../components/MovingChecklist';
 import { MovingChecklistSkeleton } from '../components/MovingChecklist.skeleton';
+import { AnnouncementsCard } from '../../../announcements/AnnouncementsCard';
 import { UpcomingEvents } from '../../events/components/UpcomingEvents';
 
 export default function HomeScreen() {
@@ -81,6 +82,8 @@ export default function HomeScreen() {
         {movePlanLoading ? <MovePlanCardSkeleton /> : <MovePlanCard movePlan={movePlan} />}
 
         {loading ? <QuickActionsSkeleton /> : <QuickActions />}
+
+        <AnnouncementsCard seeAllRoute="/(military)/announcements" />
 
         {/* --- WIRED TO THE BACKEND: FeaturedProperties (step 4) --- */}
         {propertiesLoading ? (

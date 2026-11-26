@@ -20,6 +20,7 @@ import { useRouter } from 'expo-router';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AnnouncementsCard } from '@/features/announcements/AnnouncementsCard';
 import LandlordQuickActions from '../components/LandlordQuickActions';
 
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
@@ -233,6 +234,8 @@ export default function LandlordDashboardScreen() {
         {/* =====================================================
             MAIN CONTENT
         ===================================================== */}
+
+        <AnnouncementsCard seeAllRoute="/(landlord)/announcements" />
 
         <View style={styles.mainContent}>
           {/* =================================================

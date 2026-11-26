@@ -21,6 +21,7 @@ import {
   useGetPayoutsQuery,
 } from '@/features/service-provider/services/serviceProviderApi';
 import { ROUTES } from '@/constants/routes';
+import { AnnouncementsCard } from '@/features/announcements/AnnouncementsCard';
 
 import ServiceProviderHomeSkeleton from '@/features/service-provider/components/ServiceProviderHome.skeleton';
 
@@ -206,6 +207,8 @@ export default function ServiceProviderHomeScreen() {
           </LinearGradient>
         </View>
 
+        <AnnouncementsCard seeAllRoute="/(service-provider)/announcements" />
+
         {payouts && !payouts.setup.bookable && (
           <View style={styles.sectionWrap}>
             <Pressable
@@ -390,6 +393,9 @@ export default function ServiceProviderHomeScreen() {
             ))
           )}
         </View>
+
+        {/* Keep the last item clear of the floating tab bar */}
+        <View style={{ height: insets.bottom + 110 }} />
       </View>
     </ScreenWrapper>
   );

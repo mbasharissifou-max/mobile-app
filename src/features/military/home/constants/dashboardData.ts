@@ -5,7 +5,7 @@ export const QUICK_ACTIONS: QuickAction[] = [
   { id: "1", title: "Find Housing", icon: "home-outline", gradient: [colors.primary, colors.primaryLight] , route: '/(military)/properties'},
   { id: "2", title: "Services", icon: "storefront-outline", gradient: [colors.primary, colors.primaryDark] , route: '/(military)/services'},
   { id: "3", title: "BAH Calculator", icon: "calculator-outline", gradient: [colors.primaryLight, colors.primaryLight] , route: '/(military)/bah'},
-  { id: "4", title: "Utilities", icon: "flash-outline", gradient: [colors.primaryDark, colors.primaryLight] , route: '/(military)/utilities'},
+  { id: "4", title: "Events", icon: "calendar-outline", gradient: [colors.primaryDark, colors.primaryLight] , route: '/(military)/events'},
   { id: "5", title: "Spouse Jobs", icon: "briefcase-outline", gradient: [colors.primaryDarker, colors.primaryLight] , route: '/(military)/jobs'},
   { id: "6", title: "Nearby Resources", icon: "map-outline", gradient: [colors.primaryMedium, colors.primaryLight] , route: '/(military)/resources'},
   { id: "7", title: "AI Assistant", icon: "sparkles-outline", gradient: [colors.accent, colors.accentXLight], isYellow: true, route: '/(military)/ai' },

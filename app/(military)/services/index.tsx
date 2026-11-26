@@ -10,7 +10,6 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { ROUTES } from '@/constants/routes';
 import { ScreenWrapper } from '@/shared/components/layout/ScreenWrapper';
 import { useGetServicesQuery } from '@/features/marketplace/services/marketplaceApi';
 
@@ -55,13 +54,6 @@ export default function ServicesMarketplaceScreen() {
               Verified providers supporting military families during PCS and relocation.
             </Text>
           </View>
-          <Pressable
-            onPress={() => router.push(ROUTES.MILITARY.SERVICE_BOOKINGS as any)}
-            style={styles.backBtn}
-            accessibilityLabel="My bookings"
-          >
-            <Ionicons name="receipt-outline" size={19} color="#0F172A" />
-          </Pressable>
         </View>
 
         {/* Search */}
