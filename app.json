@@ -64,7 +64,8 @@
       "supportsTablet": true,
       "infoPlist": {
         "NSMicrophoneUsageDescription": "HouseOps uses the microphone for voice messages and calls."
-      }
+      },
+      "bundleIdentifier": "com.ayonghosh.HouseOPS"
     },
     "android": {
       "adaptiveIcon": {

@@ -50,4 +50,6 @@ temp_interactive_push.bat
 .vscode/
 
 # env files hold secrets
+.env
+.env.*
 !.env.example
